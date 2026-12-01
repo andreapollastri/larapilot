@@ -390,7 +390,7 @@ ARCH = {
     P --> E
     P --> Mail[WaitlistPromoted mail]:::new
     P --> L[(activity log)]
-    classDef new fill:#fef3c7,stroke:#d97706""",
+    classDef new fill:#fde047,stroke:#0a0a0a""",
     "US-010": """flowchart LR
     M[Member] --> A[Checkout]
     A --> S((Stripe)):::new
@@ -398,7 +398,7 @@ ARCH = {
     H --> P[(payments)]:::new
     H --> MS[(memberships)]
     H --> R[Receipt mail]
-    classDef new fill:#fef3c7,stroke:#d97706""",
+    classDef new fill:#fde047,stroke:#0a0a0a""",
 }
 
 QUESTIONS = {

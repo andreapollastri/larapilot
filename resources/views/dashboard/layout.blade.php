@@ -1174,8 +1174,10 @@
 
         @keyframes cmdk-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 
-        .cmdk-input { display: flex; align-items: center; gap: 8px; height: 3rem; padding: 0 12px; border-bottom: 1px solid var(--border); }
-        .cmdk-input .icon { color: var(--muted-foreground); }
+        /* The panel has a max-height, not a height: only the list may give way when results pile up. */
+        .cmdk-input, .cmdk-empty, .cmdk-status, .cmdk-foot { flex: none; }
+        .cmdk-input { display: flex; align-items: center; gap: 10px; height: 3.25rem; padding: 0 14px; border-bottom: 1px solid var(--border); }
+        .cmdk-input .icon { flex: none; color: var(--muted-foreground); }
 
         .cmdk-input input {
             flex: 1;
@@ -1185,13 +1187,13 @@
             background: transparent;
             color: inherit;
             font: inherit;
-            font-size: 0.875rem;
+            font-size: 0.9375rem;
             outline: none;
         }
 
         .cmdk-input input::placeholder { color: var(--muted-foreground); }
 
-        .cmdk-list { flex: 1; overflow-y: auto; padding: 4px; overscroll-behavior: contain; }
+        .cmdk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px; overscroll-behavior: contain; }
         .cmdk-heading { padding: 8px 8px 4px; color: var(--muted-foreground); font-size: 0.75rem; font-weight: 500; }
 
         .cmdk-item {
@@ -1249,7 +1251,9 @@
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
+                /* 0s, not 0.01ms: a near-zero duration would make every element transition, and the
+                   diagrams measure their boxes in the middle of one. */
+                transition-duration: 0s !important;
                 scroll-behavior: auto !important;
             }
         }
@@ -1812,10 +1816,21 @@
                 }
 
                 if (text === lastQuery) {
+                    // Back to what is already shown: nothing else is on its way.
+                    clearTimeout(timer);
+
+                    if (pending && pending.abort) {
+                        pending.abort();
+                    }
+
+                    pending = null;
+
                     return;
                 }
 
+                // Waiting counts as searching: no "nothing matches" while the debounce runs.
                 clearTimeout(timer);
+                pending = pending || {};
                 timer = setTimeout(function () {
                     if (pending && pending.abort) {
                         pending.abort();
@@ -1875,8 +1890,8 @@
                 }
 
                 select(null);
-                refreshEmpty();
                 searchRemote();
+                refreshEmpty();
             }
 
             function openCmdk() {

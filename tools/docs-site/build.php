@@ -115,7 +115,7 @@ foreach (nav_sections() as $section => $paths) {
 }
 $llms .= "\n## Elsewhere\n\n- [Source and README](".REPO."): the package on GitHub\n- [Changelog](".REPO."/blob/main/CHANGELOG.md)\n- [Packagist](".PACKAGIST.")\n- [Studio](https://studio.web.ap.it/): Larapilot on a server for the whole team\n";
 file_put_contents($out.'/llms.txt', $llms);
-file_put_contents($out.'/llms-full.txt', "# Larapilot ".VERSION." — the documentation\n\nSource: ".SITE."/\n\n".implode("\n\n---\n\n", $full)."\n");
+file_put_contents($out.'/llms-full.txt', preg_replace('/[ \t]+$/m', '', "# Larapilot ".VERSION." — the documentation\n\nSource: ".SITE."/\n\n".implode("\n\n---\n\n", $full)."\n"));
 
 file_put_contents($out.'/site.webmanifest', json_encode([
     'name' => 'Larapilot',

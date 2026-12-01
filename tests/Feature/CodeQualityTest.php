@@ -6,6 +6,11 @@ use Illuminate\Support\Facades\Artisan;
 use Larapilot\Services\CodeQualityService;
 
 it('scaffolds pint and larastan config on install', function (): void {
+    // The project of the suite declares Larastan already (TestCase): start from one that does not.
+    $before = json_decode((string) file_get_contents(base_path('composer.json')), true);
+    unset($before['require-dev'][CodeQualityService::LARASTAN_PACKAGE]);
+    file_put_contents(base_path('composer.json'), json_encode($before, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+
     $this->artisan('larapilot:install')->assertSuccessful();
 
     expect(base_path('phpstan.neon.dist'))->toBeFile()

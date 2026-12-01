@@ -25,14 +25,11 @@ Brevity applies to **chat, status messages, and CLI envelopes**; persisted artif
 
 ### Context estimate (Zoey — every skill)
 
-Zoey posts **exactly one line** at skill **start** (after the `context` call and its reads) and at skill **end** (success, handoff, or blocked) — a rough loaded-context estimate, not billing tokens:
+Exactly one line at skill **start** (after the `context` reads) and one at **end** (success, handoff, or blocked) — a rough loaded-context estimate, not billing:
 
 `🤖 Zoey: context ≈ {N}k · phase={start|end} · packs={files read, or —} · artifacts={comma-list or —} · effort={ECO|STANDARD|MAX}`
 
-- **Start** — `N` is `data.runtime.tokens.total` of the `context` envelope, to the nearest **0.5k**. Never count by hand what the envelope counted.
-- **End** — the start figure plus what the run read since (artifacts, on-demand files) at characters ÷ 4.
-- **Start and end only** — autopilot and batch skills post one pair for the batch, not per spec.
-- **Never a blocker** — when a size is unclear, post a best-effort `≈` and continue; no methodology chatter.
+Start: `N` is `data.runtime.tokens.total`, to the nearest **0.5k** — never count by hand. End: start plus what the run read since, at characters ÷ 4. Autopilot and batch skills post one pair for the batch. Never a blocker: when unsure, post a best-effort `≈` and go on.
 
 <!-- when: view=full -->
 ### Levels by skill

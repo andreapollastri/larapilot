@@ -10,6 +10,7 @@ build, and commit both. This folder is left out of the Composer archive (`/tools
 | `helpers.php` | `code()`, `shot()`, `diagram()`, `callout()`, `table()`, `cards()`, `install()`, `icon()`, `robot()`, and the order of the docs (`nav_sections()`) |
 | `assets/` | `site.css`, `site.js`, `legacy.js` (the anchors of the one-page site before 6.0 and where they live now), and the fonts — Geist, Geist Mono, Caveat (OFL, subset to Latin) |
 | `diagrams.mjs` → `diagrams/*.svg` | The hand-drawn diagrams, in rough.js strokes with fixed seeds; inlined in the pages so they take the colours of the theme and draw themselves when they scroll in |
+| `diagrams.mjs --caveat=…` → `resources/views/shared/door-art.blade.php` | The drawing beside the dashboard's sign-in, in the same strokes, with the handwriting it uses embedded as a Caveat subset — pass the path of `Caveat[wght].ttf` (Google Fonts, OFL); needs Python with `fonttools` and `brotli` |
 | `media.mjs` | The screenshots and the video into `docs/img/dashboard/` and `docs/video/`, a 1080-wide copy of each screenshot, and every icon from the robot |
 | `og.mjs` | One 1200×630 social card per page (`docs/og/`), and the diagrams as transparent WebP for the README (`docs/img/diagrams/`) |
 
@@ -18,7 +19,7 @@ build, and commit both. This folder is left out of the Composer archive (`/tools
 ```bash
 cd tools/docs-site
 npm install                       # roughjs, sharp, playwright — only for the Node steps
-node diagrams.mjs                 # when a diagram changed
+node diagrams.mjs                 # when a diagram changed (add --caveat=…/Caveat[wght].ttf for the door)
 node media.mjs --shots=/tmp/shots --video=/tmp/video   # when the screenshots or the video changed
 php build.php                     # always: pages, search.json, sitemap.xml, robots.txt, llms.txt, llms-full.txt, manifest
 node og.mjs --chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"   # when a title changed

@@ -110,7 +110,7 @@ return [
         <p>Before a line of code, every story shows what it describes.</p>
         <ul class="ticks">
           <li><strong>Screens</strong> as functional wireframes, each state tied to the criterion it proves</li>
-          <li><strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard draws</li>
+          <li><strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard sketches by hand</li>
           <li><strong>EARS criteria</strong> — <code>AC-2 — If the class is full, then the app shall…</code> — each with how it is proven</li>
           <li><strong>Open questions</strong> that hold the plan until someone answers them</li>
         </ul>
@@ -207,7 +207,7 @@ return [
         <p>On a shared host the dashboard asks for a user. Sign in with a passkey — Touch ID, Face ID, Windows Hello — or a password and an authenticator. Admins, developers, product managers, and your client each see their own pages.</p>
         <a class="more" href="/docs/access/">Sign-in, roles &amp; passkeys <?= icon('arrow') ?></a>
       </div>
-      <div class="feature-media reveal"><?= shot('login', 'The sign-in page of the dashboard: the form on one side, an abstract drawing of developer experience on the other', ['bare' => true, 'url' => 'staging.fernway.test/larapilot/login']) ?></div>
+      <div class="feature-media reveal"><?= shot('login', 'The sign-in page of the dashboard: the form on one side, the loop of a story sketched by hand on the other', ['bare' => true, 'url' => 'staging.fernway.test/larapilot/login']) ?></div>
     </div>
   </div>
 </section>

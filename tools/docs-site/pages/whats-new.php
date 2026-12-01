@@ -10,7 +10,7 @@ return [
     'body' => function () { ?>
 
 <h2>Stories you can see and prove</h2>
-<p>Stories gained <strong>Screens</strong> as functional wireframes, <strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard draws, and acceptance criteria as <strong>numbered EARS requirements</strong> with <code>verify:</code> and <code>traces:</code>. <strong>Open questions</strong> hold the plan until <code>larapilot:spec-answer</code> records each answer as a decision, and <strong><code>larapilot:verify</code></strong> maps every test to the criterion it proves — <code>spec-review</code> waits for it. <a href="/docs/stories/">Read more</a>.</p>
+<p>Stories gained <strong>Screens</strong> as functional wireframes, <strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard sketches by hand, like the drawings of this site, and acceptance criteria as <strong>numbered EARS requirements</strong> with <code>verify:</code> and <code>traces:</code>. <strong>Open questions</strong> hold the plan until <code>larapilot:spec-answer</code> records each answer as a decision, and <strong><code>larapilot:verify</code></strong> maps every test to the criterion it proves — <code>spec-review</code> waits for it. <a href="/docs/stories/">Read more</a>.</p>
 <?= shot('spec-verify', 'The Verification table of a story: every criterion with its test or evidence', ['url' => 'fernway.test/larapilot/specs/US-006#verification']) ?>
 
 <h2>A dashboard on shadcn/ui</h2>
@@ -21,7 +21,7 @@ return [
 <?= shot('search-dark', 'The search of the dashboard in dark mode, searching for stripe', ['url' => 'fernway.test/larapilot']) ?>
 
 <h2>A new door, with passkeys</h2>
-<p>The sign-in stands on its own — the form on one side, an abstract drawing of developer experience on the other — and every user can add passkeys: Touch ID, Face ID, Windows Hello, a phone, a security key. A passkey stands for the password and the authenticator together, in production too. WebAuthn is verified by Larapilot itself, with no dependency. <a href="/docs/access/">Read more</a>.</p>
+<p>The sign-in stands on its own — the form on one side, the loop of a story sketched by hand on the other — and every user can add passkeys: Touch ID, Face ID, Windows Hello, a phone, a security key. A passkey stands for the password and the authenticator together, in production too. WebAuthn is verified by Larapilot itself, with no dependency. <a href="/docs/access/">Read more</a>.</p>
 
 <h2>MCP both ways</h2>
 <p>Larapilot’s MCP server now also speaks Streamable HTTP at <code>/larapilot/mcp</code>, behind the API token, for agents on other machines. And the MCP servers of Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, and OpenCode become one list — on a page and in three commands — written to every agent at once. <a href="/docs/mcp-cli-api/">Read more</a>.</p>
