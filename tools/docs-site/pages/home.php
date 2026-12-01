@@ -39,8 +39,8 @@ return [
     <div class="showcase" id="demo">
       <div class="frame" data-video>
         <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot</span></div>
-        <video autoplay muted loop playsinline preload="metadata" poster="/video/demo-poster.webp" width="1920" height="1200" aria-label="A one-minute tour of the Larapilot dashboard: the board, the search, a story with its screens, diagrams and criteria, the plan with and without AI, the economics, and the MCP servers.">
-          <source src="/video/demo.mp4" type="video/mp4">
+        <video autoplay muted loop playsinline preload="metadata" poster="<?= media('/video/demo-poster.webp') ?>" width="1920" height="1200" aria-label="A one-minute tour of the Larapilot dashboard: the board, the search, a story with its screens, diagrams and criteria, the plan with and without AI, the economics, and the MCP servers.">
+          <source src="<?= media('/video/demo.mp4') ?>" type="video/mp4">
         </video>
         <button type="button" class="video-toggle" aria-label="Pause the demo"><?= icon('pause', 'pause').icon('play', 'play') ?><span class="label">Pause</span></button>
       </div>

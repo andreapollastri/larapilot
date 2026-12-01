@@ -23,7 +23,7 @@
 
 An open-source Laravel package that turns an idea into a **PRD**, **stories you can see**, a **plan** per story, code your AI agent writes **task by task** — and the **tests that prove it**. Every step is a file in your repository, and your app serves a dashboard at `/larapilot` for everyone who does not open an editor. It works through [Laravel Boost](https://laravel.com/ai/boost), with the agent you already use: Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, OpenCode.
 
-[![A one-minute tour of the Larapilot dashboard on Fernway, the demo app of the documentation](https://larapilot.web.ap.it/video/demo-poster.jpg)](https://larapilot.web.ap.it/#demo)
+[![A one-minute tour of the Larapilot dashboard on Fernway, the demo app of the documentation](https://larapilot.web.ap.it/video/demo-poster.jpg?v=c388f513bc)](https://larapilot.web.ap.it/#demo)
 
 **The agent proposes. You approve what ships.**
 
@@ -94,8 +94,8 @@ If your editor does not list the MCP server after `boost:install`, `php artisan 
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/loop-dark.webp">
-  <img alt="The loop: an idea becomes a PRD with /larapilot-inception, stories with /larapilot-spec, a plan with /larapilot-plan, code with /larapilot-implement, proof with larapilot:verify and your approval, a release with /larapilot-ship — then the next story. Every step is a file in .larapilot/." src="https://larapilot.web.ap.it/img/diagrams/loop-light.webp" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/loop-dark.webp?v=d4c451a442">
+  <img alt="The loop: an idea becomes a PRD with /larapilot-inception, stories with /larapilot-spec, a plan with /larapilot-plan, code with /larapilot-implement, proof with larapilot:verify and your approval, a release with /larapilot-ship — then the next story. Every step is a file in .larapilot/." src="https://larapilot.web.ap.it/img/diagrams/loop-light.webp?v=369ed2a090" width="100%">
 </picture>
 
 ```
@@ -117,8 +117,8 @@ Git follows `git_mode` — by default **Gitflow**, one `feature/US-XXX-*` branch
 ## Stories you can see and prove
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/story-dark.webp">
-  <img alt="The anatomy of a story: who wants what and why, the screens as wireframes, the path of a request as a diagram, numbered EARS criteria with how each is proven, and the open questions that hold the plan." src="https://larapilot.web.ap.it/img/diagrams/story-light.webp" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/story-dark.webp?v=4e06019c6b">
+  <img alt="The anatomy of a story: who wants what and why, the screens as wireframes, the path of a request as a diagram, numbered EARS criteria with how each is proven, and the open questions that hold the plan." src="https://larapilot.web.ap.it/img/diagrams/story-light.webp?v=9cda537426" width="100%">
 </picture>
 
 | Part of the story | What it holds |
@@ -153,9 +153,9 @@ Your app serves it at `/larapilot` — built on shadcn/ui in plain CSS, nothing 
 
 | Board | A story | Plan |
 | --- | --- | --- |
-| [![The Board of Fernway, the demo app](https://larapilot.web.ap.it/img/dashboard/board-1080.webp)](https://larapilot.web.ap.it/docs/dashboard/#board) | [![A story with its sequence and architecture diagrams](https://larapilot.web.ap.it/img/dashboard/spec-diagrams-1080.webp)](https://larapilot.web.ap.it/docs/stories/) | [![The Plan with AI estimates](https://larapilot.web.ap.it/img/dashboard/plan-ai-1080.webp)](https://larapilot.web.ap.it/docs/dashboard/#plan) |
+| [![The Board of Fernway, the demo app](https://larapilot.web.ap.it/img/dashboard/board-1080.webp?v=0ea20e1233)](https://larapilot.web.ap.it/docs/dashboard/#board) | [![A story with its sequence and architecture diagrams](https://larapilot.web.ap.it/img/dashboard/spec-diagrams-1080.webp?v=4c45f58194)](https://larapilot.web.ap.it/docs/stories/) | [![The Plan with AI estimates](https://larapilot.web.ap.it/img/dashboard/plan-ai-1080.webp?v=be40bc2f9a)](https://larapilot.web.ap.it/docs/dashboard/#plan) |
 | **⌘K search** | **Economics** | **Sign-in** |
-| [![The search of the dashboard](https://larapilot.web.ap.it/img/dashboard/search-1080.webp)](https://larapilot.web.ap.it/docs/dashboard/#search) | [![Economics: the same scope with AI and the traditional way](https://larapilot.web.ap.it/img/dashboard/economics-1080.webp)](https://larapilot.web.ap.it/docs/economics/) | [![The sign-in page with passkeys](https://larapilot.web.ap.it/img/dashboard/login-1080.webp)](https://larapilot.web.ap.it/docs/access/) |
+| [![The search of the dashboard](https://larapilot.web.ap.it/img/dashboard/search-1080.webp?v=dff4032500)](https://larapilot.web.ap.it/docs/dashboard/#search) | [![Economics: the same scope with AI and the traditional way](https://larapilot.web.ap.it/img/dashboard/economics-1080.webp?v=375a34e7c8)](https://larapilot.web.ap.it/docs/economics/) | [![The sign-in page with passkeys](https://larapilot.web.ap.it/img/dashboard/login-1080.webp?v=5b50fbde69)](https://larapilot.web.ap.it/docs/access/) |
 
 - **Workflow** — Board (by status, version, or sprint), PRD, Inception, Plan (a dependency-aware Gantt, the traditional way or with AI), Versions, Roadmap (with a secret public link for your client), Design (the mockups as a site you browse).
 - **Search** — **Search Larapilot…** in the header (⌘K, `/`) finds stories, tasks, PRD sections, decisions, versions, documents, mockups, skills, and settings, and opens each on its place. Also `larapilot:search` and the MCP `SearchTool`.
@@ -189,8 +189,8 @@ Your own rituals become skills of your own in `.larapilot/skills/` (`/larapilot-
 ## Artisan CLI & MCP
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/mcp-dark.webp">
-  <img alt="MCP both ways: your agents reach Larapilot's MCP server over stdio or HTTP; Larapilot keeps the MCP servers of every agent as one list." src="https://larapilot.web.ap.it/img/diagrams/mcp-light.webp" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/mcp-dark.webp?v=38468c6567">
+  <img alt="MCP both ways: your agents reach Larapilot's MCP server over stdio or HTTP; Larapilot keeps the MCP servers of every agent as one list." src="https://larapilot.web.ap.it/img/diagrams/mcp-light.webp?v=fa2329cd64" width="100%">
 </picture>
 
 **The `larapilot` MCP server** — over stdio (`php artisan mcp:start larapilot`) and over Streamable HTTP at `/larapilot/mcp`, behind the API token, for agents on other machines. Five read-only tools: `BacklogListTool`, `SpecShowTool`, `SearchTool`, `DiagnosticsTool`, and `RunArtisanTool`, which runs the read and validate commands and refuses every option that writes.
@@ -230,8 +230,8 @@ php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header='A
 ## Economics
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/ai-vs-traditional-dark.webp">
-  <img alt="The same scope the traditional way and with AI: about a third fewer hours, review and coordination keep every hour, and pricing_basis decides who keeps the saving." src="https://larapilot.web.ap.it/img/diagrams/ai-vs-traditional-light.webp" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/ai-vs-traditional-dark.webp?v=90fb5b3876">
+  <img alt="The same scope the traditional way and with AI: about a third fewer hours, review and coordination keep every hour, and pricing_basis decides who keeps the saving." src="https://larapilot.web.ap.it/img/diagrams/ai-vs-traditional-light.webp?v=80be14981c" width="100%">
 </picture>
 
 With `account` set to `FREELANCE` or `COMPANY`, `/larapilot-economics` and the Economics page price the project — tax regimes of 38 countries, your rate and margin, running costs, SaaS payback, a client quote in the language of the PRD — every figure with the sum that produced it. The plan hours are the **traditional** effort; the same scope **with AI** sits beside it, kind of task by kind of task, review and coordination kept whole, and `pricing_basis` (`traditional` · `shared` · `ai`) decides who keeps the saving. The Plan and the Forecast read the same model.
@@ -249,8 +249,8 @@ php artisan larapilot:economics-set --ai-level=typical --ai-tools-monthly=100 --
 ## Everything is a file
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/files-dark.webp">
-  <img alt="What lands in .larapilot/: config.yaml, the PRD, the backlog and the specs, the plans, the decision journal, the test results, the releases and the roadmap, the mockups, the usage ledger." src="https://larapilot.web.ap.it/img/diagrams/files-light.webp" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://larapilot.web.ap.it/img/diagrams/files-dark.webp?v=5878d4e809">
+  <img alt="What lands in .larapilot/: config.yaml, the PRD, the backlog and the specs, the plans, the decision journal, the test results, the releases and the roadmap, the mockups, the usage ledger." src="https://larapilot.web.ap.it/img/diagrams/files-light.webp?v=a093aa3618" width="100%">
 </picture>
 
 No SaaS, no database: YAML and Markdown in `.larapilot/`, committed with the code it describes and reviewed in the same pull request. `auth.yaml` (dashboard users) and the caches are git-ignored. `/larapilot-implement` keeps **developer domain docs** in `.larapilot/docs/devs/` — the reasoning behind the code, the choices rejected, the invariants — updated in the same commit that changes the behaviour. Every explicit choice lands in `decisions.yaml`, with a guard before it is contradicted.

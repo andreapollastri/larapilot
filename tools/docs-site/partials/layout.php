@@ -26,7 +26,7 @@ $ld = [
     '@graph' => array_values(array_filter([
         ['@type' => 'WebSite', '@id' => SITE.'/#website', 'url' => SITE.'/', 'name' => 'Larapilot', 'description' => 'Spec-driven AI development for Laravel.', 'inLanguage' => 'en', 'publisher' => ['@id' => 'https://web.ap.it/#andrea']],
         ['@type' => 'Person', '@id' => 'https://web.ap.it/#andrea', 'name' => 'Andrea Pollastri', 'url' => 'https://web.ap.it', 'sameAs' => ['https://github.com/andreapollastri']],
-        $path === '/' ? ['@type' => 'SoftwareApplication', 'name' => 'Larapilot', 'url' => SITE.'/', 'applicationCategory' => 'DeveloperApplication', 'operatingSystem' => 'Linux, macOS, Windows', 'softwareVersion' => VERSION, 'license' => 'https://opensource.org/licenses/MIT', 'description' => $page['description'], 'image' => $og, 'screenshot' => SITE.'/img/dashboard/board.webp', 'downloadUrl' => PACKAGIST, 'codeRepository' => REPO, 'programmingLanguage' => 'PHP', 'author' => ['@id' => 'https://web.ap.it/#andrea'], 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD']] : null,
+        $path === '/' ? ['@type' => 'SoftwareApplication', 'name' => 'Larapilot', 'url' => SITE.'/', 'applicationCategory' => 'DeveloperApplication', 'operatingSystem' => 'Linux, macOS, Windows', 'softwareVersion' => VERSION, 'license' => 'https://opensource.org/licenses/MIT', 'description' => $page['description'], 'image' => $og, 'screenshot' => SITE.media('/img/dashboard/board.webp'), 'downloadUrl' => PACKAGIST, 'codeRepository' => REPO, 'programmingLanguage' => 'PHP', 'author' => ['@id' => 'https://web.ap.it/#andrea'], 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD']] : null,
         $isDocs ? ['@type' => 'TechArticle', 'headline' => $page['title'], 'description' => $page['description'], 'url' => $url, 'image' => $og, 'inLanguage' => 'en', 'dateModified' => date('Y-m-d'), 'author' => ['@id' => 'https://web.ap.it/#andrea'], 'isPartOf' => ['@id' => SITE.'/#website'], 'about' => ['@type' => 'SoftwareApplication', 'name' => 'Larapilot']] : null,
         $isDocs ? ['@type' => 'BreadcrumbList', 'itemListElement' => array_values(array_filter([
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Larapilot', 'item' => SITE.'/'],
@@ -73,7 +73,7 @@ $ld = [
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 <link rel="sitemap" type="application/xml" href="/sitemap.xml">
 <link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
-<?php if ($path === '/'): ?><link rel="preload" as="image" href="/video/demo-poster.webp" fetchpriority="high">
+<?php if ($path === '/'): ?><link rel="preload" as="image" href="<?= media('/video/demo-poster.webp') ?>" fetchpriority="high">
 <?php endif ?>
 <link rel="stylesheet" href="<?= e(asset('site.css')) ?>">
 <script>(function(){try{var t=localStorage.getItem('lp-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
