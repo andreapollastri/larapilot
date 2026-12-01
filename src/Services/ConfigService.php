@@ -1861,6 +1861,27 @@ class ConfigService
     }
 
     /**
+     * Whether the agent of the dashboard is served. It runs commands and
+     * edits files, so with the setting left empty it is there on a
+     * developer's own machine alone; `true` serves it wherever the dashboard
+     * asks for a sign-in — and never in production, whatever the setting.
+     */
+    public function agentBrowsable(): bool
+    {
+        if (! $this->dashboardBrowsable() || app()->environment('production')) {
+            return false;
+        }
+
+        $setting = config('larapilot.agent.enabled');
+
+        if ($setting === null || $setting === '') {
+            return app()->environment(['local', 'testing']);
+        }
+
+        return filter_var($setting, FILTER_VALIDATE_BOOL);
+    }
+
+    /**
      * Whether the dashboard file manager is available: wherever the
      * dashboard is, unless switched off. Outside a developer's machine the
      * dashboard asks for a sign-in, and the file manager is for admins.

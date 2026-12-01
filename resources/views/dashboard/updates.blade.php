@@ -9,6 +9,7 @@
 @endphp
 
 @push('styles')
+@include('larapilot::dashboard.partials.terminal-styles')
 <style>
     .upd-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
     @media (min-width: 960px) { .upd-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
@@ -33,7 +34,6 @@
     .pill.run::before { background: var(--primary); animation: upd-pulse 1.2s ease-in-out infinite; }
     @keyframes upd-pulse { 50% { opacity: 0.3; } }
     .upd-major { display: grid; gap: 4px; padding: 12px 14px; border: 1px dashed var(--border); border-radius: var(--radius-lg); font-size: 0.8125rem; }
-    .upd-log { margin: 0; max-height: 22rem; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.55; white-space: pre-wrap; overflow: auto; }
     .upd-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .upd-steps { margin: 0; padding-left: 1.1rem; color: var(--muted-foreground); font-size: 0.8125rem; }
     .upd-steps li + li { margin-top: 4px; }
@@ -177,8 +177,17 @@
                 <dt>Version</dt><dd>v{{ $state['previous'] }} → v{{ $state['current'] }}</dd>
             @endif
         </dl>
-        @if ($log !== '')
-            <pre class="upd-log" data-log>{{ $log }}</pre>
+        @if ($log !== '' || $running)
+            <div class="term {{ $running ? 'is-running' : '' }}" data-term data-log-url="{{ route('larapilot.dashboard.updates.log') }}">
+                <div class="term-bar">
+                    <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="term-title">larapilot:self-update — {{ $log_path }}</span>
+                    <span class="term-state {{ ['running' => 'is-run', 'done' => 'is-ok', 'current' => 'is-ok', 'failed' => 'is-fail'][$status] ?? '' }}" data-term-state>{{ ['running' => 'running', 'done' => 'done', 'current' => 'up to date', 'failed' => 'failed', 'skipped' => 'skipped'][$status] ?? 'idle' }}</span>
+                    <button type="button" class="term-btn" data-term-wrap title="Wrap long lines">Wrap</button>
+                    <button type="button" class="term-btn" data-term-copy title="Copy the log">@include('larapilot::dashboard.partials.icon', ['name' => 'copy'])<span>Copy</span></button>
+                </div>
+                <div class="term-body" data-log tabindex="0" role="log" aria-label="Output of the last update">{!! $log !!}</div>
+            </div>
         @else
             <p class="hint">No update has run on this machine yet.</p>
         @endif
@@ -196,14 +205,73 @@
             });
         });
 
-        var log = document.querySelector('[data-log]');
+        var term = document.querySelector('[data-term]');
 
-        if (log) {
-            log.scrollTop = log.scrollHeight;
+        if (!term) {
+            @if ($running)
+                setTimeout(function () { window.location.reload(); }, 4000);
+            @endif
+
+            return;
         }
 
+        var log = term.querySelector('[data-log]');
+        var follow = true;
+
+        log.scrollTop = log.scrollHeight;
+
+        // The log is followed to its last line, until the reader scrolls up to read.
+        log.addEventListener('scroll', function () {
+            follow = log.scrollHeight - log.scrollTop - log.clientHeight < 32;
+        });
+
+        term.querySelector('[data-term-wrap]').addEventListener('click', function (event) {
+            event.currentTarget.textContent = log.classList.toggle('is-wrapped') ? 'No wrap' : 'Wrap';
+        });
+
+        term.querySelector('[data-term-copy]').addEventListener('click', function (event) {
+            var label = event.currentTarget.querySelector('span');
+            var text = Array.prototype.map.call(log.querySelectorAll('.tl'), function (line) { return line.textContent; }).join('\n');
+
+            (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () {
+                label.textContent = 'Copied';
+                setTimeout(function () { label.textContent = 'Copy'; }, 1600);
+            }).catch(function () {
+                var range = document.createRange();
+                range.selectNodeContents(log);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+            });
+        });
+
         @if ($running)
-            setTimeout(function () { window.location.reload(); }, 4000);
+            // While an update runs its output arrives as it is written; the page
+            // is drawn again once, when the run is over, for what it changed.
+            var shown = null;
+
+            (function poll() {
+                fetch(term.getAttribute('data-log-url'), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                    .then(function (response) { return response.ok ? response.json() : Promise.reject(response.status); })
+                    .then(function (data) {
+                        if (data.html !== shown) {
+                            shown = data.html;
+                            log.innerHTML = data.html;
+
+                            if (follow) {
+                                log.scrollTop = log.scrollHeight;
+                            }
+                        }
+
+                        if (!data.running) {
+                            window.location.reload();
+
+                            return;
+                        }
+
+                        setTimeout(poll, 1200);
+                    })
+                    .catch(function () { setTimeout(poll, 4000); });
+            })();
         @endif
     })();
 </script>

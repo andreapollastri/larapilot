@@ -168,7 +168,8 @@ Your app serves it at `/larapilot` — built on shadcn/ui in plain CSS, nothing 
 - **Search** — **Search Larapilot…** in the header (⌘K, `/`) finds stories, tasks, PRD sections, decisions, versions, documents, mockups, skills, and settings, and opens each on its place. Also `larapilot:search` and the MCP `SearchTool`.
 - **Insights** — Forecast, Usage, Economics, Security, SBOM, Errors.
 - **Your app** — Database (rows, structure, a diagram, migrations, anonymized dumps), Logs (entries, repeats, secrets redacted), Laravel (drivers, schedule, queue, every mail, every dump), Git, File manager, MCP servers, About.
-- **Updates** — from the version number at the foot of the sidebar (admins): check, update, force, nightly.
+- **Agent** — on your machine (admins): a chat with the coding agent installed there — Claude Code, Cursor, or Codex (ChatGPT) — on the plan its CLI is signed in to (the sign-in of the CLI runs on the page, and Larapilot keeps nothing of it) or on an API key of your own. Start a skill with `/`, answer the agent’s questions and permission requests on the page, and watch every command and edit as it happens.
+- **Updates** — from the version number at the foot of the sidebar (admins): check, update, force, nightly, and the last run as a terminal with its colours.
 
 📖 [The dashboard](https://larapilot.web.ap.it/docs/dashboard/) · [Sign-in, roles & passkeys](https://larapilot.web.ap.it/docs/access/)
 
@@ -279,7 +280,7 @@ Set with `/larapilot-settings` or `php artisan larapilot:settings-set --{setting
 | Security | `api_auth` · `security_scan` · `security` (`security_provider`: `aikido` · `hackly`) · `errors` (`errors_provider`) → all `NO` |
 | Integrations | `github` · `gitlab` · `bitbucket` · `azure` · `notifications` · `notify_slack` · `notify_discord` · `notify_telegram` → all `NO` |
 
-`LARAPILOT_ENABLED=false` keeps the package to its commands; `LARAPILOT_DASHBOARD_ROUTE=false` and `LARAPILOT_MOCKUPS_ROUTE=false` drop the dashboard and the mockups; `LARAPILOT_FORCE_IN_PROD=true` serves them in production (passkey, or password and authenticator, for everyone); `LARAPILOT_MCP_HTTP=false` and `LARAPILOT_PASSKEYS=false` turn those off; `LARAPILOT_API_OPEN_HOSTS` names the hosts of a tunnel or a cloud workspace the tokenless API also answers under; `LARAPILOT_STORY_BRANCHES=false` leaves git in your hands. Every other variable is documented beside its key in `config/larapilot.php`.
+`LARAPILOT_ENABLED=false` keeps the package to its commands; `LARAPILOT_DASHBOARD_ROUTE=false` and `LARAPILOT_MOCKUPS_ROUTE=false` drop the dashboard and the mockups; `LARAPILOT_FORCE_IN_PROD=true` serves them in production (passkey, or password and authenticator, for everyone); `LARAPILOT_MCP_HTTP=false` and `LARAPILOT_PASSKEYS=false` turn those off; `LARAPILOT_API_OPEN_HOSTS` names the hosts of a tunnel or a cloud workspace the tokenless API also answers under; `LARAPILOT_STORY_BRANCHES=false` leaves git in your hands; `LARAPILOT_AGENT=false` drops the agent chat, and `true` serves it on a host with a sign-in too (never in production). Every other variable is documented beside its key in `config/larapilot.php`.
 
 📖 [Configuration](https://larapilot.web.ap.it/docs/configuration/)
 

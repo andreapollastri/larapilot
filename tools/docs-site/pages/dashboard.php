@@ -51,6 +51,19 @@ return [
 <p>Larapilot’s own MCP server — the stdio command and the HTTP address — and every MCP server of every agent of the project as one list. Admins add a server to all agents at once from a catalog (Linear, GitHub, Sentry, Notion, Figma, Context7, Playwright), remove one, and check whether a remote one answers. More in <a href="/docs/mcp-cli-api/#mcp-servers-of-the-project">MCP, CLI &amp; API</a>.</p>
 <?= shot('mcp-servers', 'The MCP servers page: Larapilot over stdio and HTTP, and the servers of the project', ['url' => 'fernway.test/larapilot/mcp-servers']) ?>
 
+<h2 id="agent">Agent</h2>
+<p>For admins, on your own machine: a chat with the coding agent installed there — <strong>Claude Code</strong> (<code>claude</code>), <strong>Cursor</strong> (<code>cursor-agent</code>), or <strong>Codex</strong> (<code>codex</code>, ChatGPT) — run in the root of the project, to start the work of Larapilot without a terminal. Larapilot installs none of them: install the command line, and <strong>Agents &amp; accounts</strong> shows what the page found of it — where it is, its version, and the account it is signed in to.</p>
+<ul>
+  <li><strong>The account</strong> — the plan the command line is signed in to (Claude Pro or Max, your Cursor plan, ChatGPT Plus or Pro), or an API key of your own, per agent. A key is kept encrypted with <code>APP_KEY</code> in <code>.larapilot/agent/</code>, out of Git, and is never shown again; nothing of <code>.env</code> is handed to the agent.</li>
+  <li><strong>Signing in</strong> — <strong>Sign in here</strong> runs the sign-in of the command line itself (<code>claude auth login</code>, <code>cursor-agent login</code>, <code>codex login</code>) and shows its terminal on the page: open the page it gives, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — what you type goes to the command and is kept nowhere, a pasted code is drawn as dots, and the credentials stay where the command line keeps them. The same command in a terminal of the machine does the same; on Windows, where the page has no terminal to give it, that is the way. Codex takes its sign-in back on <code>localhost</code>: approve it in a browser on the machine the agent is on.</li>
+  <li><strong>The skills</strong> — <kbd>/</kbd> in a message lists them (<code>/larapilot-inception</code>, <code>/larapilot-plan US-001</code>…), and an empty chat offers the ones a project starts from.</li>
+  <li><strong>What the agent does</strong> — its replies as they are typed, its reasoning, and every command, edit, search, and to-do list, with the output in the colours of a terminal; then the time, the cost, and the tokens of the turn, when the agent tells them.</li>
+  <li><strong>Questions and permissions</strong> — a question of the agent is a card: pick an option, or write your own. With Claude Code in <em>Ask first</em>, an edit or a command waits for <strong>Allow</strong>, <strong>Always allow</strong> (a rule of the chat, which you can take back), or <strong>Deny</strong> with a note; a plan waits to be approved.</li>
+  <li><strong>How it runs</strong> — per chat: the agent, the model, the reasoning effort, and how much it may do by itself. Cursor in <em>Agent</em> and Codex in <em>Workspace</em> edit files and run commands without asking — their command lines cannot ask a page; <em>Plan</em>, <em>Ask</em>, and <em>Read only</em> change nothing.</li>
+  <li><strong>While it works</strong> — write the next message and it is sent when the turn ends, stop the turn, or stop it and send at once (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd>). The turn goes on with the page closed; the chats are kept on the machine and go on from the session of the agent.</li>
+</ul>
+<p>An agent runs commands and edits files as the user of the web server. The page is there on a developer’s machine only (<code>APP_ENV=local</code>), and answers a request that names that machine — not a domain pointed at <code>127.0.0.1</code>. <code>LARAPILOT_AGENT=true</code> serves it where the dashboard asks for a sign-in, <code>false</code> nowhere; production never has it. See <a href="/docs/configuration/#the-env-file">Configuration</a>.</p>
+
 <h2>Insights</h2>
 <p><strong>Forecast</strong>, <strong>Usage</strong>, and <strong>Economics</strong> are on <a href="/docs/economics/">Economics &amp; forecasts</a>; <strong>Security</strong>, <strong>SBOM</strong>, and <strong>Errors</strong> on <a href="/docs/security/">Security &amp; quality</a>.</p>
 
@@ -85,7 +98,7 @@ return [
 <h2>Workspace</h2>
 <ul>
   <li><strong>About</strong> — Laravel, PHP, the database, and Node with their support windows, the packages that shape an upgrade, and every file that pins a version.</li>
-  <li><strong>Updates</strong> — for admins, from the version number at the foot of the sidebar: the installed version, the newest release, <strong>Check now</strong>, <strong>Update</strong>, <strong>Force update</strong>, and nightly updates (see <a href="/docs/upgrading/">Upgrading</a>).</li>
+  <li><strong>Updates</strong> — for admins, from the version number at the foot of the sidebar: the installed version, the newest release, <strong>Check now</strong>, <strong>Update</strong>, <strong>Force update</strong>, nightly updates, and the last run as a terminal — the colours Composer and Artisan wrote, followed line by line while the update runs (see <a href="/docs/upgrading/">Upgrading</a>).</li>
   <li><strong>Users</strong>, <strong>API token</strong> — for admins, on <a href="/docs/access/">Sign-in, roles &amp; passkeys</a> and <a href="/docs/mcp-cli-api/#the-json-api">the API</a>.</li>
 </ul>
 <?php },

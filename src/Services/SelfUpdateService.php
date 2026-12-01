@@ -474,7 +474,11 @@ class SelfUpdateService
         return sprintf('04:%02d', crc32($this->config->projectRoot()) % 60);
     }
 
-    public function logTail(int $lines = 40): string
+    /**
+     * What the last run wrote, from the line that opens it (`=== …`) to the
+     * end of the log — its last lines when it wrote more than a page shows.
+     */
+    public function lastRunLog(int $lines = 600): string
     {
         $path = $this->logPath();
 
@@ -483,6 +487,14 @@ class SelfUpdateService
         }
 
         $all = preg_split('/\R/', rtrim((string) file_get_contents($path))) ?: [];
+
+        for ($index = count($all) - 1; $index >= 0; $index--) {
+            if (str_starts_with($all[$index], '=== ')) {
+                $all = array_slice($all, $index);
+
+                break;
+            }
+        }
 
         return implode("\n", array_slice($all, -$lines));
     }

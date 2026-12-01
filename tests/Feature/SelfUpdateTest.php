@@ -284,3 +284,62 @@ it('serves the Updates page to an admin, who checks, starts, and schedules from 
     $this->get('/larapilot/updates')->assertForbidden();
     $this->get('/larapilot')->assertOk()->assertDontSee('/larapilot/updates', false)->assertSee('class="version" href="https://larapilot.web.ap.it"', false);
 });
+
+it('shows the last run as a terminal, with its colours, and follows a run while it goes', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    $updates = app(SelfUpdateService::class);
+
+    // Nothing ran yet: no terminal to show, and nothing to follow.
+    $this->get('/larapilot/updates')->assertOk()->assertDontSee('data-term ', false);
+    $this->getJson('/larapilot/updates/log')->assertOk()->assertExactJson(['status' => 'idle', 'running' => false, 'html' => '']);
+
+    file_put_contents($updates->logPath(), implode("\n", [
+        '=== 2026-11-30T04:12:00+00:00 nightly',
+        '$ composer update andreapollastri/larapilot',
+        'the run of the night before',
+        '--- current: nothing to install',
+        '=== 2026-12-01T10:00:00+00:00 manual',
+        '$ composer update andreapollastri/larapilot --with-dependencies',
+        "\e[32m  - Upgrading\e[39m andreapollastri/larapilot <b>6.1.0</b>",
+        "  \e[90m.\e[39m\e[90m.\e[39m \e[32;1mDONE\e[39;22m",
+        '> @php artisan package:discover',
+        '',
+    ]));
+    $updates->save(['status' => 'running', 'pid' => getmypid(), 'started_at' => now()->toIso8601String()]);
+
+    $running = $this->getJson('/larapilot/updates/log')->assertOk()->assertJsonPath('status', 'running')->assertJsonPath('running', true)->json('html');
+
+    // The colours of Composer are colours, what it wrote is text, and the run before is not told again.
+    expect($running)->toStartWith('<div class="tl tl-head">=== 2026-12-01T10:00:00+00:00 manual</div>')
+        ->and($running)->toContain('<div class="tl tl-cmd">$ composer update andreapollastri/larapilot --with-dependencies</div>')
+        ->and($running)->toContain('<div class="tl"><span class="af-2">  - Upgrading</span> andreapollastri/larapilot &lt;b&gt;6.1.0&lt;/b&gt;</div>')
+        ->and($running)->toContain('<span class="af-8">.</span><span class="af-8">.</span> <span class="af-2 a-b">DONE</span>')
+        ->and($running)->toContain('<div class="tl tl-script">&gt; @php artisan package:discover</div>')
+        ->and($running)->not->toContain('the run of the night before')
+        ->and($running)->not->toContain("\e")
+        ->and($running)->not->toContain('[90m');
+
+    $this->get('/larapilot/updates')
+        ->assertOk()
+        ->assertSee('class="term is-running" data-term data-log-url="http://localhost/larapilot/updates/log"', false)
+        ->assertSee('<span class="af-2">  - Upgrading</span>', false)
+        ->assertDontSee('[32m', false)
+        ->assertDontSee('<b>6.1.0</b>', false);
+
+    // The run ends: the page is told, with how it ended.
+    file_put_contents($updates->logPath(), "--- failed: composer update failed (exit 2): see the log. Nothing else changed.\n", FILE_APPEND);
+    $updates->save(['status' => 'failed', 'pid' => null]);
+
+    $ended = $this->getJson('/larapilot/updates/log')->assertOk()->assertJsonPath('status', 'failed')->assertJsonPath('running', false)->json('html');
+
+    expect($ended)->toEndWith('<div class="tl tl-end tl-fail">--- failed: composer update failed (exit 2): see the log. Nothing else changed.</div>');
+    $this->get('/larapilot/updates')->assertOk()->assertSee('class="term " data-term', false)->assertSee('term-state is-fail', false);
+
+    // The log is an admin's, as the page is.
+    dashboardUser('andrea');
+    dashboardUser('dev', role: 'dev');
+    sharedHost();
+    signInDashboard('dev')->assertRedirect();
+
+    $this->getJson('/larapilot/updates/log')->assertForbidden();
+});

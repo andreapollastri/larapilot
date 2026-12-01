@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Larapilot\Services\Auth\DashboardSession;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\DashboardAuthService;
+use Larapilot\Support\MachineHost;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -136,33 +137,7 @@ class EnsureApiAuthorized
      */
     protected function knownHost(Request $request): bool
     {
-        $host = strtolower(trim($request->getHost(), '[]'));
-
-        // A name with no dot (`localhost`, a Docker service) is no public
-        // domain: nobody outside can make it resolve here.
-        if (! str_contains($host, '.') || filter_var($host, FILTER_VALIDATE_IP) !== false) {
-            return true;
-        }
-
-        foreach (['.localhost', '.test', '.local', '.internal', '.home.arpa'] as $suffix) {
-            if (str_ends_with($host, $suffix)) {
-                return true;
-            }
-        }
-
-        $listed = config('larapilot.api.open_hosts', []);
-        $known = array_filter(array_map(
-            static fn (mixed $name): string => strtolower(trim((string) $name)),
-            [parse_url((string) config('app.url', ''), PHP_URL_HOST), ...(is_array($listed) ? $listed : explode(',', (string) $listed))]
-        ));
-
-        foreach ($known as $name) {
-            if ($host === $name || (str_starts_with($name, '*.') && str_ends_with($host, substr($name, 1)))) {
-                return true;
-            }
-        }
-
-        return false;
+        return MachineHost::known($request);
     }
 
     protected function matches(string $provided): bool

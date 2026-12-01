@@ -259,15 +259,15 @@ php artisan larapilot:dashboard-user list
 
 | Role | Sees |
 | --- | --- |
-| `admin` | Everything: every page, **Users**, **API token**, **Anonymization**, the file manager, where the database lives. |
-| `dev` | Everything but Users, API token, Anonymization, and the file manager; never the host or name of the database. In production the Database page and its downloads are **anonymized**. |
+| `admin` | Everything: every page, **Users**, **API token**, **Anonymization**, the file manager, the **Agent** chat, where the database lives. |
+| `dev` | Everything but Users, API token, Anonymization, the Agent chat, and the file manager; never the host or name of the database. In production the Database page and its downloads are **anonymized**. |
 | `pm` | Workflow, Insights, Reference — not the Workspace (About, Settings, Skills, file manager, Database, Laravel, Git); the Logs outside production only. |
 | `ext` | Workflow only: Board, PRD, Inception, Plan, Roadmap, Design and its mockups. |
 
 - An admin cannot remove or rename themself, nor change their own role; another admin can, and an admin can act on every other admin.
 - A changed password, a removed user, or a changed role takes effect on the next request of every open session.
 - Wrong passwords are throttled per address (`LARAPILOT_DASHBOARD_AUTH_MAX_ATTEMPTS`, default 20 a minute) and per name (5 a minute); wrong codes per name. A code is good once.
-- `.larapilot/auth-audit.log` (git-ignored) keeps one JSON line per sign-in, failure, second factor, user change, token, anonymization map, and file-manager zip — never a password, a code, or a token. `LARAPILOT_DASHBOARD_AUTH_AUDIT=false` turns it off.
+- `.larapilot/auth-audit.log` (git-ignored) keeps one JSON line per sign-in, failure, second factor, user change, token, anonymization map, file-manager zip, agent chat started, agent sign-in started, and agent account changed — never a password, a code, a token, an API key, what was said to an agent, or what was typed into its sign-in. `LARAPILOT_DASHBOARD_AUTH_AUDIT=false` turns it off.
 - With no user yet, a shared host answers **HTTP 503** and says how to create the first admin.
 - `.larapilot/auth.yaml` written before 5.1 (`users: {name: hash}`) is read as it is — every user an admin — and `larapilot:update` rewrites it with roles.
 - The authenticator app shows the account under `LARAPILOT_DASHBOARD_AUTH_ISSUER` (default `APP_NAME`). The QR code is drawn on the server; the secret never leaves it.

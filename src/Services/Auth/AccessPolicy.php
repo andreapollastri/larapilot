@@ -20,8 +20,8 @@ use Larapilot\Services\ConfigService;
  *     second factor optional, each user chooses.
  *
  * Four roles. `admin` does everything. `dev` sees everything but the
- * users, the API token, the anonymization map, and the file manager,
- * reads no secret, and in
+ * users, the API token, the anonymization map, the file manager, and
+ * the agent chat, reads no secret, and in
  * production sees the database anonymized only. `pm` sees the Workflow,
  * the Insights, and the Reference, and the logs outside production.
  * `ext` sees the Workflow alone.
@@ -131,6 +131,8 @@ final class AccessPolicy
             'logs' => ['label' => 'Logs', 'roles' => $team, 'production_roles' => $builders, 'routes' => ['larapilot.dashboard.logs', 'larapilot.dashboard.logs.*']],
             'laravel' => ['label' => 'Laravel', 'roles' => $builders, 'routes' => ['larapilot.dashboard.laravel', 'larapilot.dashboard.laravel.*']],
             'git' => ['label' => 'Git', 'roles' => $builders, 'routes' => ['larapilot.dashboard.git']],
+            // The agent chat runs a coding agent on this machine, with what its account pays for: admins.
+            'agent' => ['label' => 'Agent', 'roles' => $admin, 'routes' => ['larapilot.dashboard.agent', 'larapilot.dashboard.agent.*']],
             // Insights — how the work goes: the team, not the outside.
             'forecast' => ['label' => 'Forecast', 'roles' => $team, 'routes' => ['larapilot.dashboard.forecast', 'larapilot.dashboard.forecast.*']],
             'usage' => ['label' => 'Usage', 'roles' => $team, 'routes' => ['larapilot.dashboard.usage', 'larapilot.dashboard.usage.*']],
@@ -218,7 +220,7 @@ final class AccessPolicy
     {
         return match ($role) {
             self::ROLE_ADMIN => 'Everything: every page, the users, the API token, the anonymization map, passwords and secrets where the environment allows them.',
-            self::ROLE_DEV => 'Every page but the users, the API token, the anonymization map, and the file manager; no secret of the environment; in production, the database anonymized only.',
+            self::ROLE_DEV => 'Every page but the users, the API token, the anonymization map, the file manager, and the agent chat; no secret of the environment; in production, the database anonymized only.',
             self::ROLE_PM => 'The Workflow, the Insights, and the Reference — not the Workspace; the logs outside production.',
             self::ROLE_EXT => 'The Workflow alone: the board, the PRD, the inception, the plan, the roadmap, the design and its mockups.',
             default => '',

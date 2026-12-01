@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Larapilot\Console\Commands\AgentLoginCommand;
+use Larapilot\Console\Commands\AgentRunCommand;
 use Larapilot\Console\Commands\AikidoIssuesCommand;
 use Larapilot\Console\Commands\AikidoLinkCommand;
 use Larapilot\Console\Commands\AikidoPlanCommand;
@@ -125,6 +127,15 @@ use Larapilot\Http\DashboardRouteRegistrar;
 use Larapilot\Http\MockupAssetsRouteRegistrar;
 use Larapilot\Http\MockupRouteRegistrar;
 use Larapilot\Mcp\LarapilotServer;
+use Larapilot\Services\Agent\AgentCli;
+use Larapilot\Services\Agent\AgentDrivers;
+use Larapilot\Services\Agent\AgentEnvironment;
+use Larapilot\Services\Agent\AgentLauncher;
+use Larapilot\Services\Agent\AgentLogin;
+use Larapilot\Services\Agent\AgentService;
+use Larapilot\Services\Agent\AgentSettings;
+use Larapilot\Services\Agent\AgentSkills;
+use Larapilot\Services\Agent\AgentStore;
 use Larapilot\Services\AgentGuidelineService;
 use Larapilot\Services\Aikido\AikidoClient;
 use Larapilot\Services\Aikido\AikidoLedger;
@@ -283,6 +294,17 @@ class LarapilotServiceProvider extends ServiceProvider
         $this->app->singleton(BoardViewService::class);
         $this->app->singleton(VersionService::class);
         $this->app->singleton(RoadmapService::class);
+        // The agent chat. The runner is made anew each time: it holds the
+        // state of the conversation it drives.
+        $this->app->singleton(AgentEnvironment::class);
+        $this->app->singleton(AgentSettings::class);
+        $this->app->singleton(AgentCli::class);
+        $this->app->singleton(AgentStore::class);
+        $this->app->singleton(AgentDrivers::class);
+        $this->app->singleton(AgentSkills::class);
+        $this->app->singleton(AgentLauncher::class);
+        $this->app->singleton(AgentLogin::class);
+        $this->app->singleton(AgentService::class);
         // One map for the request: the viewer and the dump share it, and the
         // next request starts clean.
         $this->app->scoped(DatabaseAnonymizer::class);
@@ -409,6 +431,8 @@ class LarapilotServiceProvider extends ServiceProvider
                 TrackerStatusCommand::class,
                 TrackerPushCommand::class,
                 TrackerPullCommand::class,
+                AgentRunCommand::class,
+                AgentLoginCommand::class,
             ]);
 
             $this->publishes([

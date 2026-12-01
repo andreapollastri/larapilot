@@ -639,6 +639,41 @@ return [
         'http' => env('LARAPILOT_MCP_HTTP', true),
     ],
 
+    // The agent on the dashboard (/larapilot/agent): a chat that drives the
+    // coding agent installed on this machine — Claude Code (`claude`), Cursor
+    // (`cursor-agent`), or Codex (`codex`, ChatGPT) — in the root of the
+    // project, on the plan the CLI is signed in to or on an API key of your
+    // own. The skills start from it with `/`, and the agent's questions and
+    // permission requests are answered on the page. Nothing is installed by
+    // Larapilot: the CLI must be on this machine. Its sign-in (`claude auth
+    // login`, …) can be run from the page, on a terminal the page shows:
+    // Larapilot keeps no code and no token of the plan.
+    //
+    // An agent runs commands and edits files as the user of the web server, so:
+    //   - `enabled` left empty serves it only on a developer's own machine
+    //     (APP_ENV local), `true` wherever the dashboard asks for a sign-in,
+    //     `false` nowhere. It is never served in production.
+    //   - it is an admin's page, and on an open dashboard it answers only to a
+    //     request that names this machine (see `api.open_hosts`).
+    // Conversations, and the API keys (encrypted with APP_KEY), stay in
+    // `.larapilot/agent/`, out of Git, on this machine.
+    'agent' => [
+        'enabled' => env('LARAPILOT_AGENT'),
+        // The agent a new chat starts with: claude, cursor, or codex.
+        'default' => env('LARAPILOT_AGENT_DEFAULT', 'claude'),
+        // The full path of a CLI the web server does not find on its PATH
+        // (the path `which claude` prints). Empty: looked up where the
+        // installers put it.
+        'binaries' => [
+            'claude' => env('LARAPILOT_AGENT_CLAUDE_BIN'),
+            'cursor' => env('LARAPILOT_AGENT_CURSOR_BIN'),
+            'codex' => env('LARAPILOT_AGENT_CODEX_BIN'),
+        ],
+        // Minutes a Claude Code process waits for the next message before it
+        // is let go; the conversation is resumed from its session afterwards.
+        'idle_minutes' => (int) env('LARAPILOT_AGENT_IDLE_MINUTES', 10),
+    ],
+
     // File manager on the dashboard (/larapilot/files): browse, upload, rename,
     // and delete the material folders the skills read — brand, client-materials,
     // design-systems, legacy, skills — and the project itself, read only, with

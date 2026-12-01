@@ -17,6 +17,7 @@
             ['route' => 'larapilot.dashboard.design', 'active' => ['larapilot.dashboard.design*'], 'label' => 'Design', 'icon' => 'design'],
         ],
         'Workspace' => [
+            ['route' => 'larapilot.dashboard.agent', 'active' => ['larapilot.dashboard.agent*'], 'label' => 'Agent', 'icon' => 'agent', 'area' => 'agent', 'when' => $configService->agentBrowsable()],
             ['route' => 'larapilot.dashboard.about', 'active' => ['larapilot.dashboard.about'], 'label' => 'About', 'icon' => 'about'],
             ['route' => 'larapilot.dashboard.settings', 'active' => ['larapilot.dashboard.settings'], 'label' => 'Settings', 'icon' => 'settings'],
             ['route' => 'larapilot.dashboard.skills', 'active' => ['larapilot.dashboard.skill*'], 'label' => 'Skills', 'icon' => 'skills'],

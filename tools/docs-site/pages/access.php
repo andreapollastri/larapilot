@@ -29,8 +29,8 @@ php artisan larapilot:dashboard-user list', 'bash') ?>
 
 <h2>Roles</h2>
 <?= table(['Role', 'Sees'], [
-    ['<code>admin</code>', 'Everything: every page, Users, API token, Anonymization, the file manager, Updates, and where the database lives'],
-    ['<code>dev</code>', 'Everything but Users, API token, Anonymization, Updates, and the file manager. Never the host of the database; in production, the rows anonymized only'],
+    ['<code>admin</code>', 'Everything: every page, Users, API token, Anonymization, the file manager, the Agent, Updates, and where the database lives'],
+    ['<code>dev</code>', 'Everything but Users, API token, Anonymization, the Agent, Updates, and the file manager. Never the host of the database; in production, the rows anonymized only'],
     ['<code>pm</code>', 'Workflow, Insights, and Reference — Board, PRD, Plan, Versions, Roadmap, Design, Forecast, Usage, Economics, Security, Errors, API — and the Logs outside production'],
     ['<code>ext</code>', 'Workflow only — Board, PRD, Inception, Plan, Versions, Roadmap, Design and its mockups. For your client'],
 ]) ?>

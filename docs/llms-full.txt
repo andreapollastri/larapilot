@@ -33,8 +33,8 @@ Users live in .larapilot/auth.yaml — password hashes, roles, authenticator sec
 Roles
 
 RoleSees
-adminEverything: every page, Users, API token, Anonymization, the file manager, Updates, and where the database lives
-devEverything but Users, API token, Anonymization, Updates, and the file manager. Never the host of the database; in production, the rows anonymized only
+adminEverything: every page, Users, API token, Anonymization, the file manager, the Agent, Updates, and where the database lives
+devEverything but Users, API token, Anonymization, the Agent, Updates, and the file manager. Never the host of the database; in production, the rows anonymized only
 pmWorkflow, Insights, and Reference — Board, PRD, Plan, Versions, Roadmap, Design, Forecast, Usage, Economics, Security, Errors, API — and the Logs outside production
 extWorkflow only — Board, PRD, Inception, Plan, Versions, Roadmap, Design and its mockups. For your client
 
@@ -132,6 +132,10 @@ LARAPILOT_PASSKEYS=falseNo passkeys
 LARAPILOT_ARTISANThe Artisan of the project in a container: docker compose exec app php artisan
 LARAPILOT_VERIFY_COMMANDThe command that runs a story’s test group; {php}, {group}, {junit} are filled in
 LARAPILOT_COMPOSERThe Composer the updates call, by its full path, when the web server does not find composer
+LARAPILOT_AGENTThe agent chat of the dashboard. Empty: on a developer’s machine only. true: wherever the dashboard asks for a sign-in. false: nowhere. Never in production
+LARAPILOT_AGENT_DEFAULTThe agent a first chat starts with: claude (the default), cursor, or codex
+LARAPILOT_AGENT_CLAUDE_BIN, …_CURSOR_BIN, …_CODEX_BINThe full path of a command line the web server does not find by itself — what which claude prints
+LARAPILOT_AGENT_IDLE_MINUTESMinutes a Claude Code process waits for the next message before it is let go (10); the chat then goes on from its session
 LARAPILOT_API_TOKENAn API token from the environment
 LARAPILOT_API_OPEN_HOSTSHosts the tokenless API and MCP server also answer under on a developer’s machine — a tunnel, a cloud workspace: *.example.dev,app.ngrok.dev
 LARAPILOT_STORY_BRANCHES=falseGit stays in your hands: spec-start and spec-approve open and merge no branch
@@ -299,6 +303,26 @@ Larapilot’s own MCP server — the stdio command and the HTTP address — and 
 
 fernway.test/larapilot/mcp-servers
 
+Agent
+
+For admins, on your own machine: a chat with the coding agent installed there — Claude Code (claude), Cursor (cursor-agent), or Codex (codex, ChatGPT) — run in the root of the project, to start the work of Larapilot without a terminal. Larapilot installs none of them: install the command line, and Agents & accounts shows what the page found of it — where it is, its version, and the account it is signed in to.
+
+ The account — the plan the command line is signed in to (Claude Pro or Max, your Cursor plan, ChatGPT Plus or Pro), or an API key of your own, per agent. A key is kept encrypted with APP_KEY in .larapilot/agent/, out of Git, and is never shown again; nothing of .env is handed to the agent.
+
+ Signing in — Sign in here runs the sign-in of the command line itself (claude auth login, cursor-agent login, codex login) and shows its terminal on the page: open the page it gives, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — what you type goes to the command and is kept nowhere, a pasted code is drawn as dots, and the credentials stay where the command line keeps them. The same command in a terminal of the machine does the same; on Windows, where the page has no terminal to give it, that is the way. Codex takes its sign-in back on localhost: approve it in a browser on the machine the agent is on.
+
+ The skills — / in a message lists them (/larapilot-inception, /larapilot-plan US-001…), and an empty chat offers the ones a project starts from.
+
+ What the agent does — its replies as they are typed, its reasoning, and every command, edit, search, and to-do list, with the output in the colours of a terminal; then the time, the cost, and the tokens of the turn, when the agent tells them.
+
+ Questions and permissions — a question of the agent is a card: pick an option, or write your own. With Claude Code in Ask first, an edit or a command waits for Allow, Always allow (a rule of the chat, which you can take back), or Deny with a note; a plan waits to be approved.
+
+ How it runs — per chat: the agent, the model, the reasoning effort, and how much it may do by itself. Cursor in Agent and Codex in Workspace edit files and run commands without asking — their command lines cannot ask a page; Plan, Ask, and Read only change nothing.
+
+ While it works — write the next message and it is sent when the turn ends, stop the turn, or stop it and send at once (Ctrl/⌘ Enter). The turn goes on with the page closed; the chats are kept on the machine and go on from the session of the agent.
+
+An agent runs commands and edits files as the user of the web server. The page is there on a developer’s machine only (APP_ENV=local), and answers a request that names that machine — not a domain pointed at 127.0.0.1. LARAPILOT_AGENT=true serves it where the dashboard asks for a sign-in, false nowhere; production never has it. See Configuration.
+
 Insights
 
 Forecast, Usage, and Economics are on Economics & forecasts; Security, SBOM, and Errors on Security & quality.
@@ -345,7 +369,7 @@ Workspace
 
  About — Laravel, PHP, the database, and Node with their support windows, the packages that shape an upgrade, and every file that pins a version.
 
- Updates — for admins, from the version number at the foot of the sidebar: the installed version, the newest release, Check now, Update, Force update, and nightly updates (see Upgrading).
+ Updates — for admins, from the version number at the foot of the sidebar: the installed version, the newest release, Check now, Update, Force update, nightly updates, and the last run as a terminal — the colours Composer and Artisan wrote, followed line by line while the update runs (see Upgrading).
 
  Users, API token — for admins, on Sign-in, roles & passkeys and the API.
 

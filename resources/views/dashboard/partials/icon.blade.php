@@ -241,6 +241,15 @@
     @case('arrow-right')
         <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
         @break
+    @case('agent')
+        <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="m12.6 8-.9 2.7L9 11.6l2.7.9.9 2.7.9-2.7 2.7-.9-2.7-.9z"/>
+        @break
+    @case('send')
+        <path d="M12 19V5"/><path d="m6 11 6-6 6 6"/>
+        @break
+    @case('stop')
+        <rect x="6.5" y="6.5" width="11" height="11" rx="2" fill="currentColor" stroke="none"/>
+        @break
     @default
         <circle cx="12" cy="12" r="9"/>
 @endswitch

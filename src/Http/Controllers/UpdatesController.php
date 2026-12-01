@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Larapilot\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Larapilot\Services\Auth\DashboardSession;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\SelfUpdateService;
+use Larapilot\Support\Ansi;
 
 /**
  * Updates of Larapilot, as on Studio's System page: what is installed and
@@ -35,11 +37,39 @@ class UpdatesController
             'state' => $state,
             'constraint' => $state['constraint'] ?? $this->updates->constraint(),
             'nightly_at' => $this->updates->nightlyTime(),
-            'log' => $this->updates->logTail(),
+            'log' => $this->terminal(),
             'log_path' => '.larapilot/self-update.log',
             'production' => $this->updates->production(),
             'flash' => session('larapilot_updates'),
         ]);
+    }
+
+    /**
+     * The terminal of the last run, for the page that follows an update
+     * while it runs: its lines, and whether it still does.
+     */
+    public function log(): JsonResponse
+    {
+        $this->guard();
+
+        $state = $this->updates->state();
+
+        return response()->json([
+            'status' => (string) ($state['status'] ?? 'idle'),
+            'running' => ($state['status'] ?? null) === 'running',
+            'html' => $this->terminal(),
+        ]);
+    }
+
+    /**
+     * The log of the last run as a terminal shows it: the colours Composer
+     * and Artisan wrote kept as colours, and nothing of it read as markup.
+     */
+    protected function terminal(): string
+    {
+        $log = $this->updates->lastRunLog();
+
+        return $log === '' ? '' : Ansi::toHtml($log, prompts: true);
     }
 
     public function check(): RedirectResponse

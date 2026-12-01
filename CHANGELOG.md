@@ -2,6 +2,28 @@
 
 All notable changes to `larapilot` will be documented in this file.
 
+## [Unreleased]
+
+An agent in the dashboard, and an update you can read: a chat with Claude Code, Cursor, or Codex that starts the work of Larapilot from the page, and the log of an update shown as the terminal it is.
+
+### Added
+
+- **Agent** — a chat on the dashboard (`/larapilot/agent`, *Workspace → Agent*) with the coding agent installed on the machine: Claude Code (`claude`), Cursor (`cursor-agent`), or Codex (`codex`, ChatGPT), run in the root of the project. Larapilot installs none of them and holds no account of its own: each runs on the plan its command line is signed in to, or on an API key of yours — kept encrypted with `APP_KEY` in `.larapilot/agent/`, git-ignored, never shown again — and nothing of `.env` is handed to it.
+- **Sign in from the page** — *Agents & accounts* runs the sign-in of the command line itself (`claude auth login`, `cursor-agent login`, `codex login`) on a terminal of its own and shows its screen: open the page it gives, type or paste what it asks for, and the agent is on your plan without a terminal opened. Larapilot is that terminal and no more: no field of its own takes a code, what is typed goes to the command and is kept nowhere, a pasted code is drawn as dots, and the credentials stay where the command line puts them. A sign-in nobody is reading is stopped. Windows gives a page no terminal to hand the command: the sign-in there is still one for a terminal.
+- **Skills from the page** — `/` in a message lists the skills of the project, and an empty chat offers the ones of the workflow: inception, the backlog, a plan, an implementation, a review, autopilot, ship.
+- **Questions and permissions, answered on the page** — a question of the agent is a card with its options and a line for an answer of your own; with Claude Code an edit or a command waits for *Allow*, *Always allow* (a rule of that chat, which can be taken back), or *Deny* with a note, and a plan waits to be approved. Cursor and Codex cannot ask a page: they run in the mode you pick, and *Plan*, *Ask*, and *Read only* change nothing.
+- **Everything the agent does** — replies as they are typed, reasoning, commands with their output in colour, edits, searches, to-do lists, and the time, cost, and tokens of each turn. The next message can be queued, a turn stopped or replaced, and a turn goes on with the page closed: the agent runs in a process of its own (`larapilot:agent-run`), and a chat goes on from the session of its agent.
+- **Kept to the machine** — the page is an admin’s. It is served where `APP_ENV` is `local`, to a request that names the machine — not a domain pointed at `127.0.0.1`; `LARAPILOT_AGENT=true` serves it behind the sign-in of a shared host, `false` nowhere, and production never has it. Who started an agent, who started a sign-in, and a change of account go to the audit log — never a key, never what was said or typed.
+- `LARAPILOT_AGENT_DEFAULT` (the agent a first chat starts with), `LARAPILOT_AGENT_CLAUDE_BIN` / `_CURSOR_BIN` / `_CODEX_BIN` (the full path of a command line the web server does not find), and `LARAPILOT_AGENT_IDLE_MINUTES`.
+
+### Changed
+
+- **The log of an update is a terminal** — the Updates page printed the colours of Composer and Artisan as they were written (`[32;1mDONE[39;22m`). The last run is now shown as a terminal: colours as colours, the commands and the outcome told apart, long lines wrapped on request, a button to copy it, and its lines followed as they are written while the update runs.
+
+### Docs
+
+- The dashboard: *Agent*, and the terminal of *Updates*; Configuration: the `LARAPILOT_AGENT…` variables; Sign-in, roles & passkeys: the Agent is an admin’s. The same in the README.
+
 ## [6.0.2] - 2026-12-01
 
 ### Fixed

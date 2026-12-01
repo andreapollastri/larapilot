@@ -6,6 +6,7 @@ namespace Larapilot\Http;
 
 use Illuminate\Support\Facades\Route;
 use Larapilot\Http\Controllers\AccountController;
+use Larapilot\Http\Controllers\AgentController;
 use Larapilot\Http\Controllers\AnonymizationController;
 use Larapilot\Http\Controllers\ApiTokenController;
 use Larapilot\Http\Controllers\AuthController;
@@ -270,6 +271,9 @@ class DashboardRouteRegistrar
                 Route::get('/updates', [UpdatesController::class, 'index'])
                     ->name('larapilot.dashboard.updates');
 
+                Route::get('/updates/log', [UpdatesController::class, 'log'])
+                    ->name('larapilot.dashboard.updates.log');
+
                 Route::post('/updates/check', [UpdatesController::class, 'check'])
                     ->middleware('throttle:12,1')
                     ->name('larapilot.dashboard.updates.check');
@@ -309,6 +313,7 @@ class DashboardRouteRegistrar
                     ->name('larapilot.dashboard.spec.download');
 
                 self::registerFileManager();
+                self::registerAgent();
 
                 Route::get('/database', [DatabaseViewerController::class, 'index'])
                     ->name('larapilot.dashboard.database');
@@ -468,6 +473,81 @@ class DashboardRouteRegistrar
 
         Route::post('/anonymization/locale', [AnonymizationController::class, 'locale'])
             ->name('larapilot.dashboard.anonymization.locale');
+    }
+
+    /**
+     * The agent chat: the page, the agents of this machine, and the
+     * conversations. The page reads what the agent wrote a moment at a
+     * time, so nothing here is throttled but what starts a command line. A
+     * conversation is sixteen hex digits, never read as a path. Admins
+     * only, and never in production (`AgentController::guard`).
+     */
+    protected static function registerAgent(): void
+    {
+        $conversation = '[a-f0-9]{16}';
+
+        Route::get('/agent', [AgentController::class, 'index'])
+            ->name('larapilot.dashboard.agent');
+
+        Route::get('/agent/status', [AgentController::class, 'status'])
+            ->middleware('throttle:30,1')
+            ->name('larapilot.dashboard.agent.status');
+
+        Route::post('/agent/accounts/{agent}', [AgentController::class, 'account'])
+            ->where('agent', '[a-z]+')
+            ->middleware('throttle:30,1')
+            ->name('larapilot.dashboard.agent.account');
+
+        // The sign-in of a command line, on the page: started, read a moment
+        // at a time, typed into, stopped. Only its start is throttled.
+        Route::post('/agent/accounts/{agent}/login', [AgentController::class, 'login'])
+            ->where('agent', '[a-z]+')
+            ->middleware('throttle:12,1')
+            ->name('larapilot.dashboard.agent.login');
+
+        Route::get('/agent/accounts/{agent}/login', [AgentController::class, 'loginState'])
+            ->where('agent', '[a-z]+')
+            ->name('larapilot.dashboard.agent.login.state');
+
+        Route::post('/agent/accounts/{agent}/login/input', [AgentController::class, 'loginInput'])
+            ->where('agent', '[a-z]+')
+            ->name('larapilot.dashboard.agent.login.input');
+
+        Route::post('/agent/accounts/{agent}/login/stop', [AgentController::class, 'loginStop'])
+            ->where('agent', '[a-z]+')
+            ->name('larapilot.dashboard.agent.login.stop');
+
+        Route::get('/agent/conversations', [AgentController::class, 'conversations'])
+            ->name('larapilot.dashboard.agent.conversations');
+
+        Route::post('/agent/conversations', [AgentController::class, 'create'])
+            ->middleware('throttle:60,1')
+            ->name('larapilot.dashboard.agent.create');
+
+        Route::get('/agent/conversations/{conversation}/events', [AgentController::class, 'events'])
+            ->where('conversation', $conversation)
+            ->name('larapilot.dashboard.agent.events');
+
+        Route::post('/agent/conversations/{conversation}/send', [AgentController::class, 'send'])
+            ->where('conversation', $conversation)
+            ->middleware('throttle:60,1')
+            ->name('larapilot.dashboard.agent.send');
+
+        Route::post('/agent/conversations/{conversation}/answer', [AgentController::class, 'answer'])
+            ->where('conversation', $conversation)
+            ->name('larapilot.dashboard.agent.answer');
+
+        Route::post('/agent/conversations/{conversation}/interrupt', [AgentController::class, 'interrupt'])
+            ->where('conversation', $conversation)
+            ->name('larapilot.dashboard.agent.interrupt');
+
+        Route::post('/agent/conversations/{conversation}/configure', [AgentController::class, 'configure'])
+            ->where('conversation', $conversation)
+            ->name('larapilot.dashboard.agent.configure');
+
+        Route::post('/agent/conversations/{conversation}/delete', [AgentController::class, 'destroy'])
+            ->where('conversation', $conversation)
+            ->name('larapilot.dashboard.agent.delete');
     }
 
     /**
