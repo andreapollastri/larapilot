@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Larapilot — Spec-driven AI product workflow for Laravel</title>
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
   <meta name="description" content="Spec-driven Laravel workflow via Laravel Boost. 30 personas, 29 /larapilot-* skills plus your own custom skills, developer domain docs, Economics pricing tool, Lucille usage ledger, optional forges, trackers, Backstage and chat notifications." />
   <meta name="theme-color" content="#e03a2d" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -3483,8 +3484,9 @@
 
         <h3 id="v6">What 6.0 adds</h3>
         <p>6.0.0 (2026-12-01) renews the whole dashboard on <strong>shadcn/ui</strong>, opens the door with
-          <strong>passkeys</strong>, and makes Larapilot speak <strong>MCP</strong> both ways. Nothing in
-          <code>.larapilot/</code> changes; the views and their CSS variables do.</p>
+          <strong>passkeys</strong>, makes Larapilot speak <strong>MCP</strong> both ways, writes stories you can
+          <strong>see and prove</strong>, prices the work <strong>with AI or the traditional way</strong>, and keeps
+          itself current. Story comments are gone; everything else in <code>.larapilot/</code> reads as it is.</p>
         <ul>
           <li><strong>A dashboard on shadcn/ui</strong> — every screen drawn with shadcn's tokens and components
             (new-york-v4, neutral), in plain CSS with nothing remote: the <em>sidebar-07</em> shell that folds to
@@ -3504,6 +3506,25 @@
             Cursor, VS Code, Gemini CLI, Junie, Kiro, and OpenCode: one list, a server added to every agent at
             once, a catalog (Linear, GitHub, Sentry, Notion, Figma, Context7, Playwright), a check of the remote
             ones, and <code>larapilot:context</code> telling the skills which servers they can reach</li>
+          <li><strong>Stories you can see</strong> — <strong>Screens</strong> as functional wireframes,
+            <strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard draws,
+            and acceptance criteria as numbered EARS requirements (<code>**AC-2** — If …, then the app shall …</code>)
+            with <code>verify: test|benchmark|manual</code> and <code>traces:</code></li>
+          <li><strong>Questions before the plan</strong> — a story's <strong>Open questions</strong> hold
+            <code>spec-plan</code> until <code>larapilot:spec-answer</code> records each answer as a decision; the
+            autopilot asks them all up front</li>
+          <li><strong>Criteria proven, not ticked</strong> — <code>larapilot:verify US-001</code> runs the story's Pest
+            group, maps each test to the <code>AC-n</code> its name carries, checks the evidence of benchmarks and manual
+            checks, and <code>spec-review</code> waits for it</li>
+          <li><strong>With AI or the traditional way</strong> — Economics sets the same scope side by side: hours,
+            time, running costs, AI tools, the price each justifies, and what you keep per hour; you choose who gets
+            the saving. Plan and Forecast read the same model. <a href="#deep-dive-economics-ai">How it is
+            worked out</a></li>
+          <li><strong>Updates</strong> — <code>larapilot:self-update</code> and an <strong>Updates</strong> page: check,
+            update, force an update, and a nightly run within the constraint of <code>composer.json</code>, never a new
+            major by itself</li>
+          <li><strong>The user top right, a robot for a logo</strong> — the signed-in user with Account, Passkeys, and
+            Sign out in the header; the pilot robot in the sidebar, the favicon, and the door</li>
         </ul>
 
         <h3 id="v5-2">What 5.2 adds</h3>
@@ -7686,7 +7707,7 @@ php artisan larapilot:dashboard-user list</code></pre>
               changes roles and passwords, renames, resets a lost authenticator, and removes users. An admin never
               acts on themself there — another admin does — and can act on every other admin.</li>
             <li><strong>Account</strong> is every user's own: a new password, and the authenticator turned on or off.
-              The signed-in user and <strong>Sign out</strong> sit at the foot of the sidebar.</li>
+              The signed-in user sits top right in the header, with <strong>Sign out</strong> in its menu.</li>
             <li><strong>A change takes effect at once</strong> — a new role, a new password, or a removed user
               applies on the next request of every open session.</li>
             <li><strong>The authenticator</strong> is any TOTP app (RFC 6238): Google Authenticator, Microsoft
@@ -11754,8 +11775,9 @@ php artisan larapilot:doctor --human                                  # a table 
           <p>Four roles — <code>admin</code>, <code>dev</code>, <code>pm</code>, <code>ext</code> — decide which pages
             each user sees; the menu shows only those, and any other page answers <code>403</code>. The sidebar
             groups the pages as <strong>Workflow</strong>, <strong>Workspace</strong>, <strong>Insights</strong>,
-            <strong>Reference</strong>, and <strong>Access</strong> (Users, API token, Anonymization — admins); its
-            foot shows the signed-in user, who opens <strong>Account</strong>, and <strong>Sign out</strong>. The
+            <strong>Reference</strong>, and <strong>Access</strong> (Users, API token, Anonymization — admins); the
+            signed-in user sits top right in the header and opens <strong>Account</strong>, <strong>Passkeys</strong>,
+            and <strong>Sign out</strong>. The
             version under the title — <strong>Larapilot · Dashboard</strong> — links to
             <a href="https://larapilot.web.ap.it" target="_blank" rel="noopener">larapilot.web.ap.it</a>. This gate
             never applies to <code>/larapilot/api/*</code>, which has its <a href="#deep-dive-api-auth">token</a>, nor
@@ -11984,8 +12006,9 @@ php artisan larapilot:doctor --human                                  # a table 
           </div>
 
           <p>Pages are reached from a sidebar grouped as Workflow, Workspace, Insights, Reference, and Access —
-            each user sees the pages of their role; on a phone the sidebar is a drawer behind the menu button. Its
-            foot shows the signed-in user and <strong>Sign out</strong>, and the version, which links to
+            each user sees the pages of their role; on a phone the sidebar is a drawer behind the menu button. The
+            signed-in user and <strong>Sign out</strong> sit top right in the header; the foot of the sidebar shows the
+            version, which links to
             <a href="https://larapilot.web.ap.it" target="_blank" rel="noopener">larapilot.web.ap.it</a>. The dashboard follows the system theme, and the switch at the
             foot of the sidebar pins <strong>light</strong> or <strong>dark</strong> for that browser.</p>
 
@@ -12973,9 +12996,10 @@ php artisan larapilot:roadmap-show                                       <span c
                 </tr>
                 <tr>
                   <td><strong>With Larapilot, modelled</strong></td>
-                  <td>Before that, a range: the build work of a person ÷ 10 (optimistic) or ÷ 5 (realistic), plus 0.5
-                    or 1 hour of a person on every spec — reading the plan, answering the agent, reviewing,
-                    approving</td>
+                  <td>Before that, the model Economics prices with: about 35% fewer hours (realistic, the
+                    <code>typical</code> AI level) to 47% (optimistic, <code>agentic</code>) — the building hours shrink,
+                    review and coordination do not. <a href="#deep-dive-economics-ai">With AI or the traditional
+                    way</a></td>
                 </tr>
               </tbody>
             </table>
@@ -13270,6 +13294,39 @@ php artisan larapilot:roadmap-show                                       <span c
             Out-of-range values are dropped rather than clamped, so an edited URL cannot push a figure the engine
             would refuse.
           </div>
+
+          <h4 id="deep-dive-economics-ai">With AI or the traditional way</h4>
+          <p>The hours of the plans and the story points are the <strong>traditional effort</strong>: a developer
+            writing every line, the way estimates have always been made. The page sets the same scope <strong>with
+            AI</strong> beside it. Each task keeps a share of its hours by what it is — found from its type and title:</p>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr><th>Kind of work</th><th>AI saves (<code>typical</code>)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Models, migrations, factories, scaffolding · documentation and copy</td><td>60%</td></tr>
+                <tr><td>Tests</td><td>55%</td></tr>
+                <tr><td>Screens and UI</td><td>45%</td></tr>
+                <tr><td>Business logic, and stories not planned yet</td><td>40%</td></tr>
+                <tr><td>Fixes and rework</td><td>30%</td></tr>
+                <tr><td>Integrations, infrastructure, security</td><td>25%</td></tr>
+                <tr><td>Review and coordination — the 15% buffer</td><td>0%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>ai_level: cautious</code> halves the saving, <code>agentic</code> raises it by a third (never above
+            80% on a task); at the default a backlog takes about a third fewer hours. The numbers are middle readings
+            of the controlled studies — from AI slowing experienced developers down by a fifth in large codebases they
+            knew (METR, 2025) to a fifth faster on an enterprise task (Google, 2024) and more than half on a
+            well-scoped one (GitHub Copilot, 2023) — and the project's own pace replaces them once three delivered
+            stories have session minutes in Lucille's ledger (ten: entirely).</p>
+          <p>Side by side: hours, time to deliver, running costs, AI tools (<code>ai_tools_monthly</code>, per person),
+            the price each way justifies, what you keep at the price on the quote, and what each hour of your work is
+            worth. <code>pricing_basis</code> decides who gets the saving: <code>traditional</code> (the default — the
+            market effort of the work, the saving is your margin), <code>shared</code> (half the saved hours billed),
+            or <code>ai</code> (the AI hours plus the tools — the client gets it all). The Plan shows both forecasts
+            and lays the Gantt out at either; Forecast reads the same model.</p>
 
           <h4 id="deep-dive-economics-models">Sold as — the four ways a project makes money</h4>
           <p>The <strong>Sold as</strong> toggle decides which half of the page is the real one. It never changes

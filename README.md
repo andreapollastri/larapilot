@@ -131,6 +131,17 @@ php artisan larapilot:doctor
 
 `larapilot:update` refreshes the runtime packs, `task-templates.md`, `integrations.md`, and the packaged design systems (`--preserve-design-systems` keeps yours), re-registers your custom skills, moves a handbook left in `_project_docs/` by an older version into `.larapilot/docs/handbook/`, **realigns the delivery forecast** of a project that is already planned, then runs `composer update laravel/boost` (skipped inside a Composer script, and on a Boost 1 that cannot reach Boost 2) and `boost:update` — and, on Boost 1, copies the skills itself. It does not touch `composer.json`. Runtime-only refresh: `php artisan larapilot:update --skip-boost`. It never touches `config.yaml` (except to repoint an old `paths.project_docs: _project_docs/`), the PRD, plans, domain docs, or custom skills. In the backlog and the schedule it writes only what takes no decision — an id and a plain date on a milestone that lacks them, the release a milestone is named after, the deadline of an epic on the specs of that epic that lack it — and it says what the forecast now misses: dates that do not hold and inputs it could not read are for `/larapilot-schedule`. `php artisan larapilot:schedule-apply --repair --dry-run` lists those repairs without writing them. Do not re-run `larapilot:install` on an existing project unless you mean `--force`.
 
+**Updates by themselves** — Larapilot can keep itself current within the constraint of your `composer.json`, the way [Studio](https://studio.web.ap.it) does:
+
+```bash
+php artisan larapilot:self-update check          # what Packagist has, and what the constraint lets in
+php artisan larapilot:self-update apply          # composer update andreapollastri/larapilot --with-dependencies, then larapilot:update
+php artisan larapilot:self-update apply --force  # the same even when nothing is newer: a reinstall and a refresh
+php artisan larapilot:self-update auto --on      # every night at 04:MM, from the Laravel scheduler
+```
+
+The nightly run needs the scheduler (`* * * * * php artisan schedule:run`, or `php artisan schedule:work`), waits while `composer.json` or `composer.lock` has changes not committed, and never runs in production. A new major is announced, never installed by itself. The **Updates** page (admins) does the same with buttons and shows the last run with its log. The state is per machine (`.larapilot/self-update.*`, git-ignored); the lock file an update changes is yours to commit.
+
 **From 4.x to 5.0** — `composer update` stays inside the major your `composer.json` names, so raise the constraint first:
 
 ```bash
@@ -178,6 +189,21 @@ php artisan larapilot:install  →  /larapilot-adopt  →  /larapilot-spec  → 
 Optional around the loop: `/larapilot-design` before plan · `/larapilot-ship` when the MVP stories are **DONE** · `/larapilot-settings` for project modes · `/larapilot-usage` for time and tokens · `/larapilot-schedule` to re-plan the order and the dates · `/larapilot-economics` for quotes and pricing.
 
 **Status machine:** `TODO` → `PLANNED` → `IN PROGRESS` → `REVIEW` → `DONE`. A rejected review sends the story back to `TODO` with your feedback attached.
+
+### Stories you can see and prove
+
+A story is read by a client, a PM, a developer, and an agent, so it shows what it describes before it says it:
+
+| Part of the story | What it holds |
+| --- | --- |
+| **Screens** | One functional wireframe per screen in a ```` ```text ```` block — fields `[ … ]`, buttons `[ Label ]`, the criterion a state proves `← AC-2` — or the link to the mockup |
+| **How it works** / **Architecture** | A ```` ```mermaid ```` sequence, flow, or state diagram; a flowchart of the parts the story adds. The dashboard draws them, on the spec, the plan, and the PRD |
+| **Acceptance Criteria** | Numbered EARS requirements, each with how it is proven and what it keeps: `- [ ] **AC-2** — If the password is wrong, then the app shall refuse the sign-in and keep the email. `` `verify: test` `` `` `traces: FR-003` `` |
+| **Open questions** | What nobody can answer yet: `- [ ] **Q-1** — Does a locked account get an email?` |
+
+- **Questions come before the plan.** `spec-plan` refuses a story with a question open; `php artisan larapilot:spec-answer US-001 Q-1 --answer="Yes, with a reset link"` ticks it, writes the answer beside it, and journals it as a decision. `/larapilot-autopilot` asks every open question of its batch in one round, then runs without stopping.
+- **Criteria are proven, not ticked.** A test that proves a criterion carries its id and the story's group — `it('AC-2 refuses a wrong password', …)->group('US-001')` — and `php artisan larapilot:verify US-001` runs that group (`--junit=` reads a report from CI instead), maps every test to its criterion, and checks the evidence of a `benchmark` or `manual` criterion in `.larapilot/docs/test-results/US-001/AC-n*.md`. The table is kept beside the evidence (`verify.md`), shown on the spec page, and read by the review. `spec-review` refuses a story whose numbered criteria are not all proven, unless `settings.testing` is `MINIMAL` (`--force` overrides; `LARAPILOT_VERIFY_GATE=false` turns the gate off).
+- `validate-spec` warns about a criterion with no id or not in EARS form and about a story with no picture; a story written before 6.0 still passes, and is not gated.
 
 **Git** follows `settings.git_mode` (default **`GITFLOW`, no auto-push**): one `feature/US-XXX-*` branch per story, one atomic Conventional Commit per plan task; push and remote PRs only under `GITFLOW_PUSH`. With `release_mode=YES`, stories can branch from `release/x.y.z` instead of `develop`. Details: [Git workflow](https://larapilot.web.ap.it/#deep-dive-gitflow).
 
@@ -566,7 +592,7 @@ A few switches live in `.env` alone, because they decide what the package regist
 
 **Design system: shadcn/ui.** Since 6.0 every screen is drawn with the tokens and the components of [shadcn/ui](https://ui.shadcn.com) — style `new-york-v4`, base colour `neutral`, with shadcn's own variable names and values (`--background`, `--primary`, `--muted-foreground`, `--sidebar-*`, `--radius`, …) — in plain CSS, with no build step, no web font, and nothing remote. The shell is shadcn's **sidebar-07**: a sidebar that collapses to its icons (**Ctrl/⌘ B**, remembered per browser) inside an inset page, a header with the breadcrumb, and a **command menu** (**Ctrl/⌘ K**) that opens any page of your role, switches the theme, or folds the sidebar. On a phone the sidebar is a sheet. The tokens live in `resources/views/shared/tokens.blade.php`; the status colours, the heat scale, and the link colour are the few Larapilot extensions, from the Tailwind palette.
 
-The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versions, Roadmap, Design), **Workspace** (About, Settings, Skills, MCP servers, File manager, Database, Logs, Laravel, Git), **Insights** (Forecast, Usage, Economics, Security, SBOM, Errors), **Reference** (API, Docs), and **Access** (Users, API token, Anonymization — admins). Its foot holds the theme switch, the version number — a link to [larapilot.web.ap.it](https://larapilot.web.ap.it) — and the signed-in user, whose menu opens **Account**, **Passkeys**, and **Sign out**.
+The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versions, Roadmap, Design), **Workspace** (About, Updates — admins, Settings, Skills, MCP servers, File manager, Database, Logs, Laravel, Git), **Insights** (Forecast, Usage, Economics, Security, SBOM, Errors), **Reference** (API, Docs), and **Access** (Users, API token, Anonymization — admins). Its foot holds the theme switch and the version number — a link to [larapilot.web.ap.it](https://larapilot.web.ap.it). The signed-in user sits top right in the header — name, role, and how the session was opened — with **Account**, **Passkeys**, and **Sign out** in its menu.
 
 | Page | URL | What you see |
 | --- | --- | --- |
@@ -575,7 +601,7 @@ The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versi
 | Inception | `/larapilot/inception` | Discovery choices snapshot |
 | Versions | `/larapilot/versions` | Every version with its progress, its forecast against its milestone, and the open stories no version claims; one page per version with its stories, epics, and release notes — [Versions](#versions) |
 | Roadmap | `/larapilot/roadmap` | The versions of the release ledger as **Shipped · Now · Next · Later**, with their stories in public words, and the public link when `public_roadmap` is on — [Roadmap](#roadmap) |
-| Plan | `/larapilot/plan` | Epics — or **Group by: Version · Sprint**, and the version scope — milestones, schedule criticality, and the delivery forecast: a dependency-aware Gantt with open work queued from today, one spec at a time; a milestone that names a release is done once that release is shipped. Re-planned with `/larapilot-schedule`. **Download plan (.md)** saves the epics, every story with its status, priority, points, release, blockers, and forecast window, the tasks of each planned story, the milestones, and the delivery order |
+| Plan | `/larapilot/plan` | Epics — or **Group by: Version · Sprint**, and the version scope — milestones, schedule criticality, and the delivery forecast: a dependency-aware Gantt with open work queued from today, one spec at a time; a milestone that names a release is done once that release is shipped. Re-planned with `/larapilot-schedule`. **Estimates: Traditional · With AI** lays the Gantt out at either, and the page says when the work ends both ways. **Download plan (.md)** saves the epics, every story with its status, priority, points, release, blockers, and forecast window, the tasks of each planned story, the milestones, and the delivery order |
 | Design | `/larapilot/design` | Every screen first, as a card. A click opens that mockup as a site you browse, with **All screens** to come back; prev / next through every flow, style compare with **Use this style**, zip download |
 | Settings | `/larapilot/settings` | Every project mode with its options explained |
 | MCP servers | `/larapilot/mcp-servers` | Larapilot's own MCP server — the stdio command for the agents of this machine and the HTTP address for the others — and **every MCP server of the project**, read from the file of each agent (Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, OpenCode) as one list, with the agents that have each one and the secrets masked. **Admins** add a server to every agent at once — from the catalog (Linear, GitHub, Sentry, Notion, Figma, Context7, Playwright), Larapilot itself, or any command or URL — remove one, and **Check** whether a remote one answers and with which tools — [MCP servers](#mcp-servers) |
@@ -591,13 +617,14 @@ The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versi
 | SBOM | `/larapilot/sbom` | Every package the project ships — Composer, the JavaScript of the repository, and the frontend companion — from the lockfiles: version, direct or transitive, production or development, license (copyleft flagged), abandoned packages. **Check vulnerabilities** asks OSV.dev; the vulnerable packages come grouped with the version that fixes them and the command to run, and what was decided about each. Downloads: **SBOM (.md)**, **CycloneDX (.json)**, **Vulnerabilities (.md)** |
 | Errors | `/larapilot/errors` | What the running application threw, as the tracker of the project recorded it: one row for each bug, how many times it was thrown, and what was decided about it — day by day when the tracker records every throw. Always in the menu; with `errors` off it says what Boogle is, how to connect it, and which other trackers can be read instead |
 | Economics | `/larapilot/economics` | What the project costs, what the client pays, what is left for you — every sum written as a receipt (`account` ≠ NONE) |
-| Spec | `/larapilot/specs/{code}` | Story, plan, tasks, mockups, decisions. The story keeps its lines as written, and its `**Status:**` follows the backlog. **Download spec (.md)** saves all of it, tasks included, in one file |
+| Spec | `/larapilot/specs/{code}` | Story — its screens and diagrams drawn — plan, tasks, mockups, decisions, the open questions that hold the plan, and the **Verification** table of `larapilot:verify`. The story keeps its lines as written, and its `**Status:**` follows the backlog. **Download spec (.md)** saves all of it, tasks included, in one file |
 | API docs | `/larapilot/api/docs` | Swagger UI over the JSON API |
 | Docs | `/larapilot/docs` | Delivery loop, packaged skills, persona roster |
 | Account | `/larapilot/account` | Your passkeys — add one, rename it, remove it — your password, and your authenticator turned on or off — every signed-in user |
 | Users | `/larapilot/users` | **Admins.** Create users with a role, change roles and passwords, rename, reset a lost authenticator, remove every passkey of a user, remove |
 | API token | `/larapilot/api-token` | **Admins.** Generate, rotate, or revoke the token of the JSON API — shown once |
 | Anonymization | `/larapilot/anonymization` | **Admins.** What every column of the database becomes in an anonymized copy — [Anonymization](#anonymization) |
+| Updates | `/larapilot/updates` | **Admins.** The installed version, the constraint of `composer.json`, the newest release, **Check now**, **Update**, **Force update**, the nightly updates on or off, and the last run with its log — [Upgrade](#upgrade) |
 | About | `/larapilot/about` | What the project runs on: Laravel, PHP, the database server, Node — each with its upstream support window drawn as a bar (bug fixes, security fixes, today) and an alert when it is past or near its end — the project, PHP extensions and limits, connections, drivers, the packages that shape an upgrade (Filament, Nova, Livewire, Inertia, …), frontend, CI and deploy, and every file that pins a version. The host, port, and name of the database are shown to admins only |
 
 The dashboard follows the system theme; pin **light** or **dark** from the sidebar, the header, or the command menu. Every page works on a phone. A page your role does not see is not in your menu, and answers **403** with the reason.
@@ -802,7 +829,7 @@ With `release_mode` on, the version is a dimension of the whole product: of ever
 | **A sprint** | Two weeks of five days of one person: 60 hours with the six-hour delivery day, or the day of the Economics profile when one is set |
 | **By a person** | Points × hours per point; sprints = those hours ÷ the hours of a sprint, the last one started counted whole |
 | **With Larapilot, measured** | Once delivered specs carry hours in Lucille's ledger: the hours they took ÷ their points, applied to the backlog. Called a first reading under three specs |
-| **With Larapilot, modelled** | Before that, a range: the build work of a person ÷ 10 (optimistic) or ÷ 5 (realistic), plus 0.5 or 1 hour of a person per spec for reading the plan, reviewing, and approving |
+| **With Larapilot, modelled** | Before that, the model Economics prices with ([With AI or the traditional way](#with-ai-or-the-traditional-way)): about 35% fewer hours (realistic, the `typical` AI level of the profile) to 47% (optimistic, `agentic`) — the building hours shrink, review and coordination do not |
 
 The same figures come by epic, and **Download report.md** saves them with their assumptions.
 
@@ -861,6 +888,28 @@ php artisan larapilot:economics-set --product-model=saas --price-monthly=29 --ch
 - **Market research** from Jennifer and Benjamin (`larapilot:economics-market-write`) is plotted, never invented; skipped on a one-off client delivery unless you ask.
 - **The maintenance retainer** is priced from the inception answers (delivery target, who runs the server, support window, ship method) from a 12% baseline, and the page shows the arithmetic.
 - **The client quote** is written by `/larapilot-economics` in the PRD's own language (`.larapilot/docs/quote.md`, download at `/larapilot/economics/quote.md` or `economics-show --format=quote`), with infrastructure and security chapters derived from the project's real settings. A built-in template covers `en` · `it` · `es` · `fr` · `de` · `pt` · `nl` · `pl` until one is written.
+
+### With AI or the traditional way
+
+The hours of the plans and the story points are the **traditional effort**: a developer writing every line — the way estimates have always been made, and the way a client reads them. Economics sets the same scope **with AI** beside it:
+
+| Kind of work (by task type and title) | AI saves, `typical` |
+| --- | --- |
+| Models, migrations, factories, scaffolding · documentation and copy | 60% |
+| Tests | 55% |
+| Screens and UI | 45% |
+| Business logic (and story points not planned yet) | 40% |
+| Fixes and rework | 30% |
+| Integrations, infrastructure, security | 25% |
+| Review and coordination — the 15% PM/QA buffer | 0% |
+
+`ai_level` `cautious` halves the saving, `agentic` raises it by a third (never above 80% on a task); at the default level a backlog takes about a third fewer hours. These are middle readings of the controlled studies — from AI slowing experienced developers down by a fifth in large codebases they knew ([METR, 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)) to a fifth faster on an enterprise task ([Google, 2024](https://arxiv.org/abs/2410.12944)) and more than half on a well-scoped one ([GitHub Copilot, 2023](https://arxiv.org/abs/2302.06590)) — and the project replaces them with its own pace once three delivered stories have session minutes in Lucille's ledger.
+
+The page shows both ways in plain words — hours, time to deliver, running costs, AI tools (`ai_tools_monthly`, per person), the price each justifies, what you keep at the price on the quote and per hour of work — and `pricing_basis` decides who gets the saving: `traditional` (the default: the market effort of the work, the saving is your margin), `shared` (half the saved hours billed), or `ai` (the AI hours plus the tools: the client gets it all). The **Plan** shows both forecasts and lays its Gantt out at either (**Estimates: Traditional | With AI**); **Forecast** reads the same model.
+
+```bash
+php artisan larapilot:economics-set --ai-level=typical --ai-tools-monthly=100 --pricing-basis=shared
+```
 
 Figures are planning estimates, not tax advice.
 
@@ -1178,14 +1227,14 @@ Skills call these for you — run them by hand for scripting, CI, or debugging. 
 
 | Area | Commands |
 | --- | --- |
-| Setup & health | `install` · `update` · `doctor` (`--human`) · `context {skill}` (`--session=`, `--fresh`, `--with=`) · `config-show` (`--only=settings,paths,frontend,tracker,dev_docs,backstage,workflow,personas`) · `settings-set` · `quality` (`--fix`, `--baseline`) |
+| Setup & health | `install` · `update` · `self-update {status\|check\|apply\|auto}` (`--force`, `--on`, `--off`) · `doctor` (`--human`) · `context {skill}` (`--session=`, `--fresh`, `--with=`) · `config-show` (`--only=settings,paths,frontend,tracker,dev_docs,backstage,workflow,personas`) · `settings-set` · `quality` (`--fix`, `--baseline`) |
 | Access | `dashboard-user {list\|add\|remove\|role\|password\|rename\|totp-reset\|passkey-reset}` (`--role=admin\|dev\|pm\|ext`, `--password=`) · `api-token {show\|generate\|rotate\|revoke}` |
 | MCP servers | `mcp-list` (`--check`, `--catalog`) · `mcp-add {name}` (`--preset=`, `--url=`, `--transport=`, `--command=`, repeatable `--arg` / `--env-var` / `--header` / `--agent`) · `mcp-remove {name}` (`--agent=`) |
 | Discovery | `prd-write` · `validate-prd` · `prd-show` (`--ids=`, `--section=`) · `prd-impact` (`--ids=`) · `choices-set` · `frontend-set` (`--project=`, `--mode=`) · `frontend-scan` (`--project=`, `--full`, `--no-cli`, `--fresh`) · `frontend-rules` (`--file=`) · `frontend-brief` |
-| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `spec-add` · `spec-show` (`--task=`, `--fields=`) · `spec-next` (`--release=`) · `spec-delete` · `validate-spec` · `spec-sprint {code} {n\|none}` |
+| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `spec-add` · `spec-show` (`--task=`, `--fields=`) · `spec-next` (`--release=`) · `spec-delete` · `validate-spec` · `spec-answer {code} {Q-n} --answer=` · `spec-sprint {code} {n\|none}` |
 | Design | `mockup-choose-style US-XXX --style=` |
-| Plan & build | `validate-plan` · `spec-plan` · `spec-start` · `task-done` · `spec-review` |
-| Review | `spec-approve` (`--force`) · `spec-request-changes` (`--include-feedback`) |
+| Plan & build | `validate-plan` · `spec-plan` (`--force`) · `spec-start` · `task-done` · `verify {code}` (`--junit=`, `--timeout=`) · `spec-review` (`--force`) |
+| Review | `spec-approve` (`--force`) · `spec-request-changes` |
 | Traceability | `decision-log` · `decision-check` · `code-log` · `code-history` · `trace-code {spec}` (`--task=`, repeatable `--see` / `--path`, `--dry-run`) |
 | Metrics & usage | `metrics` · `usage-log` · `usage-report` (`--insights`, `--format=json\|md\|human`) · `schedule-set` (`--release=` for a milestone of one release) |
 | Schedule | `schedule-show` (`--only=queue,epics,deadlines,releases,alerts,findings`) · `schedule-apply --file=` (`--dry-run`) |
