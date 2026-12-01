@@ -7,6 +7,7 @@ namespace Larapilot\Console\Commands;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\PlanService;
 use Larapilot\Services\SpecService;
+use Larapilot\Services\VerifyService;
 use Larapilot\Support\LarapilotCommand;
 
 class SpecReviewCommand extends LarapilotCommand
@@ -16,14 +17,14 @@ class SpecReviewCommand extends LarapilotCommand
                             {--note= : Optional review note markdown}
                             {--commit-type=chore : Conventional commit type}
                             {--commit-summary= : Optional commit summary}
-                            {--force : Move to REVIEW even with incomplete plan tasks}
+                            {--force : Move to REVIEW even with incomplete plan tasks or criteria not yet verified}
                             {--skill-hooks-done= : Skill hooks of the before phase already run, comma-separated (settings.hooks)}';
 
     protected $description = 'Move a spec to REVIEW after implementation';
 
     protected bool $refreshesEconomics = true;
 
-    public function handle(SpecService $specs, ConfigService $config, PlanService $plans): int
+    public function handle(SpecService $specs, ConfigService $config, PlanService $plans, VerifyService $verify): int
     {
         $code = (string) $this->argument('code');
         $spec = $specs->find($code);
@@ -45,6 +46,21 @@ class SpecReviewCommand extends LarapilotCommand
                     "Spec {$code} has incomplete plan tasks ({$progress['done']}/{$progress['total']} done).",
                     $this->exitForCode('E_PRECONDITION'),
                     'Finish the remaining tasks via larapilot:task-done, or pass --force to override.'
+                );
+            }
+
+            $blocker = filter_var(config('larapilot.verify.gate', true), FILTER_VALIDATE_BOOL)
+                && ($config->settings()['testing'] ?? 'NORMAL') !== 'MINIMAL'
+                ? $verify->reviewBlocker($code)
+                : null;
+
+            if ($blocker !== null) {
+                return $this->failure(
+                    'E_PRECONDITION',
+                    "Spec {$code} is not verified against its acceptance criteria. {$blocker}",
+                    $this->exitForCode('E_PRECONDITION'),
+                    "php artisan larapilot:verify {$code} runs the story's tests (->group('{$code}'), each named after its AC-n) and checks the evidence of benchmark and manual criteria. --force overrides.",
+                    ['verify' => $verify->last($code)['counts'] ?? null]
                 );
             }
         }

@@ -297,7 +297,7 @@ final class ContextManifest
                     'spec-worker' => 'The handoff says you are the autopilot spec worker.',
                 ],
                 'deep' => ['delivery-3', 'delivery-4', 'delivery-5'],
-                'paths' => ['prd', 'planning', 'mockups', 'client_materials', 'legacy', 'research', 'dev_docs'],
+                'paths' => ['prd', 'planning', 'mockups', 'client_materials', 'legacy', 'research', 'dev_docs', 'test_results'],
                 'slices' => ['dev_docs', 'frontend'],
             ],
 
@@ -329,7 +329,7 @@ final class ContextManifest
                     'frontend-svelte?frontend=external' => 'frontend-scan lists it under playbooks: a target project is Svelte or SvelteKit.',
                     'spec-worker' => 'The handoff says you are the autopilot spec worker.',
                 ],
-                'paths' => ['prd', 'planning', 'mockups', 'review', 'dev_docs', 'client_materials', 'legacy', 'research'],
+                'paths' => ['prd', 'planning', 'mockups', 'review', 'dev_docs', 'client_materials', 'legacy', 'research', 'test_results'],
                 'slices' => ['dev_docs', 'frontend'],
             ],
 
@@ -349,7 +349,7 @@ final class ContextManifest
                     'frontend-vue?frontend=external' => 'frontend-scan lists it under playbooks: a target project is Vue or Nuxt.',
                     'frontend-svelte?frontend=external' => 'frontend-scan lists it under playbooks: a target project is Svelte or SvelteKit.',
                 ],
-                'paths' => ['prd', 'review', 'research', 'dev_docs'],
+                'paths' => ['prd', 'review', 'research', 'dev_docs', 'test_results'],
                 'slices' => ['dev_docs', 'frontend'],
             ],
 

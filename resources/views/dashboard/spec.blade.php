@@ -97,16 +97,14 @@
         color: var(--violet);
     }
 
-    /* ---- accordions: tasks and feedback share one shape ---- */
-    .tasks,
-    .feedback-list {
+    /* ---- task accordions ---- */
+    .tasks {
         display: flex;
         flex-direction: column;
         gap: 8px;
     }
 
-    .task-accordion,
-    .feedback-accordion {
+    .task-accordion {
         border: 1px solid var(--border);
         border-radius: var(--radius-md);
         background: var(--muted);
@@ -114,14 +112,12 @@
         transition: border-color 0.14s ease;
     }
 
-    .task-accordion[open],
-    .feedback-accordion[open] {
+    .task-accordion[open] {
         border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
         background: var(--card);
     }
 
-    .task-accordion-summary,
-    .feedback-accordion-summary {
+    .task-accordion-summary {
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -133,14 +129,11 @@
         user-select: none;
     }
 
-    .task-accordion-summary::-webkit-details-marker,
-    .feedback-accordion-summary::-webkit-details-marker { display: none; }
+    .task-accordion-summary::-webkit-details-marker { display: none; }
 
-    .task-accordion-summary::marker,
-    .feedback-accordion-summary::marker { content: ''; }
+    .task-accordion-summary::marker { content: ''; }
 
-    .task-accordion-title,
-    .feedback-accordion-title {
+    .task-accordion-title {
         display: flex;
         align-items: flex-start;
         gap: 10px;
@@ -148,8 +141,7 @@
         flex: 1 1 220px;
     }
 
-    .task-accordion-chevron,
-    .feedback-accordion-chevron {
+    .task-accordion-chevron {
         flex-shrink: 0;
         width: 17px;
         height: 17px;
@@ -158,26 +150,22 @@
         transition: transform 0.15s ease, color 0.15s ease;
     }
 
-    .task-accordion[open] .task-accordion-chevron,
-    .feedback-accordion[open] .feedback-accordion-chevron {
+    .task-accordion[open] .task-accordion-chevron {
         transform: rotate(90deg);
         color: var(--primary);
     }
 
-    .task-accordion-summary strong,
-    .feedback-accordion-headline strong {
+    .task-accordion-summary strong {
         font-size: 0.9rem;
         font-weight: 600;
     }
 
-    .task-accordion-panel,
-    .feedback-accordion-panel {
+    .task-accordion-panel {
         padding: 0 16px 16px;
         border-top: 1px solid var(--border);
     }
 
-    .task-accordion:not([open]) .task-accordion-panel,
-    .feedback-accordion:not([open]) .feedback-accordion-panel { display: none; }
+    .task-accordion:not([open]) .task-accordion-panel { display: none; }
 
     .task-type {
         margin-top: 2px;
@@ -288,17 +276,41 @@
         font-size: 0.9rem;
     }
 
-    .feedback-accordion-headline { min-width: 0; }
 
-    .feedback-rework-badge {
-        padding: 2px 9px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--warn-fill) 17%, transparent);
-        color: var(--warn);
-        font-size: 0.75rem;
-        font-weight: 650;
-        white-space: nowrap;
+
+    .spec-questions {
+        margin: 0 0 16px;
+        padding: 12px 16px;
+        border: 1px solid color-mix(in srgb, var(--warn-fill) 45%, var(--border));
+        border-radius: var(--radius-lg);
+        background: color-mix(in srgb, var(--warn-fill) 9%, var(--card));
+        font-size: 0.875rem;
     }
+
+    .spec-questions ul { margin: 6px 0; padding-left: 1.1rem; }
+    .spec-questions p { margin: 0; color: var(--muted-foreground); }
+
+    .verify-state, .verify-result {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 6px;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        color: var(--muted-foreground);
+        vertical-align: middle;
+    }
+
+    .verify-result { margin-left: 0; }
+    .verify-state--ok, .verify-result--pass, .verify-result--evidence { color: var(--success, #15803d); border-color: color-mix(in oklab, var(--success, #15803d) 40%, var(--border)); }
+    .verify-state--no, .verify-state--stale, .verify-result--fail, .verify-result--untested, .verify-result--missing { color: var(--destructive); border-color: color-mix(in oklab, var(--destructive) 40%, var(--border)); }
+    .verify-meta { margin: 0 0 10px; color: var(--muted-foreground); font-size: 0.8125rem; }
+    .verify-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+    .verify-table th, .verify-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    .verify-table th { color: var(--muted-foreground); font-weight: 500; }
+    .verify-test { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75rem; }
 
     .field-error {
         color: var(--danger);
@@ -363,11 +375,66 @@
             </div>
         </header>
 
+        @if (! empty($open_questions))
+            <div class="spec-questions" role="note">
+                <strong>{{ count($open_questions) }} open {{ count($open_questions) === 1 ? 'question' : 'questions' }} — the story is planned once {{ count($open_questions) === 1 ? 'it is' : 'they are' }} answered.</strong>
+                <ul>
+                    @foreach ($open_questions as $question)
+                        <li><code>{{ $question['id'] }}</code> {{ $question['text'] }}</li>
+                    @endforeach
+                </ul>
+                <p>Answer in <code>/larapilot-spec</code>, or record one with <code>php artisan larapilot:spec-answer {{ $spec['code'] }} {{ $open_questions[0]['id'] }} --answer="…"</code>.</p>
+            </div>
+        @endif
+
         <div class="spec-grid">
             <section class="card panel">
                 <h3>User story</h3>
                 <div class="markdown">{!! $spec_html !!}</div>
             </section>
+
+            @if (! empty($verification))
+                <section class="card panel" id="verification">
+                    <h3>
+                        Verification
+                        <span class="verify-state verify-state--{{ $verification['stale'] ? 'stale' : (($verification['verified'] ?? false) ? 'ok' : 'no') }}">
+                            {{ $verification['stale'] ? 'criteria changed since' : (($verification['verified'] ?? false) ? 'verified' : 'not verified') }}
+                        </span>
+                    </h3>
+                    <p class="verify-meta">
+                        {{ $verification['counts']['pass'] + $verification['counts']['evidence'] }} of {{ $verification['counts']['criteria'] }} criteria proven
+                        · {{ $verification['counts']['tests'] }} {{ $verification['counts']['tests'] === 1 ? 'test' : 'tests' }}@if ($verification['counts']['tests_failing'] > 0), {{ $verification['counts']['tests_failing'] }} failing @endif
+                        · <time datetime="{{ $verification['at'] }}">{{ \Illuminate\Support\Carbon::parse($verification['at'])->format('Y-m-d H:i') }}</time>
+                        · <code>larapilot:verify {{ $spec['code'] }}</code>
+                    </p>
+                    <div class="table-wrap">
+                        <table class="verify-table">
+                            <thead>
+                                <tr><th>Criterion</th><th>Proven by</th><th>Result</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($verification['criteria'] as $row)
+                                    <tr>
+                                        <td><strong>{{ $row['key'] }}</strong> {{ $row['text'] }}</td>
+                                        <td>
+                                            @if ($row['verify'] === 'test')
+                                                @forelse ($row['tests'] as $test)
+                                                    <div class="verify-test">{{ $test['name'] }}</div>
+                                                @empty
+                                                    <span class="spec-empty">no test names it</span>
+                                                @endforelse
+                                            @else
+                                                {{ $row['verify'] }}@if (! empty($row['evidence'])) · <code>{{ basename((string) $row['evidence']) }}</code>@endif
+                                            @endif
+                                        </td>
+                                        <td><span class="verify-result verify-result--{{ $row['result'] }}">{{ $row['result'] }}</span></td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @endif
 
             @if (! empty($mockups))
                 <section class="card panel">
@@ -490,11 +557,9 @@
 @push('scripts')
 <script>
     document.querySelectorAll('[data-exclusive-accordion]').forEach(function (accordion) {
-        var selector = accordion.classList.contains('feedback-list')
-            ? '.feedback-accordion'
-            : accordion.classList.contains('decisions-timeline')
-                ? '.decision-entry'
-                : '.task-accordion';
+        var selector = accordion.classList.contains('decisions-timeline')
+            ? '.decision-entry'
+            : '.task-accordion';
 
         accordion.querySelectorAll(selector).forEach(function (item) {
             item.addEventListener('toggle', function () {

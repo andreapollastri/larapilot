@@ -10,12 +10,14 @@ use Larapilot\Services\SpecService;
 use Larapilot\Services\ValidationService;
 use Larapilot\Support\LarapilotCommand;
 use Larapilot\Support\PayloadFile;
+use Larapilot\Support\StoryBody;
 
 class SpecPlanCommand extends LarapilotCommand
 {
     protected $signature = 'larapilot:spec-plan
                             {code : Spec code}
                             {--file= : Plan payload YAML or JSON file}
+                            {--force : Plan even with open questions on the story}
                             {--skill-hooks-done= : Skill hooks of the before phase already run, comma-separated (settings.hooks)}';
 
     protected $description = 'Save implementation plan and move spec to PLANNED';
@@ -35,6 +37,18 @@ class SpecPlanCommand extends LarapilotCommand
 
         if (($guard = $this->guardStatus($spec, $replannable, 'plan')) !== null) {
             return $guard;
+        }
+
+        $open = StoryBody::openQuestions((string) ($spec['body'] ?? ''));
+
+        if ($open !== [] && ! (bool) $this->option('force')) {
+            return $this->failure(
+                'E_PRECONDITION',
+                "Spec {$code} has open questions: ".implode(', ', array_column($open, 'id')).'.',
+                $this->exitForCode('E_PRECONDITION'),
+                "A plan built on a guess is rework. Ask them, then record each answer: php artisan larapilot:spec-answer {$code} {Q-id} --answer=\"…\". --force plans around them.",
+                ['open_questions' => $open]
+            );
         }
 
         $file = $this->option('file');

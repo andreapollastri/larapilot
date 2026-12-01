@@ -7,6 +7,7 @@ namespace Larapilot\Services;
 use Larapilot\Services\Boogle\BoogleException;
 use Larapilot\Services\Errors\ErrorTrackerManager;
 use Larapilot\Support\Markdown;
+use Larapilot\Support\StoryBody;
 use Throwable;
 
 class DashboardService
@@ -29,6 +30,7 @@ class DashboardService
         protected BoogleService $boogle,
         protected ErrorTrackerManager $errorTrackers,
         protected EconomicsService $economicsService,
+        protected VerifyService $verify,
     ) {}
 
     /**
@@ -160,7 +162,28 @@ class DashboardService
                 ? Markdown::toHtml((string) ($plan['plan_body'] ?? ''))
                 : null,
             'decisions' => $this->decisions($code),
+            'open_questions' => StoryBody::openQuestions((string) ($data['spec']['body'] ?? '')),
+            'verification' => $this->verification($code, (string) ($data['spec']['body'] ?? '')),
         ];
+    }
+
+    /**
+     * The last `larapilot:verify` report of the story, and whether it still
+     * speaks for the criteria the story has now.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function verification(string $code, string $body): ?array
+    {
+        $report = $this->verify->last($code);
+
+        if ($report === null) {
+            return null;
+        }
+
+        $report['stale'] = ($report['fingerprint'] ?? null) !== $this->verify->fingerprint(StoryBody::criteria($body));
+
+        return $report;
     }
 
     /**

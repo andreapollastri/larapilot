@@ -89,6 +89,7 @@ use Larapilot\Console\Commands\SecurityScanCommand;
 use Larapilot\Console\Commands\SecurityStatusCommand;
 use Larapilot\Console\Commands\SettingsSetCommand;
 use Larapilot\Console\Commands\SpecAddCommand;
+use Larapilot\Console\Commands\SpecAnswerCommand;
 use Larapilot\Console\Commands\SpecApproveCommand;
 use Larapilot\Console\Commands\SpecDeleteCommand;
 use Larapilot\Console\Commands\SpecListCommand;
@@ -114,6 +115,7 @@ use Larapilot\Console\Commands\ValidatePrdCommand;
 use Larapilot\Console\Commands\ValidateSpecCommand;
 use Larapilot\Console\Commands\VendorAuditCommand;
 use Larapilot\Console\Commands\VendorLinkCommand;
+use Larapilot\Console\Commands\VerifyCommand;
 use Larapilot\Http\ApiRouteRegistrar;
 use Larapilot\Http\DashboardRouteRegistrar;
 use Larapilot\Http\MockupAssetsRouteRegistrar;
@@ -347,6 +349,8 @@ class LarapilotServiceProvider extends ServiceProvider
                 SpecAddCommand::class,
                 SpecShowCommand::class,
                 SpecSprintCommand::class,
+                SpecAnswerCommand::class,
+                VerifyCommand::class,
                 SpecNextCommand::class,
                 SpecPlanCommand::class,
                 SpecStartCommand::class,

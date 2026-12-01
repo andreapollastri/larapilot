@@ -21,7 +21,7 @@ Read the PRD — **do not write** to it. For scoped product additions with inter
 
 ## Output Economy
 
-**Moderate.** Chat: a brief announce of bootstrap vs extend and of the epic and priority choices. Spec bodies: the full user story and acceptance criteria in the backlog file — never shortened.
+**Moderate.** Chat: a brief announce of bootstrap vs extend and of the epic and priority choices. Spec bodies: the full user story, its screens and diagrams, and acceptance criteria in the backlog file — never shortened.
 
 ## The Team (this phase)
 
@@ -42,6 +42,7 @@ Read the PRD — **do not write** to it. For scoped product additions with inter
 2. `php artisan larapilot:prd-show` — the outline first: sections with their size, every id with its title and MoSCoW
 3. `php artisan larapilot:validate-spec --file=...`
 4. `php artisan larapilot:spec-add --file=...`
+5. `php artisan larapilot:spec-answer US-XXX Q-n --answer="…"` — one per answered question
 
 ## Routing
 
@@ -65,9 +66,9 @@ Read the PRD sections a current inception writes — and say in one line when on
 | --- | --- |
 | `## User Journeys` (`### J-XXX`) | The unit of a spec under `LEAN`/`STANDARD`: one spec per journey citing its FRs; the core journey becomes the first spec. **Demonstrates** is the journey's success end-state; failure modes become error-case criteria |
 | `## Domain Model` | The nouns and states used in titles, stories, and acceptance criteria — never a synonym the PRD does not use |
-| FR **Done means** bullets | The seed of the acceptance criteria: each bullet becomes at least one `- [ ]`, then Tom adds the error and edge cases. **Out of this FR** becomes an explicit non-goal line when a reader could assume otherwise |
+| FR **Done means** bullets | The seed of the acceptance criteria: each bullet becomes at least one EARS criterion `- [ ] **AC-n**`, then Tom adds the error and edge cases. **Out of this FR** becomes an explicit non-goal line when a reader could assume otherwise |
 | `## Non-Functional Requirements` | Every NFR whose **Applies to** names the journey or an entity the spec touches becomes an acceptance criterion with its target (p95, WCAG level, retention) |
-| `## Risks & Assumptions` → open questions | An FR whose `**Depends on:**` cites `Q-XXX` gets that question written in the spec as `**Open questions**` — the spec is still created, the criterion reads "blocked by Q-XXX until …"; never guess the answer |
+| `## Risks & Assumptions` → open questions | An FR whose `**Depends on:**` cites `Q-XXX` gets that question under the spec's `**Open questions**` — the spec is still created, and it is planned once the question is answered; never guess the answer |
 | `**Prior Art:**` verdict | `Integrate as dependency` → glue and integration specs first, custom FRs after; `Build anyway` → the differentiator FRs (the ones the closest candidate lacks) lead the backlog |
 
 **`data.settings.backlog`** (**Backlog granularity**, Project Settings) controls how finely scope is sliced into specs and epics (`LEAN` | `STANDARD` | `GRANULAR`). Under `LEAN`/`STANDARD` (default), prefer journey-level specs that cite multiple related `FR-XXX`; technical seams become plan tasks. Reuse existing epics from `spec-list` before proposing new ones.
@@ -98,11 +99,14 @@ When extending an existing backlog, new specs must stay consistent with the PRD 
 
 ## Spec Template
 
-```markdown
-#### US-XXX: [Title]
+A story is read by a client, a PM, a developer, and an agent. Write it so each of them **sees** it before reading it: the screen the user meets, the path a request takes, the part of the system it changes. Prose that only restates the title is not a story.
+
+````markdown
+#### US-XXX: [Title — the outcome, in the user's words]
 
 **Epic:** EP-XXX | **Priority:** HIGH | **Points:** N | **Status:** TODO
 **Blocked by:** -
+**Traces to:** J-XXX · FR-XXX (Must) · NFR-XXX
 
 **User Story**
 As [persona],
@@ -110,19 +114,62 @@ I want [capability],
 so that [benefit].
 
 **Demonstrates**
-After implementing this spec, [observable verification].
+After implementing this spec, [observable verification — what someone does and sees].
 
-**Acceptance Criteria**
-- [ ] [Happy path — from the FR's Done means]
-- [ ] [Error case — from the journey's failure modes]
-- [ ] [Edge case]
-- [ ] [NFR target when one applies — e.g. p95 < 300 ms, WCAG 2.2 AA]
-
-**Open questions** _(only when an FR cites Q-XXX)_
-- Q-XXX — blocks {{criterion}} until {{owner}} answers by {{date}}
+**Screens**
+The screens the story touches, as functional wireframes: what is on them and what can be done, not the look.
+```text
+┌─ Sign in ───────────────────────────┐
+│ Email     [ name@company.com      ] │
+│ Password  [ ••••••••              ] │
+│ ( ) Keep me signed in               │
+│ [ Sign in ]          Forgot it? →   │
+│ ⚠ Wrong email or password           │  ← AC-2
+└─────────────────────────────────────┘
 ```
 
-Add `**Traces to:** J-XXX · FR-XXX (MoSCoW) · NFR-XXX` under the header line whenever the PRD carries those ids, so plan, implement, and review can walk back to the promise.
+**How it works**
+```mermaid
+sequenceDiagram
+    actor Guest
+    participant App
+    participant DB
+    Guest->>App: POST /login (email, password)
+    App->>DB: find user by email
+    alt valid
+        App-->>Guest: 302 /dashboard (AC-1)
+    else wrong password
+        App-->>Guest: 422 + message, email kept (AC-2)
+    end
+```
+
+**Acceptance Criteria**
+- [ ] **AC-1** — When a guest submits a registered email and its password, the app shall sign them in and open the dashboard. `verify: test` `traces: FR-003`
+- [ ] **AC-2** — If the password is wrong, then the app shall refuse the sign-in, say so, and keep the email in the form. `verify: test`
+- [ ] **AC-3** — While an account is locked, the app shall refuse every sign-in to it and show when it unlocks. `verify: test`
+- [ ] **AC-4** — The sign-in page shall answer in under 300 ms at p95 with 50 concurrent users. `verify: benchmark` `traces: NFR-002`
+
+**Open questions**
+- [ ] **Q-1** — Does a locked account get an email? (blocks AC-3 — PM)
+````
+
+**Make it seen (Tom + Marika).** Every story that has a screen gets **Screens**: one `` ```text `` wireframe per screen, boxes drawn with `┌─┐│└┘`, inputs as `[ … ]`, buttons as `[ Label ]`, links as `→`, the criterion a state proves marked `← AC-n`. When `/larapilot-design` made a mockup, link it instead of redrawing it. Every story with more than one actor or step gets **How it works**: a `` ```mermaid `` `sequenceDiagram` (who calls whom), `flowchart` (decisions and states), or `stateDiagram-v2` (a lifecycle). A story that adds or changes a part of the system — a queue, a third-party API, a new table — gets **Architecture**: a `` ```mermaid `` `flowchart LR` of the parts and the data between them, the new parts marked with a `classDef new` class (`App:::new`). The dashboard draws these diagrams; keep each to what this story changes (8–12 nodes).
+
+**Acceptance criteria are EARS requirements (Tom).** One line each, numbered **AC-1**, **AC-2** … in order and never renumbered once the story is planned (a dropped criterion leaves its number unused):
+
+| Pattern | Form | Use for |
+| --- | --- | --- |
+| Event | When ‹trigger›, the app shall ‹response›. | The happy path, from the FR's **Done means** |
+| Unwanted | If ‹unwanted case›, then the app shall ‹response›. | Errors and refusals, from the journey's failure modes |
+| State | While ‹state›, the app shall ‹response›. | Behavior that holds in a mode (locked, offline, trial) |
+| Optional | Where ‹feature is on›, the app shall ‹response›. | A setting, a plan, a flag |
+| Ubiquitous | The app shall ‹response›. | NFR targets and invariants |
+
+In the artifact language the verb follows it: *il sistema deve*, *la app debe*, *l'application doit*. Each criterion says how it is proven — `verify: test` (a Pest test, the default), `verify: benchmark` (a measured number), `verify: manual` (a person looks: copy, visual polish) — and, when the PRD has ids, `traces:` the FR / NFR / J it keeps. A criterion is observable: a state, a number, a timing, a refusal; one behavior per line.
+
+**Open questions block the plan (Tom + Mark).** A question you cannot answer from the PRD, the client materials, or the code goes under **Open questions** as `- [ ] **Q-n** — question (what it blocks — who answers)`; a PRD question keeps its id (`Q-003`). Never guess the answer into a criterion. Ask every open question of the batch **in one AskQuestion round** before you finish, and record each answer with `php artisan larapilot:spec-answer US-XXX Q-n --answer="…" --skill=larapilot-spec` (it ticks the question and journals the decision). `larapilot:spec-plan` refuses a story with a question still open.
+
+`validate-spec` warns about criteria without an id, not in EARS form, a story with no picture, and open questions — fix them before `spec-add`, unless the user asks otherwise.
 
 ## Payload Shape
 

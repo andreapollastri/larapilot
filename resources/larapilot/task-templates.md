@@ -211,8 +211,9 @@ Add Pest coverage for {feature/API/policy}.
 ## Steps
 1. Use existing factories from `database/factories/` — do not duplicate factory definitions here
 2. Cover happy path, validation failures, and authorization (NORMAL); critical happy path only (MINIMAL)
-3. `php artisan test --filter=...`
-4. Do **not** add Playwright, Dusk, Pest browser, or viewport E2E suites
+3. One test per `verify: test` criterion this task covers, named with its id and the story group: `it('AC-2 …')->group('US-XXX')`
+4. `php artisan test --filter=...`
+5. Do **not** add Playwright, Dusk, Pest browser, or viewport E2E suites
 
 ## Completion Criteria
 - [ ] Tests pass locally
@@ -238,7 +239,7 @@ Add Pest coverage for {feature/API/policy}, including responsive/browser checks 
 
 ## Steps
 1. Use existing factories from `database/factories/`
-2. Cover happy path, validation failures, and authorization
+2. Cover happy path, validation failures, and authorization; one test per `verify: test` criterion, named `it('AC-n …')->group('US-XXX')`
 3. For UI specs: test at **375 px (mobile)**, **768 px (tablet)**, **1280 px (desktop)** — assert nav, primary CTA, and forms reachable at each width
 4. Run axe (or equivalent) at mobile viewport when the project supports it
 5. `php artisan test --filter=...`

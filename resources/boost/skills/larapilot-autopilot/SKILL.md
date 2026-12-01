@@ -55,17 +55,19 @@ Respect user filters:
 
 ## Execution
 
+**Questions first.** Before the first spec, `spec-list` shows `open_questions` on the stories that wait for an answer. Collect every open question of the batch (`spec-show {code}` → `data.story.open_questions`) and ask them **in one AskQuestion round** — then record each answer with `php artisan larapilot:spec-answer {code} {Q-id} --answer="…" --skill=larapilot-autopilot` (it ticks the question and journals the decision). A story whose question the user leaves open is skipped and listed as blocked; never plan around it with `--force`. The batch then runs without stopping to ask.
+
 Process specs one at a time in priority order (same ordering as `spec-next`: with release mode on, the version the work is on first). **One version at a time** (`versions.md`): when `data.release.current` has no open story left, stop the batch and hand over to `/larapilot-release` (notes, ship) instead of starting the next version — unless the user asked to run across versions. A story with no version is not started under release mode: list it as blocked on its version. Follow **Spec worker** in `spec-worker.md` — that file is the contract. Do not re-derive it.
 
 When `effort` is `ECO`, or the editor cannot spawn a writing sub-agent: run `larapilot-plan` and `larapilot-implement` inline in this session, including their own sub-agent rules (none under `ECO`).
 
-Otherwise, for each spec: plan worker, then parent `validate-plan` / `spec-plan`; parent `spec-start`, then implement worker (Phases 0–1 only); parent `task-done` and Phase 2 (Robert + Lars from this session); parent `spec-review`. One worker at a time. The worker's final message is `OK plan …`, `OK implement …`, or `BLOCKED …` — copy the batch line into chat and discard the rest.
+Otherwise, for each spec: plan worker, then parent `validate-plan` / `spec-plan`; parent `spec-start`, then implement worker (Phases 0–1 only); parent `task-done` and Phase 2 (Robert + Lars from this session); parent `verify` then `spec-review`. One worker at a time. The worker's final message is `OK plan …`, `OK implement …`, or `BLOCKED …` — copy the batch line into chat and discard the rest.
 
 After each spec:
 
 - Report progress in one line (Output Economy): code, status transition, task count, blocker if any — and the version line under release mode
 - On blocker: log, skip or stop per policy. A `BLOCKED` return is an AskQuestion on this session, then resume or re-spawn with the decision — not a silent skip
-- When implement finishes at `REVIEW` and `auto_approve` is `YES`: one-line checklist (criteria met / tests / residual risk) then `spec-approve` in the same turn — never invent approval if Critical blockers remain; leave in `REVIEW` and report
+- When implement finishes at `REVIEW` and `auto_approve` is `YES`: one-line checklist (criteria verified — the `larapilot:verify` report / tests / residual risk) then `spec-approve` in the same turn — never invent approval if Critical blockers remain; leave in `REVIEW` and report
 
 ## Safety
 

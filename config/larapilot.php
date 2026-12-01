@@ -330,6 +330,15 @@ return [
         'timeout' => (int) env('LARAPILOT_HOOKS_TIMEOUT', 300),
     ],
 
+    // larapilot:verify runs the tests of one story with this command:
+    // {group} is the story code (its Pest group), {junit} the report to write.
+    // spec-review asks for a passing verification once a story numbers its
+    // acceptance criteria (AC-1, AC-2 …), unless settings.testing is MINIMAL.
+    'verify' => [
+        'command' => env('LARAPILOT_VERIFY_COMMAND', 'vendor/bin/pest --group={group} --log-junit={junit}'),
+        'gate' => env('LARAPILOT_VERIFY_GATE', true),
+    ],
+
     'api' => [
         // Optional shared token for the JSON API. When set, every request to
         // /larapilot/api/* must send it as a bearer token or X-Larapilot-Token

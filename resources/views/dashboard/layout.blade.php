@@ -1716,6 +1716,7 @@
             });
         })();
     </script>
+    @include('larapilot::shared.mermaid')
     @stack('scripts')
 </body>
 </html>
