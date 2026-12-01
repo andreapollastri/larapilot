@@ -577,6 +577,25 @@ return [
             // anonymization map, or data export — never a password, a code, or a token.
             'audit' => env('LARAPILOT_DASHBOARD_AUTH_AUDIT', true),
             'audit_file' => env('LARAPILOT_DASHBOARD_AUTH_AUDIT_FILE', '.larapilot/auth-audit.log'),
+            // Passkeys (WebAuthn): a user adds them from Account and signs in with
+            // one — Touch ID, Windows Hello, a phone, a security key. The browser
+            // asks for the PIN or the biometrics every time, so a passkey stands
+            // for the password and the authenticator together, production included.
+            // A browser offers passkeys over HTTPS, or on localhost.
+            'passkeys' => [
+                'enabled' => env('LARAPILOT_PASSKEYS', true),
+                // The relying party id: the host of the dashboard by default. Set it
+                // to a parent domain (example.com for staging.example.com) to share
+                // passkeys between hosts — once set, keep it: passkeys are bound to it.
+                'rp_id' => env('LARAPILOT_PASSKEY_RP_ID'),
+                // The name the browser shows in its prompt.
+                'rp_name' => env('LARAPILOT_PASSKEY_RP_NAME', env('APP_NAME', 'Larapilot')),
+                // The origins a ceremony may come from, comma-separated; by default the
+                // scheme and host of the request — set it when a proxy rewrites them.
+                'origins' => env('LARAPILOT_PASSKEY_ORIGINS'),
+                // Milliseconds the browser waits for the person.
+                'timeout' => (int) env('LARAPILOT_PASSKEY_TIMEOUT', 120000),
+            ],
         ],
     ],
 

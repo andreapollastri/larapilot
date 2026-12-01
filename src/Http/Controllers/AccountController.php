@@ -10,8 +10,10 @@ use Illuminate\Http\Request;
 use InvalidArgumentException;
 use Larapilot\Services\Auth\AccessPolicy;
 use Larapilot\Services\Auth\DashboardSession;
+use Larapilot\Services\Auth\PasskeyService;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\DashboardAuthService;
+use Larapilot\Support\WebAuthn\CoseKey;
 
 /**
  * One's own account: the password, and the authenticator — enrolled by
@@ -25,6 +27,7 @@ class AccountController
         protected DashboardSession $session,
         protected DashboardAuthService $users,
         protected AccessPolicy $policy,
+        protected PasskeyService $passkeys,
     ) {}
 
     public function show(): View|RedirectResponse
@@ -47,7 +50,18 @@ class AccountController
                 'totp_since' => $user['totp']['confirmed_at'] ?? null,
                 'created_at' => $user['created_at'],
                 'last_login_at' => $user['last_login_at'],
+                'via_passkey' => $this->session->viaPasskey() !== null,
             ],
+            'passkeys_enabled' => $this->passkeys->enabled(),
+            'passkeys' => array_map(fn (array $passkey): array => $passkey + [
+                'current' => $this->session->viaPasskey() === $passkey['id'],
+                'algorithm_label' => match ($passkey['algorithm']) {
+                    CoseKey::ES256 => 'ES256',
+                    CoseKey::EDDSA => 'Ed25519',
+                    CoseKey::RS256 => 'RS256',
+                    default => 'COSE '.$passkey['algorithm'],
+                },
+            ], $user['passkeys']),
             'totp_mandatory' => $this->policy->requiresTotp(),
             'password_min' => DashboardAuthService::PASSWORD_MIN,
         ]);

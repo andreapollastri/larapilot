@@ -59,7 +59,7 @@ final class DashboardSession
      * implicit admin with no name. Null when the dashboard asks for a
      * sign-in and nobody has.
      *
-     * @return array{name: string|null, role: string, totp: bool, implicit: bool}|null
+     * @return array{name: string|null, role: string, totp: bool, implicit: bool, passkey?: bool}|null
      */
     public function actor(): ?array
     {
@@ -73,7 +73,17 @@ final class DashboardSession
             return null;
         }
 
-        return ['name' => $user['name'], 'role' => $user['role'], 'totp' => $user['totp'] !== null, 'implicit' => false];
+        return ['name' => $user['name'], 'role' => $user['role'], 'totp' => $user['totp'] !== null, 'implicit' => false, 'passkey' => $this->viaPasskey() !== null];
+    }
+
+    /**
+     * The passkey this session signed in with, or null for a password.
+     */
+    public function viaPasskey(): ?string
+    {
+        $auth = session()->get(self::KEY);
+
+        return is_array($auth) && is_string($auth['passkey'] ?? null) && $auth['passkey'] !== '' ? $auth['passkey'] : null;
     }
 
     public function role(): ?string
@@ -115,7 +125,7 @@ final class DashboardSession
      * user still exists, the password has not changed since, and the
      * second factor — where the user has one — was passed.
      *
-     * @return array{name: string, password: string, role: string, totp: array{secret: string, confirmed_at: string|null, last_step: int|null}|null, created_at: string|null, last_login_at: string|null}|null
+     * @return array{name: string, password: string, role: string, totp: array{secret: string, confirmed_at: string|null, last_step: int|null}|null, passkeys: list<array{id: string, name: string, public_key: string, algorithm: int, sign_count: int, transports: list<string>, aaguid: string|null, backed_up: bool, created_at: string|null, last_used_at: string|null}>, webauthn_id: string|null, created_at: string|null, last_login_at: string|null}|null
      */
     public function user(): ?array
     {
@@ -133,8 +143,18 @@ final class DashboardSession
             return null;
         }
 
-        if ($record['totp'] !== null && ($auth['totp'] ?? false) !== true) {
+        $passkey = is_string($auth['passkey'] ?? null) && $auth['passkey'] !== '' ? $auth['passkey'] : null;
+
+        if ($passkey !== null && ! $this->users->hasPasskey($auth['name'], $passkey)) {
+            // Signed in with a passkey that was removed since: out, on every session it opened.
+            session()->forget(self::KEY);
+
+            return null;
+        }
+
+        if ($record['totp'] !== null && ($auth['totp'] ?? false) !== true && $passkey === null) {
             // An authenticator this session never answered: back to the door.
+            // A passkey answers for it — the browser verified the person.
             session()->forget(self::KEY);
 
             return null;
@@ -146,7 +166,7 @@ final class DashboardSession
     /**
      * The user who gave the right password and is on the second step.
      *
-     * @return array{name: string, password: string, role: string, totp: array{secret: string, confirmed_at: string|null, last_step: int|null}|null, created_at: string|null, last_login_at: string|null}|null
+     * @return array{name: string, password: string, role: string, totp: array{secret: string, confirmed_at: string|null, last_step: int|null}|null, passkeys: list<array{id: string, name: string, public_key: string, algorithm: int, sign_count: int, transports: list<string>, aaguid: string|null, backed_up: bool, created_at: string|null, last_used_at: string|null}>, webauthn_id: string|null, created_at: string|null, last_login_at: string|null}|null
      */
     public function pendingUser(): ?array
     {
@@ -185,7 +205,13 @@ final class DashboardSession
 
         $who = $this->user() ?? $this->pendingUser();
 
-        return $who !== null && $who['totp'] === null;
+        if ($who === null || $who['totp'] !== null) {
+            return false;
+        }
+
+        // A passkey is a second factor of its own: whoever came in with one
+        // is not stopped for an authenticator app.
+        return $this->user() === null || $this->viaPasskey() === null;
     }
 
     /**
@@ -255,6 +281,47 @@ final class DashboardSession
     }
 
     /**
+     * A sign-in with a passkey the browser verified (`PasskeyService`):
+     * a new session, signed in at once — the passkey stood for the password
+     * and the second factor.
+     */
+    public function signInWithPasskey(string $username, string $credentialId, Request $request): bool
+    {
+        $record = $this->users->user($username);
+
+        if ($record === null) {
+            return false;
+        }
+
+        RateLimiter::clear($this->passkeyKey($request));
+
+        session()->forget([self::KEY, self::PENDING, self::SETUP]);
+        session()->regenerate();
+
+        $this->remember($username, $record, false, $credentialId);
+        $this->users->touchLogin($username);
+        $this->audit->record('login.ok', ['user' => $username, 'actor' => $username, 'passkey' => true]);
+
+        return true;
+    }
+
+    /**
+     * Seconds before another passkey sign-in is taken from this address; 0 when one is.
+     */
+    public function passkeyLockedFor(Request $request): int
+    {
+        $max = max(1, (int) config('larapilot.dashboard_route.auth.max_attempts', 20));
+
+        return RateLimiter::tooManyAttempts($this->passkeyKey($request), $max) ? RateLimiter::availableIn($this->passkeyKey($request)) : 0;
+    }
+
+    public function passkeyFailed(Request $request, string $reason): void
+    {
+        RateLimiter::hit($this->passkeyKey($request), 60);
+        $this->audit->record('passkey.failed', ['reason' => mb_substr($reason, 0, 120)]);
+    }
+
+    /**
      * Seconds before another code is taken for this name; 0 when one is.
      */
     public function totpLockedFor(string $username): int
@@ -304,7 +371,7 @@ final class DashboardSession
      * Whom an enrolment is for: the signed-in user, from their account —
      * or the pending one, whom production lets no further without it.
      *
-     * @return array{name: string, password: string, role: string, totp: array{secret: string, confirmed_at: string|null, last_step: int|null}|null, created_at: string|null, last_login_at: string|null}|null
+     * @return array{name: string, password: string, role: string, totp: array{secret: string, confirmed_at: string|null, last_step: int|null}|null, passkeys: list<array{id: string, name: string, public_key: string, algorithm: int, sign_count: int, transports: list<string>, aaguid: string|null, backed_up: bool, created_at: string|null, last_used_at: string|null}>, webauthn_id: string|null, created_at: string|null, last_login_at: string|null}|null
      */
     public function enrolling(): ?array
     {
@@ -483,9 +550,22 @@ final class DashboardSession
     /**
      * @param  array{password: string}  $record
      */
-    protected function remember(string $name, array $record, bool $totp): void
+    protected function remember(string $name, array $record, bool $totp, ?string $passkey = null): void
     {
-        session()->put(self::KEY, ['name' => $name, 'fingerprint' => $this->users->fingerprint($record), 'totp' => $totp, 'at' => time()]);
+        $current = session()->get(self::KEY);
+
+        if ($passkey === null && is_array($current) && ($current['name'] ?? null) === $name && is_string($current['passkey'] ?? null)) {
+            // A password changed in a passkey session stays that session.
+            $passkey = $current['passkey'];
+        }
+
+        session()->put(self::KEY, array_filter([
+            'name' => $name,
+            'fingerprint' => $this->users->fingerprint($record),
+            'totp' => $totp,
+            'passkey' => $passkey,
+            'at' => time(),
+        ], static fn (mixed $value): bool => $value !== null));
     }
 
     protected function ipKey(Request $request): string
@@ -496,6 +576,11 @@ final class DashboardSession
     protected function userKey(string $username): string
     {
         return 'larapilot-login:user:'.sha1(mb_strtolower($username));
+    }
+
+    protected function passkeyKey(Request $request): string
+    {
+        return 'larapilot-passkey:ip:'.sha1((string) $request->ip());
     }
 
     protected function totpKey(string $username): string

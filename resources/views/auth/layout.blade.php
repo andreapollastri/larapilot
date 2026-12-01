@@ -1,7 +1,9 @@
 {{--
     The door of the dashboard: the sign-in, the code of the authenticator,
-    its enrolment. Stands on its own — no sidebar, no project data — because
-    whoever reads it is not in yet.
+    its enrolment, and the page that says the door is not set up yet.
+    Stands on its own — no sidebar, no project data — because whoever reads
+    it is not in yet. shadcn's login-04 split: the form on one side, the
+    artwork on the other (from 1024px).
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -9,87 +11,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex">
-    <meta name="theme-color" content="#f4f6f7" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
     <title>@yield('title', 'Sign in') — Larapilot</title>
-    <script>
-        // The theme saved on the dashboard, before the first paint.
-        (function () {
-            try {
-                var theme = localStorage.getItem('larapilot-theme');
-
-                if (theme === 'light' || theme === 'dark') {
-                    document.documentElement.setAttribute('data-theme', theme);
-                }
-            } catch (error) {}
-        })();
-    </script>
+    @include('larapilot::shared.theme-boot')
     <style>
-        :root {
-            color-scheme: light;
-            --bg: #f4f6f7;
-            --surface: #ffffff;
-            --surface-3: #edf1f4;
-            --border: #e2e7eb;
-            --text: #17212b;
-            --text-2: #3b4957;
-            --muted: #586776;
-            --accent: #2e6f8e;
-            --accent-strong: #255b75;
-            --accent-soft: #e3eef3;
-            --accent-contrast: #ffffff;
-            --danger: #b3261e;
-            --danger-soft: #fbe9e7;
-            --ok: #1f7a4d;
-            --ok-soft: #e4f3ea;
-            --shadow: 0 1px 2px rgba(23, 33, 43, 0.04);
-            --font: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-            --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
-        }
+        @include('larapilot::shared.tokens')
 
-        @media (prefers-color-scheme: dark) {
-            :root:not([data-theme="light"]) {
-                color-scheme: dark;
-                --bg: #0f1419;
-                --surface: #161c23;
-                --surface-3: #222c36;
-                --border: #26303a;
-                --text: #e7ecf0;
-                --text-2: #c4cdd6;
-                --muted: #8f9dab;
-                --accent: #7fbad6;
-                --accent-strong: #9accdf;
-                --accent-soft: #1a3140;
-                --accent-contrast: #0f1419;
-                --danger: #f28b82;
-                --danger-soft: #3a1f1d;
-                --ok: #7dd3a0;
-                --ok-soft: #1a3328;
-                --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-            }
-        }
-
-        :root[data-theme="dark"] {
-            color-scheme: dark;
-            --bg: #0f1419;
-            --surface: #161c23;
-            --surface-3: #222c36;
-            --border: #26303a;
-            --text: #e7ecf0;
-            --text-2: #c4cdd6;
-            --muted: #8f9dab;
-            --accent: #7fbad6;
-            --accent-strong: #9accdf;
-            --accent-soft: #1a3140;
-            --accent-contrast: #0f1419;
-            --danger: #f28b82;
-            --danger-soft: #3a1f1d;
-            --ok: #7dd3a0;
-            --ok-soft: #1a3328;
-            --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-
-        *, *::before, *::after { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; border-color: var(--border); }
 
         html { -webkit-text-size-adjust: 100%; }
 
@@ -97,115 +27,169 @@
             margin: 0;
             min-height: 100vh;
             min-height: 100dvh;
-            display: grid;
-            grid-template-columns: minmax(0, 460px);
-            justify-content: center;
-            align-content: center;
-            padding: 24px 16px;
-            font-family: var(--font);
-            font-size: 0.9375rem;
-            line-height: 1.6;
-            background: var(--bg);
-            color: var(--text);
+            font-family: var(--font-sans);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            background: var(--background);
+            color: var(--foreground);
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
-        body.wide { grid-template-columns: minmax(0, 560px); }
+        a { color: var(--foreground); text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 4px; }
+        a:hover { text-decoration-color: currentColor; }
 
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 
-        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+        [hidden] { display: none !important; }
 
-        code, pre { font-family: var(--mono); }
+        code, pre { font-family: var(--font-mono); }
 
         code {
-            font-size: 0.86em;
-            padding: 0.1em 0.4em;
-            border-radius: 5px;
-            background: var(--surface-3);
-            color: var(--text-2);
+            font-size: 0.85em;
+            padding: 0.15em 0.35em;
+            border-radius: var(--radius-sm);
+            background: var(--muted);
             overflow-wrap: anywhere;
         }
 
-        .gate { min-width: 0; }
+        pre {
+            margin: 0 0 12px;
+            padding: 12px 14px;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--muted);
+            font-size: 0.8125rem;
+            line-height: 1.6;
+        }
 
-        .brand { display: flex; align-items: center; gap: 11px; margin-bottom: 18px; }
+        pre code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+
+        .icon { width: 16px; height: 16px; flex: none; display: block; }
+
+        /* ---- the split ---- */
+
+        .door { display: grid; min-height: 100vh; min-height: 100dvh; }
+
+        @media (min-width: 1024px) {
+            .door { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+        }
+
+        .door-pane { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; }
+
+        @media (min-width: 768px) {
+            .door-pane { padding: 40px; }
+        }
+
+        .door-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+        .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); font-weight: 600; text-decoration: none; }
 
         .brand-mark {
             display: grid;
             place-items: center;
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: var(--accent);
-            color: var(--accent-contrast);
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
+            width: 1.75rem;
+            height: 1.75rem;
+            border-radius: var(--radius-md);
+            background: var(--primary);
+            color: var(--primary-foreground);
         }
 
-        .brand-name { font-size: 0.98rem; font-weight: 650; letter-spacing: -0.01em; }
+        .brand-mark svg { width: 16px; height: 16px; }
 
-        .card {
-            padding: 22px 20px;
-            background: var(--surface);
+        .env {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 2px 8px;
             border: 1px solid var(--border);
-            border-radius: 14px;
-            box-shadow: var(--shadow);
+            border-radius: var(--radius-md);
+            color: var(--muted-foreground);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
         }
 
-        @media (min-width: 640px) {
-            .card { padding: 30px 32px; }
+        .env::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: var(--warn-fill); }
+        .env.is-production::before { background: var(--danger-fill); }
+
+        .door-main { display: flex; flex: 1; align-items: center; justify-content: center; }
+
+        .door-form { width: 100%; max-width: 22rem; }
+
+        body.wide .door-form { max-width: 30rem; }
+
+        .door-foot {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 4px 16px;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
+            text-align: center;
         }
+
+        .door-foot form { display: inline; margin: 0; }
+
+        /* ---- the content ---- */
+
+        .heading { display: grid; gap: 8px; margin-bottom: 24px; text-align: center; }
+
+        h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; text-wrap: balance; }
+
+        h2 { margin: 24px 0 8px; font-size: 0.9375rem; font-weight: 600; }
+
+        .lead { margin: 0; color: var(--muted-foreground); font-size: 0.875rem; text-wrap: pretty; }
+
+        p { margin: 0 0 12px; }
 
         .eyebrow {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
-            margin: 0 0 14px;
-            padding: 4px 10px;
+            gap: 6px;
+            justify-self: center;
+            padding: 2px 10px;
+            border: 1px solid var(--border);
             border-radius: 999px;
-            background: var(--accent-soft);
-            color: var(--accent);
-            font-size: 0.7rem;
-            font-weight: 650;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
+            font-weight: 500;
         }
 
-        .eyebrow svg { width: 13px; height: 13px; flex: none; }
+        .eyebrow svg { width: 13px; height: 13px; }
 
-        h1 { margin: 0 0 10px; font-size: 1.45rem; font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; }
+        form { display: grid; gap: 16px; margin: 0; }
 
-        h2 { margin: 24px 0 8px; font-size: 0.98rem; font-weight: 650; letter-spacing: -0.01em; }
+        .field { display: grid; gap: 8px; }
+        .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-        p { margin: 0 0 12px; color: var(--text-2); }
-
-        form { display: grid; gap: 14px; margin-top: 18px; }
-
-        .field { display: grid; gap: 6px; }
-
-        .field > span { font-size: 0.82rem; font-weight: 600; color: var(--text-2); }
+        .label, .field > span { font-size: 0.875rem; font-weight: 500; line-height: 1; }
 
         .control {
             width: 100%;
-            min-height: 44px;
-            padding: 8px 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            background: var(--bg);
-            color: var(--text);
+            height: 2.25rem;
+            padding: 4px 12px;
+            border: 1px solid var(--input);
+            border-radius: var(--radius-md);
+            background: var(--input-bg);
+            color: var(--foreground);
             font: inherit;
+            font-size: 0.875rem;
+            box-shadow: var(--shadow-xs);
+            transition: border-color 0.12s ease, box-shadow 0.12s ease;
         }
 
-        .control:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+        .control:focus { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+        .control[aria-invalid="true"] { border-color: var(--destructive); }
 
         .control.otp {
-            font-family: var(--mono);
+            height: 3rem;
+            font-family: var(--font-mono);
             font-size: 1.5rem;
-            letter-spacing: 0.35em;
+            letter-spacing: 0.4em;
             text-align: center;
+            text-indent: 0.4em;
         }
 
         .btn {
@@ -213,104 +197,248 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            min-height: 44px;
-            padding: 0 18px;
-            border: 1px solid var(--accent);
-            border-radius: 10px;
-            background: var(--accent);
-            color: var(--accent-contrast);
+            width: 100%;
+            height: 2.25rem;
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: var(--radius-md);
+            background: var(--primary);
+            color: var(--primary-foreground);
             font: inherit;
-            font-weight: 600;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            box-shadow: var(--shadow-xs);
             cursor: pointer;
+            transition: background-color 0.12s ease;
         }
 
-        .btn:hover { background: var(--accent-strong); border-color: var(--accent-strong); text-decoration: none; }
+        .btn:hover { background: color-mix(in oklab, var(--primary) 90%, transparent); }
+        .btn:focus-visible { outline: none; border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent); }
+        .btn[disabled] { opacity: 0.5; pointer-events: none; }
 
-        .btn.ghost { background: transparent; color: var(--text-2); border-color: var(--border); }
-        .btn.ghost:hover { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+        .btn.outline { border-color: var(--border); background: var(--outline-bg); color: var(--foreground); }
+        .btn.outline:hover { background: var(--outline-hover); }
+
+        .btn.passkey { height: 2.75rem; font-size: 0.9375rem; }
 
         .link-btn {
             padding: 0;
             border: 0;
             background: none;
-            color: var(--accent);
+            color: inherit;
             font: inherit;
+            text-decoration: underline;
+            text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+            text-underline-offset: 4px;
             cursor: pointer;
         }
 
-        .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .link-btn:hover { text-decoration-color: currentColor; }
+
+        .divider {
+            position: relative;
+            margin: 20px 0;
+            text-align: center;
+            color: var(--muted-foreground);
+            font-size: 0.8125rem;
+        }
+
+        .divider::before { content: ''; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--border); }
+        .divider span { position: relative; padding: 0 8px; background: var(--background); }
 
         .alert {
-            margin: 0 0 4px;
+            display: grid;
+            grid-template-columns: 16px minmax(0, 1fr);
+            gap: 10px;
+            align-items: start;
+            margin: 0 0 16px;
             padding: 10px 12px;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            font-size: 0.875rem;
         }
 
-        .alert.error { background: var(--danger-soft); color: var(--danger); }
-        .alert.ok { background: var(--ok-soft); color: var(--ok); }
+        .alert svg { width: 16px; height: 16px; margin-top: 2px; }
+        .alert.error { color: var(--destructive); border-color: color-mix(in oklab, var(--destructive) 35%, var(--border)); }
+        .alert.ok { color: var(--ok); border-color: color-mix(in oklab, var(--ok-fill) 35%, var(--border)); }
 
         .aside {
-            margin: 22px 0 0;
-            padding-top: 16px;
-            border-top: 1px solid var(--border);
-            color: var(--muted);
-            font-size: 0.86rem;
+            margin: 24px 0 0;
+            color: var(--muted-foreground);
+            font-size: 0.8125rem;
+            line-height: 1.55;
+            text-align: center;
+            text-wrap: pretty;
         }
 
-        .aside p { color: inherit; margin: 0 0 8px; }
+        .aside p { margin: 0 0 8px; }
         .aside p:last-child { margin-bottom: 0; }
 
-        .foot { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 4px 0; color: var(--muted); font-size: 0.8rem; }
-        .foot form { display: inline; margin: 0; }
+        .card-like { padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-xs); }
 
-        /* The enrolment of an authenticator. */
-        .totp-steps { margin: 0 0 8px; padding-left: 1.2em; color: var(--text-2); }
+        /* the enrolment of an authenticator */
+        .totp-steps { margin: 0 0 16px; padding-left: 1.2em; color: var(--muted-foreground); }
         .totp-steps li { margin-bottom: 6px; }
 
-        .totp-pair { display: grid; gap: 16px; align-items: start; margin: 14px 0 4px; }
+        .totp-pair { display: grid; gap: 16px; align-items: center; margin: 0 0 20px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); }
 
         @media (min-width: 560px) { .totp-pair { grid-template-columns: auto minmax(0, 1fr); } }
 
         .totp-qr {
             display: grid;
             place-items: center;
+            justify-self: center;
             padding: 10px;
             background: #fff;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: var(--radius-lg);
             width: fit-content;
         }
 
-        .totp-qr svg { display: block; width: 180px; height: 180px; }
+        .totp-qr svg { display: block; width: 168px; height: 168px; }
 
-        .totp-secret { min-width: 0; }
-        .totp-secret p { margin: 0 0 6px; font-size: 0.86rem; }
+        .totp-secret { min-width: 0; font-size: 0.8125rem; color: var(--muted-foreground); }
+        .totp-secret p { margin: 0 0 6px; }
+        .totp-secret strong { color: var(--foreground); }
 
         .totp-secret code {
             display: block;
+            margin-top: 6px;
             padding: 8px 10px;
-            font-size: 0.95rem;
+            color: var(--foreground);
+            font-size: 0.875rem;
             letter-spacing: 0.06em;
             overflow-wrap: anywhere;
         }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 999px;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ---- the artwork ---- */
+
+        .door-art { display: none; }
+
+        @media (min-width: 1024px) {
+            .door-art {
+                position: relative;
+                display: block;
+                margin: 12px 12px 12px 0;
+                overflow: hidden;
+                border-radius: calc(var(--radius) + 10px);
+                background: radial-gradient(120% 90% at 30% 20%, #18181b 0%, #09090b 55%, #050505 100%);
+                color: #fafafa;
+                isolation: isolate;
+            }
+        }
+
+        .dx-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+        .door-art::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+            pointer-events: none;
+        }
+
+        .door-caption {
+            position: absolute;
+            left: 40px;
+            right: 40px;
+            bottom: 36px;
+            z-index: 1;
+            display: grid;
+            gap: 10px;
+            max-width: 30rem;
+        }
+
+        .door-caption blockquote { margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; text-wrap: balance; }
+        .door-caption p { margin: 0; color: rgb(250 250 250 / 0.6); font-size: 0.8125rem; }
+
+        .door-steps { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .door-steps span {
+            padding: 2px 8px;
+            border: 1px solid rgb(255 255 255 / 0.14);
+            border-radius: 999px;
+            background: rgb(255 255 255 / 0.04);
+            color: rgb(250 250 250 / 0.75);
+            font-family: var(--font-mono);
+            font-size: 0.6875rem;
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+        }
+
+        .dx-orbit { transform-box: view-box; transform-origin: 0 0; animation: dx-turn 80s linear infinite; }
+        .dx-orbit-mid { animation-duration: 54s; animation-direction: reverse; }
+        .dx-orbit-fast { animation-duration: 32s; }
+        .dx-flow path { animation: dx-flow 6s linear infinite; }
+        .dx-flow .dx-flow-late { animation-delay: -2s; }
+        .dx-flow .dx-flow-later { animation-delay: -4s; }
+        .dx-pulse { transform-box: fill-box; transform-origin: center; animation: dx-pulse 6s ease-in-out infinite; }
+        .dx-float { animation: dx-float 9s ease-in-out infinite; }
+        .dx-float-b { animation-delay: -3s; animation-duration: 11s; }
+        .dx-float-c { animation-delay: -6s; animation-duration: 10s; }
+        .dx-drift { transform-box: fill-box; transform-origin: center; animation: dx-drift 24s ease-in-out infinite alternate; }
+        .dx-drift-b { animation-duration: 30s; animation-delay: -8s; }
+        .dx-drift-c { animation-duration: 27s; animation-delay: -14s; }
+        .dx-caret { animation: dx-blink 1.1s steps(1) infinite; }
+
+        @keyframes dx-turn { to { transform: rotate(360deg); } }
+        @keyframes dx-flow { from { stroke-dashoffset: 163; } to { stroke-dashoffset: 0; } }
+        @keyframes dx-pulse { 50% { transform: scale(1.08); opacity: 0.8; } }
+        @keyframes dx-float { 50% { transform: translateY(-8px); } }
+        @keyframes dx-drift { to { transform: translate(30px, -24px) scale(1.12); } }
+        @keyframes dx-blink { 50% { opacity: 0; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
     </style>
+    @stack('styles')
 </head>
 <body class="@yield('body-class')">
-    <main class="gate">
-        <div class="brand">
-            <span class="brand-mark" aria-hidden="true">LP</span>
-            <span class="brand-name">Larapilot</span>
+    <div class="door">
+        <div class="door-pane">
+            <header class="door-head">
+                <a class="brand" href="https://larapilot.web.ap.it" target="_blank" rel="noopener noreferrer">
+                    <span class="brand-mark" aria-hidden="true">@include('larapilot::shared.logo', ['class' => ''])</span>
+                    Larapilot
+                </a>
+                <span class="env {{ app()->environment('production') ? 'is-production' : '' }}" title="The environment of this application">{{ app()->environment() }}</span>
+            </header>
+
+            <main class="door-main">
+                <div class="door-form gate">
+                    @yield('content')
+                </div>
+            </main>
+
+            <footer class="door-foot">
+                @yield('foot')
+                <span>Larapilot v{{ \Larapilot\LarapilotServiceProvider::VERSION }}</span>
+            </footer>
         </div>
 
-        <section class="card">
-            @yield('content')
-        </section>
-
-        <div class="foot">
-            @yield('foot')
-        </div>
-    </main>
+        <aside class="door-art" aria-hidden="true">
+            @include('larapilot::shared.dx-art')
+            <div class="door-caption">
+                <div class="door-steps"><span>discovery</span><span>backlog</span><span>plan</span><span>implement</span><span>review</span><span>ship</span></div>
+                <blockquote>Specs in, software out — one loop for the team and every agent it works with.</blockquote>
+                <p>Spec-driven AI workflow for Laravel.</p>
+            </div>
+        </aside>
+    </div>
+    @stack('scripts')
 </body>
 </html>
