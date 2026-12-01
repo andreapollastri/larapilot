@@ -162,14 +162,25 @@ function hl_bash(string $line): string
     });
 }
 
+/**
+ * The address of an image or a video of docs/, with the fingerprint of its content: /img/ and /video/ are
+ * cached for a week, so a picture that changes under the same name would stay old for that long.
+ */
+function media(string $path): string
+{
+    $file = dirname(__DIR__, 2).'/docs'.$path;
+
+    return is_file($file) ? $path.'?v='.substr((string) sha1_file($file), 0, 10) : $path;
+}
+
 /** A screenshot of the dashboard, framed, with its 1080 and full sizes. */
 function shot(string $name, string $alt, array $o = []): string
 {
     $file = dirname(__DIR__, 2).'/docs/img/dashboard/'.$name.'.webp';
     [$w, $h] = is_file($file) ? (getimagesize($file) ?: [2160, 1350]) : [2160, 1350];
     $small = is_file(dirname($file).'/'.$name.'-1080.webp');
-    $src = '/img/dashboard/'.$name.'.webp';
-    $srcset = $small ? ' srcset="/img/dashboard/'.$name.'-1080.webp 1080w, '.$src.' '.$w.'w" sizes="'.e($o['sizes'] ?? '(max-width: 980px) 100vw, 780px').'"' : '';
+    $src = media('/img/dashboard/'.$name.'.webp');
+    $srcset = $small ? ' srcset="'.media('/img/dashboard/'.$name.'-1080.webp').' 1080w, '.$src.' '.$w.'w" sizes="'.e($o['sizes'] ?? '(max-width: 980px) 100vw, 780px').'"' : '';
     $img = '<img src="'.$src.'"'.$srcset.' width="'.$w.'" height="'.$h.'" alt="'.e($alt).'"'.(($o['eager'] ?? false) ? ' fetchpriority="high"' : ' loading="lazy"').' decoding="async">';
     $url = $o['url'] ?? 'fernway.test/larapilot';
     $inner = ($o['link'] ?? true) ? '<a href="'.$src.'" data-zoom aria-label="'.e('Open the full screenshot: '.$alt).'">'.$img.'</a>' : $img;

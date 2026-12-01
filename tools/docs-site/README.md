@@ -55,6 +55,7 @@ return [
 ```
 
 - Every `<h2>` and `<h3>` gets an id (from its text, or the `id` you give it) and an entry in the table of contents and the search.
+- Images and videos of `docs/` are cached for a week under their name, so the pages ask for them with the fingerprint of their content (`media()` in `helpers.php`, `?v=…`), and `build.php` rewrites the picture addresses of the root `README.md` the same way: run the build after `media.mjs`, and commit the README with `docs/`.
 - A link to a section of another page is checked by nothing but you: keep the ids that `legacy.js` and the README point at.
 - Screenshots are `docs/img/dashboard/<name>.webp`; `shot()` reads their size, so the page never jumps.
 - `/assets/*` is cached for a year (`netlify.toml`): the CSS and JS carry a hash in their address, so a font that changes must change its file name too.

@@ -115,6 +115,15 @@ foreach (nav_sections() as $section => $paths) {
 }
 $llms .= "\n## Elsewhere\n\n- [Source and README](".REPO."): the package on GitHub\n- [Changelog](".REPO."/blob/main/CHANGELOG.md)\n- [Packagist](".PACKAGIST.")\n- [Studio](https://studio.web.ap.it/): Larapilot on a server for the whole team\n";
 file_put_contents($out.'/llms.txt', $llms);
+// The README shows the screenshots and diagrams of the site: give each the fingerprint of the file it shows,
+// so GitHub's image proxy and the browsers fetch a picture again when it changes.
+$readme = dirname(__DIR__, 2).'/README.md';
+file_put_contents($readme, preg_replace_callback(
+    '~'.preg_quote(SITE, '~').'(/(?:img|video)/[A-Za-z0-9._/-]+\.(?:webp|png|jpg|mp4))(?:\?v=[0-9a-f]+)?~',
+    fn (array $m): string => SITE.media($m[1]),
+    (string) file_get_contents($readme),
+));
+
 file_put_contents($out.'/llms-full.txt', preg_replace('/[ \t]+$/m', '', "# Larapilot ".VERSION." — the documentation\n\nSource: ".SITE."/\n\n".implode("\n\n---\n\n", $full)."\n"));
 
 file_put_contents($out.'/site.webmanifest', json_encode([
