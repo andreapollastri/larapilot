@@ -62,6 +62,9 @@
     @if (! empty($spec['mockups']['available']))
         <div class="mockup-indicator">Mockup</div>
     @endif
+    @if (! empty($spec['waiting_on']))
+        <div class="spec-waiting" title="Starts once {{ implode(', ', $spec['waiting_on']) }} {{ count($spec['waiting_on']) === 1 ? 'is' : 'are' }} implemented">Waits for {{ implode(', ', $spec['waiting_on']) }}</div>
+    @endif
     @if (! empty($spec['epic']['title']))
         <p>{{ $spec['epic']['title'] }}</p>
     @endif

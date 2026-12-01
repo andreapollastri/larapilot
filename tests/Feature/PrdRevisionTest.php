@@ -14,6 +14,9 @@ function revisionPrd(): string
     return <<<'MD'
 # Product
 
+## TL;DR
+Freelancers send an invoice in a minute and see who has not paid.
+
 ## Elevator Pitch
 Invoicing for freelancers.
 

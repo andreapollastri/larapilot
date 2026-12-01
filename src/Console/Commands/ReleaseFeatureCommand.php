@@ -6,6 +6,7 @@ namespace Larapilot\Console\Commands;
 
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\ReleaseFlowService;
+use Larapilot\Services\StoryBranchService;
 
 class ReleaseFeatureCommand extends ReleaseBranchCommand
 {
@@ -18,7 +19,7 @@ class ReleaseFeatureCommand extends ReleaseBranchCommand
 
     protected $description = 'Create the feature branch for a spec from its release branch';
 
-    public function handle(ConfigService $config, ReleaseFlowService $flow): int
+    public function handle(ConfigService $config, ReleaseFlowService $flow, StoryBranchService $branches): int
     {
         if (($blocked = $this->guardReleaseMode($config)) !== null) {
             return $blocked;
@@ -47,6 +48,19 @@ class ReleaseFeatureCommand extends ReleaseBranchCommand
             );
         } catch (\InvalidArgumentException $exception) {
             return $this->invalidRelease($exception);
+        }
+
+        // The stories it is blocked by come along while they wait for review.
+        if (($result['ok'] ?? false) === true && ($result['skipped'] ?? false) !== true && ($result['checked_out'] ?? false) === true) {
+            $stack = $branches->prepare($spec);
+
+            if (($stack['ok'] ?? false) !== true) {
+                $result['ok'] = false;
+                $result['error'] = (string) ($stack['error'] ?? 'Could not merge the branches of the blockers.');
+            }
+
+            $result['stacked'] = $stack['stacked'] ?? [];
+            $result['waiting'] = $stack['waiting'] ?? [];
         }
 
         return $this->flowResult('release_feature', $result);

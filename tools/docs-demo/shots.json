@@ -62,6 +62,14 @@
   "waitAfterEval": 900
  },
  {
+  "name": "spec-mockups",
+  "path": "/larapilot/specs/US-006",
+  "height": 1000,
+  "wait": 1800,
+  "eval": "(() => { const el = document.getElementById('mockups'); if (!el) return false; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 70); const w = el.querySelector('.mockup-width[data-width=\"820\"]'); if (w) w.click(); return true; })()",
+  "waitAfterEval": 1500
+ },
+ {
   "name": "spec-criteria",
   "path": "/larapilot/specs/US-006",
   "height": 1000,

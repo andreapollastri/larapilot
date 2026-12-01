@@ -23,7 +23,7 @@
 
 An open-source Laravel package that turns an idea into a **PRD**, **stories you can see**, a **plan** per story, code your AI agent writes **task by task** — and the **tests that prove it**. Every step is a file in your repository, and your app serves a dashboard at `/larapilot` for everyone who does not open an editor. It works through [Laravel Boost](https://laravel.com/ai/boost), with the agent you already use: Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, OpenCode.
 
-[![A one-minute tour of the Larapilot dashboard on Fernway, the demo app of the documentation](https://larapilot.web.ap.it/video/demo-poster.jpg?v=c388f513bc)](https://larapilot.web.ap.it/#demo)
+[![A one-minute tour of the Larapilot dashboard on Fernway, the demo app of the documentation](https://larapilot.web.ap.it/video/demo-poster.jpg?v=20160c9d83)](https://larapilot.web.ap.it/#demo)
 
 **The agent proposes. You approve what ships.**
 
@@ -56,7 +56,7 @@ AI agents are fast. A prompt is not a process. Larapilot gives your agent the on
 
 | Without | With Larapilot |
 | --- | --- |
-| *“build me bookings”* | **The spec comes first.** Inception asks what nobody asked, writes the PRD, and cuts it into stories with screens, diagrams, and criteria anyone can test. The plan waits until the questions are answered. |
+| *“build me bookings”* | **The spec comes first.** Inception proposes what it can infer, asks only what you alone know, writes the PRD, and cuts it into stories that open on a TL;DR, with screens, diagrams, and criteria anyone can test. The plan waits until the questions are answered. |
 | *“is it done yet?”* | **Everyone sees the plan.** A board, a Gantt with dates, versions, a roadmap your client can open, and a forecast — drawn from the same files the agent writes. |
 | *“tests pass, ship it”* | **Done means proven.** Each test names the criterion it proves; `larapilot:verify` maps them one to one, and a story reaches review only when every criterion is green. Then you decide. |
 
@@ -108,7 +108,7 @@ If your editor does not list the MCP server after `boost:install`, `php artisan 
 
 A story moves `TODO` → `PLANNED` → `IN PROGRESS` → `REVIEW` → `DONE`, and the commands guard every step: no plan while a question is open, no code before a plan, no review before every criterion is proven, no approval without you. A rejected review sends the story back to `TODO` with your feedback. `/larapilot-autopilot US-004 US-005 …` asks every open question of a batch up front, then plans and implements without stopping.
 
-Git follows `git_mode` — by default **Gitflow**, one `feature/US-XXX-*` branch per story and one Conventional Commit per task, nothing pushed. The skills speak as thirty personas used as review lenses — Mark for product, Tom for requirements, John for architecture, Robert for review, Lars for security, Lucille for time and tokens.
+Git follows `git_mode` — by default **Gitflow**: `spec-start` opens one `feature/US-XXX-*` branch per story, with the work of the stories it is blocked by already in it, one Conventional Commit per task, and `spec-approve` merges it back; nothing pushed. The skills speak as thirty personas used as review lenses — Mark for product, Tom for requirements, John for architecture, Robert for review, Lars for security, Lucille for time and tokens.
 
 📖 [How it works](https://larapilot.web.ap.it/docs/how-it-works/)
 
@@ -123,7 +123,9 @@ Git follows `git_mode` — by default **Gitflow**, one `feature/US-XXX-*` branch
 
 | Part of the story | What it holds |
 | --- | --- |
-| **Screens** | One functional wireframe per screen in a ```` ```text ```` block — fields `[ … ]`, buttons `[ Label ]`, the criterion a state proves `← AC-2` — or the link to the mockup |
+| **TL;DR** · **Summary** | The story in ten seconds, then its context in a minute, in plain language — a client reads these and nothing else; the story's page opens on the TL;DR |
+| **Scope** · **Business rules** · **Data** · **Edge cases** | What is in and out, the rules numbered `BR-n`, the entities and states it touches, every awkward case — the precision a developer builds from without asking |
+| **Screens** | One functional wireframe per screen in a ```` ```text ```` block — fields `[ … ]`, buttons `[ Label ]`, the criterion a state proves `← AC-2` — or the link to the mockup, which opens in the story's own frame |
 | **How it works** · **Architecture** | Mermaid sequence, flow, or state diagrams, and a flowchart of the parts the story adds (`:::new`) — sketched by hand by the dashboard, like the drawings of the site |
 | **Acceptance Criteria** | Numbered EARS requirements: `- [ ] **AC-2** — If the class is full, then the app shall refuse the booking and offer the waitlist. ` `` `verify: test` `` `` `traces: FR-003` `` |
 | **Open questions** | `- [ ] **Q-1** — Does a promoted member pay a late fee?` — the plan waits; `larapilot:spec-answer US-006 Q-1 --answer="…"` records the answer as a decision |
@@ -153,9 +155,9 @@ Your app serves it at `/larapilot` — built on shadcn/ui in plain CSS, nothing 
 
 | Board | A story | Plan |
 | --- | --- | --- |
-| [![The Board of Fernway, the demo app](https://larapilot.web.ap.it/img/dashboard/board-1080.webp?v=0ea20e1233)](https://larapilot.web.ap.it/docs/dashboard/#board) | [![A story with its sequence and architecture diagrams](https://larapilot.web.ap.it/img/dashboard/spec-diagrams-1080.webp?v=4c45f58194)](https://larapilot.web.ap.it/docs/stories/) | [![The Plan with AI estimates](https://larapilot.web.ap.it/img/dashboard/plan-ai-1080.webp?v=be40bc2f9a)](https://larapilot.web.ap.it/docs/dashboard/#plan) |
+| [![The Board of Fernway, the demo app](https://larapilot.web.ap.it/img/dashboard/board-1080.webp?v=13ffbbae53)](https://larapilot.web.ap.it/docs/dashboard/#board) | [![A story with its sequence and architecture diagrams](https://larapilot.web.ap.it/img/dashboard/spec-diagrams-1080.webp?v=a9b36aba03)](https://larapilot.web.ap.it/docs/stories/) | [![The Plan with AI estimates](https://larapilot.web.ap.it/img/dashboard/plan-ai-1080.webp?v=be40bc2f9a)](https://larapilot.web.ap.it/docs/dashboard/#plan) |
 | **⌘K search** | **Economics** | **Sign-in** |
-| [![The search of the dashboard](https://larapilot.web.ap.it/img/dashboard/search-1080.webp?v=dff4032500)](https://larapilot.web.ap.it/docs/dashboard/#search) | [![Economics: the same scope with AI and the traditional way](https://larapilot.web.ap.it/img/dashboard/economics-1080.webp?v=375a34e7c8)](https://larapilot.web.ap.it/docs/economics/) | [![The sign-in page with passkeys](https://larapilot.web.ap.it/img/dashboard/login-1080.webp?v=5b50fbde69)](https://larapilot.web.ap.it/docs/access/) |
+| [![The search of the dashboard](https://larapilot.web.ap.it/img/dashboard/search-1080.webp?v=42e5ebc6e1)](https://larapilot.web.ap.it/docs/dashboard/#search) | [![Economics: the same scope with AI and the traditional way](https://larapilot.web.ap.it/img/dashboard/economics-1080.webp?v=375a34e7c8)](https://larapilot.web.ap.it/docs/economics/) | [![The sign-in page with passkeys](https://larapilot.web.ap.it/img/dashboard/login-1080.webp?v=5b50fbde69)](https://larapilot.web.ap.it/docs/access/) |
 
 - **Workflow** — Board (by status, version, or sprint), PRD, Inception, Plan (a dependency-aware Gantt, the traditional way or with AI), Versions, Roadmap (with a secret public link for your client), Design (the mockups as a site you browse).
 - **Search** — **Search Larapilot…** in the header (⌘K, `/`) finds stories, tasks, PRD sections, decisions, versions, documents, mockups, skills, and settings, and opens each on its place. Also `larapilot:search` and the MCP `SearchTool`.

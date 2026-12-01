@@ -50,6 +50,9 @@ abstract class TestCase extends OrchestraTestCase
         // any store that would need a migrated table.
         $app['config']->set('cache.default', 'array');
         $app['config']->set('session.driver', 'array');
+        // The suite's project is a scratch repository shared by the tests: no
+        // test moves its branches unless it asks (withReleaseFlowSandbox).
+        $app['config']->set('larapilot.story_branches', false);
     }
 
     protected function setUp(): void

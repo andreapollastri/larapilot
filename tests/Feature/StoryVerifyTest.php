@@ -17,6 +17,9 @@ function earsStoryBody(string $questions = ''): string
 **Epic:** EP-001 | **Priority:** HIGH | **Points:** 3 | **Status:** TODO
 **Blocked by:** -
 
+**TL;DR**
+A guest signs in with email and password; a wrong password is refused and says so.
+
 **User Story**
 As a guest,
 I want to sign in,
@@ -122,7 +125,7 @@ it('warns about criteria without ids or EARS form and about a story with no pict
 
     // An older story still passes: these are warnings.
     expect($old['ok'])->toBeTrue()
-        ->and($codes)->toContain('SPEC_AC_NO_ID', 'SPEC_AC_NOT_EARS', 'SPEC_NO_PICTURE');
+        ->and($codes)->toContain('SPEC_AC_NO_ID', 'SPEC_AC_NOT_EARS', 'SPEC_NO_PICTURE', 'SPEC_NO_TLDR');
 
     $new = $validation->validateSpecPayload(specsPayload(['body' => earsStoryBody()]));
 

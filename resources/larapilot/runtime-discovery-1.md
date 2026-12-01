@@ -10,9 +10,13 @@ Discovery is a **conversation**, not a form. The failure mode of an interview dr
 4. **Say what you assumed.** When the team fills a gap with a default, state the default and the reason in one line, so the user can correct it.
 5. **Skippable means skippable.** A skipped question is recorded as `Not decided` — never quietly replaced with a guess that later reads as a decision the user made.
 
+**Propose, then confirm** _(fewer questions, the same precision)_
+
+The team asks what only the user knows and **proposes** the rest. A fixed choice the request, the client materials, the legacy, or an earlier answer already implies is not asked: it is proposed with its reason in one line. Related choices travel as **one block** — the stack, the way it runs — answered with one AskQuestion, `Accept` | `Change some`, and a follow-up in chat only on what changes. A card holds at most four questions, each with the team's proposal first *(Recommended)*. An accepted proposal is a decision like an answered question: it goes in the PRD and the decision journal, and the readback lists the ones accepted without discussion, so nothing becomes a decision the user did not see.
+
 **The challenge (Mark + Jennifer + Benjamin) — before scope**
 
-Before a single functional requirement is written, the team has to understand *why* this should exist, and say so plainly when it does not add up. Run **at least two challenge exchanges in chat**, adapted to the project (lighter for **Personal**, sharper for anything with customers or a budget):
+Before a single functional requirement is written, the team has to understand *why* this should exist, and say so plainly when it does not add up. Ask them in **one message**, adapted to the project (lighter for **Personal**, sharper for anything with customers or a budget); a **second exchange** only when an answer is vague ("everyone", "nothing", no signal) or contradicts the scope:
 
 | Question | What the team is listening for |
 | --- | --- |

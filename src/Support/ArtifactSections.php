@@ -29,6 +29,7 @@ class ArtifactSections
     public static function prdRecommended(): array
     {
         return [
+            'TL;DR' => ['TL;DR', 'TLDR', 'In breve', 'En resumen', 'En bref'],
             'User Journeys' => ['User Journeys', 'Journeys', 'Percorsi utente', 'Recorridos de usuario', 'Parcours utilisateur'],
             'Domain Model' => ['Domain Model', 'Modello di dominio', 'Modelo de dominio', 'Modèle de domaine'],
             'Non-Functional Requirements' => ['Non-Functional Requirements', 'Non Functional Requirements', 'Requisiti non funzionali', 'Requisitos no funcionales', 'Exigences non fonctionnelles'],

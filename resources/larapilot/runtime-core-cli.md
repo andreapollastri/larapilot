@@ -35,7 +35,7 @@ Pass `--session={data.session}` on every later `context` call of the conversatio
 
 ### Read the slice, not the document
 
-- `spec-list` — code, title, status, priority, points, epic, and `cites` (the PRD ids each spec names); no bodies. `--full` only when every body is needed.
+- `spec-list` — code, title, status, priority, points, epic, `blocked_by`, and `cites` (the PRD ids each spec names); no bodies. `--tldr` adds each story in a line; `--full` only when every body is needed.
 - `spec-show` / `spec-next` — `--task=TASK-NN` (one task), `--fields=id,title,status,dependencies` (task keys; `id` always kept). No flags: the whole spec and every task.
 - `prd-show` — the outline: sections with their size, every id with its title and MoSCoW. `--ids=FR-004,J-001,NFR-002` returns those blocks, `--section="Technical Architecture"` that section. Read the whole PRD with the file-read tool only in a skill that writes or revises it.
 - `search "…" [--in=group] [--limit=5]` — where a word, an id, or a decision is written; open only the hit.

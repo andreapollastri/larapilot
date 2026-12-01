@@ -29,6 +29,16 @@ return [
 **Blocked by:** US-005
 **Traces to:** J-002 · FR-006 (Must)
 
+**TL;DR**
+A member joins the waitlist of a full class and is booked, and told,
+the moment a spot frees up.
+
+**Summary**
+Evening classes fill in minutes and members refresh the page hoping for
+a cancellation. With a waitlist they queue once; a cancelled booking goes
+to the first in line, who has two hours to confirm. Paid packs and the
+late-cancellation fee are not part of it.
+
 **User Story**
 As a member,
 I want to join the waitlist of a full class and be moved in automatically,
@@ -37,6 +47,10 @@ so that I do not have to refresh the page hoping for a spot.
 **Demonstrates**
 After implementing this spec, the 18:30 class is full; Aisha joins at
 position 3; two members cancel; Aisha is booked and told by email.
+
+**Business rules**
+1. **BR-1** — One waitlist per class, first in, first promoted.
+2. **BR-2** — A promoted member has 2 hours to confirm, then the next one is.
 
 **Screens**
 ```text
@@ -63,8 +77,12 @@ sequenceDiagram
 **Open questions**
 - [ ] **Q-1** — Does a promoted member pay a late-cancellation fee? (blocks AC-3 — Priya)', 'markdown', '.larapilot/specs/US-006 · body') ?>
 
+<h3>Three passes: TL;DR, summary, detail</h3>
+<p>A story is read by a client, a PM, a developer, and an agent — so it is written in three passes. The <strong>TL;DR</strong> says it in ten seconds and leads the story’s page on the dashboard; the <strong>Summary</strong> gives the context in a minute, in plain language; then the detail: <strong>Scope</strong> (in and out), <strong>Business rules</strong> numbered <code>BR-n</code> and cited by the criteria, the <strong>Data</strong> it touches, the screens and the diagrams, the <strong>Edge cases</strong>, the criteria, and the <strong>Notes for the plan</strong> — what another story already brings, so nobody installs it twice. A section with nothing to say is left out. <code>larapilot:spec-list --tldr</code> gives an agent the whole backlog in one line a story.</p>
+
 <h3>Screens</h3>
-<p>Every story with a screen gets one functional wireframe per screen in a <code>```text</code> block: boxes drawn with <code>┌─┐│└┘</code>, inputs as <code>[ … ]</code>, buttons as <code>[ Label ]</code>, links as <code>→</code>, and the criterion a state proves marked <code>← AC-n</code>. It shows what is on the screen and what can be done there, not the look — that is the mockup’s job, and when <code>/larapilot-design</code> made one, the story links it instead.</p>
+<p>Every story with a screen gets one functional wireframe per screen in a <code>```text</code> block: boxes drawn with <code>┌─┐│└┘</code>, inputs as <code>[ … ]</code>, buttons as <code>[ Label ]</code>, links as <code>→</code>, and the criterion a state proves marked <code>← AC-n</code>. It shows what is on the screen and what can be done there, not the look — that is the mockup’s job, and when <code>/larapilot-design</code> made one, the story links it instead. On the dashboard every screen of the story opens <strong>inside the story</strong>, in a frame you can switch to tablet or phone width, with <strong>Open externally</strong> for a tab of its own.</p>
+<?= shot('spec-mockups', 'The mockup of US-006 inside the story, at tablet width, with Open externally', ['url' => 'fernway.test/larapilot/specs/US-006#mockups']) ?>
 
 <h3>How it works and Architecture</h3>
 <p>A story with more than one actor or step gets <strong>How it works</strong>: a Mermaid <code>sequenceDiagram</code>, <code>flowchart</code>, or <code>stateDiagram-v2</code>. A story that adds a part of the system — a queue, a third-party API, a table — gets <strong>Architecture</strong>: a <code>flowchart LR</code> with the new parts marked <code>:::new</code>. The dashboard draws both on the story, the plan, and the PRD — <strong>by hand, like the drawings of this site</strong>: rough strokes on paper, handwriting, and the yellow marker on what the story adds, whatever colours the source gives it. So the skills draw for a whiteboard, not a spec sheet: one idea per diagram, four to ten nodes, labels of a few plain words, no styling of their own; a diagram that needs a legend is two diagrams.</p>

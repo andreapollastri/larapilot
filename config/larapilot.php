@@ -349,6 +349,12 @@ return [
         'gate' => env('LARAPILOT_VERIFY_GATE', true),
     ],
 
+    // Under a Gitflow git_mode, spec-start opens the story's feature branch
+    // from its base (its release branch, else develop) with the branches of
+    // the stories it is blocked by merged in, and spec-approve merges it back
+    // under GITFLOW. Off: the agent moves between branches by hand.
+    'story_branches' => env('LARAPILOT_STORY_BRANCHES', true),
+
     'api' => [
         // Optional shared token for the JSON API. When set, every request to
         // /larapilot/api/* must send it as a bearer token or X-Larapilot-Token

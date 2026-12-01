@@ -13,6 +13,7 @@ class SpecListCommand extends LarapilotCommand
     protected $signature = 'larapilot:spec-list
                             {--status= : Filter by workflow status}
                             {--release= : Filter by version: x.y.z, several comma-separated, or none}
+                            {--tldr : Add the TL;DR of each story — the story in a line}
                             {--full : Every field of every spec, bodies and status history included}';
 
     protected $description = 'List backlog specs and summary metadata';
@@ -20,7 +21,7 @@ class SpecListCommand extends LarapilotCommand
     public function handle(SpecService $specs, VersionService $versions): int
     {
         $status = $this->option('status');
-        $data = $this->option('full') ? $specs->list($status) : $specs->overview($status);
+        $data = $this->option('full') ? $specs->list($status) : $specs->overview($status, (bool) $this->option('tldr'));
 
         if (! $versions->enabled()) {
             return $this->success('spec_list', $data);

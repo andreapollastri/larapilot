@@ -34,9 +34,9 @@ return [
 <?= diagram('status') ?>
 <ul>
   <li><strong>TODO → PLANNED</strong> — <code>spec-plan</code> validates the plan, and refuses a story whose <a href="/docs/stories/#open-questions">open questions</a> are not answered.</li>
-  <li><strong>PLANNED → IN PROGRESS</strong> — <code>spec-start</code> opens the branch of the story.</li>
+  <li><strong>PLANNED → IN PROGRESS</strong> — <code>spec-start</code> opens the branch of the story, with the work of the stories it is blocked by already in it; it refuses a story whose blockers are not implemented yet.</li>
   <li><strong>IN PROGRESS → REVIEW</strong> — <code>spec-review</code> needs every task done and every numbered criterion <a href="/docs/stories/#proven-not-ticked">proven</a>.</li>
-  <li><strong>REVIEW → DONE</strong> — <code>spec-approve</code>, after you said yes. With <code>auto_approve</code> on, implement approves for you; it is off by default.</li>
+  <li><strong>REVIEW → DONE</strong> — <code>spec-approve</code>, after you said yes; under <code>GITFLOW</code> it merges the story into its base. With <code>auto_approve</code> on, implement approves for you; it is off by default.</li>
   <li><strong>REVIEW → TODO</strong> — <code>spec-request-changes</code> sends it back with your findings attached; it is planned again before the next start.</li>
 </ul>
 

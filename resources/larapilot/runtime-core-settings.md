@@ -45,13 +45,13 @@ How finely `larapilot-spec` / `larapilot-feature` / `larapilot-bug` slice the sa
 ### Git mode (`settings.git_mode`)
 
 <!-- when: git_mode=NO_GITFLOW -->
-- **`NO_GITFLOW`** — No Gitflow ceremony. Work on the current branch; Conventional Commits still preferred. No mandatory `feature/US-XXX-*`, TASK-00 bootstrap, or internal PR. Do not push unless the user explicitly asks.
+- **`NO_GITFLOW`** — No Gitflow ceremony. Work on the current branch; Conventional Commits still preferred. No mandatory `feature/US-XXX-*` or internal PR: `spec-start` leaves git alone. Do not push unless the user explicitly asks.
 <!-- end -->
 <!-- when: git_mode=GITFLOW -->
-- **`GITFLOW`** — Gitflow **without automatic push** (**default**). One `feature/US-XXX-*` from `develop`, one atomic commit per task, prepare/update an internal PR description toward `develop`. **Do not `git push` or open/update the remote PR unless the user explicitly asks** in the session.
+- **`GITFLOW`** — Gitflow **without automatic push** (**default**). One `feature/US-XXX-*` per story (opened by `spec-start`, merged by `spec-approve`), one atomic commit per task, prepare/update an internal PR description toward its base. **Do not `git push` or open/update the remote PR unless the user explicitly asks** in the session.
 <!-- end -->
 <!-- when: git_mode=GITFLOW_PUSH -->
-- **`GITFLOW_PUSH`** — Full Gitflow **with** push: after each task commit, `git push` the feature branch and open/update the internal PR/MR toward `develop`.
+- **`GITFLOW_PUSH`** — Full Gitflow **with** push: after each task commit, `git push` the story branch and open/update the internal PR/MR toward its base (`data.git.pr_base` of `spec-start`); the PR merge lands it.
 <!-- end -->
 
 Push is **never** implied by `GITFLOW` alone — only `GITFLOW_PUSH` enables automatic push/PR remote updates. Full branch and per-task discipline: **Git Workflow** in `runtime-delivery.md`.

@@ -1,7 +1,7 @@
 ## Git Workflow — Gitflow _(Jack owns policy — gated by `settings.git_mode`; Sarah owns Git mechanics & automation)_
 
 <!-- when: git_mode=NO_GITFLOW -->
-`git_mode` is **`NO_GITFLOW`**: no branch or PR ceremony. Commits go on the current branch, one per completed task, Conventional Commits preferred (`type(US-XXX): TASK-NN short summary`). **No** TASK-00 bootstrap, feature-branch mandate, or internal PR. **No push** unless the user asks. Run tests before every commit; update `CHANGELOG.md` Unreleased when user-facing behavior changes.
+`git_mode` is **`NO_GITFLOW`**: no branch or PR ceremony. Commits go on the current branch, one per completed task, Conventional Commits preferred (`type(US-XXX): TASK-NN short summary`). **No** feature-branch mandate or internal PR (`spec-start` leaves git alone). **No push** unless the user asks. Run tests before every commit; update `CHANGELOG.md` Unreleased when user-facing behavior changes.
 <!-- end -->
 <!-- when: git_mode!=NO_GITFLOW -->
 A **clean Gitflow** (or GitHub Flow for solo MVP with a documented upgrade path):
@@ -10,11 +10,11 @@ A **clean Gitflow** (or GitHub Flow for solo MVP with a documented upgrade path)
 | --- | --- |
 | `main` | Production-ready; tagged releases only |
 | `develop` | Integration branch for the next release |
-| `feature/US-XXX-short-desc` | One spec or cohesive feature; branch from `develop` |
+| `feature/US-XXX-short-desc` | One story; from its release branch, else `develop` (`spec-start`) |
 | `release/x.y.z` | Release prep: version bump, changelog, final QA; merge → `main` + back-merge → `develop` |
 | `hotfix/x.y.z` | Urgent production fix; branch from `main`; merge → `main` + `develop` |
 
-Rules: no direct commits to `main` or `develop`; PR/MR required before merge; delete feature branches after merge; spec codes map to `feature/US-XXX-*` branch names when possible. Jack scaffolds branch protection and required PR checks in CI; **Sarah** handles Git mechanics (conflicts, rebase onto `develop`, history hygiene) and any supporting Git/forge automation (hooks, `gh`/`glab` helpers, release scripts).
+Rules: no direct commits to `main` or `develop`; PR/MR required before merge under `GITFLOW_PUSH`; delete feature branches after merge. Jack scaffolds branch protection and required PR checks in CI; **Sarah** handles Git mechanics (conflicts, rebase onto `develop`, history hygiene) and any supporting Git/forge automation (hooks, `gh`/`glab` helpers, release scripts).
 
 ### Git discipline — per task _(Alex implements; Robert + Jack enforce; Sarah on Git mechanics & automation)_
 
@@ -27,13 +27,13 @@ Rules: no direct commits to `main` or `develop`; PR/MR required before merge; de
 
 | Rule | Requirement |
 | --- | --- |
-| **TASK-00 bootstrap** | When the spec has no open `feature/US-XXX-*` branch, the plan's **first task is TASK-00**. Unassigned: create the branch from `develop`. Assigned (`**Release:** x.y.z`): one command, `php artisan larapilot:release-feature --semver=x.y.z --spec=US-XXX --slug=…` (add `--push` only under `GITFLOW_PUSH`). Body template in `task-templates.md` |
-| **Branch** | One `feature/US-XXX-short-desc` per spec. Unassigned specs branch from `develop`. A spec with `**Release:** x.y.z` uses `php artisan larapilot:release-feature` and merges into `release/x.y.z`. Never commit on `main`/`develop`. |
-| **Commit granularity** | **One atomic commit per completed task** (`TASK-01`, `TASK-02`, …) or per discrete **enhancement** / `Fix` unit — never batch unrelated tasks in one commit |
+| **Story branch** | `php artisan larapilot:spec-start US-XXX` opens it — `feature/US-XXX-slug` from `release/x.y.z` when the story targets a version, else from `develop` — and checks it out (`data.git`). **No TASK-00.** Never create or switch story branches by hand; `larapilot:spec-branch US-XXX` does it again, safely, after a manual detour. Never commit on `main`/`develop`/`release/*`. |
+| **Blocked by** | A story starts only when every story on its `**Blocked by:**` line is implemented (`REVIEW` or `DONE`): `spec-next --status=PLANNED` skips the others (`data.waiting`), `spec-start` refuses them. A blocker still in review is **merged into the story branch** (`data.git.stacked`) — the work it builds on is there from the first task. Code missing from the base is never a reason to block or to redo the blocker's work: run `spec-branch US-XXX`. |
+| **Commit granularity** | **One atomic commit per completed task** (`TASK-01`, `TASK-02`, …) or per discrete **enhancement** / `Fix` unit — never batch unrelated tasks in one commit. The workflow files under `.larapilot/` ride in the task's commit |
 | **Commit message** | [Conventional Commits](https://www.conventionalcommits.org/): `type(US-XXX): TASK-NN short summary` — types: `feat`, `fix`, `test`, `refactor`, `chore`; body may list files touched |
-| **Internal PR** | Unassigned specs: PR toward `develop`. Assigned specs: PR toward `release/x.y.z` (`release-feature` prints `base`). **Push + open/update remote PR only when `git_mode` is `GITFLOW_PUSH`** (pass `--push`) or the user explicitly requests push. |
-| **PR lifecycle** | Keep one PR per spec; merge to the PR base (`develop`, or `release/x.y.z` when the spec is assigned) only after human `larapilot-review` approval (or explicit waiver) |
-| **Hygiene** | Unassigned branches: merge `develop` when drifted. Assigned branches: `php artisan larapilot:release-sync --semver=x.y.z` (**Sarah** leads conflict resolution). Run tests before every commit; update `CHANGELOG.md` Unreleased when user-facing behavior changes |
+| **Internal PR** | Toward `data.git.pr_base` (the release branch or `develop`). **Push + open/update remote PR only when `git_mode` is `GITFLOW_PUSH`** or the user explicitly requests push. |
+| **Landing** | After human `larapilot-review` approval, `spec-approve` commits the approval on the story branch and merges it into its base (`GITFLOW`); under `GITFLOW_PUSH` the PR merge is the forge's (`data.git.pending`). `spec-branch US-XXX --land` retries a landing that stopped. `release-ship` refuses a version with a done story not merged |
+| **Hygiene** | Story branches stay current with `spec-branch US-XXX` (blockers) and `php artisan larapilot:release-sync --semver=x.y.z` (develop into the release); **Sarah** leads conflict resolution. Run tests before every commit; update `CHANGELOG.md` Unreleased when user-facing behavior changes |
 
 Robert **rejects** implement handoff when commits span multiple tasks, messages omit spec/task ids, or factory/seeder updates are missing for touched models.
 <!-- end -->

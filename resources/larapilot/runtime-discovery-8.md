@@ -21,7 +21,7 @@ Persist with `php artisan larapilot:choices-set --business-model="…"`. **`/lar
 
 ## Operations & Support _(Jack + Sophia — core round 4)_
 
-Who keeps the thing alive after go-live, and how quickly someone has to answer when it breaks. **Always asked** — including on legacy rewrites and adopted codebases, where the existing server usually comes with the project and its arrangement is the first thing nobody writes down. Asked via **AskQuestion** (max 3, skippable), after the deploy platform when that round runs, otherwise on its own:
+Who keeps the thing alive after go-live, and how quickly someone has to answer when it breaks. **Always settled** — including on legacy rewrites and adopted codebases, where the existing server usually comes with the project and its arrangement is the first thing nobody writes down. Proposed in the **running-it block** of the inception (with the deploy platform), confirmed with `Accept` | `Change some`; skippable:
 
 1. **Server management** — `Managed platform` (Forge, Vapor, Laravel Cloud, PaaS) · `Self-managed VPS / bare metal` · `Kubernetes / cloud account we operate` · `Client's own infrastructure` · `Not decided`
 2. **Ops owner** — who is on the hook when it is down: `Me / my team` · `Client's team` · `Managed provider` · `Shared` · `Not decided`

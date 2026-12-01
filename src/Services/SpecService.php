@@ -9,6 +9,7 @@ use Larapilot\Support\Checklist;
 use Larapilot\Support\FileLock;
 use Larapilot\Support\PlanDate;
 use Larapilot\Support\PrdIds;
+use Larapilot\Support\SpecBlockers;
 use Larapilot\Support\SpecCode;
 use Larapilot\Support\SpecStatusLine;
 use Larapilot\Support\StoryBody;
@@ -72,7 +73,7 @@ class SpecService
      *
      * @return array{items: list<array<string, mixed>>, summary: array<string, mixed>}
      */
-    public function overview(?string $status = null): array
+    public function overview(?string $status = null, bool $tldr = false): array
     {
         $list = $this->list($status);
         $byStatus = [];
@@ -97,6 +98,16 @@ class SpecService
 
             if (($spec['rework'] ?? false) === true) {
                 $item['rework'] = true;
+            }
+
+            // The story in a line, on request: an agent picks what to open without reading the bodies.
+            if ($tldr && ($line = StoryBody::tldr((string) ($spec['body'] ?? ''), 200)) !== null) {
+                $item['tldr'] = $line;
+            }
+
+            // What it waits for: the order of the work, without the bodies.
+            if (($blockers = SpecBlockers::read((string) ($spec['body'] ?? ''))) !== null && $blockers !== []) {
+                $item['blocked_by'] = $blockers;
             }
 
             $cites = PrdIds::cited(((string) ($spec['title'] ?? ''))."\n".((string) ($spec['body'] ?? '')));

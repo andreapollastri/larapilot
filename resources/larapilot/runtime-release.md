@@ -53,10 +53,9 @@ When `release_mode` is `YES` **and** `git_mode` is `GITFLOW` or `GITFLOW_PUSH`, 
 | Rule | Command |
 | --- | --- |
 | **Start a release** | `php artisan larapilot:release-cut --semver=x.y.z` — creates `release/x.y.z` from `develop` (creates `develop` from `main` or `master` when it is missing), checks it out, sets `in_progress`. `release-add` / `release-set` already cut the branch **without** switching when the resulting status is `in_progress`. |
-| **Assigned features** | `php artisan larapilot:release-feature --semver=x.y.z --spec=US-XXX --slug=short-desc` — branches `feature/US-XXX-*` **from** `release/x.y.z`. The PR target is that release branch, not `develop`. Omit `--semver` when `release-list` → `git.active_release` is set. |
-| **Unassigned features** | Specs with no release keep the classic flow: branch from `develop`, merge into `develop`. |
+| **A story's branch** | `php artisan larapilot:spec-start US-XXX` — `feature/US-XXX-*` **from** `release/x.y.z` for a story of that version (from `develop` for one with none), blockers in review merged in; the PR target is that base. `spec-approve` merges it back (`GITFLOW`). `release-feature --spec=US-XXX` is the same by hand. |
 | **Develop moved** | `php artisan larapilot:release-sync --semver=x.y.z` merges `develop` into the release branch. Do this before new feature work when `develop` has commits the release does not. |
-| **Ship ceremony** | `php artisan larapilot:release-ship --semver=x.y.z` merges `release/x.y.z` → `main`, tags `vX.Y.Z`, back-merges → `develop`, then marks the ledger `shipped`. A conflict aborts the merge and leaves the release `in_progress`. A version with open stories is refused unless `--defer-to=x.y.z|backlog` or `--force` (`versions.md` → **Shipping a version**). |
+| **Ship ceremony** | `php artisan larapilot:release-ship --semver=x.y.z` merges `release/x.y.z` → `main`, tags `vX.Y.Z`, back-merges → `develop`, then marks the ledger `shipped`. A conflict aborts the merge and leaves the release `in_progress`. A version with open stories is refused unless `--defer-to=x.y.z|backlog` or `--force` (`versions.md` → **Shipping a version**), and so is one with a done story not merged into its branch (`details.unlanded` → `spec-branch US-XXX --land`). |
 | **Push** | Add `--push` only under `GITFLOW_PUSH`, or when the user asked to push. `GITFLOW` prepares the PR locally and does not push. |
 
 `release-list` includes `git`: `current_branch`, `active_release`, `needs_choice`, `clean`. **Do not AskQuestion which release branch** when `needs_choice` is false, or when the spec already has `**Release:** x.y.z`. Ask only when `needs_choice` is true and the spec is unassigned. If `checked_out` is false, stop and surface `reason` (usually a dirty tree) — do not start editing on the wrong branch.
@@ -83,6 +82,6 @@ Inputs: backlog shape (epics, MoSCoW, points), product progress from `spec-list`
 ## Parallel releases & branch switching _(Sarah owns Git mechanics)_
 
 - Multiple `planned` / `in_progress` releases may coexist — each with its own `release/x.y.z` branch when Gitflow is active.
-- Before starting work on a spec, read `git` from `php artisan larapilot:release-list`. When `git.needs_choice` is false, use `git.active_release` (or the spec's `**Release:**` line) and run `release-feature`. AskQuestion only when `needs_choice` is true **and** the spec has no `**Release:**` line — options are the open release branches, not "stay on current branch" as a way to skip the command.
-- Switching release context is `release-cut --semver=x.y.z` or `release-feature` for that spec. Never mix commits across release branches.
+- A story with no version is not started under release mode: settle it first (`release-set --semver=x.y.z --add-spec=US-XXX`), then `spec-start` picks the branch.
+- Switching release context is `spec-start` / `spec-branch` for that story, or `release-cut --semver=x.y.z`. Never mix commits across release branches.
 - `/larapilot-release` is the dedicated skill to list releases, register new ones, move statuses (`planned` → `in_progress` → `shipped`), assign specs, and prepare the ship ceremony with Jack.

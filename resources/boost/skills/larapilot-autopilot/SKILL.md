@@ -46,6 +46,7 @@ Default pipeline per spec. Walk forward in the same visit until `REVIEW`, `DONE`
 3. If status is `REVIEW` and `settings.auto_approve` is **`YES`** → short Robert checklist → `spec-approve` → `DONE`
 4. If status is `REVIEW` and `auto_approve` is **`NO`** → leave in `REVIEW` (human `/larapilot-review` later)
 5. Skip specs in `IN PROGRESS` or `DONE` unless explicitly requested
+6. A spec waits for the stories on its `**Blocked by:**` line: run those first (`spec-next --status=PLANNED` already skips it; `spec-start` refuses it). A blocker left in `REVIEW` does not stop the batch — `spec-start` merges its branch into the next story's
 
 Respect user filters:
 

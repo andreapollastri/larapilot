@@ -13,6 +13,9 @@ return [
 <p>Stories gained <strong>Screens</strong> as functional wireframes, <strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard sketches by hand, like the drawings of this site, and acceptance criteria as <strong>numbered EARS requirements</strong> with <code>verify:</code> and <code>traces:</code>. <strong>Open questions</strong> hold the plan until <code>larapilot:spec-answer</code> records each answer as a decision, and <strong><code>larapilot:verify</code></strong> maps every test to the criterion it proves — <code>spec-review</code> waits for it. <a href="/docs/stories/">Read more</a>.</p>
 <?= shot('spec-verify', 'The Verification table of a story: every criterion with its test or evidence', ['url' => 'fernway.test/larapilot/specs/US-006#verification']) ?>
 
+<h2>Stories that build on stories</h2>
+<p>A story opens on a <strong>TL;DR</strong> and a <strong>summary</strong>, then the detail — scope, business rules, data, edge cases, notes for the plan — and its mockups open in a frame on its own page. <code>spec-start</code> puts it on its branch with the work of the stories it is blocked by already in it, so a story never stops because the starter kit of the one before is still waiting for review; <code>spec-approve</code> merges it back. Plans lost their git bootstrap task, and the inception asks in five short rounds what it used to ask in twenty. <a href="/docs/releases/#git">Read more</a>.</p>
+
 <h2>A dashboard on shadcn/ui</h2>
 <p>Every screen drawn with the tokens and components of shadcn/ui, in plain CSS with nothing remote: the <em>sidebar-07</em> shell that folds to its icons, a header with the breadcrumb and the signed-in user, a robot for a logo, section cards, outline badges, light and dark. <a href="/docs/dashboard/">Read more</a>.</p>
 
@@ -33,7 +36,7 @@ return [
 <p><code>larapilot:self-update</code> and the <strong>Updates</strong> page, from the version at the foot of the sidebar: check, update, force an update, and a nightly run within the constraint of <code>composer.json</code>. <a href="/docs/upgrading/">Read more</a>.</p>
 
 <h2>Breaking changes</h2>
-<p>CSS variables renamed to shadcn’s, <code>/larapilot/mcp</code> taken, passkeys in <code>auth.yaml</code>, story comments removed, the plan and review gates of 6.0 stories — see <a href="/docs/upgrading/#from-an-older-major">From an older major</a>.</p>
+<p>CSS variables renamed to shadcn’s, <code>/larapilot/mcp</code> taken, passkeys in <code>auth.yaml</code>, story comments removed, the plan and review gates of 6.0 stories, git moved by <code>spec-start</code> and <code>spec-approve</code> — see <a href="/docs/upgrading/#from-an-older-major">From an older major</a>.</p>
 
 <h2 id="earlier-versions">Earlier versions</h2>
 <ul>

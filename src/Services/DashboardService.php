@@ -8,6 +8,7 @@ use Larapilot\Services\Boogle\BoogleException;
 use Larapilot\Services\Errors\ErrorTrackerManager;
 use Larapilot\Support\AiLeverage;
 use Larapilot\Support\Markdown;
+use Larapilot\Support\SpecBlockers;
 use Larapilot\Support\StoryBody;
 use Throwable;
 
@@ -89,12 +90,29 @@ class DashboardService
     public function board(): array
     {
         $board = $this->rawBoard();
+        $statusOf = [];
+        $implemented = [strtoupper($this->config->status('review')), strtoupper($this->config->status('done'))];
 
         foreach ($board['columns'] as $status => $specs) {
-            $board['columns'][$status] = array_map(
-                fn (array $spec): array => $this->enrichSpec($spec),
-                $specs
-            );
+            foreach ($specs as $spec) {
+                $statusOf[strtoupper((string) ($spec['code'] ?? ''))] = strtoupper((string) $status);
+            }
+        }
+
+        foreach ($board['columns'] as $status => $specs) {
+            $board['columns'][$status] = array_map(function (array $spec) use ($statusOf, $implemented): array {
+                $enriched = $this->enrichSpec($spec);
+
+                // A story still to start says which stories it waits for.
+                if (! in_array(strtoupper((string) ($spec['status'] ?? '')), [...$implemented, strtoupper($this->config->status('in_progress'))], true)) {
+                    $enriched['waiting_on'] = array_values(array_filter(
+                        SpecBlockers::read((string) ($spec['body'] ?? '')) ?? [],
+                        static fn (string $code): bool => isset($statusOf[$code]) && ! in_array($statusOf[$code], $implemented, true)
+                    ));
+                }
+
+                return $enriched;
+            }, $specs);
         }
 
         $statuses = $this->config->resolve()['workflow']['statuses'] ?? [];
@@ -158,7 +176,9 @@ class DashboardService
             'tasks' => $tasks,
             'workdir' => $data['workdir'],
             'mockups' => $this->mockups->forSpec($code),
-            'spec_html' => Markdown::toHtml($this->withoutTitleLine((string) ($data['spec']['body'] ?? ''), $code), true),
+            // The TL;DR leads the page on its own; the body goes on from the summary.
+            'tldr' => StoryBody::tldr((string) ($data['spec']['body'] ?? ''), 600),
+            'spec_html' => Markdown::toHtml(StoryBody::without($this->withoutTitleLine((string) ($data['spec']['body'] ?? ''), $code), StoryBody::tldrNames()), true),
             'plan_html' => is_array($plan)
                 ? Markdown::toHtml((string) ($plan['plan_body'] ?? ''))
                 : null,
