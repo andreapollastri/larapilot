@@ -90,7 +90,6 @@ use Larapilot\Console\Commands\SecurityStatusCommand;
 use Larapilot\Console\Commands\SettingsSetCommand;
 use Larapilot\Console\Commands\SpecAddCommand;
 use Larapilot\Console\Commands\SpecApproveCommand;
-use Larapilot\Console\Commands\SpecCommentCommand;
 use Larapilot\Console\Commands\SpecDeleteCommand;
 use Larapilot\Console\Commands\SpecListCommand;
 use Larapilot\Console\Commands\SpecNextCommand;
@@ -166,7 +165,6 @@ use Larapilot\Services\GitService;
 use Larapilot\Services\Hackly\HacklyClient;
 use Larapilot\Services\Hackly\HacklyLedger;
 use Larapilot\Services\HacklyService;
-use Larapilot\Services\InternalFeedbackService;
 use Larapilot\Services\Laravel\DumpRecorder;
 use Larapilot\Services\Laravel\MailRecorder;
 use Larapilot\Services\LaravelViewerService;
@@ -246,7 +244,6 @@ class LarapilotServiceProvider extends ServiceProvider
         $this->app->singleton(MockupCssProcessor::class);
         $this->app->singleton(MockupService::class);
         $this->app->singleton(MockupPackageService::class);
-        $this->app->singleton(InternalFeedbackService::class);
         $this->app->singleton(DashboardService::class);
         $this->app->singleton(DashboardExportService::class);
         $this->app->singleton(ApiService::class);
@@ -354,7 +351,6 @@ class LarapilotServiceProvider extends ServiceProvider
                 SpecPlanCommand::class,
                 SpecStartCommand::class,
                 SpecReviewCommand::class,
-                SpecCommentCommand::class,
                 SpecRequestChangesCommand::class,
                 TaskDoneCommand::class,
                 TraceCodeCommand::class,

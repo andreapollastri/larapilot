@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Larapilot\Services\Tracker\Drivers;
 
 use Illuminate\Http\Client\PendingRequest;
-use Larapilot\Services\Tracker\RemoteComment;
 use Larapilot\Services\Tracker\RemoteRef;
 use Larapilot\Services\Tracker\RemoteStory;
 use Larapilot\Services\Tracker\StoryPayload;
@@ -151,43 +150,6 @@ class AsanaDriver extends Driver
     public function removeTask(RemoteRef $parent, RemoteRef $ref): void
     {
         $this->delete(self::ENDPOINT.'/tasks/'.$ref->id, [], 'remove task');
-    }
-
-    public function readComments(RemoteRef $ref): array
-    {
-        $payload = $this->getOrMissing(self::ENDPOINT.'/tasks/'.$ref->id.'/stories', [
-            'opt_fields' => 'text,type,created_at,created_by.name',
-        ], 'read comments');
-
-        if ($payload === null) {
-            return [];
-        }
-
-        $comments = [];
-
-        foreach ($this->rows($payload, 'data') as $story) {
-            // Asana calls every activity entry a "story"; only the ones a
-            // human typed are comments.
-            if ($this->str($story, 'type') !== 'comment') {
-                continue;
-            }
-
-            $text = $this->str($story, 'text');
-
-            if ($text === null) {
-                continue;
-            }
-
-            $author = is_array($story['created_by'] ?? null) ? $story['created_by'] : [];
-
-            $comments[] = new RemoteComment(
-                $text,
-                $this->str($author, 'name') ?? 'Asana',
-                $this->str($story, 'created_at'),
-            );
-        }
-
-        return $comments;
     }
 
     /* ---------------------------------------------------------------------

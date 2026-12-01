@@ -5,7 +5,7 @@
     their orbits, a few glyphs of the trade drift around. Pure SVG and CSS,
     no image and nothing remote; still when the person asks for less motion.
 --}}
-<svg class="dx-art" viewBox="0 0 640 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="An abstract drawing: branches of work flowing into a pilot at the centre, tools orbiting it" focusable="false">
+<svg class="dx-art" viewBox="0 0 640 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="An abstract drawing: branches of work flowing into the Larapilot robot at the centre, tools orbiting it" focusable="false">
     <defs>
         <linearGradient id="dx-flow-1" x1="0" y1="1" x2="1" y2="0">
             <stop offset="0" stop-color="#6366f1" stop-opacity="0"/>
@@ -108,9 +108,17 @@
     <g transform="translate(330 330)">
         <rect x="-46" y="-46" width="92" height="92" rx="24" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".22"/>
         <rect x="-46" y="-46" width="92" height="92" rx="24" fill="none" stroke="#a5b4fc" stroke-opacity=".5" filter="url(#dx-soft)"/>
-        <g transform="translate(-24 -24) scale(2)" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m12 2.5 7.5 18.5-7.5-4.2L4.5 21z" fill="#fff" fill-opacity=".14"/>
-            <path d="M12 2.5v14.3"/>
+        <g transform="translate(-30 -30) scale(1.875)" fill="#fff">
+            <circle cx="16" cy="4.6" r="1.8"/>
+            <path d="M16 6.4v3" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+            <rect x="4.2" y="14" width="3" height="5.6" rx="1.3" fill-opacity=".85"/>
+            <rect x="24.8" y="14" width="3" height="5.6" rx="1.3" fill-opacity=".85"/>
+            <rect x="7.2" y="9.2" width="17.6" height="16.3" rx="3.8"/>
+            <circle cx="12.6" cy="15.6" r="2.1" fill="#18181b" class="dx-eye"/>
+            <circle cx="19.4" cy="15.6" r="2.1" fill="#18181b" class="dx-eye"/>
+            <circle cx="13.3" cy="15" r=".6"/>
+            <circle cx="20.1" cy="15" r=".6"/>
+            <rect x="12.2" y="20.3" width="7.6" height="1.8" rx=".9" fill="#18181b"/>
         </g>
     </g>
 

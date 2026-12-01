@@ -27,8 +27,6 @@ settings:
   sprints: false
   # Public product roadmap at a token link — OFF by default.
   public_roadmap: false
-  # Internal feedback on dashboard/API/spec-comment — OFF by default.
-  comments: false
   # Require the API token on /larapilot/api/* in local too — OFF by default (outside local it is always required).
   api_auth: false
   # Run andreapollastri/checkpoint (static security scan) in /larapilot-review + pre-ship — OFF by default.
@@ -70,7 +68,6 @@ paths:
   legacy: .larapilot/legacy/
   research: .larapilot/research/
   design_systems: .larapilot/design-systems/
-  internal_feedback: .larapilot/internal-feedback/
   usage: .larapilot/usage/
   choices: .larapilot/choices.yaml
   schedule: .larapilot/usage/schedule.yaml

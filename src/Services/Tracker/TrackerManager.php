@@ -141,11 +141,6 @@ class TrackerManager
         return (bool) config('larapilot.tracker.pull.statuses', true);
     }
 
-    public function pullComments(): bool
-    {
-        return (bool) config('larapilot.tracker.pull.comments', false);
-    }
-
     /* ---------------------------------------------------------------------
      | Status translation
      |--------------------------------------------------------------------- */

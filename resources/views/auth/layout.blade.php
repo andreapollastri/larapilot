@@ -15,6 +15,7 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
     <title>@yield('title', 'Sign in') — Larapilot</title>
+    @include('larapilot::shared.favicon')
     @include('larapilot::shared.theme-boot')
     <style>
         @include('larapilot::shared.tokens')
@@ -96,7 +97,7 @@
             color: var(--primary-foreground);
         }
 
-        .brand-mark svg { width: 16px; height: 16px; }
+        .brand-mark svg { width: 20px; height: 20px; }
 
         .env {
             display: inline-flex;
@@ -393,6 +394,7 @@
         .dx-drift-b { animation-duration: 30s; animation-delay: -8s; }
         .dx-drift-c { animation-duration: 27s; animation-delay: -14s; }
         .dx-caret { animation: dx-blink 1.1s steps(1) infinite; }
+        .dx-eye { transform-box: fill-box; transform-origin: center; animation: dx-wink 7s ease-in-out infinite; }
 
         @keyframes dx-turn { to { transform: rotate(360deg); } }
         @keyframes dx-flow { from { stroke-dashoffset: 163; } to { stroke-dashoffset: 0; } }
@@ -400,6 +402,7 @@
         @keyframes dx-float { 50% { transform: translateY(-8px); } }
         @keyframes dx-drift { to { transform: translate(30px, -24px) scale(1.12); } }
         @keyframes dx-blink { 50% { opacity: 0; } }
+        @keyframes dx-wink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }

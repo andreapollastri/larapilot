@@ -199,24 +199,15 @@ it('skips techdocs generation with --no-techdocs', function (): void {
         ->and(is_dir(base_path('.larapilot/techdocs')))->toBeFalse();
 });
 
-it('reports blocking feedback and task progress in the snapshot', function (): void {
+it('reports task progress in the snapshot', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
     addSpec();
     planSpec();
 
-    $this->artisan('larapilot:spec-comment', [
-        'code' => 'US-001',
-        '--author' => 'PM',
-        '--message' => 'Confirm the SSO scope.',
-        '--blocks-merge' => true,
-    ])->assertSuccessful();
-
     $snapshot = app(BackstageService::class)->snapshot();
 
-    expect($snapshot['blocking_feedback']['count'])->toBe(1)
-        ->and($snapshot['blocking_feedback']['specs'])->toBe(['US-001'])
-        ->and($snapshot['stories'][0]['blocking_feedback'])->toBe(1)
+    expect($snapshot)->not->toHaveKey('blocking_feedback')
+        ->and($snapshot['stories'][0])->not->toHaveKey('blocking_feedback')
         ->and($snapshot['stories'][0]['tasks'])->toBe(['total' => 2, 'done' => 0])
         ->and($snapshot['counts_by_status']['PLANNED'])->toBe(1)
         ->and($snapshot['metrics']['total'])->toBe(1);

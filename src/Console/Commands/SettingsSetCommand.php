@@ -27,7 +27,6 @@ class SettingsSetCommand extends LarapilotCommand
                             {--hooks= : Workflow hooks from .larapilot/hooks.yaml on the transitions of the loop: YES or NO (default NO)}
                             {--sprints= : Split the Board, the Plan, and planning into two-week sprints: YES or NO (default NO)}
                             {--public-roadmap= : Publish a public product roadmap at a secret link: YES or NO (default NO)}
-                            {--comments= : Internal feedback comments on dashboard/API: YES or NO (default NO)}
                             {--api-auth= : Require the API token on /larapilot/api/* in local too: YES or NO (default NO; outside local the token is always required)}
                             {--security-scan= : Run andreapollastri/checkpoint in /larapilot-review + pre-ship: YES or NO (default NO)}
                             {--security= : Read the security findings of this repository from a scanner: YES or NO (default NO)}
@@ -150,7 +149,6 @@ class SettingsSetCommand extends LarapilotCommand
             'hooks' => ['hooks', $config->allowedHooksModes()],
             'sprints' => ['sprints', $config->allowedSprintsModes()],
             'public-roadmap' => ['public_roadmap', $config->allowedPublicRoadmapModes()],
-            'comments' => ['comments', $config->allowedCommentsModes()],
             'api-auth' => ['api_auth', $config->allowedApiAuthModes()],
             'security-scan' => ['security_scan', $config->allowedSecurityScanModes()],
             'aikido' => ['aikido', $config->allowedAikidoModes()],
@@ -220,7 +218,7 @@ class SettingsSetCommand extends LarapilotCommand
         if ($partial === []) {
             return $this->failure(
                 'E_INVALID_INPUT',
-                'Provide at least one of --effort, --backlog, --git-mode, --testing, --account, --auto-approve, --lucille, --decision-log, --code-history, --traceability-comments, --release-mode, --project-docs, --prior-art, --hooks, --sprints, --public-roadmap, --comments, --api-auth, --security-scan, --security, --security-provider, --aikido, --errors, --errors-provider, --boogle, --github, --gitlab, --bitbucket, --azure, --notifications, --notify-slack, --notify-discord, or --notify-telegram.',
+                'Provide at least one of --effort, --backlog, --git-mode, --testing, --account, --auto-approve, --lucille, --decision-log, --code-history, --traceability-comments, --release-mode, --project-docs, --prior-art, --hooks, --sprints, --public-roadmap, --api-auth, --security-scan, --security, --security-provider, --aikido, --errors, --errors-provider, --boogle, --github, --gitlab, --bitbucket, --azure, --notifications, --notify-slack, --notify-discord, or --notify-telegram.',
                 $this->exitForCode('E_INVALID_INPUT')
             );
         }

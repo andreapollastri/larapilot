@@ -283,7 +283,7 @@ it('maps every dashboard route to an area, and an unknown route to admins alone'
     expect($unmapped)->toBe([])
         ->and($policy->allows('dev', 'something-new'))->toBeFalse()
         ->and($policy->allows('admin', 'something-new'))->toBeTrue()
-        ->and($policy->areaOfRoute('larapilot.dashboard.spec.comments.store'))->toBe('board')
+        ->and($policy->areaOfRoute('larapilot.dashboard.spec.download'))->toBe('board')
         ->and($policy->areaOfRoute('larapilot.mockups.show'))->toBe('design')
         ->and($policy->areaOfRoute('larapilot.dashboard.database.dump.legacy'))->toBe('database');
 });
@@ -624,16 +624,15 @@ it('opens the API with a token made on the dashboard or in the shell, and closes
 
 it('requires the token on a developer machine too once one exists', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
     addSpec(['status' => 'REVIEW']);
 
-    $this->postJson('/larapilot/api/specs/US-001/comments', ['author' => 'PM', 'message' => 'Open write.'])->assertCreated();
+    $this->postJson('/larapilot/mcp', mcpInitialize())->assertOk();
 
     $this->artisan('larapilot:api-token', ['action' => 'generate'])->assertSuccessful();
 
     // Once a token exists it is needed everywhere, reads included.
     $this->getJson('/larapilot/api/board')->assertStatus(401);
-    $this->postJson('/larapilot/api/specs/US-001/comments', ['author' => 'PM', 'message' => 'Needs the token.'])->assertStatus(401);
+    $this->postJson('/larapilot/mcp', mcpInitialize())->assertStatus(401);
 
     $this->get('/larapilot/api-token')->assertOk()->assertSee('A token exists, so every call needs it', false);
 

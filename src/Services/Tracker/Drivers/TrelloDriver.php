@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Larapilot\Services\Tracker\Drivers;
 
 use Illuminate\Http\Client\PendingRequest;
-use Larapilot\Services\Tracker\RemoteComment;
 use Larapilot\Services\Tracker\RemoteRef;
 use Larapilot\Services\Tracker\RemoteStory;
 use Larapilot\Services\Tracker\StoryPayload;
@@ -138,40 +137,6 @@ class TrelloDriver extends Driver
     public function removeTask(RemoteRef $parent, RemoteRef $ref): void
     {
         $this->delete($this->url('/cards/'.$parent->id.'/checkItem/'.$ref->id), [], 'remove task');
-    }
-
-    public function readComments(RemoteRef $ref): array
-    {
-        $actions = $this->getOrMissing(
-            $this->url('/cards/'.$ref->id.'/actions', ['filter' => 'commentCard']),
-            [],
-            'read comments'
-        );
-
-        if ($actions === null) {
-            return [];
-        }
-
-        $comments = [];
-
-        foreach (array_values(array_filter($actions, 'is_array')) as $action) {
-            $data = is_array($action['data'] ?? null) ? $action['data'] : [];
-            $text = $this->str($data, 'text');
-
-            if ($text === null) {
-                continue;
-            }
-
-            $member = is_array($action['memberCreator'] ?? null) ? $action['memberCreator'] : [];
-
-            $comments[] = new RemoteComment(
-                $text,
-                $this->str($member, 'fullName') ?? 'Trello',
-                $this->str($action, 'date'),
-            );
-        }
-
-        return $comments;
     }
 
     /* ---------------------------------------------------------------------

@@ -13,7 +13,6 @@ use Larapilot\Services\BackstageService;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\DiagnosticsService;
 use Larapilot\Services\EconomicsService;
-use Larapilot\Services\InternalFeedbackService;
 use Larapilot\Services\MetricsService;
 use Larapilot\Services\OpenApiService;
 use Larapilot\Services\SpecService;
@@ -27,7 +26,6 @@ class ApiController
         protected BackstageService $backstage,
         protected OpenApiService $openApi,
         protected SpecService $specs,
-        protected InternalFeedbackService $feedback,
         protected DiagnosticsService $diagnostics,
         protected MetricsService $metrics,
         protected EconomicsService $economics,
@@ -111,56 +109,6 @@ class ApiController
         return $this->cacheable($request, $this->economics->snapshot(
             $this->economics->normalizeOverrides($request->query())
         ));
-    }
-
-    public function storeComment(Request $request, string $code): JsonResponse
-    {
-        $this->guard();
-
-        if (! SpecCode::isValid($code)) {
-            abort(404);
-        }
-
-        if (! $this->config->commentsEnabled()) {
-            abort(404);
-        }
-
-        $spec = $this->specs->find($code);
-
-        if ($spec === null) {
-            abort(404);
-        }
-
-        if (! $this->feedback->canComment($spec)) {
-            return response()->json([
-                'message' => 'Comments are closed for this user story.',
-            ], 422);
-        }
-
-        $validated = $request->validate([
-            'author' => ['required', 'string', 'max:80'],
-            'message' => ['required', 'string', 'max:10000'],
-            'blocks_merge' => ['sometimes', 'boolean'],
-        ]);
-
-        try {
-            $result = $this->api->storeComment(
-                $code,
-                $validated['author'],
-                $validated['message'],
-                (bool) ($validated['blocks_merge'] ?? false)
-            );
-        } catch (\InvalidArgumentException $exception) {
-            return response()->json(['message' => $exception->getMessage()], 422);
-        } catch (\RuntimeException $exception) {
-            return response()->json(['message' => $exception->getMessage()], 422);
-        }
-
-        if ($result === null) {
-            abort(404);
-        }
-
-        return response()->json($result, 201);
     }
 
     public function prd(Request $request): JsonResponse

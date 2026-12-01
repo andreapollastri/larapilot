@@ -355,14 +355,6 @@
                     'NO' => 'No handbook obligation (default).',
                 ],
             ],
-            'comments' => [
-                'label' => 'Comments',
-                'description' => 'Internal PM/dev feedback on dashboard specs and via the API until the spec is DONE. Stored in .larapilot/internal-feedback/.',
-                'options' => [
-                    'YES' => 'Dashboard UI, API, and larapilot:spec-comment enabled.',
-                    'NO' => 'Hide feedback UI and reject new comments project-wide (default).',
-                ],
-            ],
             'api_auth' => [
                 'label' => 'API auth',
                 'description' => 'Requires the API token on /larapilot/api/* on a developer\'s machine too. Outside local the token is always required; the dashboard sign-in follows APP_ENV, not a setting.',
@@ -496,7 +488,7 @@
         $settingGroups = [
             'Delivery' => ['effort', 'backlog', 'git_mode', 'testing', 'quality_scope', 'auto_approve', 'sprints'],
             'Automation' => ['hooks'],
-            'Tracking and documentation' => ['lucille', 'decision_log', 'prior_art', 'code_history', 'traceability_comments', 'release_mode', 'public_roadmap', 'project_docs', 'comments'],
+            'Tracking and documentation' => ['lucille', 'decision_log', 'prior_art', 'code_history', 'traceability_comments', 'release_mode', 'public_roadmap', 'project_docs'],
             'Business' => ['account'],
             'Security' => ['api_auth', 'security_scan', 'security', 'security_provider'],
             'Monitoring' => ['errors', 'errors_provider', 'boogle'],

@@ -473,18 +473,16 @@ it('never overwrites a skill folder Larapilot did not write', function (): void 
 
 it('refuses a write on the open API that another site could send', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
-    addSpec(['status' => 'PLANNED']);
 
-    $this->post('/larapilot/api/specs/US-001/comments', ['author' => 'Page', 'message' => 'Form post.'])
+    $this->post('/larapilot/mcp', mcpInitialize())
         ->assertForbidden();
 
-    $this->postJson('/larapilot/api/specs/US-001/comments', ['author' => 'Page', 'message' => 'Cross-site.'], ['Sec-Fetch-Site' => 'cross-site'])
+    $this->postJson('/larapilot/mcp', mcpInitialize(), ['Sec-Fetch-Site' => 'cross-site'])
         ->assertForbidden();
 
-    $this->postJson('/larapilot/api/specs/US-001/comments', ['author' => 'Page', 'message' => 'Elsewhere.'], ['Origin' => 'https://evil.example'])
+    $this->postJson('/larapilot/mcp', mcpInitialize(), ['Origin' => 'https://evil.example'])
         ->assertForbidden();
 
-    $this->postJson('/larapilot/api/specs/US-001/comments', ['author' => 'CLI', 'message' => 'Same origin.'], ['Origin' => 'http://localhost', 'Sec-Fetch-Site' => 'same-origin'])
-        ->assertCreated();
+    $this->postJson('/larapilot/mcp', mcpInitialize(), ['Origin' => 'http://localhost', 'Sec-Fetch-Site' => 'same-origin'])
+        ->assertOk();
 });

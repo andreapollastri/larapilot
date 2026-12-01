@@ -85,6 +85,7 @@
     <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
     <title>@yield('title', 'Larapilot') — Dashboard</title>
+    @include('larapilot::shared.favicon')
     @include('larapilot::shared.theme-boot')
     <style>
         @include('larapilot::shared.tokens')
@@ -247,9 +248,11 @@
             height: 2rem;
             flex: none;
             border-radius: var(--radius-lg);
-            background: var(--sidebar-primary);
-            color: var(--sidebar-primary-foreground);
+            background: var(--primary);
+            color: var(--primary-foreground);
         }
+
+        .brand-mark .logo { width: 22px; height: 22px; }
 
         .brand-text { display: grid; flex: 1; min-width: 0; line-height: 1.2; text-align: left; }
         .brand-name { font-size: 0.875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -365,27 +368,26 @@
             box-shadow: var(--shadow-xs);
         }
 
-        /* NavUser */
+        /* NavUser — in the header, top right */
         .who { position: relative; }
 
         .who > summary { list-style: none; }
         .who > summary::-webkit-details-marker { display: none; }
 
-        .who-link {
+        .who-link, .who-local {
             display: flex;
             align-items: center;
             gap: 8px;
             min-width: 0;
-            height: 3rem;
-            padding: 8px;
-            border-radius: var(--radius-md);
-            color: var(--sidebar-foreground);
+            height: 2.25rem;
+            padding: 2px 6px 2px 2px;
+            border-radius: 999px;
+            color: var(--foreground);
             text-decoration: none;
-            cursor: pointer;
-            overflow: hidden;
         }
 
-        .who-link:hover, .who[open] > .who-link { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); text-decoration: none; }
+        .who-link { cursor: pointer; }
+        .who-link:hover, .who[open] > .who-link { background: var(--accent); color: var(--accent-foreground); text-decoration: none; }
 
         .who-avatar {
             display: grid;
@@ -393,25 +395,34 @@
             flex: none;
             width: 2rem;
             height: 2rem;
-            border-radius: var(--radius-lg);
-            background: var(--muted);
-            color: var(--foreground);
+            border-radius: 999px;
+            background: var(--primary);
+            color: var(--primary-foreground);
             font-size: 0.8125rem;
             font-weight: 600;
         }
 
-        .who-text { display: grid; flex: 1; min-width: 0; line-height: 1.25; text-align: left; }
-        .who-name { font-size: 0.875rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .who-role { color: var(--muted-foreground); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .who-caret { margin-left: auto; color: var(--muted-foreground); }
+        .who-local .who-avatar { background: var(--muted); color: var(--muted-foreground); }
+        .who-local .who-avatar .icon { width: 15px; height: 15px; }
+
+        .who-text { display: none; min-width: 0; max-width: 11rem; line-height: 1.2; text-align: left; }
+        .who-name, .who-name-local { font-size: 0.8125rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .who-role { color: var(--muted-foreground); font-size: 0.6875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .who-caret { color: var(--muted-foreground); }
+        .who-caret .icon { width: 14px; height: 14px; transform: rotate(90deg); }
+
+        @media (min-width: 900px) {
+            .who-text { display: grid; }
+        }
+
+        .menu .who-text { display: grid; max-width: none; }
 
         .menu {
             position: absolute;
-            left: 0;
             right: 0;
-            bottom: calc(100% + 6px);
+            top: calc(100% + 6px);
             z-index: 60;
-            min-width: 14rem;
+            width: 15rem;
             padding: 4px;
             border: 1px solid var(--border);
             border-radius: var(--radius-md);
@@ -444,6 +455,8 @@
 
         .menu-item:hover, .menu-item:focus-visible { background: var(--accent); color: var(--accent-foreground); text-decoration: none; outline: none; }
         .menu-item .icon { color: var(--muted-foreground); }
+        .menu-item.danger { color: var(--destructive); }
+        .menu-item.danger .icon { color: currentColor; }
 
         /* the inset: header + main */
         .inset { display: flex; flex-direction: column; min-width: 0; min-height: 100vh; min-height: 100dvh; background: var(--background); }
@@ -553,14 +566,9 @@
             :root[data-sidebar="collapsed"] .sidebar { width: var(--sidebar-width-icon); }
             :root[data-sidebar="collapsed"] .nav-label { margin-top: -2rem; opacity: 0; pointer-events: none; }
             :root[data-sidebar="collapsed"] .nav a { width: 2rem; padding: 0 8px; }
-            :root[data-sidebar="collapsed"] .brand,
-            :root[data-sidebar="collapsed"] .who-link { width: 2rem; height: 2rem; padding: 0; }
-            :root[data-sidebar="collapsed"] .who-avatar { width: 2rem; height: 2rem; }
+            :root[data-sidebar="collapsed"] .brand { width: 2rem; height: 2rem; padding: 0; }
             :root[data-sidebar="collapsed"] .brand-text,
-            :root[data-sidebar="collapsed"] .who-text,
-            :root[data-sidebar="collapsed"] .who-caret,
             :root[data-sidebar="collapsed"] .sidebar-meta { display: none; }
-            :root[data-sidebar="collapsed"] .menu { left: calc(100% + 8px); right: auto; bottom: 0; }
         }
 
         /* ---- page scaffolding ---- */
@@ -1260,37 +1268,6 @@
                     </div>
                 </div>
 
-                @if ($actor !== null && ! $actor['implicit'] && Route::has('larapilot.dashboard.account'))
-                    <details class="who" data-menu>
-                        <summary class="who-link" title="Your account">
-                            <span class="who-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr((string) $actor['name'], 0, 1)) }}</span>
-                            <span class="who-text">
-                                <span class="who-name">{{ $actor['name'] }}</span>
-                                <span class="who-role">{{ \Larapilot\Services\Auth\AccessPolicy::roleLabel($actor['role']) }}{{ $actor['totp'] ? ' · 2FA' : '' }}{{ ($actor['passkey'] ?? false) ? ' · Passkey' : '' }}</span>
-                            </span>
-                            <span class="who-caret">@include('larapilot::dashboard.partials.icon', ['name' => 'chevrons-up-down'])</span>
-                        </summary>
-                        <div class="menu" role="menu">
-                            <div class="menu-label">
-                                <span class="who-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr((string) $actor['name'], 0, 1)) }}</span>
-                                <span class="who-text">
-                                    <span class="who-name">{{ $actor['name'] }}</span>
-                                    <span class="who-role">{{ \Larapilot\Services\Auth\AccessPolicy::roleLabel($actor['role']) }}</span>
-                                </span>
-                            </div>
-                            <div class="menu-sep"></div>
-                            <a class="menu-item" role="menuitem" href="{{ route('larapilot.dashboard.account') }}">@include('larapilot::dashboard.partials.icon', ['name' => 'user'])Account</a>
-                            @if (Route::has('larapilot.dashboard.account.passkeys'))
-                                <a class="menu-item" role="menuitem" href="{{ route('larapilot.dashboard.account') }}#passkeys">@include('larapilot::dashboard.partials.icon', ['name' => 'passkey'])Passkeys</a>
-                            @endif
-                            <div class="menu-sep"></div>
-                            <form method="post" action="{{ route('larapilot.auth.logout') }}">
-                                @csrf
-                                <button type="submit" class="menu-item" role="menuitem" title="Sign out">@include('larapilot::dashboard.partials.icon', ['name' => 'logout'])Sign out</button>
-                            </form>
-                        </div>
-                    </details>
-                @endif
             </div>
         </aside>
 
@@ -1320,6 +1297,44 @@
                         <span data-theme-icon="light">@include('larapilot::dashboard.partials.icon', ['name' => 'moon'])</span>
                         <span data-theme-icon="dark" hidden>@include('larapilot::dashboard.partials.icon', ['name' => 'sun'])</span>
                     </button>
+                    @if ($actor !== null && ! $actor['implicit'] && Route::has('larapilot.dashboard.account'))
+                        <span class="topbar-sep" aria-hidden="true"></span>
+                        <details class="who" data-menu>
+                            <summary class="who-link" title="{{ $actor['name'] }} — your account and sign out">
+                                <span class="who-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr((string) $actor['name'], 0, 1)) }}</span>
+                                <span class="who-text">
+                                    <span class="who-name">{{ $actor['name'] }}</span>
+                                    <span class="who-role">{{ \Larapilot\Services\Auth\AccessPolicy::roleLabel($actor['role']) }}{{ $actor['totp'] ? ' · 2FA' : '' }}{{ ($actor['passkey'] ?? false) ? ' · Passkey' : '' }}</span>
+                                </span>
+                                <span class="who-caret">@include('larapilot::dashboard.partials.icon', ['name' => 'chevron'])</span>
+                            </summary>
+                            <div class="menu" role="menu">
+                                <div class="menu-label">
+                                    <span class="who-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr((string) $actor['name'], 0, 1)) }}</span>
+                                    <span class="who-text">
+                                        <span class="who-name">{{ $actor['name'] }}</span>
+                                        <span class="who-role">{{ \Larapilot\Services\Auth\AccessPolicy::roleLabel($actor['role']) }} · {{ $actor['passkey'] ?? false ? 'signed in with a passkey' : 'signed in with the password' }}</span>
+                                    </span>
+                                </div>
+                                <div class="menu-sep"></div>
+                                <a class="menu-item" role="menuitem" href="{{ route('larapilot.dashboard.account') }}">@include('larapilot::dashboard.partials.icon', ['name' => 'user'])Account</a>
+                                @if (Route::has('larapilot.dashboard.account.passkeys'))
+                                    <a class="menu-item" role="menuitem" href="{{ route('larapilot.dashboard.account') }}#passkeys">@include('larapilot::dashboard.partials.icon', ['name' => 'passkey'])Passkeys</a>
+                                @endif
+                                <div class="menu-sep"></div>
+                                <form method="post" action="{{ route('larapilot.auth.logout') }}">
+                                    @csrf
+                                    <button type="submit" class="menu-item danger" role="menuitem" title="Sign out">@include('larapilot::dashboard.partials.icon', ['name' => 'logout'])Sign out</button>
+                                </form>
+                            </div>
+                        </details>
+                    @elseif ($actor !== null && $actor['implicit'])
+                        <span class="topbar-sep" aria-hidden="true"></span>
+                        <span class="who-local" title="APP_ENV={{ app()->environment() }}: no sign-in here, whoever reaches the dashboard acts as an admin">
+                            <span class="who-avatar" aria-hidden="true">@include('larapilot::dashboard.partials.icon', ['name' => 'user'])</span>
+                            <span class="who-text"><span class="who-name-local">Local admin</span><span class="who-role">Open on this machine</span></span>
+                        </span>
+                    @endif
                 </div>
             </header>
 

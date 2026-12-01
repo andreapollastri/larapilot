@@ -34,21 +34,6 @@ Enable with `php artisan larapilot:settings-set --project-docs=YES`.
 <!-- end -->
 <!-- end -->
 
-<!-- when: comments=YES -->
-### Comments (`settings.comments`) — opt-in, default OFF
-
-Internal feedback comments on the dashboard spec page, `POST /larapilot/api/specs/{code}/comments`, and `larapilot:spec-comment`.
-
-<!-- when: view=full -->
-- **`NO`** — **Default.** Comments disabled project-wide: the feedback UI, API writes, and CLI command are off (existing `.larapilot/internal-feedback/*.md` files stay readable). Optional env kill-switch: `LARAPILOT_COMMENTS_ENABLED=false`.
-<!-- end -->
-- **`YES`** — PM/dev can append comments until the spec is DONE; blocking comments feed `spec-request-changes --include-feedback`.
-
-<!-- when: view=full -->
-Enable with `php artisan larapilot:settings-set --comments=YES`. Details: `.larapilot/internal-feedback/README.md`.
-<!-- end -->
-<!-- end -->
-
 <!-- when: view=full -->
 ### Dashboard sign-in — follows `APP_ENV`, not a setting
 

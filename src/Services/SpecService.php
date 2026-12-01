@@ -565,22 +565,12 @@ class SpecService
 
             $this->writeBacklog($remaining);
 
-            foreach ([$this->specPath($code), $this->planPath($code), $this->feedbackPath($code)] as $path) {
+            foreach ([$this->specPath($code), $this->planPath($code)] as $path) {
                 if (is_file($path)) {
                     unlink($path);
                 }
             }
         });
-    }
-
-    protected function feedbackPath(string $code): string
-    {
-        $config = $this->config->resolve();
-        $directory = rtrim($this->config->absolutePath(
-            $config['paths']['internal_feedback'] ?? '.larapilot/internal-feedback/'
-        ), '/');
-
-        return $directory.'/'.SpecCode::ensure($code).'.md';
     }
 
     /**

@@ -27,7 +27,6 @@ class BackstageService
         protected SpecService $specs,
         protected PlanService $plans,
         protected PrdService $prd,
-        protected InternalFeedbackService $feedback,
         protected CompanionService $companion,
         protected OpenApiService $openApi,
     ) {}
@@ -81,21 +80,12 @@ class BackstageService
     {
         $board = $this->dashboard->rawBoard();
         $stories = [];
-        $blockingSpecs = [];
-        $blockingTotal = 0;
 
         foreach ($this->specs->allSpecs() as $spec) {
             $code = (string) ($spec['code'] ?? '');
 
             if ($code === '') {
                 continue;
-            }
-
-            $blocking = $this->feedback->blockingCount($code);
-
-            if ($blocking > 0) {
-                $blockingSpecs[] = $code;
-                $blockingTotal += $blocking;
             }
 
             $stories[] = [
@@ -106,7 +96,6 @@ class BackstageService
                 'points' => (int) ($spec['points'] ?? 0),
                 'epic' => $this->epicOf($spec),
                 'tasks' => $this->plans->taskProgress($code),
-                'blocking_feedback' => $blocking,
                 'techdocs_path' => $this->techdocsEnabled() && SpecCode::isValid($code)
                     ? 'backlog/'.$code.'.md'
                     : null,
@@ -127,10 +116,6 @@ class BackstageService
             'metrics' => $board['metrics'],
             'status_order' => $board['statusOrder'],
             'counts_by_status' => array_map('count', $board['columns']),
-            'blocking_feedback' => [
-                'count' => $blockingTotal,
-                'specs' => $blockingSpecs,
-            ],
             'prd' => [
                 'available' => $this->prd->exists(),
                 'path' => $this->config->relativePath($this->prd->path()),
@@ -520,7 +505,6 @@ class BackstageService
         $title = (string) ($spec['title'] ?? '');
         $epic = $this->epicOf($spec);
         $progress = $this->plans->taskProgress($code);
-        $feedback = $this->feedback->summary($code, $spec);
         $plan = $this->plans->read($code);
         $detail = $this->specs->show($code);
 
@@ -532,8 +516,6 @@ class BackstageService
         $lines[] = '| Points | '.(int) ($spec['points'] ?? 0).' |';
         $lines[] = '| Epic | '.($epic === null ? '—' : $this->escapeCell($epic['code'].' — '.$epic['title'])).' |';
         $lines[] = '| Tasks | '.(int) $progress['done'].' of '.(int) $progress['total'].' done |';
-        $lines[] = '| Internal feedback | '.(int) $feedback['entry_count'].' comments ('
-            .(int) $feedback['blocking_count'].' blocking) |';
         $lines[] = '';
         $lines[] = $this->generatedNotice();
         $lines[] = '';

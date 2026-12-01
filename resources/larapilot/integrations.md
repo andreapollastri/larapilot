@@ -320,13 +320,6 @@ curl -sS -H "Authorization: Bearer $LARAPILOT_API_TOKEN" \
 
 curl -sS -H "Authorization: Bearer $LARAPILOT_API_TOKEN" \
   "$LARAPILOT_BASE_URL/larapilot/api/diagnostics?no_logs=1"
-
-# write endpoint (internal feedback)
-curl -sS -X POST \
-  -H "Authorization: Bearer $LARAPILOT_API_TOKEN" \
-  -H 'Content-Type: application/json' \
-  -d '{"author":"CI","message":"Nightly smoke passed."}' \
-  "$LARAPILOT_BASE_URL/larapilot/api/specs/US-001/comments"
 ```
 
 **PHP (Laravel HTTP client)**
@@ -374,7 +367,7 @@ curl -sS -H "X-Larapilot-Token: $LARAPILOT_API_TOKEN" \
 
 ### Notes
 
-- The token protects **every** endpoint in the group — `/board`, `/specs`, `/specs/{code}`, `/specs/{code}/comments`, `/prd`, `/metrics`, **`/diagnostics`**, `/backstage`, `/backstage/catalog-info.yaml`, `/openapi.json`, and the Swagger UI at `/docs`.
+- The token protects **every** endpoint in the group — `/board`, `/specs`, `/specs/{code}`, `/prd`, `/metrics`, **`/diagnostics`**, `/backstage`, `/backstage/catalog-info.yaml`, `/openapi.json`, and the Swagger UI at `/docs`.
 - A wrong or missing token returns **HTTP 401**; where a token is required and none exists the endpoints return **HTTP 503** (fail-closed): a JSON `message` that says how to make one, or the same explanation as a page when a browser opens the API docs.
 - The token is sent on every request — always serve the API over **HTTPS** on shared/staging hosts.
 - Call the API through a server-side proxy so the token never reaches browser code.
@@ -385,7 +378,7 @@ curl -sS -H "X-Larapilot-Token: $LARAPILOT_API_TOKEN" \
 Independent of `api_auth`, always on:
 
 - **Rate limit** — `/larapilot/api/*` is throttled per IP by `larapilot.api.rate_limit` (`"max,minutes"`, default `120,1`). Over the limit → **HTTP 429** with `Retry-After`. Set `LARAPILOT_API_RATE_LIMIT=0` (or empty) to disable.
-- **Audit log** — every **mutating** request (`POST /specs/{code}/comments`) appends one JSON line to `.larapilot/api-audit.log` (timestamp, method, path, IP, whether a token was sent, status — never bodies). The file is git-ignored automatically. Disable with `LARAPILOT_API_AUDIT=false`; relocate with `LARAPILOT_API_AUDIT_FILE=`.
+- **Audit log** — the API answers reads only; should a mutating request reach it, it appends one JSON line to `.larapilot/api-audit.log` (timestamp, method, path, IP, whether a token was sent, status — never bodies). The file is git-ignored automatically. Disable with `LARAPILOT_API_AUDIT=false`; relocate with `LARAPILOT_API_AUDIT_FILE=`.
 - **Conditional requests** — `GET /board`, `/specs`, `/specs/{code}`, `/prd`, `/metrics` return an `ETag`. Send it back as `If-None-Match` to get **HTTP 304** when nothing changed — ideal for pollers.
 - **Pagination** — `GET /specs` takes `?page` (1-based) and `?per_page` (1-200, default 50); the body carries `total`, `page`, `per_page`, `total_pages`.
 - **Security headers** — every dashboard and API response carries `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`; dashboard pages also send `X-Frame-Options: DENY`.

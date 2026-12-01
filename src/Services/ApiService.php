@@ -20,7 +20,6 @@ class ApiService
         protected PlanService $plans,
         protected PrdService $prd,
         protected MockupService $mockups,
-        protected InternalFeedbackService $feedback,
         protected BoardViewService $views,
         protected VersionService $versions,
     ) {}
@@ -140,11 +139,9 @@ class ApiService
         $plan = $this->plans->read($code);
         $taskProgress = $this->plans->taskProgress($code);
         $mockups = $this->mockupsForApi($code);
-        $feedback = $this->feedback->forSpec($code, $data['spec']);
         $spec = array_merge($data['spec'], [
             'task_progress' => $taskProgress,
             'mockups' => $mockups,
-            'feedback' => $feedback,
         ]);
 
         return [
@@ -160,39 +157,6 @@ class ApiService
             'workdir' => $data['workdir'],
             'task_progress' => $taskProgress,
             'mockups' => $mockups,
-            'feedback' => $feedback,
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    public function storeComment(string $code, string $author, string $message, bool $blocksMerge = false): ?array
-    {
-        $spec = $this->specs->find($code);
-
-        if ($spec === null) {
-            return null;
-        }
-
-        $this->feedback->append(
-            $code,
-            $author,
-            $message,
-            strtoupper((string) ($spec['status'] ?? 'TODO')),
-            $blocksMerge
-        );
-
-        $summary = $this->feedback->summary($code, $spec);
-        $feedback = $this->feedback->forSpec($code, $spec);
-
-        return [
-            'code' => $code,
-            'path' => $summary['path'],
-            'entry_count' => $summary['entry_count'],
-            'blocking_count' => $summary['blocking_count'],
-            'feedback' => $feedback,
-            'mockups' => $this->mockupsForApi($code),
         ];
     }
 
@@ -226,7 +190,6 @@ class ApiService
         return array_merge($spec, [
             'task_progress' => $code !== '' ? $this->plans->taskProgress($code) : ['total' => 0, 'done' => 0],
             'mockups' => $code !== '' ? $this->mockupsForApi($code) : $this->emptyMockups(),
-            'feedback' => $code !== '' ? $this->feedback->summary($code, $spec) : $this->emptyFeedback(),
             'release' => $assignment['release'],
             'sprint' => $assignment['sprint'],
             'sprint_proposed' => $assignment['sprint_proposed'],
@@ -291,21 +254,6 @@ class ApiService
             'screen_count' => 0,
             'screens' => [],
             'browsable' => $this->config->mockupsBrowsable(),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    protected function emptyFeedback(): array
-    {
-        return [
-            'enabled' => false,
-            'available' => false,
-            'entry_count' => 0,
-            'blocking_count' => 0,
-            'writable' => false,
-            'path' => '',
         ];
     }
 }

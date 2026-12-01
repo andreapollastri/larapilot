@@ -63,9 +63,6 @@ return [
         'sprints' => false,
         // A public product roadmap at a token link — OFF by default.
         'public_roadmap' => false,
-        // Internal feedback comments on the dashboard, JSON API, and
-        // `larapilot:spec-comment` — OFF by default; set true to enable.
-        'comments' => false,
         // Require the API token on every /larapilot/api/* request on a developer's
         // machine too — OFF by default. Outside `local` the token is always required:
         // this setting only closes the API in `local`/`testing`, where it is otherwise
@@ -295,7 +292,6 @@ return [
         'legacy' => '.larapilot/legacy/',
         'research' => '.larapilot/research/',
         'design_systems' => '.larapilot/design-systems/',
-        'internal_feedback' => '.larapilot/internal-feedback/',
         'usage' => '.larapilot/usage/',
         'choices' => '.larapilot/choices.yaml',
         'schedule' => '.larapilot/usage/schedule.yaml',
@@ -332,12 +328,6 @@ return [
     'hooks' => [
         'enabled' => env('LARAPILOT_HOOKS_ENABLED', true),
         'timeout' => (int) env('LARAPILOT_HOOKS_TIMEOUT', 300),
-    ],
-
-    // Optional deployment kill-switch for internal feedback. Project-level
-    // on/off lives in `settings.comments` (see `/larapilot-settings`).
-    'comments' => [
-        'enabled' => env('LARAPILOT_COMMENTS_ENABLED', true),
     ],
 
     'api' => [
@@ -431,8 +421,6 @@ return [
         'pull' => [
             // Map remote status back to a Larapilot status in the drift report.
             'statuses' => env('LARAPILOT_TRACKER_PULL_STATUSES', true),
-            // Import remote comments as internal feedback (never blocking).
-            'comments' => env('LARAPILOT_TRACKER_PULL_COMMENTS', false),
         ],
 
         'providers' => [

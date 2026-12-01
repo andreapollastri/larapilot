@@ -706,9 +706,8 @@ it('flags a link whose remote record was deleted', function (): void {
         ->and($envelope['data']['stories'][0]['blocked'])->toContain('no longer exists');
 });
 
-it('imports remote comments once as internal feedback', function (): void {
+it('leaves remote comments in the tracker', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
     addSpec();
 
     Http::fake([
@@ -733,28 +732,15 @@ it('imports remote comments once as internal feedback', function (): void {
     ]);
 
     useTracker('linear');
-    config()->set('larapilot.tracker.pull.comments', true);
 
     expect(Artisan::call('larapilot:tracker-push'))->toBe(0);
     expect(Artisan::call('larapilot:tracker-pull', ['--apply' => true]))->toBe(0);
 
     $envelope = json_decode(Artisan::output(), true);
-    $feedback = (string) file_get_contents(base_path('.larapilot/internal-feedback/US-001.md'));
 
-    expect($envelope['data']['summary']['imported_comments'])->toBe(1)
-        ->and($feedback)->toContain('Please confirm the SSO scope.')
-        ->and($feedback)->toContain('Linear · Dana')
-        // Imported comments are context, never a merge gate.
-        ->and($feedback)->not->toContain('blocks-merge');
-
-    // A second pull must not duplicate the same comment.
-    expect(Artisan::call('larapilot:tracker-pull', ['--apply' => true]))->toBe(0);
-
-    $envelope = json_decode(Artisan::output(), true);
-
-    expect($envelope['data']['summary']['imported_comments'])->toBe(0)
-        ->and(substr_count((string) file_get_contents(base_path('.larapilot/internal-feedback/US-001.md')), 'SSO scope'))
-        ->toBe(1);
+    // A story has no comment thread: what is said on the ticket stays on the ticket.
+    expect($envelope['data']['summary'])->not->toHaveKey('imported_comments')
+        ->and(is_dir(base_path('.larapilot/internal-feedback')))->toBeFalse();
 });
 
 /* -------------------------------------------------------------------------

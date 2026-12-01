@@ -307,7 +307,6 @@
     }
 
     .spec-indicator svg { width: 13px; height: 13px; flex-shrink: 0; }
-    .spec-indicator--comments { color: var(--muted-foreground); }
 
     .spec-indicator--blocking {
         color: var(--warn);

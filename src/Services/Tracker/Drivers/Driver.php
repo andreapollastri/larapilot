@@ -8,8 +8,6 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Larapilot\Services\Tracker\RemoteComment;
-use Larapilot\Services\Tracker\RemoteRef;
 use Larapilot\Services\Tracker\TrackerDriver;
 use Larapilot\Services\Tracker\TrackerException;
 
@@ -53,17 +51,6 @@ abstract class Driver implements TrackerDriver
         }
 
         return $missing;
-    }
-
-    /**
-     * Providers without a comment surface Larapilot can read stay silent
-     * rather than failing the pull.
-     *
-     * @return list<RemoteComment>
-     */
-    public function readComments(RemoteRef $ref): array
-    {
-        return [];
     }
 
     protected function setting(string $key): ?string

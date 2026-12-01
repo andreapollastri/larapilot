@@ -21,7 +21,7 @@ Only when the command cannot run. Read the four every-skill files, then the part
 | `.larapilot/runtime-core-cli.md` | Every skill. CLI contract, context and session cache, slices, worktree, Boost, non-negotiables |
 | `.larapilot/runtime-core-settings.md` | Every skill. Effort, backlog, git, testing, account, auto-approve, Lucille, decision journal, prior art, code history |
 | `.larapilot/runtime-core-economy.md` | Every skill. Output Economy, Zoey's context estimate |
-| `.larapilot/runtime-core-settings-2.md` | Every skill, for the opt-in toggles that are `YES`: release mode, project docs, comments, security scan, Aikido, production errors, forges, notifications |
+| `.larapilot/runtime-core-settings-2.md` | Every skill, for the opt-in toggles that are `YES`: release mode, project docs, security scan, Aikido, production errors, forges, notifications |
 | `.larapilot/runtime-core-language.md` | Skills that write a PRD, a spec, a plan, or mockups |
 | `.larapilot/runtime-core-personas.md` | Inception, adopt, feature, spec, custom-skill. Other skills name their cast |
 | `.larapilot/runtime-core-subagents.md` | Plan, implement, adopt, autopilot |

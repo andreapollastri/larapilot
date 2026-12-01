@@ -281,10 +281,6 @@ class DashboardRouteRegistrar
                     ->where('code', '[A-Za-z0-9][A-Za-z0-9._-]*')
                     ->name('larapilot.dashboard.spec.download');
 
-                Route::post('/specs/{code}/comments', [DashboardController::class, 'storeComment'])
-                    ->where('code', '[A-Za-z0-9][A-Za-z0-9._-]*')
-                    ->name('larapilot.dashboard.spec.comments.store');
-
                 self::registerFileManager();
 
                 Route::get('/database', [DatabaseViewerController::class, 'index'])

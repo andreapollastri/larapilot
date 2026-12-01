@@ -48,7 +48,7 @@ Three layers, each with one job:
 | **Artisan commands** (`larapilot:*`) | Persist state and enforce the workflow — skills never write workflow files by hand |
 | **MCP server** (`larapilot`) | Lets the agent read backlog, specs, and diagnostics mid-conversation — over stdio, or over HTTP from another machine |
 
-The workflow engine blocks invalid transitions: no implement before plan, no approve before review, no approve with open `[blocks-merge]` feedback or unfinished tasks (unless you pass `--force`).
+The workflow engine blocks invalid transitions: no implement before plan, no approve before review, no approve with unfinished tasks (unless you pass `--force`).
 
 ---
 
@@ -468,7 +468,6 @@ php artisan larapilot:hook-run task.done --phase=before --spec=US-001 --task=TAS
 | `economics.yaml` · `economics.snapshot.yaml` · `economics.market.yaml` | Economics profile, last computed quote, researched competitors |
 | `usage/` | Lucille ledger (`ledger.jsonl`) and schedule |
 | `mockups/{spec}/` | Static HTML previews; `styles/{slug}/` for style variants |
-| `internal-feedback/{code}.md` | PM/dev comments until **DONE** |
 | `skills/{name}/SKILL.md` | Your custom Boost skills |
 | `client-materials/` · `legacy/` · `research/` · `brand/` | Inputs for inception, legacy snapshots, prior-art / reference-product / parity reports, brand assets |
 | `design-systems/` | The 15 packaged design systems (see [Design systems](#design-systems)) — add your own beside them |
@@ -535,12 +534,12 @@ Set with `/larapilot-settings` or `php artisan larapilot:settings-set --{setting
 | Business | `account` → `NONE` (`FREELANCE` · `COMPANY` unlock Economics) |
 | Delivery extras | `release_mode` → `NO` · `project_docs` → `NO` · `sprints` → `NO` (two-week sprints on the Board, the Plan, and in planning) · `public_roadmap` → `NO` (a public link to the [roadmap](#roadmap)) |
 | Automation | `hooks` → `NO` ([workflow hooks](#workflow-hooks--your-commands-on-the-loop) from `.larapilot/hooks.yaml`) |
-| Access & security | `comments` → `NO` · `api_auth` → `NO` (the API token is required on a developer's machine too; elsewhere it always is) · `security_scan` → `NO` · `security` → `NO` with `security_provider` `aikido` · `hackly` ([security scanners](#security-scanners--aikido-or-hackly)) · `errors` → `NO` with `errors_provider` ([production errors](#production-errors)) |
+| Access & security | `api_auth` → `NO` (the API token is required on a developer's machine too; elsewhere it always is) · `security_scan` → `NO` · `security` → `NO` with `security_provider` `aikido` · `hackly` ([security scanners](#security-scanners--aikido-or-hackly)) · `errors` → `NO` with `errors_provider` ([production errors](#production-errors)) |
 | Integrations | `github` · `gitlab` · `bitbucket` · `azure` · `notifications` · `notify_slack` · `notify_discord` · `notify_telegram` → all `NO` |
 
 ```bash
 php artisan larapilot:settings-set --effort=ECO --testing=MINIMAL
-php artisan larapilot:settings-set --release-mode=YES --comments=YES
+php artisan larapilot:settings-set --release-mode=YES --project-docs=YES
 php artisan larapilot:settings-set --sprints=YES --public-roadmap=YES --security-provider=hackly
 ```
 
@@ -592,7 +591,7 @@ The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versi
 | SBOM | `/larapilot/sbom` | Every package the project ships — Composer, the JavaScript of the repository, and the frontend companion — from the lockfiles: version, direct or transitive, production or development, license (copyleft flagged), abandoned packages. **Check vulnerabilities** asks OSV.dev; the vulnerable packages come grouped with the version that fixes them and the command to run, and what was decided about each. Downloads: **SBOM (.md)**, **CycloneDX (.json)**, **Vulnerabilities (.md)** |
 | Errors | `/larapilot/errors` | What the running application threw, as the tracker of the project recorded it: one row for each bug, how many times it was thrown, and what was decided about it — day by day when the tracker records every throw. Always in the menu; with `errors` off it says what Boogle is, how to connect it, and which other trackers can be read instead |
 | Economics | `/larapilot/economics` | What the project costs, what the client pays, what is left for you — every sum written as a receipt (`account` ≠ NONE) |
-| Spec | `/larapilot/specs/{code}` | Story, plan, tasks, mockups, decisions, internal feedback. The story keeps its lines as written, and its `**Status:**` follows the backlog. **Download spec (.md)** saves all of it, tasks included, in one file |
+| Spec | `/larapilot/specs/{code}` | Story, plan, tasks, mockups, decisions. The story keeps its lines as written, and its `**Status:**` follows the backlog. **Download spec (.md)** saves all of it, tasks included, in one file |
 | API docs | `/larapilot/api/docs` | Swagger UI over the JSON API |
 | Docs | `/larapilot/docs` | Delivery loop, packaged skills, persona roster |
 | Account | `/larapilot/account` | Your passkeys — add one, rename it, remove it — your password, and your authenticator turned on or off — every signed-in user |
@@ -759,7 +758,7 @@ Every role has **Account**. The menu shows each role its pages; any other page a
 | --- | --- |
 | [![The Roadmap in the dashboard: 0.1.0 shipped and 0.2.0 being built, each story in public words](https://larapilot.web.ap.it/img/dashboard/roadmap.webp)](https://larapilot.web.ap.it/img/dashboard/roadmap.webp) | [![The public roadmap link: the same lanes with no code, person, or hour](https://larapilot.web.ap.it/img/dashboard/roadmap-public.webp)](https://larapilot.web.ap.it/img/dashboard/roadmap-public.webp) |
 
-- **The public link.** With `public_roadmap` on (`php artisan larapilot:settings-set --public-roadmap=YES`), the page shows a link to send outside: `/larapilot/roadmap/p/{token}`. It shows the same lanes and leaves out spec and epic codes, people, hours, points, costs and tokens, branches, tags and commits, comments and blockers, mockups, and the stories a release does not claim or that are hidden. The token is unguessable and **regenerated with one click** — the old link stops at once. It is a secret of each host, kept in `.larapilot/roadmap-link.yaml`, out of Git. The link answers **even in `production`**, where the dashboard is hidden, as long as the setting is on and the package is installed there; it is throttled to 60 requests a minute.
+- **The public link.** With `public_roadmap` on (`php artisan larapilot:settings-set --public-roadmap=YES`), the page shows a link to send outside: `/larapilot/roadmap/p/{token}`. It shows the same lanes and leaves out spec and epic codes, people, hours, points, costs and tokens, branches, tags and commits, blockers, mockups, and the stories a release does not claim or that are hidden. The token is unguessable and **regenerated with one click** — the old link stops at once. It is a secret of each host, kept in `.larapilot/roadmap-link.yaml`, out of Git. The link answers **even in `production`**, where the dashboard is hidden, as long as the setting is on and the package is installed there; it is throttled to 60 requests a minute.
 - **Public wording.** `.larapilot/roadmap.yaml`, committed, keeps what the public reads in place of the ledger: an intro, a title, a one-line summary, and a target for a version; a title and a summary for a story; what is hidden.
 
 ```bash
@@ -812,9 +811,8 @@ The same figures come by epic, and **Download report.md** saves them with their 
 | Endpoint | Returns |
 | --- | --- |
 | `GET /larapilot/api/board` | Metrics and specs grouped by status |
-| `GET /larapilot/api/specs` · `/specs/{code}` | Specs with task progress, mockups, feedback, release, and sprint (paginated, `?status=`, `?version=1.2.0,none`) |
+| `GET /larapilot/api/specs` · `/specs/{code}` | Specs with task progress, mockups, release, and sprint (paginated, `?status=`, `?version=1.2.0,none`) |
 | `GET /larapilot/api/versions` · `/versions/{version}` | Every version with its progress, forecast, milestone, and risk; one version with its stories, epics, and release notes |
-| `POST /larapilot/api/specs/{code}/comments` | Append internal feedback (`comments=YES`) |
 | `GET /larapilot/api/prd` | PRD Markdown and heading index |
 | `GET /larapilot/api/metrics` | Delivery snapshot + effort timing + `build`: the estimates of the delivered specs beside the time they took |
 | `GET /larapilot/api/economics` | Economics snapshot; what-if parameters (`?hourly_rate=70&discount_pct=10&tier=premium`) are computed, never stored |
@@ -835,7 +833,7 @@ php artisan larapilot:api-token generate     # show · generate · rotate · rev
 | any other environment | **HTTP 503**, with how to make one | Every request needs it |
 | `production` | Not served (404), unless `LARAPILOT_FORCE_IN_PROD=true`; then as above | |
 
-`api_auth` matters on a developer's machine only: elsewhere the token is always required. The dashboard sign-in does not close the API: on `local` with no token, anyone who reaches the port reads it. Make a token, or turn `api_auth` on, whenever the machine is reachable from others — a Sail port on every interface included. With the API open, a write (`POST …/comments`) is accepted only as JSON and not from another site (`Content-Type: application/json`, no cross-site `Origin` or `Sec-Fetch-Site`): a web page in your browser cannot post a comment the agent would then read. A wrong or missing token is **HTTP 401**. A user signed in on the dashboard whose role sees the API (admin, dev, pm) reads it from the browser — the Swagger UI included — without the token; never a write, the group has no CSRF. Call the API from a server, never from browser code that would carry the token.
+`api_auth` matters on a developer's machine only: elsewhere the token is always required. The dashboard sign-in does not close the API: on `local` with no token, anyone who reaches the port reads it. Make a token, or turn `api_auth` on, whenever the machine is reachable from others — a Sail port on every interface included. The API answers reads only. The one route behind the same door that takes a `POST` — the [MCP server over HTTP](#mcp-servers) — is accepted only as JSON and not from another site (`Content-Type: application/json`, no cross-site `Origin` or `Sec-Fetch-Site`): a web page in your browser cannot call a tool for you. A wrong or missing token is **HTTP 401**. A user signed in on the dashboard whose role sees the API (admin, dev, pm) reads it from the browser — the Swagger UI included — without the token; never a write, the group has no CSRF. Call the API from a server, never from browser code that would carry the token.
 
 Rate limited per IP (`LARAPILOT_API_RATE_LIMIT`, default `120,1`), mutating requests audited to `.larapilot/api-audit.log`, `ETag` / `304` on the read endpoints. Workflow **state** changes only through skills and Artisan — never from the dashboard or the API.
 
@@ -1184,7 +1182,7 @@ Skills call these for you — run them by hand for scripting, CI, or debugging. 
 | Access | `dashboard-user {list\|add\|remove\|role\|password\|rename\|totp-reset\|passkey-reset}` (`--role=admin\|dev\|pm\|ext`, `--password=`) · `api-token {show\|generate\|rotate\|revoke}` |
 | MCP servers | `mcp-list` (`--check`, `--catalog`) · `mcp-add {name}` (`--preset=`, `--url=`, `--transport=`, `--command=`, repeatable `--arg` / `--env-var` / `--header` / `--agent`) · `mcp-remove {name}` (`--agent=`) |
 | Discovery | `prd-write` · `validate-prd` · `prd-show` (`--ids=`, `--section=`) · `prd-impact` (`--ids=`) · `choices-set` · `frontend-set` (`--project=`, `--mode=`) · `frontend-scan` (`--project=`, `--full`, `--no-cli`, `--fresh`) · `frontend-rules` (`--file=`) · `frontend-brief` |
-| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `spec-add` · `spec-show` (`--task=`, `--fields=`) · `spec-next` (`--release=`) · `spec-delete` · `validate-spec` · `spec-comment` · `spec-sprint {code} {n\|none}` |
+| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `spec-add` · `spec-show` (`--task=`, `--fields=`) · `spec-next` (`--release=`) · `spec-delete` · `validate-spec` · `spec-sprint {code} {n\|none}` |
 | Design | `mockup-choose-style US-XXX --style=` |
 | Plan & build | `validate-plan` · `spec-plan` · `spec-start` · `task-done` · `spec-review` |
 | Review | `spec-approve` (`--force`) · `spec-request-changes` (`--include-feedback`) |

@@ -265,9 +265,6 @@
                 <li @class(['is-on' => $isYes($s['hooks'] ?? 'NO')])>
                     <strong>Hooks = YES</strong> — the commands and skills of <code>.larapilot/hooks.yaml</code> run on the transitions: a <code>before</code> hook that fails blocks <code>spec-start</code>, <code>task-done</code>, <code>spec-review</code>, <code>spec-approve</code>, …; an <code>after</code> hook is reported.
                 </li>
-                <li @class(['is-on' => $isYes($s['comments'] ?? 'NO')])>
-                    <strong>Comments = YES</strong> — dashboard spec feedback UI, API comments, and larapilot:spec-comment until DONE.
-                </li>
                 <li @class(['is-on' => $isYes($s['security_scan'] ?? 'NO')])>
                     <strong>Security scan = YES</strong> — <code>/larapilot-review</code> and <code>/larapilot-ship</code> run <code>larapilot:checkpoint-scan</code>; FAIL findings block until fixed or waived. The last scan is on <a href="{{ route('larapilot.dashboard.security.checkpoint') }}">Security → Checkpoint</a>.
                 </li>

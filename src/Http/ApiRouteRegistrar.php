@@ -45,10 +45,6 @@ class ApiRouteRegistrar
                     ->where('code', '[A-Za-z0-9][A-Za-z0-9._-]*')
                     ->name('larapilot.api.specs.show');
 
-                Route::post('/specs/{code}/comments', [ApiController::class, 'storeComment'])
-                    ->where('code', '[A-Za-z0-9][A-Za-z0-9._-]*')
-                    ->name('larapilot.api.specs.comments.store');
-
                 Route::get('/versions', [ApiController::class, 'versions'])
                     ->name('larapilot.api.versions.index');
 

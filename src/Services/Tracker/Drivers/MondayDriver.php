@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Larapilot\Services\Tracker\Drivers;
 
 use Illuminate\Http\Client\PendingRequest;
-use Larapilot\Services\Tracker\RemoteComment;
 use Larapilot\Services\Tracker\RemoteRef;
 use Larapilot\Services\Tracker\RemoteStory;
 use Larapilot\Services\Tracker\StoryPayload;
@@ -221,44 +220,6 @@ class MondayDriver extends Driver
               delete_item(item_id: $itemId) { id }
             }
         GQL, ['itemId' => $ref->id], 'remove task');
-    }
-
-    public function readComments(RemoteRef $ref): array
-    {
-        $data = $this->graphql(self::ENDPOINT, <<<'GQL'
-            query LarapilotUpdates($ids: [ID!]) {
-              items(ids: $ids) {
-                updates { body created_at creator { name } }
-              }
-            }
-        GQL, ['ids' => [$ref->id]], 'read comments');
-
-        $item = $this->rows($data, 'items')[0] ?? null;
-
-        if ($item === null) {
-            return [];
-        }
-
-        $comments = [];
-
-        foreach ($this->rows($item, 'updates') as $update) {
-            $body = $this->str($update, 'body');
-
-            if ($body === null) {
-                continue;
-            }
-
-            $creator = is_array($update['creator'] ?? null) ? $update['creator'] : [];
-
-            $comments[] = new RemoteComment(
-                // Monday stores update bodies as HTML.
-                trim(strip_tags($body)),
-                $this->str($creator, 'name') ?? 'Monday',
-                $this->str($update, 'created_at'),
-            );
-        }
-
-        return $comments;
     }
 
     /* ---------------------------------------------------------------------
