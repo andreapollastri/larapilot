@@ -31,6 +31,24 @@ class TeamCommand extends Command
             Carbon::setTestNow($at($time));
             $auth->touchLogin($user);
         }
+        // Maya's passkeys: Touch ID on her MacBook and her iPhone, both in iCloud Keychain. The keys are
+        // demo values (the Account page lists them; no ceremony is ever run with them).
+        foreach ([['2026-10-05 11:21', 'MacBook Pro — Touch ID', ['internal', 'hybrid']], ['2026-10-06 08:02', 'iPhone 16', ['hybrid', 'internal']]] as $n => [$time, $name, $transports]) {
+            Carbon::setTestNow($at($time));
+            $auth->addPasskey('maya', [
+                'id' => rtrim(strtr(base64_encode(hash('sha256', "fernway-maya-passkey-{$n}", true)), '+/', '-_'), '='),
+                'public_key' => base64_encode(hash('sha512', "fernway-maya-public-key-{$n}", true)),
+                'algorithm' => -7,
+                'sign_count' => 0,
+                'aaguid' => 'fbfc3007-154e-4ecc-8c0b-6e020557d7bd',
+                'backed_up' => true,
+            ], $name, $transports);
+        }
+        Carbon::setTestNow($at('2026-10-09 08:47'));
+        $first = $auth->passkeys('maya')[0]['id'] ?? null;
+        if (is_string($first)) {
+            $auth->touchPasskey('maya', $first, 0, true);
+        }
         Carbon::setTestNow();
 
         return self::SUCCESS;

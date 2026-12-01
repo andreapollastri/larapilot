@@ -172,16 +172,30 @@ it('serves the Updates page to an admin, who checks, starts, and schedules from 
     };
     $this->app->instance(SelfUpdateService::class, $fake);
 
-    $this->get('/larapilot/updates')->assertOk()->assertSee('v6.0.0')->assertSee('Not checked yet')->assertSee('>Updates</a>', false);
+    $this->get('/larapilot/updates')->assertOk()->assertSee('v6.0.0')->assertSee('Not checked yet')->assertSee('<span>Updates</span></a>', false)
+        ->assertSee('href="https://larapilot.web.ap.it/docs/whats-new/"', false);
+
+    // Updates is the version at the foot of the sidebar, not an entry of the menu.
+    $this->get('/larapilot')
+        ->assertOk()
+        ->assertDontSee('title="Updates">', false)
+        ->assertSee('class="version" href="http://localhost/larapilot/updates"', false)
+        ->assertDontSee('class="version-dot"', false);
 
     $this->post('/larapilot/updates/check')->assertRedirect('/larapilot/updates');
 
     $this->get('/larapilot/updates')
         ->assertOk()
+        ->assertSee('class="version is-active"', false)
         ->assertSee('6.2.0 available')
         ->assertSee('Update to v6.2.0')
         ->assertSee('Larapilot 7.1.0 is out — a new major.')
         ->assertSee('Larapilot 6.2.0 is ready to install.');
+
+    $this->get('/larapilot')
+        ->assertOk()
+        ->assertSee('title="Larapilot 6.2.0 is available — Updates"', false)
+        ->assertSee('class="version-dot"', false);
 
     $this->post('/larapilot/updates/start', ['force' => '1'])->assertRedirect('/larapilot/updates');
     expect($fake->started)->toBeTrue();
@@ -197,5 +211,5 @@ it('serves the Updates page to an admin, who checks, starts, and schedules from 
     signInDashboard('dev')->assertRedirect();
 
     $this->get('/larapilot/updates')->assertForbidden();
-    $this->get('/larapilot')->assertOk()->assertDontSee('/larapilot/updates', false);
+    $this->get('/larapilot')->assertOk()->assertDontSee('/larapilot/updates', false)->assertSee('class="version" href="https://larapilot.web.ap.it"', false);
 });

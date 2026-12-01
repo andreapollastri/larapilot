@@ -1,83 +1,44 @@
 # Larapilot
 
-> Larapilot is a Laravel package (andreapollastri/larapilot) for spec-driven product work with AI agents through Laravel Boost: a PRD, a backlog of user stories with numbered EARS acceptance criteria, a plan per story, implementation and review by skills (`/larapilot-*`), every artifact as files in `.larapilot/`, and a dashboard at `/larapilot` that shows them. Version 6.0.0.
+> Larapilot is an open-source Laravel package (andreapollastri/larapilot, MIT) for spec-driven development with AI agents through Laravel Boost: an idea becomes a PRD, stories with wireframes, diagrams and numbered EARS acceptance criteria, a technical plan per story, code an agent writes task by task, tests that prove every criterion, and a release — every artifact a file in `.larapilot/`, with a dashboard the app serves at `/larapilot`. Version 6.0.0.
 
-Every section of the documentation is one page, https://larapilot.web.ap.it/, with an anchor per topic. The README of the repository says the same in Markdown: https://github.com/andreapollastri/larapilot#readme. Every Artisan command prints one JSON envelope (`{"schema":"larapilot/v1","kind":…,"data":…}`), and `php artisan larapilot:context {skill}` gives an agent exactly the files a skill needs.
+Every Artisan command answers one JSON envelope (`{"schema":"larapilot/v1","kind":…,"data":…}`); `php artisan larapilot:context {skill}` gives an agent the files a skill needs; the `larapilot` MCP server (stdio: `php artisan mcp:start larapilot`; HTTP: `POST /larapilot/mcp`) reads the backlog, a spec, the search, and diagnostics. The whole documentation as one text file: https://larapilot.web.ap.it/llms-full.txt
 
 ## Start
 
-- [Quickstart](https://larapilot.web.ap.it/#quickstart): install with Composer, `php artisan larapilot:install`, Boost, the first skill
-- [Laravel 10, PHP 8.1, Boost 1](https://larapilot.web.ap.it/#boost-1): an older stack
-- [Sail and Docker](https://larapilot.web.ap.it/#sail): Artisan inside a container
-- [Which skill](https://larapilot.web.ap.it/#which-skill): the skill to start with, by situation
-- [How it works](https://larapilot.web.ap.it/#how-it-works): the loop inception → spec → plan → implement → review
-- [Concepts](https://larapilot.web.ap.it/#concepts): PRD, backlog, plan, status machine, personas
+- [Documentation](https://larapilot.web.ap.it/docs/): The Larapilot documentation: install it, learn the loop, write stories you can see and prove, run the skills, read the dashboard, and connect your agents, trackers, and scanners.
+- [Getting started](https://larapilot.web.ap.it/docs/getting-started/): Install Larapilot in a Laravel 10–13 app, set up Laravel Boost and the MCP server, and take your first story from an idea to reviewed code.
+- [How it works](https://larapilot.web.ap.it/docs/how-it-works/): The Larapilot loop from an idea to a release: skills, Artisan commands, and files; the status of a story and its gates; the 30 personas; and what lands in .larapilot/.
+- [Use cases](https://larapilot.web.ap.it/docs/use-cases/): How teams use Larapilot: a new product for a client, an app already in production, a Laravel package, a legacy rewrite, one more feature, a bug from production, a client who follows the work, an upgrade, a team on one server.
 
-## What is new
+## Build
 
-- [What 6.0 adds](https://larapilot.web.ap.it/#v6): shadcn/ui dashboard, passkeys, MCP over HTTP and the MCP servers of every agent, stories with screens, diagrams, EARS criteria, open questions, `larapilot:verify`, Economics with AI or the traditional way, self-update, one search for everything
-- [What 5.2 adds](https://larapilot.web.ap.it/#v5-2) and [5.1](https://larapilot.web.ap.it/#v5-1): versions everywhere, existing codebases, roles
-- [Upgrading](https://larapilot.web.ap.it/#deep-dive-update): `composer update`, `larapilot:update`, `larapilot:self-update`; [major releases](https://larapilot.web.ap.it/#upgrade-major)
+- [Stories you can see and prove](https://larapilot.web.ap.it/docs/stories/): The PRD and the stories of Larapilot: wireframes, Mermaid diagrams, numbered EARS acceptance criteria, open questions that hold the plan, larapilot:verify, mockups and design systems.
+- [Skills](https://larapilot.web.ap.it/docs/skills/): Every /larapilot-* skill of Larapilot: inception, adopt, spec, feature, bug, triage, design, plan, implement, review, autopilot, ship, release, and the skills for security, errors, upgrades, trackers, and economics.
+- [Versions, sprints & Git](https://larapilot.web.ap.it/docs/releases/): Semver versions as a dimension of the whole product, release notes, the public roadmap and its secret link, two-week sprints, and the Git modes of Larapilot: Gitflow, release branches, one commit per task.
+- [Custom skills & hooks](https://larapilot.web.ap.it/docs/customize/): Extend Larapilot with your own slash commands in .larapilot/skills/ and attach your team’s commands and skills to the transitions of the loop with workflow hooks.
 
-## Workflow
+## See
 
-- [Workflow and status machine](https://larapilot.web.ap.it/#deep-dive-workflow): TODO → PLANNED → IN PROGRESS → REVIEW → DONE, and the guards between them
-- [The PRD](https://larapilot.web.ap.it/#deep-dive-prd): sections, ids (FR, J, NFR, Q), validation, changes, from PRD to backlog
-- [Skills](https://larapilot.web.ap.it/#deep-dive-skills): every packaged `/larapilot-*` skill
-- [Custom skills](https://larapilot.web.ap.it/#deep-dive-custom-skills): your own slash commands
-- [Workflow hooks](https://larapilot.web.ap.it/#deep-dive-hooks): your commands on the transitions
-- [Git workflow](https://larapilot.web.ap.it/#deep-dive-gitflow): branches and commits per story and task
-- [Artifacts](https://larapilot.web.ap.it/#deep-dive-artifacts): what lands in `.larapilot/`
-- [Developer domain docs](https://larapilot.web.ap.it/#deep-dive-dev-docs): `.larapilot/docs/devs/`, one file per domain
-- [Design systems and mockups](https://larapilot.web.ap.it/#deep-dive-design-systems)
-- [Code quality gate](https://larapilot.web.ap.it/#deep-dive-code-quality): Pint and Larastan, on changed files or all
+- [The dashboard](https://larapilot.web.ap.it/docs/dashboard/): The Larapilot dashboard at /larapilot: board, global search, stories, plan, versions, roadmap, design, MCP servers, and read-only tools for the app — database, logs, mail, queue, dumps, Git.
+- [Sign-in, roles & passkeys](https://larapilot.web.ap.it/docs/access/): Who gets into the Larapilot dashboard: open on your machine, a sign-in on shared hosts with passwords, an authenticator, or passkeys, four roles, and production hidden unless you force it.
+- [Economics & forecasts](https://larapilot.web.ap.it/docs/economics/): Price a Laravel project with Larapilot: hours from the plans, tax regimes of 38 countries, the client quote, AI or the traditional way and who keeps the saving, forecasts, and the time and tokens each story took.
 
-## Settings
+## Connect
 
-- [Project settings](https://larapilot.web.ap.it/#deep-dive-settings): effort, backlog, git mode, testing, account, and the toggles
-- [Settings from the CLI](https://larapilot.web.ap.it/#deep-dive-settings-cli): `larapilot:settings-set`
-- [Personas](https://larapilot.web.ap.it/#deep-dive-personas): the 30 agents the skills speak as
+- [MCP, CLI & API](https://larapilot.web.ap.it/docs/mcp-cli-api/): The larapilot MCP server over stdio and HTTP and its read-only tools, the MCP servers of every agent as one list, the larapilot:* Artisan commands and their JSON envelope, and the read-only JSON API.
+- [Integrations](https://larapilot.web.ap.it/docs/integrations/): Connect Larapilot to GitHub, GitLab, Bitbucket, or Azure DevOps, Slack, Discord, or Telegram, Linear, Jira, Asana, Trello, ClickUp, or Monday, Backstage, and an external frontend repository.
+- [Security & quality](https://larapilot.web.ap.it/docs/security/): The quality gate (Pint and Larastan), Checkpoint, the SBOM and OSV.dev advisories, Aikido and Hackly findings, production errors from Sentry, Flare, Boogle and more, and the ship gate of Larapilot.
 
-## Dashboard
+## Reference
 
-- [Dashboard](https://larapilot.web.ap.it/#deep-dive-dashboard): pages, roles, environments
-- [Sign-in, roles, passkeys](https://larapilot.web.ap.it/#deep-dive-dashboard-auth)
-- [Search](https://larapilot.web.ap.it/#deep-dive-dashboard-search): everything in `.larapilot/` from the header (Ctrl/⌘ K), `larapilot:search "words" --in=`, the MCP `SearchTool`; a code (US-012, TASK-03, FR-004) comes first
-- [Board](https://larapilot.web.ap.it/#deep-dive-dashboard-board), [Spec](https://larapilot.web.ap.it/#deep-dive-dashboard-spec), [Plan](https://larapilot.web.ap.it/#deep-dive-dashboard-plan), [Versions](https://larapilot.web.ap.it/#deep-dive-dashboard-versions), [Roadmap](https://larapilot.web.ap.it/#deep-dive-dashboard-roadmap), [Forecast](https://larapilot.web.ap.it/#deep-dive-dashboard-forecast), [Usage](https://larapilot.web.ap.it/#deep-dive-dashboard-usage)
-- [File manager](https://larapilot.web.ap.it/#deep-dive-dashboard-files), [Database](https://larapilot.web.ap.it/#deep-dive-dashboard-database), [Anonymization](https://larapilot.web.ap.it/#deep-dive-dashboard-anonymization), [Logs](https://larapilot.web.ap.it/#deep-dive-dashboard-logs), [Laravel](https://larapilot.web.ap.it/#deep-dive-dashboard-laravel), [Git](https://larapilot.web.ap.it/#deep-dive-dashboard-git)
+- [Configuration](https://larapilot.web.ap.it/docs/configuration/): Every Larapilot project setting — effort, backlog, git mode, testing, account, versions, sprints, hooks, scanners — how to change them, and the switches that live in .env.
+- [Upgrading](https://larapilot.web.ap.it/docs/upgrading/): Keep Larapilot current: composer update and larapilot:update, nightly self-updates from the Updates page, moving from 5.x to 6.0, and the skills that upgrade Laravel, PHP, and the database.
+- [What’s new in 6.0](https://larapilot.web.ap.it/docs/whats-new/): Larapilot 6.0: a dashboard on shadcn/ui, passkeys, MCP both ways, stories with screens, diagrams and EARS criteria, larapilot:verify, global search, AI economics, and self-updates.
 
-## Economics
+## Elsewhere
 
-- [Economics](https://larapilot.web.ap.it/#deep-dive-economics): the pricing tool and the client quote, freelance or company, 38 countries
-- [With AI or the traditional way](https://larapilot.web.ap.it/#deep-dive-economics-ai): traditional effort vs AI effort by kind of task, who gets the saving (`pricing_basis`)
-- [Sold as](https://larapilot.web.ap.it/#deep-dive-economics-models): fixed price, SaaS, e-commerce, licensed package
-- [Lucille's usage ledger](https://larapilot.web.ap.it/#deep-dive-usage): time and tokens per skill and story
-
-## API, CLI, MCP
-
-- [Artisan CLI](https://larapilot.web.ap.it/#deep-dive-cli): every `larapilot:*` command and its envelope
-- [JSON API](https://larapilot.web.ap.it/#deep-dive-api): read endpoints, OpenAPI at `/larapilot/api/openapi.json`; [hardening](https://larapilot.web.ap.it/#deep-dive-api-hardening); [diagnostics](https://larapilot.web.ap.it/#deep-dive-api-diagnostics)
-- MCP: the `larapilot` MCP server (stdio: `php artisan mcp:start larapilot`; HTTP: `POST /larapilot/mcp`) and the MCP servers of the project — see the README, https://github.com/andreapollastri/larapilot#mcp-servers
-
-## Security and operations
-
-- [Security scanners — Aikido or Hackly](https://larapilot.web.ap.it/#deep-dive-aikido)
-- [Production errors — Boogle and others](https://larapilot.web.ap.it/#deep-dive-boogle)
-- [SBOM and vendor audit](https://larapilot.web.ap.it/#deep-dive-sbom); [Checkpoint](https://larapilot.web.ap.it/#deep-dive-checkpoint)
-- [Upgrades — Laravel, PHP, database](https://larapilot.web.ap.it/#deep-dive-upgrades)
-
-## Integrations
-
-- [Integrations](https://larapilot.web.ap.it/#deep-dive-integrations): forges, notifications
-- [Project trackers](https://larapilot.web.ap.it/#deep-dive-tracker): Linear, Asana, Jira, Trello, ClickUp, Monday
-- [Backstage](https://larapilot.web.ap.it/#deep-dive-backstage)
-- [Frontend companion](https://larapilot.web.ap.it/#deep-dive-frontend-companion): a split frontend repository
-
-## Examples
-
-- [A new product](https://larapilot.web.ap.it/#example-new-product), [an existing app](https://larapilot.web.ap.it/#example-adopt), [a package](https://larapilot.web.ap.it/#example-package), [a legacy port](https://larapilot.web.ap.it/#example-legacy-porting), [a feature](https://larapilot.web.ap.it/#example-new-feature), [a bug fix](https://larapilot.web.ap.it/#example-bug-fix), [triage](https://larapilot.web.ap.it/#example-triage), [a PRD revision](https://larapilot.web.ap.it/#example-prd-revision), [a tracker sync](https://larapilot.web.ap.it/#example-tracker-sync), [a custom skill](https://larapilot.web.ap.it/#example-custom-skill)
-
-## Optional
-
-- [Studio](https://studio.web.ap.it): Larapilot for the whole team, self-hosted
+- [Source and README](https://github.com/andreapollastri/larapilot): the package on GitHub
 - [Changelog](https://github.com/andreapollastri/larapilot/blob/main/CHANGELOG.md)
+- [Packagist](https://packagist.org/packages/andreapollastri/larapilot)
+- [Studio](https://studio.web.ap.it/): Larapilot on a server for the whole team

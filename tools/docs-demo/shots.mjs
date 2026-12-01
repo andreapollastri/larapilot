@@ -1,7 +1,7 @@
 // Screenshots of the Fernway dashboard in headless Chrome over the DevTools protocol (Node 24: global WebSocket).
 //
 //   node shots.mjs <jobs.json> <out-dir> [--only=name,name] [--local=http://127.0.0.1:8841] [--staging=http://127.0.0.1:8842]
-//                  [--login=user:password] [--chrome=/path/to/chrome] [--format=webp|png]
+//                  [--login=user:password] [--chrome=/path/to/chrome] [--format=webp|png] [--mermaid=/path/to/mermaid.min.js]
 //
 // A job: { "name": "board", "path": "/larapilot", "server": "local"|"staging"|"none", "width": 1440, "height": 900,
 //          "scale": 1.5, "dark": false, "mobile": false, "eval": "js run after load", "wait": 400,
@@ -26,7 +26,7 @@ const upstream = { 'fernway.test': opts.local ?? 'http://127.0.0.1:8841', 'stagi
 const servers = { local: 'http://fernway.test', staging: 'http://staging.fernway.test' };
 const only = opts.only ? new Set(opts.only.split(',')) : null;
 const format = opts.format ?? 'webp';
-// __KIT__ in a job's url stands for the folder of this script (og-card.json opens og-card.html).
+// __KIT__ in a job's url stands for the folder of this script.
 const kit = new URL('.', import.meta.url).pathname.replace(/\/$/, '');
 let jobs = JSON.parse(readFileSync(jobsFile, 'utf8').replaceAll('__KIT__', kit));
 if (only) jobs = jobs.filter(j => only.has(j.name));
@@ -52,9 +52,16 @@ const loaded = (timeout = 15000) => new Promise(r => { const t = setInterval(() 
 async function go(url) { events.length = 0; await send('Page.navigate', { url }); await loaded(); }
 
 await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable'); await send('Log.enable');
-await send('Fetch.enable', { patterns: Object.keys(upstream).map(host => ({ urlPattern: `http://${host}/*`, requestStage: 'Request' })) });
+// --mermaid=/path/to/mermaid.min.js answers the CDN request of the diagrams from a local copy (a machine offline).
+const mermaid = opts.mermaid ? readFileSync(opts.mermaid) : null;
+await send('Fetch.enable', { patterns: [...Object.keys(upstream).map(host => ({ urlPattern: `http://${host}/*`, requestStage: 'Request' })),
+  ...(mermaid ? [{ urlPattern: 'https://cdn.jsdelivr.net/npm/mermaid*', requestStage: 'Request' }] : [])] });
 function proxy(params) {
   const url = new URL(params.request.url);
+  if (mermaid && url.hostname === 'cdn.jsdelivr.net') {
+    ws.send(JSON.stringify({ id: ++seq, method: 'Fetch.fulfillRequest', params: { requestId: params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/javascript' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: mermaid.toString('base64') } }));
+    return;
+  }
   const target = new URL(upstream[url.hostname]);
   const headers = { ...params.request.headers, Host: url.hostname };
   const body = params.request.postData ?? (params.request.postDataEntries ?? []).map(e => Buffer.from(e.bytes ?? '', 'base64').toString()).join('');

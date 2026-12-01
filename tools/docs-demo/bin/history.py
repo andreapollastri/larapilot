@@ -176,6 +176,17 @@ def usage(at, who, code, category, skill, tokens, minutes, note=None):
     larapilot(at, who, *args)
 
 
+def verify(code, at, who, failing=()):
+    """The story's Pest group as CI reported it, and the evidence of what a test cannot prove."""
+    folder = APP / ".larapilot" / "docs" / "test-results" / code
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, text in backlog.evidence(code).items():
+        (folder / name).write_text(text)
+    report = Path(tempfile.gettempdir()) / f"fernway-{code}-junit.xml"
+    report.write_text(backlog.junit(code, failing))
+    larapilot(at, who, "larapilot:verify", code, f"--junit={report}", check=not failing)
+
+
 def build(code, who, day, start, steps, review_at, tokens):
     """Start a spec, commit its tasks at the given times, move it to review."""
     s = SPECS[code]
@@ -192,6 +203,7 @@ def build(code, who, day, start, steps, review_at, tokens):
         usage(ts(d, t), who, code, "implementation", "larapilot-implement", tokens[n - 1], 25 + 7 * n)
     if review_at:
         d, t = review_at.split(" ") if " " in review_at else (day, review_at)
+        verify(code, ts(d, t), who)
         larapilot(ts(d, t), who, "larapilot:spec-review", code, f"--note=Ready for review: {len(s['tasks'])} tasks, Pest green.")
         usage(ts(d, t), who, code, "review", "larapilot-review", 61000 + 1000 * len(steps), 14)
     return branch
@@ -230,7 +242,7 @@ def main():
     # Monday 7 September — inception
     d = "09-07"
     larapilot(ts(d, "08:40"), "maya", "larapilot:settings-set", "--effort=STANDARD", "--backlog=STANDARD", "--git-mode=GITFLOW",
-              "--testing=NORMAL", "--release-mode=YES", "--comments=YES", "--code-history=YES", "--account=COMPANY",
+              "--testing=NORMAL", "--release-mode=YES", "--code-history=YES", "--account=COMPANY",
               "--sprints=YES", "--public-roadmap=YES", "--decision-log=YES", "--lucille=YES")
     workspace.write_materials(APP)
     git(ts(d, "08:50"), "maya", "add", "-A")
@@ -307,6 +319,7 @@ def main():
     fix = code_commit(ts("09-16", "11:50"), "sam", "fix(US-005): count the seats inside the transaction (TASK-02)", [])
     for n, at in [(1, "11:52"), (2, "11:54"), (3, "12:00"), (4, "12:05"), (5, "12:16")]:
         larapilot(ts("09-16", at), "sam", "larapilot:task-done", "US-005", f"TASK-{n:02d}", f"--commit={fix}")
+    verify("US-005", ts("09-16", "12:16"), "sam")
     larapilot(ts("09-16", "12:16"), "sam", "larapilot:spec-review", "US-005", "--note=Seats are counted under the row lock now; concurrency test added.")
     usage(ts("09-16", "12:16"), "sam", "US-005", "implementation", "larapilot-implement", 154000, 58, "Rework after review")
     push(ts("09-16", "12:17"), "sam", b5)
@@ -348,8 +361,6 @@ def main():
     b = build("US-010", "luca", "09-30", "09:00", ["09:50", "10:45", "11:40", "12:35", "13:29"], "13:29", [196000, 244000, 228000, 133000, 151000])
     push(ts("09-30", "13:30"), "luca", b)
     merge_pr("US-010", 48, b, "release/0.2.0", ts("10-01", "13:52"))
-    larapilot(ts("10-01", "16:10"), "priya", "larapilot:spec-comment", "US-006", "--author=Priya Raman (PO)", f"--message={workspace.US006_COMMENTS[0]}", "--blocks-merge")
-    larapilot(ts("10-02", "09:25"), "sam", "larapilot:spec-comment", "US-006", "--author=Sam Okafor (Dev)", f"--message={workspace.US006_COMMENTS[1]}")
 
     # Monday 5 October — front-desk design, plans of the week
     switch(ts("10-05", "09:00"), "maya", "release/0.2.0")
@@ -357,6 +368,8 @@ def main():
     usage(ts("10-05", "09:10"), "maya", None, "analysis", "larapilot-design", 174000, 33, "Front desk and owner screens")
     commit_larapilot(ts("10-05", "09:20"), "maya", "docs(design): front desk and check-in screens")
     push(ts("10-05", "09:21"), "maya", "release/0.2.0")
+    for code, (question, answer) in backlog.ANSWERS.items():
+        larapilot(ts("10-05", "10:15"), "priya", "larapilot:spec-answer", code, question, f"--answer={answer}", "--source=askquestion", "--skill=larapilot-spec")
     for code, who in [("US-007", "maya"), ("US-008", "sam"), ("US-013", "maya"), ("US-011", "luca")]:
         plan(code, ts("10-05", "10:30"), who)
         usage(ts("10-05", "10:30"), who, code, "planning", "larapilot-plan", 84000, 12)

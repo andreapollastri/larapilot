@@ -29,12 +29,12 @@ MIG = "database/migrations/"
 
 SPECS = [
     spec("US-001", "Project bootstrap, CI and coding standards", "EP-001", "HIGH", 3, "0.1.0", "a developer of Fernway",
-         "a Laravel 13 project with CI, Pint, and Larastan from the first commit",
+         "a Laravel 12 project with CI, Pint, and Larastan from the first commit",
          "every pull request is checked the same way",
          "A pull request with a style error fails CI; the same pull request fixed passes.",
-         ["Laravel 13 skeleton with Pint and Larastan level 6", "GitHub Actions runs Pint, Larastan, and Pest on every pull request", "Users, cache, and jobs tables migrate on SQLite and PostgreSQL"],
+         ["Laravel 12 skeleton with Pint and Larastan level 6", "GitHub Actions runs Pint, Larastan, and Pest on every pull request", "Users, cache, and jobs tables migrate on SQLite and PostgreSQL"],
          "FR-001 (Must)", sprint=1, tasks=[
-             task("Laravel 13 skeleton with Pint and Larastan", "Impl", M, 2, ["composer.json", "composer.lock", "pint.json", "README.md"], "chore(US-001): Laravel 13 skeleton, Pint and Larastan"),
+             task("Laravel 12 skeleton with Pint and Larastan", "Impl", M, 2, ["composer.json", "composer.lock", "pint.json", "README.md"], "chore(US-001): Laravel 12 skeleton, Pint and Larastan"),
              task("CI workflow on GitHub Actions", "Impl", M, 1.5, [".github/workflows/ci.yml"], "ci(US-001): Pint, Larastan and Pest on every pull request"),
              task("Users and framework tables", "Impl", M, 2, [MIG + "0001_01_01_000000_create_users_table.php", MIG + "0001_01_01_000001_create_cache_table.php", MIG + "0001_01_01_000002_create_jobs_table.php", "app/Models/User.php"], "feat(US-001): users, cache and jobs tables"),
          ]),
@@ -195,7 +195,233 @@ SPECS = [
 ]
 
 
+# 6.0 stories: numbered EARS criteria with how each is proven, the screens as functional
+# wireframes, the path of a request and the parts it touches as Mermaid, and the open questions.
+CRITERIA = {
+    "US-001": [
+        ("When a pull request is opened, CI shall run Pint, Larastan at level 6, and Pest, and fail the check on any error.", "test", "FR-001"),
+        ("The migrations shall run on SQLite and on PostgreSQL 16 without changes.", "test", None),
+        ("The README shall say how to install, test, and run the app in under ten lines.", "manual", None),
+    ],
+    "US-002": [
+        ("When an owner signs up with an email and a password, the app shall create the account and send a verification email.", "test", "J-001"),
+        ("When a verified owner creates a studio with a name, city, timezone, and brand colour, the app shall publish its booking page at /{slug} in that colour.", "test", "FR-001"),
+        ("If the slug is already taken, then the app shall refuse it and suggest a free one.", "test", None),
+        ("The late-cancellation window shall default to 120 minutes and be changeable by the owner.", "test", "FR-004"),
+    ],
+    "US-003": [
+        ("When an owner invites an instructor by email, the app shall send an invitation that expires after 7 days.", "test", "FR-001"),
+        ("When an instructor accepts, the app shall give them the role the owner chose: owner, manager, or instructor.", "test", None),
+        ("While an instructor is signed in, the app shall show their classes and the members booked, and no revenue.", "test", None),
+        ("When an owner removes an instructor, the app shall refuse their next request.", "test", None),
+    ],
+    "US-004": [
+        ("When a member opens the studio link, the app shall show the week from Monday, grouped by day, in the studio's timezone.", "test", "J-001"),
+        ("The timetable shall show each class with its instructor, its room, and the spots left.", "test", "FR-002"),
+        ("When a member filters by class type or by instructor, the app shall show only the matching classes.", "test", None),
+        ("While a class is cancelled, the app shall show it struck through, not hide it.", "test", None),
+        ("The timetable shall answer in under 400 ms at p95 for a week of 120 classes.", "benchmark", "NFR-001"),
+    ],
+    "US-005": [
+        ("When a member with a credit taps Book on a class with a free spot, the app shall book it and use one credit.", "test", "FR-003"),
+        ("If the class is full, then the app shall refuse the booking and offer the waitlist.", "test", None),
+        ("If the member already booked the class, then the app shall refuse a second booking.", "test", None),
+        ("When 50 members book the last spot at once, the app shall book exactly one of them.", "benchmark", "NFR-001"),
+        ("When a member cancels before the late window, the app shall give the credit back.", "test", "FR-004"),
+    ],
+    "US-006": [
+        ("When a member joins the waitlist of a full class, the app shall show their position in it.", "test", "FR-006"),
+        ("When a booking of a full class is cancelled, the app shall promote the first member of the waitlist in a queued job.", "test", "J-002"),
+        ("If the promotion falls inside the late-cancellation window, then the app shall ask the member to confirm within 30 minutes and move on to the next one when they do not.", "test", None),
+        ("When a member is promoted, the app shall email them and record the move in the studio's activity log.", "test", None),
+        ("The promotion email shall read well on a phone, plain-text part included.", "manual", None),
+    ],
+    "US-007": [
+        ("The late-cancellation window shall be a setting of the studio, in minutes.", "test", "FR-004"),
+        ("When a member cancels inside the window, the app shall use the credit; outside it, the app shall give it back.", "test", None),
+        ("The app shall show the free-cancellation deadline before booking and in every booking email.", "test", None),
+        ("When an owner waives a late cancellation, the app shall give the credit back and log who waived it.", "test", None),
+    ],
+    "US-008": [
+        ("When an instructor opens a class on the front-desk tablet, the app shall list the members booked with their initials and status.", "test", "J-003"),
+        ("When the instructor taps a member or scans their QR code, the app shall check them in.", "test", "FR-007"),
+        ("When the class starts, the app shall mark the members not checked in as no-shows.", "test", None),
+        ("The check-in screen shall be usable with one hand on a 10-inch tablet.", "manual", None),
+    ],
+    "US-009": [
+        ("The studio shall sell packs of N credits valid for D days and an unlimited monthly membership, at the prices it sets.", "test", "FR-005"),
+        ("When a member books, the app shall use one credit; when they cancel early, the app shall give it back.", "test", None),
+        ("If a pack has expired, then the app shall refuse a booking with it and say when it expired.", "test", None),
+    ],
+    "US-010": [
+        ("When a member buys a pack, the app shall open a Stripe Checkout session in GBP for its price.", "test", "FR-005"),
+        ("When Stripe's webhook says the payment is paid, the app shall activate the membership.", "test", "NFR-003"),
+        ("If a webhook event arrives twice, then the app shall change nothing the second time.", "test", "NFR-004"),
+        ("When a payment succeeds, the app shall email a receipt.", "test", None),
+    ],
+    "US-011": [
+        ("When a payment succeeds, the app shall make a PDF receipt numbered in sequence per studio.", "test", "FR-010"),
+        ("While the studio is VAT-registered, the receipt shall show the VAT.", "test", None),
+        ("The member shall download every receipt from their account.", "test", None),
+    ],
+    "US-012": [
+        ("When a booking is confirmed, the app shall email the member.", "test", "J-001"),
+        ("The email shall show the class, the time, the instructor, the room, and the free-cancellation deadline.", "test", "FR-003"),
+        ("The email shall read well on a phone and include a plain-text part.", "manual", None),
+    ],
+    "US-013": [
+        ("The app shall send a reminder two hours before each booked class, through the queue.", "test", "FR-008"),
+        ("If the booking or the class is cancelled, then the app shall send no reminder.", "test", None),
+        ("Where a member turned reminders off, the app shall send none.", "test", None),
+    ],
+    "US-014": [
+        ("Where a member opted in to SMS, the app shall send the reminder as a text.", "test", "FR-008"),
+        ("The app shall send the texts through the studio's SMS credits.", "test", None),
+        ("When a member replies STOP, the app shall opt them out.", "test", None),
+    ],
+    "US-015": [
+        ("The owner dashboard shall show attendance by class type, day, and hour for the month.", "test", "J-004"),
+        ("The dashboard shall show revenue by plan, net of Stripe fees.", "test", "FR-009"),
+        ("When the owner picks a month, the app shall compare it with the previous one.", "test", None),
+        ("The dashboard shall answer in under 800 ms for a studio with 2,000 bookings a month.", "benchmark", None),
+    ],
+    "US-016": [
+        ("When the owner exports a month, the app shall download a CSV with one row per payment: date, member, plan, amount, fee, net.", "test", "FR-009"),
+        ("The CSV columns shall be named as the bank import of Xero expects.", "test", None),
+    ],
+}
+
+SCREENS = {
+    "US-004": """┌─ Tidal Yoga · this week ────────────────────────────┐
+│ [ All classes ▾ ]  [ All instructors ▾ ]    ← AC-3   │
+│ MON 12                                               │
+│  07:00  Sunrise Flow   · Kai · Studio A   4 left  →  │
+│  18:30  Power Vinyasa  · Ana · Studio B   full    →  │
+│  ~~19:45  Yin Yoga~~  cancelled                ← AC-4 │
+│ TUE 13                                               │
+│  12:15  Mobility Flow  · Tom · Studio A   9 left  →  │
+└──────────────────────────────────────────────────────┘""",
+    "US-005": """┌─ Power Vinyasa · Wed 18:30 ──────────────┐
+│ Ana · Studio B · 60 min                  │
+│ 1 spot left              Credits: 7      │
+│ [ Book with 1 credit ]          ← AC-1   │
+│ Free cancellation until 16:30   ← AC-5   │
+└──────────────────────────────────────────┘
+┌─ Power Vinyasa · Wed 18:30 ──────────────┐
+│ This class is full               ← AC-2  │
+│ [ Join the waitlist ]                    │
+└──────────────────────────────────────────┘""",
+    "US-006": """┌─ Power Vinyasa · Wed 18:30 ──────────────┐
+│ Full · 20/20                             │
+│ You are 3rd on the waitlist      ← AC-1  │
+│ [ Leave the waitlist ]                   │
+└──────────────────────────────────────────┘
+┌─ Email: a spot opened up ────────────────┐
+│ You're in: Power Vinyasa, Wed 18:30      │
+│ Confirm by 17:05 or it goes to the next  │
+│ [ Confirm my spot ]              ← AC-3  │
+└──────────────────────────────────────────┘""",
+    "US-008": """┌─ Front desk · Power Vinyasa 18:30 ───────┐
+│ 14 of 16 checked in      [ Scan QR ]     │
+│ (AK) Aisha Khan        ✓ checked in      │
+│ (LP) Lily Parker       [ Check in ]  ← AC-2
+│ (JM) Jonah Mills       no-show   ← AC-3  │
+└──────────────────────────────────────────┘""",
+    "US-002": """┌─ Create your studio ─────────────────────┐
+│ Name      [ Oak & Iron Strength      ]   │
+│ Address   fernway.app/[ oak-and-iron ]   │
+│ ⚠ Taken — try oak-and-iron-bristol ← AC-3│
+│ City      [ Bristol ]  Timezone [ UK ▾ ] │
+│ Colour    [ #1F4D3A ]                    │
+│ [ Create studio ]                ← AC-2  │
+└──────────────────────────────────────────┘""",
+}
+
+HOW = {
+    "US-005": """sequenceDiagram
+    actor Member
+    participant App
+    participant DB
+    Member->>App: POST /classes/{id}/book
+    App->>DB: begin · lock the class row
+    DB-->>App: 19 of 20 booked
+    alt a spot is free
+        App->>DB: insert booking · use 1 credit
+        App-->>Member: 201 booked (AC-1)
+    else full
+        App-->>Member: 409 full · join the waitlist (AC-2)
+    end
+    App->>DB: commit""",
+    "US-006": """sequenceDiagram
+    actor Member as Member who cancels
+    participant App
+    participant Queue
+    participant Job as PromoteWaitlist
+    actor Next as First on the waitlist
+    Member->>App: cancel booking
+    App->>Queue: dispatch PromoteWaitlist (AC-2)
+    Queue->>Job: handle
+    alt outside the late window
+        Job->>Next: booked · email (AC-4)
+    else inside the late window
+        Job->>Next: confirm within 30 min (AC-3)
+        Next-->>Job: no answer
+        Job->>Job: move on to the next member
+    end""",
+    "US-010": """sequenceDiagram
+    actor Member
+    participant App
+    participant Stripe
+    Member->>App: buy 10-class pack
+    App->>Stripe: create Checkout session (GBP)
+    Stripe-->>Member: hosted checkout
+    Stripe->>App: webhook checkout.session.completed
+    App->>App: event seen before? (AC-3)
+    App-->>Member: membership active · receipt (AC-2, AC-4)""",
+}
+
+ARCH = {
+    "US-006": """flowchart LR
+    M[Member] --> W[WaitlistController]:::new
+    W --> E[(waitlist_entries)]:::new
+    C[CancelBooking] --> Q[[queue]]
+    Q --> P[PromoteWaitlist job]:::new
+    P --> B[(bookings)]
+    P --> E
+    P --> Mail[WaitlistPromoted mail]:::new
+    P --> L[(activity log)]
+    classDef new fill:#fef3c7,stroke:#d97706""",
+    "US-010": """flowchart LR
+    M[Member] --> A[Checkout]
+    A --> S((Stripe)):::new
+    S -- webhook --> H[StripeWebhookController]:::new
+    H --> P[(payments)]:::new
+    H --> MS[(memberships)]
+    H --> R[Receipt mail]
+    classDef new fill:#fef3c7,stroke:#d97706""",
+}
+
+QUESTIONS = {
+    "US-011": [("Do studios below the VAT threshold need receipts at all?", "blocks AC-2 — Priya")],
+    "US-014": [("Which SMS provider: Twilio or Vonage?", "blocks AC-2 — Priya")],
+    "US-015": [("Is revenue shown with or without VAT?", "blocks AC-2 — the accountant, through Priya")],
+}
+
+ANSWERS = {
+    "US-011": ("Q-1", "Yes: every payment gets a receipt; VAT shows only when the studio is registered."),
+}
+
+
+def criteria_lines(s):
+    lines = []
+    for n, (text, verify, traces) in enumerate(CRITERIA[s["code"]], start=1):
+        tail = f" `verify: {verify}`" + (f" `traces: {traces}`" if traces else "")
+        lines.append(f"- [ ] **AC-{n}** — {text}{tail}")
+    return lines
+
+
 def body(s, status):
+    code = s["code"]
     lines = [
         f"**Epic:** {s['epic']} | **Priority:** {s['priority']} | **Points:** {s['points']} | **Status:** {status}",
         f"**Blocked by:** {s['blocked'] or '-'}",
@@ -208,12 +434,61 @@ def body(s, status):
         f"so that {s['so']}.",
         "",
         "**Demonstrates**",
-        s["demo"],
+        "After implementing this spec, " + (s["demo"][0].lower() + s["demo"][1:] if s["demo"].split(" ")[0] in ("A", "An", "The") else s["demo"]),
         "",
-        "**Acceptance Criteria**",
     ]
-    lines += [f"- [ ] {c}" for c in s["criteria"]]
+    if code in SCREENS:
+        lines += ["**Screens**", "```text", SCREENS[code], "```", ""]
+    if code in HOW:
+        lines += ["**How it works**", "```mermaid", HOW[code], "```", ""]
+    if code in ARCH:
+        lines += ["**Architecture**", "```mermaid", ARCH[code], "```", ""]
+    lines += ["**Acceptance Criteria**", *criteria_lines(s)]
+    if code in QUESTIONS:
+        lines += ["", "**Open questions**"]
+        lines += [f"- [ ] **Q-{n}** — {q} ({why})" for n, (q, why) in enumerate(QUESTIONS[code], start=1)]
     return "\n".join(lines) + "\n"
+
+
+TEST_FILES = {"US-001": "CiPipelineTest", "US-002": "StudioSignupTest", "US-003": "InstructorInvitationTest", "US-004": "TimetableTest",
+              "US-005": "BookClassTest", "US-006": "WaitlistTest", "US-009": "MembershipCreditsTest", "US-010": "StripeWebhookTest",
+              "US-012": "BookingConfirmedMailTest"}
+
+
+def junit(code, failing=()):
+    """The JUnit report of the story's Pest group: one test per criterion proven by a test."""
+    cases = []
+    for n, (text, verify, _) in enumerate(CRITERIA[code], start=1):
+        if verify != "test":
+            continue
+        words = text.split(" shall ")[-1].rstrip(".").split(" ")
+        name = f"AC-{n}"
+        for word in words:
+            if len(name) + len(word) > 78:
+                break
+            name += " " + word
+        name = name.replace("&", "and").replace("<", "").replace(">", "").replace('"', "")
+        fail = "<failure message=\"Failed asserting that 2 is identical to 1.\"/>" if f"AC-{n}" in failing else ""
+        test = TEST_FILES.get(code, code.replace("-", "") + "Test")
+        cases.append(f'<testcase name="{name}" class="Tests\\Feature\\{test}" file="tests/Feature/{test}.php" time="0.{17 + n * 7}">{fail}</testcase>')
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<testsuites><testsuite name="' + code + '" tests="' + str(len(cases)) + '">'
+            + "".join(cases) + "</testsuite></testsuites>\n")
+
+
+EVIDENCE = {
+    "benchmark": "# {code} {key} — measured\n\n{text}\n\nMeasured on the staging box with k6, 3 runs: p95 {value}. Raw numbers in `storage/bench/{code}.json`.\n",
+    "manual": "# {code} {key} — checked by hand\n\n{text}\n\nChecked by Priya Raman on an iPhone 15 and a Pixel 8 (light and dark), and in Litmus for the email clients. Screenshots in the pull request.\n",
+}
+BENCH_VALUES = {"US-004": "212 ms", "US-005": "1 of 50 booked, 49 refused, 0 oversold", "US-015": "540 ms"}
+
+
+def evidence(code):
+    """Evidence files for the criteria a test cannot prove: {filename: markdown}."""
+    files = {}
+    for n, (text, verify, _) in enumerate(CRITERIA[code], start=1):
+        if verify in EVIDENCE:
+            files[f"AC-{n}.md"] = EVIDENCE[verify].format(code=code, key=f"AC-{n}", text=text, value=BENCH_VALUES.get(code, "within the target"))
+    return files
 
 
 def plan_payload(s):

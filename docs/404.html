@@ -1,433 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex" />
-  <title>404 — Larapilot</title>
-  <meta name="description" content="Page not found. Larapilot — return to the docs." />
-  <meta name="theme-color" content="#e03a2d" />
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --ink: #1c1412;
-      --ink-soft: #3a2c28;
-      --muted: #6b5a54;
-      --line: #d4c6c0;
-      --paper: #f1eae6;
-      --surface: #f8f3f0;
-      --white: #ffffff;
-      --signal: #e03a2d;
-      --signal-deep: #b82d22;
-      --phosphor: #ff8f7a;
-      --mono: "IBM Plex Mono", ui-monospace, monospace;
-      --sans: "Source Sans 3", Georgia, sans-serif;
-      --display: "Space Grotesk", var(--sans);
-      --max: 1120px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: var(--sans);
-      color: var(--ink);
-      background: var(--paper);
-      line-height: 1.55;
-      font-size: 1.0625rem;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    a { color: inherit; }
-
-    .atmosphere {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse 70% 45% at 8% -8%, rgba(224, 58, 45, 0.12), transparent 55%),
-        radial-gradient(ellipse 55% 40% at 95% 25%, rgba(28, 20, 18, 0.06), transparent 50%),
-        linear-gradient(180deg, var(--surface) 0%, var(--paper) 42%, var(--paper) 100%);
-    }
-
-    .atmosphere::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(28, 20, 18, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(28, 20, 18, 0.035) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: linear-gradient(180deg, #000 0%, transparent 65%);
-    }
-
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.85rem 1.5rem;
-      background: rgba(248, 243, 240, 0.88);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .nav-brand {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: 1.35rem;
-      letter-spacing: -0.04em;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      color: var(--ink);
-    }
-
-    .nav-brand svg { width: 1.55rem; height: 1.55rem; }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 1.35rem;
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--ink-soft);
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover { color: var(--signal); }
-
-    .nav-cta {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.45rem 0.85rem;
-      border: 1px solid var(--ink);
-      background: var(--ink);
-      color: var(--white) !important;
-      text-decoration: none;
-      font-size: 0.875rem;
-      font-weight: 600;
-    }
-
-    .nav-cta:hover {
-      background: var(--signal);
-      border-color: var(--signal);
-    }
-
-    .hero {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 3.5rem 0 0;
-    }
-
-    .hero-copy {
-      width: 100%;
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 0 1.5rem 2.5rem;
-    }
-
-    .hero-code {
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      font-weight: 500;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--signal);
-      margin-bottom: 0.85rem;
-      animation: rise 0.7s ease both;
-    }
-
-    .hero-brand {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: clamp(4.5rem, 16vw, 8rem);
-      line-height: 0.9;
-      letter-spacing: -0.07em;
-      color: var(--ink);
-      animation: rise 0.7s ease both;
-    }
-
-    .hero-brand span { color: var(--signal); }
-
-    .hero-copy h1 {
-      font-family: var(--display);
-      font-weight: 700;
-      font-size: clamp(1.45rem, 3.2vw, 2rem);
-      letter-spacing: -0.03em;
-      line-height: 1.25;
-      margin: 1.1rem 0 0.7rem;
-      animation: rise 0.7s 0.08s ease both;
-    }
-
-    .hero-copy > p {
-      color: var(--muted);
-      font-size: 1.1rem;
-      line-height: 1.5;
-      max-width: 36rem;
-      animation: rise 0.7s 0.14s ease both;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.5rem;
-      animation: rise 0.7s 0.2s ease both;
-    }
-
-    .hero-path {
-      margin-top: 1.15rem;
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--muted);
-      word-break: break-all;
-      animation: rise 0.7s 0.22s ease both;
-    }
-
-    .hero-path strong {
-      color: var(--ink-soft);
-      font-weight: 500;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.8rem 1.25rem;
-      font-family: var(--sans);
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid transparent;
-      transition: transform 0.15s, background 0.2s, color 0.2s, border-color 0.2s;
-    }
-
-    .btn:hover { transform: translateY(-1px); }
-
-    .btn-primary {
-      background: var(--signal);
-      color: var(--white);
-      border-color: var(--signal);
-    }
-
-    .btn-primary:hover {
-      background: var(--signal-deep);
-      border-color: var(--signal-deep);
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--ink);
-      border-color: var(--ink);
-    }
-
-    .btn-secondary:hover {
-      background: var(--ink);
-      color: var(--white);
-    }
-
-    .hero-visual {
-      position: relative;
-      width: 100%;
-      border-top: 1px solid var(--ink);
-      border-bottom: 1px solid var(--ink);
-      background: var(--ink);
-      color: #f1eae6;
-      overflow: hidden;
-      animation: rise 0.8s 0.28s ease both;
-    }
-
-    .hero-visual::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 3px,
-        rgba(224, 58, 45, 0.05) 3px,
-        rgba(224, 58, 45, 0.05) 6px
-      );
-      animation: scan 10s linear infinite;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .hero-visual-inner {
-      position: relative;
-      z-index: 1;
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 0 1.5rem;
-    }
-
-    .hero-visual-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.85rem 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      font-family: var(--mono);
-      font-size: 0.75rem;
-      color: #8b7f7a;
-    }
-
-    .hero-visual-bar i {
-      flex: 0 0 8px;
-      width: 8px;
-      height: 8px;
-      display: block;
-      background: var(--signal);
-    }
-
-    .hero-visual pre {
-      margin: 0;
-      padding: 1.25rem 0 1.75rem;
-      font-family: var(--mono);
-      font-size: clamp(0.72rem, 1.6vw, 0.85rem);
-      line-height: 1.75;
-      white-space: pre;
-      overflow-x: auto;
-    }
-
-    .t-pass { color: #5ddea0; }
-    .t-fail { color: #ff8f7a; }
-    .t-warn { color: #f0b429; }
-    .t-dim { color: #8b7f7a; }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 1.75rem 1.5rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      max-width: var(--max);
-      margin: 0 auto;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    footer a {
-      color: var(--ink-soft);
-      text-decoration: none;
-      margin-left: 1rem;
-    }
-
-    footer a:hover { color: var(--signal); }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    @keyframes scan {
-      from { transform: translateY(0); }
-      to { transform: translateY(40px); }
-    }
-
-    @media (max-width: 600px) {
-      .nav-links a:not(.nav-cta) { display: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="atmosphere" aria-hidden="true"></div>
-
-  <nav class="nav">
-    <a class="nav-brand" href="/">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
-        <rect width="32" height="32" rx="7" fill="#1C1412"/>
-        <circle cx="16" cy="5.5" r="1.6" fill="#FF8F7A"/>
-        <path d="M16 7.2v2.3" stroke="#FF8F7A" stroke-width="1.6" stroke-linecap="round"/>
-        <rect x="5" y="14.2" width="2.8" height="5.2" rx="1.2" fill="#FF8F7A"/>
-        <rect x="24.2" y="14.2" width="2.8" height="5.2" rx="1.2" fill="#FF8F7A"/>
-        <rect x="7.5" y="9.5" width="17" height="15.5" rx="3.5" fill="#FF8F7A"/>
-        <circle cx="12.6" cy="15.4" r="2" fill="#1C1412"/>
-        <circle cx="19.4" cy="15.4" r="2" fill="#1C1412"/>
-        <circle cx="13.2" cy="14.9" r="0.55" fill="#FF8F7A"/>
-        <circle cx="20" cy="14.9" r="0.55" fill="#FF8F7A"/>
-        <rect x="12.2" y="20.2" width="7.6" height="1.7" rx="0.85" fill="#1C1412"/>
-        <path d="M11 25h10" stroke="#1C1412" stroke-width="1.4" stroke-linecap="round" opacity=".35"/>
-      </svg>
-      larapilot
-    </a>
-    <div class="nav-links">
-      <a href="/#quickstart">Quickstart</a>
-      <a href="/#examples">Examples</a>
-      <a href="/#deep-dive">Deep Dive</a>
-      <a class="nav-cta" href="https://github.com/andreapollastri/larapilot" target="_blank" rel="noopener">GitHub</a>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found — Larapilot</title>
+<meta name="description" content="This page is not on larapilot.web.ap.it. The docs, the use cases, and the getting-started guide are one click away.">
+<meta name="robots" content="noindex">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Larapilot">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Page not found — Larapilot">
+<meta property="og:description" content="This page is not on larapilot.web.ap.it. The docs, the use cases, and the getting-started guide are one click away.">
+<meta property="og:url" content="https://larapilot.web.ap.it/">
+<meta property="og:image" content="https://larapilot.web.ap.it/og/404.html.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Page not found — Larapilot, spec-driven AI development for Laravel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Page not found — Larapilot">
+<meta name="twitter:description" content="This page is not on larapilot.web.ap.it. The docs, the use cases, and the getting-started guide are one click away.">
+<meta name="twitter:image" content="https://larapilot.web.ap.it/og/404.html.png">
+<meta name="twitter:image:alt" content="Page not found — Larapilot, spec-driven AI development for Laravel">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=183bb380cb">
+<script>(function(){try{var t=localStorage.getItem('lp-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://larapilot.web.ap.it/#website","url":"https://larapilot.web.ap.it/","name":"Larapilot","description":"Spec-driven AI development for Laravel.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]}]}</script></head>
+<body class="layout-plain">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="Larapilot — home"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span><span class="ver">v6.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/">Docs</a><a href="/docs/how-it-works/">How it works</a><a href="/docs/use-cases/">Use cases</a><a href="/docs/dashboard/">Dashboard</a><a href="/docs/whats-new/">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/larapilot" aria-label="Larapilot on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </div>
+  </div>
+</header>
+<nav class="docs-nav mobile-only" aria-label="Menu">
+  <h5>Larapilot</h5>
+  <ul><li><a href="/docs/">Docs</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li><li><a href="/docs/dashboard/">Dashboard</a></li><li><a href="/docs/whats-new/">What’s new</a></li><li><a href="https://github.com/andreapollastri/larapilot">GitHub</a></li></ul>
+      <h5>Start</h5>
+    <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li></ul>
+      <h5>Build</h5>
+    <ul><li><a href="/docs/stories/">Stories you can see and prove</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/releases/">Versions, sprints &amp; Git</a></li><li><a href="/docs/customize/">Custom skills &amp; hooks</a></li></ul>
+      <h5>See</h5>
+    <ul><li><a href="/docs/dashboard/">The dashboard</a></li><li><a href="/docs/access/">Sign-in, roles &amp; passkeys</a></li><li><a href="/docs/economics/">Economics &amp; forecasts</a></li></ul>
+      <h5>Connect</h5>
+    <ul><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li><li><a href="/docs/integrations/">Integrations</a></li><li><a href="/docs/security/">Security &amp; quality</a></li></ul>
+      <h5>Reference</h5>
+    <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/upgrading/">Upgrading</a></li><li><a href="/docs/whats-new/">What’s new in 6.0</a></li></ul>
   </nav>
-
-  <main class="hero">
-    <div class="hero-copy">
-      <div class="hero-code">Route miss · HTTP 404</div>
-      <div class="hero-brand">404<span>.</span></div>
-      <h1>This path is not in the backlog.</h1>
-      <p>The URL you requested is not part of the Larapilot docs. Head home, jump to install, or open a section below.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="/">Back to home</a>
-        <a class="btn btn-secondary" href="/#quickstart">Install commands</a>
-      </div>
-      <p class="hero-path">Requested: <strong id="requested-path">/</strong></p>
+<main id="main">
+<section class="hero" style="min-height:62vh">
+  <div class="wrap hero-in">
+    <p class="hand" style="font-size:2rem;transform:rotate(-3deg)">404 — the robot looked everywhere</p>
+    <h1 style="font-size:clamp(2.6rem,6vw,4.6rem)">This page is not <span class="mark">on spec</span>.</h1>
+    <p class="lede">The page you were looking for moved or never existed. The site was rebuilt for 6.0: an old link to a section now leads to its own page.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="/docs/">Read the docs <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="/">Home</a>
+      <button type="button" class="btn btn-ghost" data-search><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg> Search</button>
     </div>
-
-    <div class="hero-visual" aria-hidden="true">
-      <div class="hero-visual-inner">
-        <div class="hero-visual-bar"><i></i> larapilot — route lookup</div>
-        <pre><span class="t-dim">$</span> curl -I https://larapilot.web.ap.it<span id="path-echo"></span>
-<span class="t-pass">PASS</span>  Docs Index
-      Home, quickstart, and deep dive are reachable.
-
-<span class="t-fail">FAIL</span>  Route Lookup
-      ✗ Requested path does not exist <span class="t-dim">[404larapilot]</span>
-
-<span class="t-warn">WARN</span>  Navigation
-      ⚑ Prefer links from the site nav or docs TOC.
-
-─────────────────────────────────
-Summary  1 passed  1 warn  1 failed
-Result: <span class="t-fail">FAIL</span> — return to /</pre>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span></a>
+        <p>Spec-driven AI development for Laravel.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
       </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li><li><a href="/docs/whats-new/">What’s new in 6.0</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/stories/">Stories</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/dashboard/">Dashboard</a></li><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/larapilot">GitHub</a></li><li><a href="https://github.com/andreapollastri/larapilot/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://packagist.org/packages/andreapollastri/larapilot">Packagist</a></li><li><a href="https://github.com/andreapollastri/larapilot/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li></ul></div>
     </div>
-  </main>
-
-  <footer>
-    <span>© 2026 Andrea Pollastri — MIT License</span>
-    <span>
-      <a href="https://github.com/andreapollastri/larapilot" target="_blank" rel="noopener">GitHub</a>
-      <a href="/">Home</a>
-    </span>
-  </footer>
-
-  <script>
-    (function () {
-      var path = window.location.pathname + window.location.search;
-      var el = document.getElementById("requested-path");
-      var echo = document.getElementById("path-echo");
-      if (el) el.textContent = path;
-      if (echo) echo.textContent = path === "/" ? "" : path;
-    })();
-  </script>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — skills, settings, commands…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=ca846cbb89" defer></script>
 </body>
 </html>

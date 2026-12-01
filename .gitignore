@@ -8,3 +8,4 @@ composer.lock
 .DS_Store
 coverage/
 build/
+/tools/docs-site/node_modules/

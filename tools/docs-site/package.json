@@ -1,0 +1,18 @@
+{
+  "name": "larapilot-docs-site",
+  "private": true,
+  "description": "The tools that draw larapilot.web.ap.it: the hand-drawn diagrams, the images, and the social cards. The pages themselves are built by build.php, with no dependency.",
+  "type": "module",
+  "scripts": {
+    "diagrams": "node diagrams.mjs",
+    "media": "node media.mjs --shots=/tmp/shots --video=/tmp/video",
+    "build": "php build.php",
+    "og": "node og.mjs",
+    "all": "node diagrams.mjs && php build.php && node og.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0",
+    "roughjs": "^4.6.6",
+    "sharp": "^0.33.5"
+  }
+}

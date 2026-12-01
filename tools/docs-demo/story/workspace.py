@@ -26,6 +26,7 @@ ECONOMICS = [
     "--country=GB", "--regime=ltd", "--currency=GBP", "--hourly-rate=72", "--margin=25", "--product-model=saas",
     "--price-monthly=49", "--churn=3", "--growth=8", "--support-per-customer=2.5", "--payment-fee=1.5",
     "--overhead-monthly=420", "--maintenance=15", "--team-size=3",
+    "--ai-level=typical", "--ai-tools-monthly=60", "--pricing-basis=shared",
 ]
 
 ROADMAP_INTRO = "Fernway gives an independent studio its own booking site: members book in two taps, a full class fills itself from the waitlist, and the studio pays a flat fee, never a cut. This is what is out, what we are building now, and what comes next."
@@ -48,10 +49,6 @@ ROADMAP_ITEMS = [
 US005_FEEDBACK = """- app/Actions/BookClass.php:18 — the seats are counted before the transaction opens: two members booking the last seat at once both get in. Count under `lockForUpdate()` inside the transaction (NFR-001).
 - tests/Feature/BookClassTest.php — add the concurrency case: 21 bookings on a 20-place class end with 20 confirmed."""
 
-US006_COMMENTS = [
-    "Inside the late window the promotion email must say the 30-minute deadline in its **subject** — in the beta interviews members read the subject on the lock screen and miss the body. Blocking until the subject carries it.",
-    "Fixed on the branch: the subject reads “Confirm by 18:05 — a spot opened in Vinyasa Flow”. Priya, can you check and close?",
-]
 
 SKILL = """---
 name: studio-release-notes

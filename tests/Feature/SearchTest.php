@@ -205,3 +205,18 @@ it('leaves out what the role does not see', function (): void {
 
     $this->get('/larapilot/documents/docs/devs/bookings.md')->assertForbidden();
 });
+
+it('quotes the prose of a story, not the source of its diagrams', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    addSpec([
+        'code' => 'US-001',
+        'title' => 'Waitlist',
+        'body' => validSpecBody()."\n**How it works**\n```mermaid\nsequenceDiagram\n    actor Member\n    Member->>App: cancel booking\n```\n\n**Screens**\n```text\n┌─ Class ─────┐\n│ Full · 20/20 │\n└─────────────┘\n```\n\nA cancelled booking promotes the first member.\n",
+    ]);
+
+    $result = app(SearchService::class)->search('booking')['groups'][0]['results'][0];
+
+    expect($result['snippet'])->toContain('A cancelled booking promotes')
+        ->not->toContain('sequenceDiagram')
+        ->and(app(SearchService::class)->search('sequenceDiagram')['total'])->toBe(1);
+});

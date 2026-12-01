@@ -15,6 +15,9 @@
     .upd-card { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
     .upd-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; font-weight: 600; }
     .upd-card .hint { margin: 0; }
+    .upd-links { margin: -4px 0 0; font-size: 0.8125rem; color: var(--muted-foreground); }
+    .upd-links a { color: inherit; }
+    .upd-links a:hover { color: var(--foreground); }
     .upd-version { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; }
     .upd-version strong { font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
     .upd-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 0.8125rem; }
@@ -77,6 +80,7 @@
                     <span>→ v{{ $state['target'] }}</span>
                 @endif
             </div>
+            <p class="upd-links"><a href="https://larapilot.web.ap.it/docs/whats-new/" target="_blank" rel="noopener noreferrer">What’s new</a> · <a href="https://github.com/andreapollastri/larapilot/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a> · <a href="https://larapilot.web.ap.it" target="_blank" rel="noopener noreferrer">Documentation</a></p>
 
             <dl class="upd-facts">
                 <dt>Constraint</dt><dd><code>{{ $constraint ?? 'not in composer.json' }}</code></dd>

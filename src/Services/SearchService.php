@@ -567,6 +567,17 @@ class SearchService
      */
     protected function snippet(string $body, array $words, int $length = 180): string
     {
+        // The prose of a story reads better than the source of its diagrams and the lines of its
+        // wireframes: the snippet comes from the prose when a word of the search is there.
+        $prose = (string) preg_replace(['/```mermaid.*?(?:```|$)/s', '/[\x{2500}-\x{257F}]+/u'], ' ', $body);
+
+        foreach ($words as $word) {
+            if (mb_stripos($this->normalize($prose), $word) !== false) {
+                $body = $prose;
+                break;
+            }
+        }
+
         $text = trim((string) preg_replace(
             ['/```[a-z]*\R?/i', '/<!--.*?-->/s', '/^\s{0,3}#{1,6}\s*/m', '/^\s*(?:[-*+]|\d+\.)\s+(?:\[[ xX]\]\s*)?|^\s*>\s?/m', '/\*\*|__|`/', '/\|/', '/\s+/u'],
             ['', ' ', '', '', '', ' ', ' '],
