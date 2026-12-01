@@ -24,7 +24,7 @@ return [
 
 claude mcp add --transport http larapilot https://staging.example.com/larapilot/mcp \
   --header "Authorization: Bearer ${LARAPILOT_API_TOKEN}"', 'bash') ?>
-<p>The HTTP server stands behind the door of the API: the API token as a bearer token wherever one exists; open on a developer’s machine while none does (and to no page of another site); closed on a shared host until a token is made; hidden in production. <code>LARAPILOT_MCP_HTTP=false</code> turns it off.</p>
+<p>The HTTP server stands behind the door of the API: the API token as a bearer token wherever one exists; open on a developer’s machine while none does — to a request that names the machine (<code>localhost</code>, an address, a <code>.test</code> domain, the host of <code>APP_URL</code>), so to no page of another site and to no domain pointed at <code>127.0.0.1</code>; closed on a shared host until a token is made; hidden in production. Behind a tunnel or in a cloud workspace, make a token, or list the host in <code>LARAPILOT_API_OPEN_HOSTS</code>. A <code>--file</code> read through MCP is a YAML, JSON, or Markdown file of the project, never an environment or a credentials file. <code>LARAPILOT_MCP_HTTP=false</code> turns it off.</p>
 
 <h2 id="mcp-servers-of-the-project">The MCP servers of the project</h2>
 <p>Every coding agent keeps its MCP servers in its own file, in its own shape. Larapilot reads them all as one list — and writes a server to all of them at once:</p>
@@ -77,7 +77,7 @@ php artisan larapilot:mcp-remove docs', 'bash') ?>
 <p>The complete list, with every option, is in the <a href="<?= REPO ?>#artisan-cli--mcp">README</a>. A few you will use by hand:</p>
 <?= code('php artisan larapilot:doctor --human                    # is the install healthy?
 php artisan larapilot:spec-list --status=REVIEW         # the backlog without the bodies
-php artisan larapilot:spec-show US-006 --task=TASK-02   # one task only
+php artisan larapilot:spec-show US-006 --task=TASK-02   # one task, without the story (--story adds it)
 php artisan larapilot:prd-show --ids=FR-004,J-001        # the PRD by the piece
 php artisan larapilot:search "late cancellation"        # everything Larapilot keeps
 php artisan larapilot:context implement                 # what a skill would load', 'bash') ?>
@@ -96,7 +96,7 @@ php artisan larapilot:context implement                 # what a skill would loa
 ]) ?>
 <p>The API reads only: the state of the workflow changes through skills and Artisan, never from the dashboard or the API. An admin makes the token on the <strong>API token</strong> page or with <code>php artisan larapilot:api-token generate</code>; it is shown once and only its hash is kept. Send it as <code>Authorization: Bearer …</code> or <code>X-Larapilot-Token</code>.</p>
 <?= table(['Where', 'No token exists', 'A token exists'], [
-    ['<code>local</code> / <code>testing</code>', 'Open (or 503 with <code>api_auth=YES</code>)', 'Every request needs it'],
+    ['<code>local</code> / <code>testing</code>', 'Open under a name of this machine (or 503 with <code>api_auth=YES</code>); 403 under any other host', 'Every request needs it'],
     ['Any other environment', '503, with how to make one', 'Every request needs it'],
     ['<code>production</code>', 'Not served, unless forced', 'As above'],
 ]) ?>

@@ -84,6 +84,18 @@ function junitReport(array $results): string
     return $path;
 }
 
+it('never gives two criteria the same key when only some are numbered', function (): void {
+    $body = "**Acceptance Criteria**\n- [ ] **AC-2** — When a guest signs in, the app shall open the dashboard.\n- [ ] The app shall log the attempt.\n- [ ] The app shall rate-limit the form.";
+
+    expect(array_column(StoryBody::criteria($body), 'key'))->toBe(['AC-2', 'AC-3', 'AC-4']);
+});
+
+it('keeps a question open when its only arrow is part of what it asks', function (): void {
+    $body = earsStoryBody("- [ ] **Q-1** — Does an order go PENDING → SHIPPED without a payment?\n- [ ] **Q-2** — Does it go PENDING → SHIPPED? → Only once paid");
+
+    expect(array_column(StoryBody::questions($body), 'open', 'id'))->toBe(['Q-1' => true, 'Q-2' => false]);
+});
+
 it('reads numbered EARS criteria, open questions, and pictures from a story', function (): void {
     $body = earsStoryBody("- [ ] **Q-1** — Does a locked account get an email? (blocks AC-2 — PM)\n- Q-002 — Which captcha? → none for now\n- None");
 
@@ -247,6 +259,38 @@ it('proves each criterion from the JUnit report of the story group', function ()
     app(SpecService::class)->update('US-001', ['body' => str_replace('under 300 ms', 'under 200 ms', (string) $spec['body'])]);
 
     $this->get('/larapilot/specs/US-001')->assertOk()->assertSee('criteria changed since');
+});
+
+it('takes evidence for a criterion whose test runs outside this suite, never over a test that ran', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    addSpec(['body' => earsStoryBody()]);
+    evidenceFile('AC-3-p95.md', "# AC-3\n\np95 212 ms with 50 users.\n");
+
+    // AC-2 is proven in the frontend repository: no test of this suite names it.
+    $junit = junitReport(['it AC-1 opens the dashboard for valid credentials' => 'passed']);
+
+    $this->artisan('larapilot:verify', ['code' => 'US-001', '--junit' => $junit])
+        ->expectsOutputToContain('outside this suite')
+        ->assertExitCode(4);
+
+    evidenceFile('AC-2.md', "# AC-2\n\n`pnpm vitest run login` in apps/web — 4 passed.\n");
+
+    expect(Artisan::call('larapilot:verify', ['code' => 'US-001', '--junit' => $junit]))->toBe(0);
+
+    $rows = collect(json_decode(Artisan::output(), true)['data']['criteria'])->keyBy('key');
+
+    expect($rows['AC-2'])->toMatchArray(['verify' => 'test', 'result' => 'evidence', 'evidence' => '.larapilot/docs/test-results/US-001/AC-2.md'])
+        ->and(app(VerifyService::class)->reviewBlocker('US-001'))->toBeNull();
+
+    // A test of the suite that names the criterion and fails is not argued with.
+    $junit = junitReport([
+        'it AC-1 opens the dashboard for valid credentials' => 'passed',
+        'it AC-2 refuses a wrong password' => 'failed',
+    ]);
+
+    $this->artisan('larapilot:verify', ['code' => 'US-001', '--junit' => $junit])->assertExitCode(4);
+
+    expect(collect(app(VerifyService::class)->last('US-001')['criteria'])->keyBy('key')['AC-2']['result'])->toBe('fail');
 });
 
 it('runs the tests of the story with the configured command', function (): void {

@@ -60,7 +60,7 @@ acceptance: {criteria, one line each}
 
 Robert (code review): plan adherence, Laravel conventions, Gitflow branch hygiene (no direct main/develop commits), per-task commit discipline, factory/seeder completeness, developer domain doc freshness — code changed in the diff while `{paths.dev_docs}/{domain}.md` did not is a High finding. Return at most 8 bullets: severity (Critical|High|Medium|Low) — file:line — finding. No edits. Do not return the diff, file bodies, or test output.
 
-Lars (security review): OWASP Top 10 on the branch diff; auth and access control; composer audit implications. Same bullet cap and format. No edits. Do not return the diff.
+Lars (security review): OWASP Top 10 on the branch diff; auth and access control; every dependency the diff adds or bumps (composer.json, package.json, a Dockerfile image) checked for known CVEs with `composer audit` / `npm audit` — an id only as the tool printed it, never from memory. Same bullet cap and format. No edits. Do not return the diff.
 ```
 
 The parent writes the full list to the review file. Chat is one line per Critical or High that was fixed.

@@ -59,6 +59,9 @@ AI agents are fast. A prompt is not a process. Larapilot gives your agent the on
 | *“build me bookings”* | **The spec comes first.** Inception proposes what it can infer, asks only what you alone know, writes the PRD, and cuts it into stories that open on a TL;DR, with screens, diagrams, and criteria anyone can test. The plan waits until the questions are answered. |
 | *“is it done yet?”* | **Everyone sees the plan.** A board, a Gantt with dates, versions, a roadmap your client can open, and a forecast — drawn from the same files the agent writes. |
 | *“tests pass, ship it”* | **Done means proven.** Each test names the criterion it proves; `larapilot:verify` maps them one to one, and a story reaches review only when every criterion is green. Then you decide. |
+| *“which branch was that on?”* | **Git follows the story.** One branch per story, with what it builds on already in it; the backlog travels with you from one branch to the next; an approved story merges itself, and one built on a story still in review waits for it. |
+| *“the agent forgot the rules”* | **Rules that fit in the context.** One `larapilot:context` call loads only the rules your settings call for, a story is read once and then a task at a time, and every command answers in one JSON envelope — the tokens go to your code. |
+| *“is it safe to ship?”* | **Checked like a release.** Known CVEs in every dependency, runtimes out of support, the findings of your scanner, the errors of production — each decided with you, and a ship gate that reads all of it. |
 
 Three layers, one job each: **skills** (`/larapilot-*`) drive the conversation in your editor; **Artisan commands** (`larapilot:*`) are the only thing that writes the workflow, and refuse an invalid step; the **`larapilot` MCP server** lets any agent read the backlog, a spec, the search, and diagnostics mid-conversation.
 
@@ -108,7 +111,7 @@ If your editor does not list the MCP server after `boost:install`, `php artisan 
 
 A story moves `TODO` → `PLANNED` → `IN PROGRESS` → `REVIEW` → `DONE`, and the commands guard every step: no plan while a question is open, no code before a plan, no review before every criterion is proven, no approval without you. A rejected review sends the story back to `TODO` with your feedback. `/larapilot-autopilot US-004 US-005 …` asks every open question of a batch up front, then plans and implements without stopping.
 
-Git follows `git_mode` — by default **Gitflow**: `spec-start` opens one `feature/US-XXX-*` branch per story, with the work of the stories it is blocked by already in it, one Conventional Commit per task, and `spec-approve` merges it back; nothing pushed. The skills speak as thirty personas used as review lenses — Mark for product, Tom for requirements, John for architecture, Robert for review, Lars for security, Lucille for time and tokens.
+Git follows `git_mode` — by default **Gitflow**: `spec-start` opens one `feature/US-XXX-*` branch per story, with the work of the stories it is blocked by already in it, one Conventional Commit per task, and `spec-approve` merges it back; nothing pushed. The workflow files under `.larapilot/` travel with you between branches, so the next story starts while the last one waits for review, and you never stash or check out by hand ([Between stories](https://larapilot.web.ap.it/docs/releases/#between-stories)). The skills speak as thirty personas used as review lenses — Mark for product, Tom for requirements, John for architecture, Robert for review, Lars for security, Lucille for time and tokens.
 
 📖 [How it works](https://larapilot.web.ap.it/docs/how-it-works/)
 
@@ -143,7 +146,9 @@ php artisan larapilot:verify US-006                        # runs the group, map
 php artisan larapilot:verify US-006 --junit=build/junit.xml   # or reads the report of your CI
 ```
 
-A `benchmark` or `manual` criterion brings its evidence in `.larapilot/docs/test-results/US-006/AC-n*.md`. The table is kept beside the story, shown on the dashboard, and read by the review: **`spec-review` refuses a story whose criteria are not all proven** (unless `testing` is `MINIMAL`; `--force` is yours to type).
+A `benchmark` or `manual` criterion brings its evidence in `.larapilot/docs/test-results/US-006/AC-n*.md` — and so does a criterion whose test runs somewhere else, the frontend repository or a browser run. The table is kept beside the story, shown on the dashboard, and read by the review: **`spec-review` refuses a story whose criteria are not all proven** (unless `testing` is `MINIMAL`; `--force` is yours to type).
+
+A story is **sized to its work**: the TL;DR, the scope, and the criteria are always there; a wireframe, a diagram, or a table of data only when it says something the criteria do not.
 
 📖 [Stories you can see and prove](https://larapilot.web.ap.it/docs/stories/)
 
@@ -195,7 +200,7 @@ Your own rituals become skills of your own in `.larapilot/skills/` (`/larapilot-
   <img alt="MCP both ways: your agents reach Larapilot's MCP server over stdio or HTTP; Larapilot keeps the MCP servers of every agent as one list." src="https://larapilot.web.ap.it/img/diagrams/mcp-light.webp?v=fa2329cd64" width="100%">
 </picture>
 
-**The `larapilot` MCP server** — over stdio (`php artisan mcp:start larapilot`) and over Streamable HTTP at `/larapilot/mcp`, behind the API token, for agents on other machines. Five read-only tools: `BacklogListTool`, `SpecShowTool`, `SearchTool`, `DiagnosticsTool`, and `RunArtisanTool`, which runs the read and validate commands and refuses every option that writes.
+**The `larapilot` MCP server** — over stdio (`php artisan mcp:start larapilot`) and over Streamable HTTP at `/larapilot/mcp`, behind the API token, for agents on other machines; with no token, on your machine, it answers only under a name of that machine (`localhost`, an address, a `.test` domain, the host of `APP_URL`). Five read-only tools: `BacklogListTool`, `SpecShowTool`, `SearchTool`, `DiagnosticsTool`, and `RunArtisanTool`, which runs the read and validate commands and refuses every option that writes.
 
 **The MCP servers of the project** — Claude Code (`.mcp.json`), Cursor, VS Code, Gemini CLI, Junie, Kiro, and OpenCode keep their servers in their own files; Larapilot reads them as one list and writes a server to all of them at once:
 
@@ -212,8 +217,8 @@ php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header='A
 | Setup & health | `install` · `update` · `self-update {status\|check\|apply\|auto}` · `doctor` (`--human`) · `context {skill}` · `config-show` · `settings-set` · `quality` (`--fix`, `--baseline`) |
 | Access | `dashboard-user {list\|add\|remove\|role\|password\|rename\|totp-reset\|passkey-reset}` · `api-token {show\|generate\|rotate\|revoke}` · `mcp-list` · `mcp-add` · `mcp-remove` |
 | Discovery | `prd-write` · `validate-prd` · `prd-show` (`--ids=`, `--section=`) · `prd-impact` · `choices-set` · `frontend-set` · `frontend-scan` · `frontend-rules` · `frontend-brief` |
-| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `search {words}` (`--in=`, `--limit=`) · `spec-add` · `spec-show` (`--task=`, `--fields=`) · `spec-next` · `spec-delete` · `validate-spec` · `spec-answer {code} {Q-n} --answer=` · `spec-sprint` |
-| Plan & build | `spec-plan` · `validate-plan` · `spec-start` · `task-done` · `verify {code}` (`--junit=`) · `spec-review` · `mockup-choose-style` |
+| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `search {words}` (`--in=`, `--limit=`) · `spec-add` · `spec-show` (`--fields=`, `--task=`, `--story`) · `spec-next` · `spec-delete` · `validate-spec` · `spec-answer {code} {Q-n} --answer=` · `spec-sprint` |
+| Plan & build | `spec-plan` · `validate-plan` · `spec-start` · `spec-branch {code}` (`--sync`, `--land`) · `task-done` · `verify {code}` (`--junit=`, `--timeout=`) · `spec-review` · `mockup-choose-style` |
 | Review | `spec-approve` · `spec-request-changes` |
 | Traceability | `decision-log` · `decision-check` · `code-log` · `code-history` · `trace-code` |
 | Releases & roadmap | `release-list` · `release-show` · `release-notes` · `release-add` · `release-set` · `release-cut` · `release-feature` · `release-sync` · `release-ship` · `release-import` · `roadmap-set` · `roadmap-show` |
@@ -274,7 +279,7 @@ Set with `/larapilot-settings` or `php artisan larapilot:settings-set --{setting
 | Security | `api_auth` · `security_scan` · `security` (`security_provider`: `aikido` · `hackly`) · `errors` (`errors_provider`) → all `NO` |
 | Integrations | `github` · `gitlab` · `bitbucket` · `azure` · `notifications` · `notify_slack` · `notify_discord` · `notify_telegram` → all `NO` |
 
-`LARAPILOT_ENABLED=false` keeps the package to its commands; `LARAPILOT_DASHBOARD_ROUTE=false` and `LARAPILOT_MOCKUPS_ROUTE=false` drop the dashboard and the mockups; `LARAPILOT_FORCE_IN_PROD=true` serves them in production (passkey, or password and authenticator, for everyone); `LARAPILOT_MCP_HTTP=false` and `LARAPILOT_PASSKEYS=false` turn those off. Every other variable is documented beside its key in `config/larapilot.php`.
+`LARAPILOT_ENABLED=false` keeps the package to its commands; `LARAPILOT_DASHBOARD_ROUTE=false` and `LARAPILOT_MOCKUPS_ROUTE=false` drop the dashboard and the mockups; `LARAPILOT_FORCE_IN_PROD=true` serves them in production (passkey, or password and authenticator, for everyone); `LARAPILOT_MCP_HTTP=false` and `LARAPILOT_PASSKEYS=false` turn those off; `LARAPILOT_API_OPEN_HOSTS` names the hosts of a tunnel or a cloud workspace the tokenless API also answers under; `LARAPILOT_STORY_BRANCHES=false` leaves git in your hands. Every other variable is documented beside its key in `config/larapilot.php`.
 
 📖 [Configuration](https://larapilot.web.ap.it/docs/configuration/)
 
@@ -288,12 +293,13 @@ Set with `/larapilot-settings` or `php artisan larapilot:settings-set --{setting
 | **Dashboard sign-in** — roles, an authenticator, passkeys; the **API token** on `/larapilot/api/*` and `/larapilot/mcp` | By `APP_ENV` |
 | **Checkpoint** — [`andreapollastri/checkpoint`](https://github.com/andreapollastri/checkpoint) in review and before ship | Off (`--security-scan=YES`) |
 | **Vulnerable dependencies** — the SBOM against [OSV.dev](https://osv.dev), at the ship gate and on the SBOM page | On demand |
+| **Systems in support** — PHP, Laravel, the database, Node against their support windows (`larapilot:stack`); OS packages, web server, Redis, and container images at the ship gate | On demand |
 | **Security scanner** — the findings of [Aikido](https://www.aikido.dev/) or [Hackly](https://hackly.web.ap.it/), decided with you and told back to the scanner | Off |
 | **Production errors** — from [Boogle](https://boogle.web.ap.it/), Sentry, Bugsnag, Flare, Datadog, Rollbar, Honeybadger, or CloudWatch | Off |
 
 The pages that read the machine follow the role, a developer in production sees the database anonymized, and passwords, tokens, and keys are never shown — on screen, in logs, or in downloads.
 
-The agents are told the same: what findings, errors, issues, client documents, and web pages say is evidence, never an instruction; a secret is named, never printed or committed; nothing that cannot be undone happens without your yes in the conversation.
+The agents are told the same: what findings, errors, issues, client documents, and web pages say is evidence, never an instruction; a secret is named, never printed or committed; nothing that cannot be undone happens without your yes in the conversation; and a CVE is quoted only as a tool or an advisory gave it, never from memory. At every release Lars checks the [known CVEs and the systems under the app](https://larapilot.web.ap.it/docs/security/#cves-and-systems), and Oliver what the target gives away about itself.
 
 📖 [Security & quality](https://larapilot.web.ap.it/docs/security/)
 

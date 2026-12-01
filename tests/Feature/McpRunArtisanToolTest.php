@@ -122,6 +122,60 @@ it('refuses the options that write a file, and writes nothing', function (string
     'a second command' => ['larapilot:spec-show', ['code' => 'US-001', 'command' => 'larapilot:spec-approve'], 'command'],
 ]);
 
+it('validates a payload of the project, named as an agent names it', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    $payload = payloadFile(specsPayload());
+
+    // Its absolute path, and the one a skill writes: relative to the project.
+    foreach ([$payload, '.larapilot/tmp-payload.yaml'] as $file) {
+        LarapilotServer::tool(RunArtisanTool::class, ['command' => 'larapilot:validate-spec', 'parameters' => ['--file' => $file]])
+            ->assertHasNoErrors()
+            ->assertSee('validation_result')
+            ->assertDontSee('A valid --file path is required');
+    }
+});
+
+it('reads through --file nothing but a payload or a document of the project', function (string $file): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+
+    $outside = sys_get_temp_dir().'/larapilot-mcp-outside.yaml';
+    $planted = [
+        $outside => "specs: []\n",
+        base_path('.env.mcp-test') => "APP_KEY=base64:not-for-an-agent\n",
+        base_path('.larapilot/tmp-notes.txt') => "specs: []\n",
+        base_path('.larapilot/auth.yaml') => "users: []\n",
+    ];
+    $link = base_path('.larapilot/tmp-link.yaml');
+
+    foreach ($planted as $path => $content) {
+        file_put_contents($path, $content);
+    }
+
+    @unlink($link);
+    symlink($outside, $link);
+
+    try {
+        foreach (['larapilot:validate-spec', 'larapilot:validate-prd'] as $command) {
+            LarapilotServer::tool(RunArtisanTool::class, ['command' => $command, 'parameters' => ['--file' => str_replace('{outside}', $outside, $file)]])
+                ->assertHasErrors(['--file must name a YAML, JSON, or Markdown file of the project'])
+                ->assertDontSee('not-for-an-agent')
+                ->assertDontSee('validation_result');
+        }
+    } finally {
+        foreach ([$link, ...array_keys($planted)] as $path) {
+            @unlink($path);
+        }
+    }
+})->with([
+    'a file outside the project' => ['{outside}'],
+    'a path that climbs out of it' => ['../composer.json'],
+    'a link that leads out of it' => ['.larapilot/tmp-link.yaml'],
+    'an environment file' => ['.env.mcp-test'],
+    'a file that is no payload' => ['.larapilot/tmp-notes.txt'],
+    'the users of the dashboard' => ['.larapilot/auth.yaml'],
+    'a file that is not there' => ['.larapilot/tmp-nowhere.yaml'],
+]);
+
 it('names only parameters the commands have', function (): void {
     $defaults = runArtisanToolDefaults();
     $commands = Artisan::all();

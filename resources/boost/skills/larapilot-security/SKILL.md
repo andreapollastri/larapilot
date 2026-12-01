@@ -155,6 +155,8 @@ When the target skill reaches its **Next steps** with a spec code, run `security
 
 Run `security-issues --report` and give one line: the counts and `gate.verdict`. `unsent` not empty → `security-push` once. A finding leaves the list when the scanner no longer reports it: after the fix is merged, `security-scan`, then `/larapilot-security` again. Asked for the document for a client or an audit → `security-register`, and name the file.
 
+A scanner sees what it was pointed at. Close with what it does not cover, one line: dependencies with a known CVE → `/larapilot-vendor-check` (OSV.dev, no account); a PHP, Laravel, database, or Node version out of security support → `php artisan larapilot:stack` and the upgrade skills; the server itself — OS packages, web server, Redis, container images — → the **CVE & systems check** of `/larapilot-ship`.
+
 ## Preconditions
 
 - A scanner associated (step 0), with its credentials
@@ -165,5 +167,6 @@ Run `security-issues --report` and give one line: the counts and `gate.verdict`.
 - No spec, PRD edit, plan, or code here — triage and the skill it hands to write them
 - Do not paste the description and the fix of every finding in chat; name the report
 - Do not print, store, or commit a credential
+- A CVE id comes from the scanner or from an advisory read in this session — never from memory
 - Do not hand over again a finding whose `state` is `in_backlog`, `waived`, or `false_positive`
 - `in_backlog` is not fixed: it stops the ship gate until the scanner no longer reports it

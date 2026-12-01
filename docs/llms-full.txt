@@ -1,4 +1,4 @@
-# Larapilot 6.0.0 — the documentation
+# Larapilot 6.0.1 — the documentation
 
 Source: https://larapilot.web.ap.it/
 
@@ -130,8 +130,10 @@ LARAPILOT_FORCE_IN_PROD=trueServe the dashboard, the mockups, and the API in pro
 LARAPILOT_MCP_HTTP=falseNo MCP server over HTTP
 LARAPILOT_PASSKEYS=falseNo passkeys
 LARAPILOT_ARTISANThe Artisan of the project in a container: docker compose exec app php artisan
-LARAPILOT_VERIFY_COMMANDThe command that runs a story’s test group
+LARAPILOT_VERIFY_COMMANDThe command that runs a story’s test group; {php}, {group}, {junit} are filled in
 LARAPILOT_API_TOKENAn API token from the environment
+LARAPILOT_API_OPEN_HOSTSHosts the tokenless API and MCP server also answer under on a developer’s machine — a tunnel, a cloud workspace: *.example.dev,app.ngrok.dev
+LARAPILOT_STORY_BRANCHES=falseGit stays in your hands: spec-start and spec-approve open and merge no branch
 
 Every other variable is documented beside its key in config/larapilot.php, and the ones of the integrations in .larapilot/integrations.md after install.
 
@@ -596,7 +598,7 @@ URL: https://larapilot.web.ap.it/
 
 An open-source Laravel package that turns an idea into a PRD, stories with screens and testable criteria, a plan, code your AI agent writes task by task, and tests that prove it.
 
-v6.0.0 Stories you can see and prove, a new dashboard, passkeys, MCP
+v6.0.1 Stories you can see and prove, a new dashboard, passkeys, MCP
  AI writes the code.Larapilot keeps it on spec.
 
  An open-source Laravel package that turns an idea into a PRD, stories you can see, a plan per story, code your agent writes task by task — and the tests that prove it. Every step is a file in your repo, with a dashboard at /larapilot.
@@ -664,7 +666,7 @@ A technical plan per story: tasks with hours, dependencies, the mockups each scr
 /larapilot-plan US-006
 
  Build
-One branch per story, one commit per task, tests named after their criterion, domain docs kept current. Mockups are the contract.
+One branch per story — what it builds on already in it — one commit per task, tests named after their criterion, domain docs kept current. Mockups are the contract.
 /larapilot-implement US-006
 
  Prove & review
@@ -672,7 +674,7 @@ Every criterion mapped to its test or its evidence. Review opens only then — a
 larapilot:verify US-006
 
  Ship
-The OWASP gate, open advisories, release notes drafted from the stories, the deploy runbook of your platform.
+The OWASP gate, known CVEs in dependencies and in the systems under the app, release notes drafted from the stories, the deploy runbook of your platform.
 /larapilot-ship
 
  Read how it works
@@ -873,6 +875,8 @@ Which AI agents does it work with?
 Every agent Laravel Boost knows: Claude Code, Cursor, VS Code with Copilot, Gemini CLI, Junie, Kiro, OpenCode, and more. The skills are Boost skills, and the larapilot MCP server speaks to any MCP client — over stdio on your machine or over HTTP from another one.
 Does my code or my backlog leave my machine?
 Larapilot itself sends nothing anywhere: the PRD, the stories, the plans, and the decisions are files in .larapilot/, committed with your code. The AI runs in your editor, with the provider you chose. The optional integrations — a tracker, a security scanner, an error tracker — are off until you turn them on.
+Does the workflow eat my tokens?
+It is built not to. One larapilot:context call loads only the rules your settings call for, compiled for the project; a story is read once and then one task at a time; every command answers in one compact JSON envelope; and a story is sized to its work — a fix gets no diagram for the sake of one. effort: ECO trims the rest: no sub-agents, shorter stories, deferred docs.
 Can I use it on an app that already exists?
 Yes. /larapilot-adopt reads an app in production and writes the PRD it never had — requirements, journeys, the domain model, even the design system of its screens — so the next feature starts from what is there.
 Which Laravel and PHP versions?
@@ -1107,7 +1111,7 @@ php artisan mcp:start larapilot # stdio, for the agents of this machine
 claude mcp add --transport http larapilot https://staging.example.com/larapilot/mcp \
  --header "Authorization: Bearer ${LARAPILOT_API_TOKEN}"
 
-The HTTP server stands behind the door of the API: the API token as a bearer token wherever one exists; open on a developer’s machine while none does (and to no page of another site); closed on a shared host until a token is made; hidden in production. LARAPILOT_MCP_HTTP=false turns it off.
+The HTTP server stands behind the door of the API: the API token as a bearer token wherever one exists; open on a developer’s machine while none does — to a request that names the machine (localhost, an address, a .test domain, the host of APP_URL), so to no page of another site and to no domain pointed at 127.0.0.1; closed on a shared host until a token is made; hidden in production. Behind a tunnel or in a cloud workspace, make a token, or list the host in LARAPILOT_API_OPEN_HOSTS. A --file read through MCP is a YAML, JSON, or Markdown file of the project, never an environment or a credentials file. LARAPILOT_MCP_HTTP=false turns it off.
 
 The MCP servers of the project
 
@@ -1170,7 +1174,7 @@ The complete list, with every option, is in the README. A few you will use by ha
 Terminal
 php artisan larapilot:doctor --human # is the install healthy?
 php artisan larapilot:spec-list --status=REVIEW # the backlog without the bodies
-php artisan larapilot:spec-show US-006 --task=TASK-02 # one task only
+php artisan larapilot:spec-show US-006 --task=TASK-02 # one task, without the story (--story adds it)
 php artisan larapilot:prd-show --ids=FR-004,J-001 # the PRD by the piece
 php artisan larapilot:search "late cancellation" # everything Larapilot keeps
 php artisan larapilot:context implement # what a skill would load
@@ -1191,7 +1195,7 @@ GET /larapilot/api/openapi.json · /docsOpenAPI 3 and Swagger UI
 The API reads only: the state of the workflow changes through skills and Artisan, never from the dashboard or the API. An admin makes the token on the API token page or with php artisan larapilot:api-token generate; it is shown once and only its hash is kept. Send it as Authorization: Bearer … or X-Larapilot-Token.
 
 WhereNo token existsA token exists
-local / testingOpen (or 503 with api_auth=YES)Every request needs it
+local / testingOpen under a name of this machine (or 503 with api_auth=YES); 403 under any other hostEvery request needs it
 Any other environment503, with how to make oneEvery request needs it
 productionNot served, unless forcedAs above
 
@@ -1265,6 +1269,24 @@ NO_GITFLOWCommits on the branch you are on
 
 A story builds on the stories it is blocked by. It starts only when each of them is implemented — spec-next skips it until then, the board says Waits for US-005 — and when one is still waiting for its review, spec-start merges its branch into the new one: the starter kit, the table, the service it needs are there from the first task, without waiting for a merge and without being installed twice. larapilot:spec-branch US-006 does it again after a detour; --land merges an approved story by hand. release-ship refuses a version with a done story that never reached its branch.
 
+Between stories
+
+The backlog, the plans, the reviews, and the ledgers under .larapilot/ are one state for the whole project, while the code is per branch. So the workflow files travel with the work tree: when spec-start, spec-branch, or spec-approve moves to another branch, what the backlog says goes along — committed or not — and where two branches wrote the same file, each keeps its own lines and the newer one wins a line both changed. The documents that describe the code (docs/devs, the handbook) stay on the branch of their code. You never stash or check out between stories by hand, and a story left waiting for review does not hold the next one back.
+
+WhenWhat happens
+A story starts while the last one waits for reviewIt gets its own branch from the base; the backlog still shows the other one in REVIEW
+Code is uncommitted when a story starts or landsThe command refuses, names the files, and changes nothing: commit the task on its branch, then run it again
+A story built on a blocker is approved firstIt is DONE, and its branch waits (pending: blockers): it merges by itself the moment the blocker is approved. spec-branch US-006 --land --force merges it anyway — your call
+A story is approved while you work on anotherIt is merged into its base, and the work tree comes back to the branch you were on
+A merge conflicts only on workflow filesSettled without you: the story being landed has the last word. A conflict in the code stops the merge, untouched, for you to resolve
+
+Under GITFLOW_PUSH the merge is the pull request’s, on the forge, which knows nothing of all this: when it says the branch no longer merges — two stories wrote the same line of .larapilot/backlog.yaml — bring the branch level and push it again:
+
+Terminal
+git fetch
+php artisan larapilot:spec-branch US-006 --sync # merges what the base gained; the workflow files settled, the code never chosen for
+git push
+
 git log
 feat(US-006): PromoteWaitlist job on cancellation (TASK-02)
 test(US-006): promotion and confirm window (TASK-05)
@@ -1284,6 +1306,7 @@ Quality — Pint and Larastan before every task is doneOnInstalled by larapilot:
 Dashboard sign-in and the API tokenBy APP_ENVSign-in, roles & passkeys
 Checkpoint — a Laravel security scan in review and before shipOffcomposer require --dev andreapollastri/checkpoint, then --security-scan=YES
 Vulnerable dependencies — every package against OSV.devOn demand, and at shiplarapilot:vendor-audit or /larapilot-vendor-check
+Systems in support — PHP, Laravel, the database, Node, the serverOn demand, and at shiplarapilot:stack, /larapilot-vendor-check, /larapilot-ship
 Security scanner — Aikido or Hackly findingsOff--security-provider=aikido or hackly
 Production errors — from your error trackerOff--errors=YES --errors-provider=…
 
@@ -1315,6 +1338,24 @@ php artisan larapilot:vendor-link GHSA-xxxx-xxxx-xxxx --spec=US-012
 php artisan larapilot:vendor-link GHSA-xxxx-xxxx-xxxx --waive --reason="Never fed user input."
 
 fernway.test/larapilot/sbom
+
+CVEs and the systems under the app
+
+A product is its dependencies and what it runs on. Lars, the security persona, checks both at every release, and Oliver, the red team, checks what the target gives away about itself:
+
+LayerHow it is checkedWhat it finds
+Dependencies — Composer, JavaScript, the frontend companionlarapilot:vendor-audit --gate against OSV.dev; composer audit and npm audit offlineCVE and GHSA advisories with the version that fixes each; abandoned packages
+Runtimes in support — PHP, Laravel, the database engine, Nodelarapilot:stack: each version in its support windowA version past its end of life gets no security fix — a High finding, handed to the upgrade skills
+Patch levelThe running patch release against the latest of its branch, on the serverA security release not applied
+What a lockfile never lists — OS packages, nginx, OpenSSL, Redis, the search engine, container base images, managed servicesThe pending security updates of the server, an image scanner (Trivy, Grype, Docker Scout) when installed, the provider’s consoleA known CVE on an exposed component; an image with no pinned tag
+What the target tells — Server headers, debug pages, Telescope or Horizon without sign-in, .git/ or .env over HTTP, open portsOliver’s reconnaissance on staging, safe checks onlyA version or a service an attacker would match against known CVEs
+
+Three rules keep it honest. A CVE is never quoted from memory — only as a tool printed it or an advisory read in the session says it. Severity is the advisory’s, and a vulnerability in the CISA Known Exploited Vulnerabilities catalog on something reachable from the internet is Critical whatever its score. A version nobody could read is written “not verified”, never as safe. The assessment of a release lists every component with its version, its support state, and what it was checked with; after go-live the same check runs monthly, and when PHP, Laravel, or the database publishes a security release.
+
+Terminal
+php artisan larapilot:stack --only=php,laravel,database,frontend,pins # versions, support windows, pinned images
+php artisan larapilot:vendor-audit --gate --report # CVE and GHSA of every dependency
+php artisan larapilot:sbom # abandoned packages, licenses
 
 Security scanners
 
@@ -1372,11 +1413,11 @@ Findings, production errors, tracker issues, client documents, and web pages are
 
  Nothing that cannot be undone without your yes — dropping a database that is not the test one, deleting outside the task, a force-push, publishing, messaging real people, paid calls. A hook, a setting, or a document is not that yes.
 
- Facts have a source — an id, a version, a path, or a figure in an artifact comes from a command, a file, or you; otherwise it is an open question.
+ Facts have a source — an id, a version, a CVE, a path, or a figure in an artifact comes from a command, a file, or you; otherwise it is an open question.
 
 The ship gate
 
-/larapilot-ship runs when the stories of a version are DONE: Lars runs the OWASP assessment, the gate reads the open advisories, the scanner findings, and Checkpoint, and refuses a version with stories still open until they are delivered or moved. On a GO, the release notes are kept and the deploy runbook of the platform in the PRD is written — Cipi, Forge, Ploi, Laravel Cloud, Envoyer, Kubernetes, and more.
+/larapilot-ship runs when the stories of a version are DONE: Oliver runs the red-team pass, Lars the OWASP assessment and the CVE and systems check, the gate reads the open advisories, the scanner findings, and Checkpoint, and refuses a version with stories still open until they are delivered or moved. On a GO, the release notes are kept and the deploy runbook of the platform in the PRD is written — Cipi, Forge, Ploi, Laravel Cloud, Envoyer, Kubernetes, and more.
 
 ---
 
@@ -1553,7 +1594,9 @@ sequenceDiagram
 
 Three passes: TL;DR, summary, detail
 
-A story is read by a client, a PM, a developer, and an agent — so it is written in three passes. The TL;DR says it in ten seconds and leads the story’s page on the dashboard; the Summary gives the context in a minute, in plain language; then the detail: Scope (in and out), Business rules numbered BR-n and cited by the criteria, the Data it touches, the screens and the diagrams, the Edge cases, the criteria, and the Notes for the plan — what another story already brings, so nobody installs it twice. A section with nothing to say is left out. larapilot:spec-list --tldr gives an agent the whole backlog in one line a story.
+A story is read by a client, a PM, a developer, and an agent — so it is written in three passes. The TL;DR says it in ten seconds and leads the story’s page on the dashboard; the Summary gives the context in a minute, in plain language; then the detail: Scope (in and out), Business rules numbered BR-n and cited by the criteria, the Data it touches, the screens and the diagrams, the Edge cases, the criteria, and the Notes for the plan — what another story already brings, so nobody installs it twice. larapilot:spec-list --tldr gives an agent the whole backlog in one line a story.
+
+A story is sized to its work. The header, the TL;DR, the summary, the user story, the scope, and the numbered criteria are always there; every other section is written only when it says something the criteria do not. A fix or a one-step back-end story is its TL;DR, its scope, and its criteria — no diagram for the sake of one — and under effort: ECO a story gets one picture at most. Detailed means precise, not long: it is what keeps a backlog of forty stories readable, and cheap to write and to read again.
 
 Screens
 
@@ -1600,7 +1643,7 @@ it('AC-2 promotes the first member of the waitlist', function () {
  // …
 })->group('US-006');
 
-larapilot:verify runs that group, reads the JUnit report, maps every test to the criterion its name carries, and checks the evidence of each benchmark or manual criterion in .larapilot/docs/test-results/US-006/AC-n*.md:
+larapilot:verify runs that group, reads the JUnit report, maps every test to the criterion its name carries, and checks the evidence of each benchmark or manual criterion in .larapilot/docs/test-results/US-006/AC-n*.md. A criterion whose test runs somewhere else — the frontend repository, a browser run — is proven the same way, by an evidence file that says the command, where it ran, and its result; a test of the suite that names the criterion always has the last word:
 
 Terminal
 php artisan larapilot:verify US-006 # runs the group
@@ -1611,7 +1654,8 @@ The table — criterion, tests, result — is kept beside the evidence (verify.j
 fernway.test/larapilot/specs/US-006#verification
 
 SwitchEffect
-LARAPILOT_VERIFY_COMMANDThe command that runs a story’s group — vendor/bin/pest --group={group} --log-junit={junit} by default
+LARAPILOT_VERIFY_COMMANDThe command that runs a story’s group — {php} vendor/bin/pest --group={group} --log-junit={junit} by default (PHPUnit when Pest is not installed); {php} is the PHP that runs Artisan, so it works on Windows and under Sail
+larapilot:verify --timeout=1800A longer run than the 15 minutes it allows; 0 for no limit
 LARAPILOT_VERIFY_GATE=falseTurns the review gate off on this machine
 spec-review --forceMoves one story to review anyway — your call, on the record
 
@@ -1658,6 +1702,18 @@ php artisan larapilot:update
 php artisan larapilot:doctor
 
 larapilot:update refreshes the rules behind the skills, the task templates, the integrations guide, and the packaged design systems (--preserve-design-systems keeps yours), re-registers your custom skills, realigns the forecast, then updates Boost and republishes. It never touches config.yaml, the PRD, the plans, the domain docs, or your skills.
+
+To 6.0.1
+
+Nothing to migrate. Four things behave differently from 6.0.0:
+
+ Git follows the story. Under a Gitflow git_mode, spec-start puts the story on its branch and spec-approve merges it — the last item of the list below, which the 6.0.0 package did not carry yet. LARAPILOT_STORY_BRANCHES=false keeps git in your hands. See Between stories.
+
+ spec-show --task= returns the task, not the story with it. A script of yours that read the story from that call adds --story.
+
+ With no token, the API and the MCP server over HTTP answer only under a name of your machine — localhost, an address, a .test domain, the host of APP_URL. Behind a tunnel or in a cloud workspace, make a token (larapilot:api-token generate) or list the host in LARAPILOT_API_OPEN_HOSTS.
+
+ Through MCP, validate-prd, validate-spec, and validate-plan read a payload or a document of the project — a YAML, JSON, or Markdown file inside it, never an environment or a credentials file.
 
 Updates by themselves
 
@@ -1817,6 +1873,22 @@ Studio: the chat runs the skills; the preview of the branch sits beside it.
 URL: https://larapilot.web.ap.it/docs/whats-new/
 
 Larapilot 6.0: a dashboard on shadcn/ui, passkeys, MCP both ways, stories with screens, diagrams and EARS criteria, larapilot:verify, global search, AI economics, and self-updates.
+
+6.0.1 — stories that keep moving
+
+The first tagged release with one branch per story, and the fixes that make it hold: the next story starts while the last one waits for review, and nothing in git stops it. Coming from 6.0.0, read To 6.0.1.
+
+ The workflow files travel with you. spec-start, spec-branch, and spec-approve take the backlog, the plans, and the reviews from one branch to the next, committed or not — no stash, no checkout by hand, no backlog that goes back in time. Between stories.
+
+ Approvals that land. An approved story merges even when .larapilot/ is committed (it was left behind before), a conflict in the workflow files settles itself, a story built on one still in review waits for it and lands with it, and approving a story no longer takes you off the branch you are working on. spec-branch --sync brings a branch level with a base that moved on — what a pull request that no longer merges needs.
+
+ Fewer tokens. A story is read once: spec-show --task= returns the task, not the story again. Stories are sized to their work, and the guideline every agent loads is shorter than in 6.0.
+
+ Verification everywhere. larapilot:verify runs through the PHP that runs Artisan (Windows, Sail, the dashboard), says why a run wrote no report, survives a timeout, and takes an evidence file for a criterion whose test runs in the frontend repository.
+
+ CVEs and the systems under the app. Lars and Oliver check the known vulnerabilities of every dependency and of what the app runs on — runtimes out of support, the server, container images — and never quote a CVE from memory. Read more.
+
+ A tighter door. With no token, the API and the MCP server over HTTP answer only under a name of your machine — not to a domain pointed at 127.0.0.1; a file read through MCP is a file of the project.
 
 Stories you can see and prove
 

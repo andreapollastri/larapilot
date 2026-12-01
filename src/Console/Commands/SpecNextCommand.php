@@ -15,7 +15,8 @@ class SpecNextCommand extends LarapilotCommand
     protected $signature = 'larapilot:spec-next
                             {--status= : Status filter (defaults to TODO)}
                             {--release= : Only the stories of this version (x.y.z), or of none (none)}
-                            {--task= : Return only this task id, e.g. TASK-01}
+                            {--task= : Return only this task id, e.g. TASK-01 — without the story body}
+                            {--story : With --task, return the story body as well}
                             {--fields= : Comma-separated task keys to keep (id is always kept)}';
 
     protected $description = 'Auto-select the first eligible spec: the version the work is on first, then by priority and code';
@@ -84,7 +85,7 @@ class SpecNextCommand extends LarapilotCommand
         }
 
         $task = $this->option('task');
-        $sliced = $specs->slice($data, is_string($task) ? $task : null, $this->option('fields') !== null ? (string) $this->option('fields') : null);
+        $sliced = $specs->slice($data, is_string($task) ? $task : null, $this->option('fields') !== null ? (string) $this->option('fields') : null, (bool) $this->option('story'));
 
         if ($sliced === null) {
             return $this->failure(

@@ -77,6 +77,8 @@ php artisan larapilot:spec-approve US-001
 
 (`spec-approve` auto-emits `spec_done` when notifications are ON.)
 
+Under Gitflow, say where the work went from `data.git`, in one line: `landed` — merged into `base`, with the stories of `also_landed` that were waiting for it; `pending: blockers` — it holds the work of the stories under `waiting`, and merges by itself when they are approved (review those next; never `--force`); `pending: pull_request` — merge the PR; any other `reason` — a merge that stopped: Sarah fixes what it names, then `php artisan larapilot:spec-branch US-001 --land`.
+
 ## Request Changes
 
 Write feedback to `.larapilot/tmp-feedback-{code}.yaml`:

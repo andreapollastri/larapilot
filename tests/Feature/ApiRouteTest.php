@@ -325,6 +325,30 @@ it('leaves API reads open when api_auth is off and no token is set (default)', f
     $this->getJson('/larapilot/api/board')->assertOk();
 });
 
+it('opens the tokenless API to a name of this machine only, not to a domain pointed at it', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    addSpec();
+    config()->set('larapilot.api.token', null);
+    config()->set('app.url', 'https://crm.acme.dev');
+
+    // DNS rebinding: the browser thinks the page and the API share an origin.
+    $this->getJson('http://attacker.example.com/larapilot/api/board')
+        ->assertForbidden()
+        ->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'attacker.example.com')
+            && str_contains($message, 'larapilot:api-token generate'));
+
+    foreach (['http://localhost', 'http://127.0.0.1:8000', 'http://[::1]:8000', 'http://crm.test', 'http://app:8080', 'https://crm.acme.dev'] as $origin) {
+        $this->getJson($origin.'/larapilot/api/board')->assertOk();
+    }
+
+    config()->set('larapilot.api.open_hosts', ['*.tunnel.dev']);
+    $this->getJson('https://crm.tunnel.dev/larapilot/api/board')->assertOk();
+
+    // With a token, the name does not matter: the token is the door.
+    config()->set('larapilot.api.token', 'secret-token');
+    $this->getJson('http://attacker.example.com/larapilot/api/board', ['Authorization' => 'Bearer secret-token'])->assertOk();
+});
+
 it('persists the api_auth setting via settings-set', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
 

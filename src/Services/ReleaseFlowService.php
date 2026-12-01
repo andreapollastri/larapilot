@@ -507,13 +507,13 @@ class ReleaseFlowService
             return ['ok' => false, 'error' => "Could not checkout {$target}. ".$checkout['output']];
         }
 
-        $merge = $this->git->run('merge', '--no-ff', $source, '-m', "Merge {$source} into {$target}");
+        // A conflict in the workflow files alone never stops a release: the
+        // branch merged in settles it. One in the code aborts the merge.
+        $merge = (new WorkflowFilesService($this->config, $this->git))->merge($source, "Merge {$source} into {$target}", 'theirs');
 
         if ($merge['ok']) {
             return ['ok' => true];
         }
-
-        $this->git->run('merge', '--abort');
 
         $detail = $merge['output'] !== '' ? $merge['output'] : 'merge failed';
 

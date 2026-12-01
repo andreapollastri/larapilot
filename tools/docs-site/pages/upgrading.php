@@ -14,6 +14,15 @@ php artisan larapilot:update
 php artisan larapilot:doctor', 'bash') ?>
 <p><code>larapilot:update</code> refreshes the rules behind the skills, the task templates, the integrations guide, and the packaged design systems (<code>--preserve-design-systems</code> keeps yours), re-registers your custom skills, realigns the forecast, then updates Boost and republishes. It never touches <code>config.yaml</code>, the PRD, the plans, the domain docs, or your skills.</p>
 
+<h3 id="to-6-0-1">To 6.0.1</h3>
+<p>Nothing to migrate. Four things behave differently from 6.0.0:</p>
+<ul>
+  <li><strong>Git follows the story.</strong> Under a Gitflow <code>git_mode</code>, <code>spec-start</code> puts the story on its branch and <code>spec-approve</code> merges it — the last item of the <a href="#from-an-older-major">list below</a>, which the 6.0.0 package did not carry yet. <code>LARAPILOT_STORY_BRANCHES=false</code> keeps git in your hands. See <a href="/docs/releases/#between-stories">Between stories</a>.</li>
+  <li><strong><code>spec-show --task=</code> returns the task, not the story with it.</strong> A script of yours that read the story from that call adds <code>--story</code>.</li>
+  <li><strong>With no token, the API and the MCP server over HTTP answer only under a name of your machine</strong> — <code>localhost</code>, an address, a <code>.test</code> domain, the host of <code>APP_URL</code>. Behind a tunnel or in a cloud workspace, make a token (<code>larapilot:api-token generate</code>) or list the host in <code>LARAPILOT_API_OPEN_HOSTS</code>.</li>
+  <li><strong>Through MCP, <code>validate-prd</code>, <code>validate-spec</code>, and <code>validate-plan</code> read a payload or a document of the project</strong> — a YAML, JSON, or Markdown file inside it, never an environment or a credentials file.</li>
+</ul>
+
 <h2>Updates by themselves</h2>
 <p>Larapilot can keep itself current within the constraint of your <code>composer.json</code>:</p>
 <?= code('php artisan larapilot:self-update check          # what Packagist has, and what the constraint lets in

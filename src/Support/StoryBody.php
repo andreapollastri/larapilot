@@ -112,12 +112,29 @@ final class StoryBody
             ];
         }
 
+        // A criterion with no id is named after its place in the list — unless
+        // a numbered one already has that name: two criteria under one key
+        // would share their tests and their evidence.
+        $taken = array_fill_keys(array_filter(array_column($criteria, 'id')), true);
+
+        foreach ($criteria as $index => $criterion) {
+            if ($criterion['id'] !== null) {
+                continue;
+            }
+
+            for ($number = $criterion['position']; isset($taken['AC-'.$number]); $number++);
+
+            $taken['AC-'.$number] = true;
+            $criteria[$index]['key'] = 'AC-'.$number;
+        }
+
         return $criteria;
     }
 
     /**
      * The questions the story lists, answered or not. A question is answered
-     * when its box is ticked or it carries an answer (`→ …`, `**Answer:** …`).
+     * when its box is ticked or it carries an answer (`**Answer:** …`, or
+     * `→ …` after the question mark).
      *
      * @return list<array{id: string, text: string, open: bool}>
      */
@@ -145,7 +162,11 @@ final class StoryBody
                 $text = substr($text, strlen($match[0]));
             }
 
-            $answered = $item['done'] || preg_match('/→|\*\*(answer|risposta|respuesta|réponse|antwort)\b/iu', $text) === 1;
+            // An arrow is an answer only after the question: `PENDING → SHIPPED?`
+            // asks about a transition, and says nothing yet.
+            $answered = $item['done']
+                || preg_match('/\*\*(answer|risposta|respuesta|réponse|antwort)\b/iu', $text) === 1
+                || preg_match('/[?？].*→\s*\S/us', $text) === 1;
 
             $questions[] = ['id' => $id, 'text' => trim($text), 'open' => ! $answered];
         }

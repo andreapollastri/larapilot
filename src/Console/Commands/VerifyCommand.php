@@ -67,12 +67,19 @@ class VerifyCommand extends LarapilotCommand
         if (! $report['verified']) {
             $hints = [];
 
+            if (($report['run']['timed_out'] ?? false) === true) {
+                $hints[] = 'The test run was stopped at the timeout: pass --timeout= with more seconds (0 for no limit).';
+            } elseif ($report['counts']['tests'] === 0 && is_array($report['run'] ?? null) && ($report['run']['exit_code'] ?? 0) !== 0) {
+                // No report at all: the runner did not start, or crashed. Its last lines say why.
+                $hints[] = 'The test command wrote no report (exit '.$report['run']['exit_code'].'): '.trim((string) preg_replace('/\s+/', ' ', mb_substr((string) ($report['run']['output_tail'] ?? ''), -400)));
+            }
+
             if ($report['counts']['tests'] === 0) {
                 $hints[] = "No test ran in the group {$code}: tag the story's tests ->group('{$code}') and name each after its criterion, it('AC-1 …').";
             }
 
             if ($report['counts']['untested'] > 0) {
-                $hints[] = 'Every verify: test criterion needs a test whose name carries its id.';
+                $hints[] = 'Every verify: test criterion needs a test whose name carries its id — or, when its test runs outside this suite (the frontend repository, a browser run), its evidence: '.$verify->directory($code).'/AC-n.md (the command, where it ran, the result).';
             }
 
             if ($report['counts']['missing'] > 0) {

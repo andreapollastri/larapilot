@@ -141,6 +141,15 @@ class SpecService
     }
 
     /**
+     * Read the backlog again on the next question: something else than this
+     * service — a branch switch, a merge — changed the file.
+     */
+    public function forget(): void
+    {
+        $this->specsCache = null;
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     protected function readSpecsFromDisk(): array
@@ -263,12 +272,14 @@ class SpecService
 
     /**
      * Narrow a spec-show payload. `--task` keeps one task (null when that
-     * id is absent). `--fields` keeps those task keys; `id` is always kept.
+     * id is absent) and leaves the story body out: the call that listed the
+     * tasks returned it, and a story is read once, not once per task.
+     * `--fields` keeps those task keys; `id` is always kept.
      *
      * @param  array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string, story?: array<string, mixed>}  $data
-     * @return array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string, story?: array<string, mixed>}|null
+     * @return array<string, mixed>|null
      */
-    public function slice(array $data, ?string $taskId, ?string $fields): ?array
+    public function slice(array $data, ?string $taskId, ?string $fields, bool $story = false): ?array
     {
         $tasks = $data['tasks'];
 
@@ -280,6 +291,11 @@ class SpecService
 
             if ($tasks === []) {
                 return null;
+            }
+
+            if (! $story && array_key_exists('body', $data['spec'])) {
+                unset($data['spec']['body'], $data['story']);
+                $data['story_omitted'] = true;
             }
         }
 

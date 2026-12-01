@@ -24,8 +24,11 @@ use Symfony\Component\HttpFoundation\Response;
  *     every environment — except a read from the browser of a user signed
  *     in on the dashboard whose role sees the API reference.
  *   - With no token, a developer's machine (`local`, `testing`) is open,
- *     as the dashboard is, unless the `api_auth` setting is ON. Anywhere
- *     else the API is closed (503) until a token is made, and says how.
+ *     as the dashboard is, unless the `api_auth` setting is ON — to a
+ *     request that names the machine (localhost, an address, a `.test`
+ *     domain, the host of `APP_URL`), so not to a page of another site
+ *     whose name was made to resolve here. Anywhere else the API is closed
+ *     (503) until a token is made, and says how.
  *   - In production the API is hidden, as the dashboard is, unless
  *     `LARAPILOT_FORCE_IN_PROD` is true.
  */
@@ -68,6 +71,14 @@ class EnsureApiAuthorized
         }
 
         if (! $configured && $policy->isOpen() && ! $this->config->apiAuthEnabled()) {
+            // Open to this machine, not to a name that merely resolves to it:
+            // a page of another site made to point at 127.0.0.1 (DNS
+            // rebinding) is same-origin to the browser, and would read the
+            // project or run a tool of the MCP server.
+            if (! $this->knownHost($request) && ! $request->routeIs('larapilot.api.docs', 'larapilot.api.openapi')) {
+                abort(403, 'The open Larapilot API answers under a name of this machine — localhost, an address, a .test or .localhost domain, the host of APP_URL — and "'.$request->getHost().'" is not one. Make a token (php artisan larapilot:api-token generate), or list the host in LARAPILOT_API_OPEN_HOSTS.');
+            }
+
             // Open, and with no CSRF in this group: a write must be one no
             // web page can send from a developer's browser — JSON, which a
             // cross-site form cannot post, and not from another site. A
@@ -114,6 +125,44 @@ class EnsureApiAuthorized
         return is_string($origin) && $origin !== '' && $origin !== 'null'
             ? rtrim($origin, '/') !== $request->getSchemeAndHttpHost()
             : $origin === 'null';
+    }
+
+    /**
+     * Whether the request names this machine the way a developer does: an
+     * IP address, a name with no dot (`localhost`, a Docker service), a
+     * domain no one can register (`.test`, `.localhost`, `.local`,
+     * `.internal`, `.home.arpa`), the host of `APP_URL`, or one listed in
+     * `larapilot.api.open_hosts` (`*.example.dev` for every subdomain).
+     */
+    protected function knownHost(Request $request): bool
+    {
+        $host = strtolower(trim($request->getHost(), '[]'));
+
+        // A name with no dot (`localhost`, a Docker service) is no public
+        // domain: nobody outside can make it resolve here.
+        if (! str_contains($host, '.') || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return true;
+        }
+
+        foreach (['.localhost', '.test', '.local', '.internal', '.home.arpa'] as $suffix) {
+            if (str_ends_with($host, $suffix)) {
+                return true;
+            }
+        }
+
+        $listed = config('larapilot.api.open_hosts', []);
+        $known = array_filter(array_map(
+            static fn (mixed $name): string => strtolower(trim((string) $name)),
+            [parse_url((string) config('app.url', ''), PHP_URL_HOST), ...(is_array($listed) ? $listed : explode(',', (string) $listed))]
+        ));
+
+        foreach ($known as $name) {
+            if ($host === $name || (str_starts_with($name, '*.') && str_ends_with($host, substr($name, 1)))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     protected function matches(string $provided): bool

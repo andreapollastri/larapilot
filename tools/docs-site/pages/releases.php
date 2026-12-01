@@ -47,6 +47,19 @@ php artisan larapilot:roadmap-show   # what the public sees', 'bash') ?>
     ['<code>NO_GITFLOW</code>', 'Commits on the branch you are on'],
 ]) ?>
 <p><strong>A story builds on the stories it is blocked by.</strong> It starts only when each of them is implemented — <code>spec-next</code> skips it until then, the board says <em>Waits for US-005</em> — and when one is still waiting for its review, <code>spec-start</code> merges its branch into the new one: the starter kit, the table, the service it needs are there from the first task, without waiting for a merge and without being installed twice. <code>larapilot:spec-branch US-006</code> does it again after a detour; <code>--land</code> merges an approved story by hand. <code>release-ship</code> refuses a version with a done story that never reached its branch.</p>
+<h3 id="between-stories">Between stories</h3>
+<p>The backlog, the plans, the reviews, and the ledgers under <code>.larapilot/</code> are one state for the whole project, while the code is per branch. So <strong>the workflow files travel with the work tree</strong>: when <code>spec-start</code>, <code>spec-branch</code>, or <code>spec-approve</code> moves to another branch, what the backlog says goes along — committed or not — and where two branches wrote the same file, each keeps its own lines and the newer one wins a line both changed. The documents that describe the code (<code>docs/devs</code>, the handbook) stay on the branch of their code. You never stash or check out between stories by hand, and a story left waiting for review does not hold the next one back.</p>
+<?= table(['When', 'What happens'], [
+    ['A story starts while the last one waits for review', 'It gets its own branch from the base; the backlog still shows the other one in <code>REVIEW</code>'],
+    ['Code is uncommitted when a story starts or lands', 'The command refuses, names the files, and changes nothing: commit the task on its branch, then run it again'],
+    ['A story built on a blocker is approved first', 'It is <code>DONE</code>, and its branch waits (<code>pending: blockers</code>): it merges by itself the moment the blocker is approved. <code>spec-branch US-006 --land --force</code> merges it anyway — your call'],
+    ['A story is approved while you work on another', 'It is merged into its base, and the work tree comes back to the branch you were on'],
+    ['A merge conflicts only on workflow files', 'Settled without you: the story being landed has the last word. A conflict in the code stops the merge, untouched, for you to resolve'],
+]) ?>
+<p>Under <code>GITFLOW_PUSH</code> the merge is the pull request’s, on the forge, which knows nothing of all this: when it says the branch no longer merges — two stories wrote the same line of <code>.larapilot/backlog.yaml</code> — bring the branch level and push it again:</p>
+<?= code('git fetch
+php artisan larapilot:spec-branch US-006 --sync   # merges what the base gained; the workflow files settled, the code never chosen for
+git push', 'bash') ?>
 <?= code('feat(US-006): PromoteWaitlist job on cancellation (TASK-02)
 test(US-006): promotion and confirm window (TASK-05)', 'text', 'git log') ?>
 <p>Every <code>task-done</code> records the commit of its task; every <code>spec-approve</code> the merge. The Git page of the dashboard draws the history as a graph, each commit on the branch it was made on.</p>

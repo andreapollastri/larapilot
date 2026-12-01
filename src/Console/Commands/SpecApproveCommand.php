@@ -16,7 +16,7 @@ class SpecApproveCommand extends LarapilotCommand
     protected $signature = 'larapilot:spec-approve
                             {code : Spec code}
                             {--commit= : Optional merge commit SHA to link (auto-detected from recent history when omitted)}
-                            {--force : Approve even with incomplete plan tasks or criteria not verified}
+                            {--force : Approve even with incomplete plan tasks}
                             {--no-land : Do not merge the story branch into its base (by default under GITFLOW it is)}
                             {--skill-hooks-done= : Skill hooks of the before phase already run, comma-separated (settings.hooks)}';
 

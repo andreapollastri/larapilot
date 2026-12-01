@@ -5,8 +5,18 @@ declare(strict_types=1);
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
+use Larapilot\LarapilotServiceProvider;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\SelfUpdateService;
+
+/**
+ * The version these tests run on — the one of the package, whatever it is — and
+ * releases named after it stay true at every bump.
+ */
+function installedLarapilot(): string
+{
+    return LarapilotServiceProvider::VERSION;
+}
 
 function fakeLarapilotReleases(array $versions): void
 {
@@ -37,16 +47,16 @@ afterEach(function (): void {
 
 it('finds the release the constraint lets in, and only announces a new major', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases(['v7.0.0', '6.3.0-beta1', '6.2.1', '6.1.0', '6.0.0', 'dev-main']);
+    fakeLarapilotReleases(['v7.0.0', '6.3.0-beta1', '6.2.1', '6.1.0', installedLarapilot(), 'dev-main']);
 
     $current = app(SelfUpdateService::class)->current();
     expect(Artisan::call('larapilot:self-update', ['action' => 'check']))->toBe(0);
 
     $data = json_decode(Artisan::output(), true)['data'];
 
-    expect($current)->toBe('6.0.0')
+    expect($current)->toBe(installedLarapilot())
         ->and($data)->toMatchArray([
-            'current' => '6.0.0',
+            'current' => installedLarapilot(),
             'latest' => '7.0.0',
             'target' => '6.2.1',
             'update_available' => true,
@@ -66,7 +76,7 @@ it('says when Packagist is out of reach', function (): void {
 
 it('updates within the constraint, then refreshes in a new process', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases(['6.0.0', '6.1.0']);
+    fakeLarapilotReleases([installedLarapilot(), '6.1.0']);
     fakeComposer();
 
     expect(Artisan::call('larapilot:self-update', ['action' => 'apply']))->toBe(0);
@@ -74,8 +84,8 @@ it('updates within the constraint, then refreshes in a new process', function ()
     $state = app(SelfUpdateService::class)->state();
     $log = (string) file_get_contents(base_path('.larapilot/self-update.log'));
 
-    expect($state)->toMatchArray(['status' => 'done', 'previous' => '6.0.0', 'trigger' => 'manual', 'forced' => false, 'pid' => null])
-        ->and($state['message'])->toContain('6.0.0')
+    expect($state)->toMatchArray(['status' => 'done', 'previous' => installedLarapilot(), 'trigger' => 'manual', 'forced' => false, 'pid' => null])
+        ->and($state['message'])->toContain(installedLarapilot())
         ->and($log)->toContain('composer update andreapollastri/larapilot --with-dependencies --no-interaction --no-progress')
         ->and($log)->toContain('refreshed')
         ->and($log)->toContain('--- done');
@@ -83,7 +93,7 @@ it('updates within the constraint, then refreshes in a new process', function ()
 
 it('installs nothing when nothing is newer, unless forced', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases(['6.0.0', '7.0.0']);
+    fakeLarapilotReleases([installedLarapilot(), '7.0.0']);
     fakeComposer();
 
     $updates = app(SelfUpdateService::class);
@@ -93,12 +103,12 @@ it('installs nothing when nothing is newer, unless forced', function (): void {
         ->and(is_file($updates->logPath()))->toBeFalse();
 
     expect($updates->apply(force: true))->toMatchArray(['status' => 'done', 'forced' => true])
-        ->and($updates->state()['message'])->toBe('Larapilot 6.0.0 reinstalled; runtime, skills, and Boost refreshed.');
+        ->and($updates->state()['message'])->toBe('Larapilot '.installedLarapilot().' reinstalled; runtime, skills, and Boost refreshed.');
 });
 
 it('reports a failed composer run and changes nothing else', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases(['6.0.0', '6.0.1']);
+    fakeLarapilotReleases([installedLarapilot(), '6.0.99']);
     fakeComposer(exit: 2);
 
     expect(Artisan::call('larapilot:self-update', ['action' => 'apply']))->toBe(1);
@@ -112,7 +122,7 @@ it('reports a failed composer run and changes nothing else', function (): void {
 
 it('runs nightly only when turned on, and never in production', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases(['6.0.0', '6.0.1']);
+    fakeLarapilotReleases([installedLarapilot(), '6.0.99']);
     fakeComposer();
 
     // A clean lock file, then one with changes not committed.
@@ -159,7 +169,7 @@ it('runs nightly only when turned on, and never in production', function (): voi
 
 it('serves the Updates page to an admin, who checks, starts, and schedules from it', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases(['6.0.0', '6.2.0', '7.1.0']);
+    fakeLarapilotReleases([installedLarapilot(), '6.2.0', '7.1.0']);
 
     $fake = new class(app(ConfigService::class)) extends SelfUpdateService
     {
@@ -172,7 +182,7 @@ it('serves the Updates page to an admin, who checks, starts, and schedules from 
     };
     $this->app->instance(SelfUpdateService::class, $fake);
 
-    $this->get('/larapilot/updates')->assertOk()->assertSee('v6.0.0')->assertSee('Not checked yet')->assertSee('<span>Updates</span></a>', false)
+    $this->get('/larapilot/updates')->assertOk()->assertSee('v'.installedLarapilot())->assertSee('Not checked yet')->assertSee('<span>Updates</span></a>', false)
         ->assertSee('href="https://larapilot.web.ap.it/docs/whats-new/"', false);
 
     // Updates is the version at the foot of the sidebar, not an entry of the menu.

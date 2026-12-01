@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Larapilot\Services;
 
 use Larapilot\Support\StoryBody;
+use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
@@ -45,15 +47,32 @@ class VerifyService
     {
         $template = trim((string) config('larapilot.verify.command', '')) ?: self::DEFAULT_COMMAND;
 
-        if ($template === self::DEFAULT_COMMAND && ! is_file(base_path('vendor/bin/pest')) && is_file(base_path('vendor/bin/phpunit'))) {
-            $template = 'vendor/bin/phpunit --group={group} --log-junit={junit}';
+        if ($template === self::DEFAULT_COMMAND) {
+            $runner = ! is_file(base_path('vendor/bin/pest')) && is_file(base_path('vendor/bin/phpunit')) ? 'phpunit' : 'pest';
+
+            // Through the PHP that runs this command: `vendor/bin/pest` is not
+            // a program on Windows, and the `php` of the PATH may be another
+            // version than the project's.
+            $template = '{php} vendor/bin/'.$runner.' --group={group} --log-junit={junit}';
         }
 
         return strtr($template, [
+            '{php}' => escapeshellarg($this->php()),
             '{group}' => escapeshellarg($code),
             '{junit}' => escapeshellarg($junit),
             '{code}' => escapeshellarg($code),
         ]);
+    }
+
+    /**
+     * The PHP command line binary — also when this runs under a web SAPI
+     * (the MCP server over HTTP), where `PHP_BINARY` is the FPM one.
+     */
+    protected function php(): string
+    {
+        $found = (new PhpExecutableFinder)->find(false);
+
+        return is_string($found) && $found !== '' ? $found : 'php';
     }
 
     /**
@@ -89,12 +108,20 @@ class VerifyService
             $command = $this->command($code, $junit);
             $process = Process::fromShellCommandline($command, base_path(), null, null, $timeout > 0 ? $timeout : null);
             $started = microtime(true);
-            $process->run();
+            $timedOut = false;
+
+            try {
+                $process->run();
+            } catch (ProcessTimedOutException) {
+                // A run cut short is a result, not a crash: the report says so.
+                $timedOut = true;
+            }
 
             $run = [
                 'command' => $command,
                 'exit_code' => $process->getExitCode(),
                 'seconds' => round(microtime(true) - $started, 1),
+                'timed_out' => $timedOut,
                 'output_tail' => $this->tail($process->getOutput()."\n".$process->getErrorOutput()),
             ];
         }
@@ -187,7 +214,10 @@ class VerifyService
             if ($criterion['verify'] === 'test') {
                 $statuses = array_column($tests, 'status');
                 $result = match (true) {
-                    $tests === [] => 'untested',
+                    // A test this suite does not run — the frontend
+                    // repository, a browser run — is proven by its evidence,
+                    // like a benchmark. A test that ran always has the word.
+                    $tests === [] => isset($evidence[$key]) ? 'evidence' : 'untested',
                     in_array('failed', $statuses, true) || in_array('error', $statuses, true) => 'fail',
                     in_array('passed', $statuses, true) => 'pass',
                     default => 'skipped',
@@ -222,7 +252,7 @@ class VerifyService
         return [
             'code' => $code,
             'at' => now()->toIso8601String(),
-            'verified' => $rows !== [] && array_diff(array_column($rows, 'result'), ['pass', 'evidence']) === [] && $failing === [],
+            'verified' => $rows !== [] && array_diff(array_column($rows, 'result'), ['pass', 'evidence']) === [] && $failing === [] && ($run['timed_out'] ?? false) !== true,
             'fingerprint' => $this->fingerprint($criteria),
             'counts' => [
                 'criteria' => count($rows),

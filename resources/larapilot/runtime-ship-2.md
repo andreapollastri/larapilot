@@ -77,7 +77,7 @@ On Cipi-managed servers, `cipi app create` injects required `.env` variables. Af
 
 ### Red-team scope _(Oliver — pre-ship pass, minimum)_
 
-Oliver performs an ethical-hacking pass on the staging or pre-production URL (and key API endpoints) to find exploitable flaws the blue-team review might miss:
+Oliver's ethical-hacking pass on the staging or pre-production URL and its key API endpoints, for the flaws a blue-team review misses:
 
 - Authentication bypass, session hijacking, privilege escalation
 - IDOR and horizontal/vertical access-control gaps
@@ -86,9 +86,9 @@ Oliver performs an ethical-hacking pass on the staging or pre-production URL (an
 - File upload abuse; path traversal
 - Rate-limit and brute-force resistance on auth/API
 - SSRF on outbound integrations (**Matt**'s webhooks/APIs)
-- Information disclosure (debug endpoints, verbose errors, `.env` leaks)
+- Information disclosure (debug endpoints, verbose errors, `.env` / `.git/` served, open Telescope or Horizon, version banners, reachable Redis or database ports) — versions go to the **CVE & systems check**
 
-Report to `{paths.security}/red-team-{release-id}.md` with severity (Critical|High|Medium|Low), PoC steps, and affected URL/route. Oliver does not fix code; Critical/High findings block ship until fixed or explicitly waived (see **Red Team & Penetration Testing** in `runtime-ops.md` for the cross-phase lifecycle).
+Report to `{paths.security}/red-team-{release-id}.md` with severity (Critical|High|Medium|Low), PoC steps, and affected URL/route. Oliver does not fix code; Critical/High findings block ship until fixed or explicitly waived (lifecycle: **Red Team & Penetration Testing**, `runtime-ops.md`).
 
 ### OWASP gate _(Lars — incorporates Oliver's report)_
 
@@ -101,13 +101,24 @@ Pre-deploy assessment mapped to **OWASP Top 10 (2021)** and Laravel-specific vec
 | A03 | Injection — SQL, mass assignment, Blade/command injection |
 | A04 | Insecure design — missing rate limits, unsafe defaults |
 | A05 | Security misconfiguration — `APP_DEBUG`, exposed `.env`, CORS, **WAF/CDN** per PRD edge choice (or equivalent) on public traffic |
-| A06 | Vulnerable components — `composer audit`, outdated packages |
+| A06 | Vulnerable and outdated components — the **CVE & systems check** below |
 | A07 | Auth failures — session fixation, password reset, **2FA enabled** (Fortify TOTP), `Password::defaults()` with `uncompromised()`, Argon2id hashing |
 | A08 | Software/data integrity — webhook signatures, deploy token handling |
 | A09 | Logging & monitoring — auth failures, deploy events logged; **observability stack** live (Nightwatch, CloudWatch, or equivalent) |
 | A10 | SSRF — outbound HTTP from user-controlled input |
 
-Also: use Boost `Database Schema` and code review for access-control and injection checks; confirm new entities use UUID primary keys unless the PRD documents an exception. `composer audit` and the scans the settings turn on — Aikido, `checkpoint:scan`, the error tracker — are Phase 2 of `/larapilot-ship`.
+Also: use Boost `Database Schema` and code review for access-control and injection checks; confirm new entities use UUID primary keys unless the PRD documents an exception. The scans the settings turn on — Aikido, `checkpoint:scan`, the error tracker — are Phase 2 of `/larapilot-ship`.
+
+### CVE & systems check _(Lars, every release — Oliver confirms what is exposed)_
+
+| Layer | How | Finding |
+| --- | --- | --- |
+| Dependencies | `larapilot:vendor-audit --gate --report` (OSV.dev); offline `composer audit`, `npm audit --omit=dev` | `gate.verdict` `FAIL` blocks; abandoned: Medium |
+| Runtimes in support | `larapilot:stack --only=php,laravel,database,frontend,pins` → `support.state` | `eol`: **High**, to its upgrade skill; `security` / `ending`: Medium, dated |
+| Patch level on the server | `php -v`, `SELECT VERSION()`, `redis-cli INFO server` against the branch's last security release | The missing fix's severity |
+| What `stack` cannot see — OS packages, web server, OpenSSL, Redis, search engine, base images, managed services | `apt list --upgradable`; `trivy image` / `grype` / `docker scout cves` if installed; the provider's console | A CVE on an exposed component; an unpinned or end-of-life image: Medium+ |
+
+A version is read from the target; a CVE or GHSA id comes with its source — the tool output, or the advisory read now (OSV.dev, GitHub Advisory DB, NVD, the vendor) — **never from memory**. Severity is the advisory's; in **CISA KEV** and reachable, **Critical**. Unreadable: `not verified — {who can}`, never safe. Oliver proves reachability on staging, safe checks only. Patch first; upgrade when the branch is out of support.
 
 Write the assessment to `{paths.security}/{release-id}.md`:
 
@@ -124,9 +135,14 @@ Write the assessment to `{paths.security}/{release-id}.md`:
 
 ### [SEVERITY] {{TITLE}}
 - **OWASP:** A0X
+- **CVE / GHSA:** {{id — source, when known}}
 - **Location:**
 - **Risk:**
 - **Remediation:**
+
+## Components & systems
+| Component | Version | Support | Known CVEs | Checked with |
+| --- | --- | --- | --- | --- |
 
 ## Ship Recommendation
 ```

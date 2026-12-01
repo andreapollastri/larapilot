@@ -17,6 +17,10 @@ use Larapilot\Support\SpecCode;
  * builds on is there from its first task, even when that work still waits
  * for its review. On approval the branch is merged back into its base, so
  * the next story, and the release, start from it.
+ *
+ * The workflow files follow the work tree through every move it makes here
+ * (`WorkflowFilesService`): the backlog a story starts with is the one the
+ * last story left, whatever branch that was on.
  */
 class StoryBranchService
 {
@@ -30,6 +34,7 @@ class StoryBranchService
         protected ReleaseFlowService $flow,
         protected ReleaseService $releases,
         protected GitService $git,
+        protected WorkflowFilesService $files,
     ) {}
 
     /**
@@ -83,9 +88,13 @@ class StoryBranchService
      * in the branches of its blockers that the base does not hold yet, and
      * check it out. Safe to run again: it only adds what is missing.
      *
+     * With `$sync`, what the base gained since the branch left it is merged
+     * in as well — the stories landed meanwhile, by a pull request on the
+     * forge too: what a pull request that no longer merges needs.
+     *
      * @return array<string, mixed>
      */
-    public function prepare(string $code, bool $checkout = true): array
+    public function prepare(string $code, bool $checkout = true, bool $sync = false): array
     {
         $code = SpecCode::ensure($code);
 
@@ -119,7 +128,23 @@ class StoryBranchService
             $created = true;
         }
 
-        $switch = $checkout ? $this->switchTo($branch) : ['ok' => $this->git->currentBranch() === $branch, 'reason' => null];
+        $switch = ['ok' => $this->git->currentBranch() === $branch, 'reason' => null];
+
+        if ($checkout && ! $switch['ok']) {
+            $switch = $this->switchTo($branch);
+
+            // Started means on its branch: a story is never left to be built
+            // on the branch of the one before it.
+            if (! $switch['ok']) {
+                return $this->failure("Could not check out {$branch}: ".$switch['reason']) + [
+                    'branch' => $branch,
+                    'base' => $baseBranch,
+                    'created' => $created,
+                    'checked_out' => false,
+                ];
+            }
+        }
+
         $stacked = [];
         $error = null;
 
@@ -137,21 +162,46 @@ class StoryBranchService
             }
 
             if (! $switch['ok']) {
-                $error = "{$branch} must take {$from} ({$blocker} is not in {$baseBranch} yet), but it is not checked out: ".$switch['reason'];
+                $error = "{$branch} must take {$from} ({$blocker} is not in {$baseBranch} yet), but it is not checked out: run larapilot:spec-branch {$code}.";
 
                 break;
             }
 
-            $merge = $this->git->run('merge', '--no-ff', '--no-edit', '-m', "Merge {$from} into {$branch}: {$code} builds on {$blocker}", $from);
+            // What the two branches say differently about the workflow is
+            // settled for the story's: the work tree brought the latest.
+            $merge = $this->files->merge($from, "Merge {$from} into {$branch}: {$code} builds on {$blocker}", 'ours');
+            $this->specs->forget();
 
             if (! $merge['ok']) {
-                $this->git->run('merge', '--abort');
                 $error = "Merging {$from} into {$branch} stopped on a conflict: resolve it by hand (git merge {$from}), then run larapilot:spec-branch {$code} again. ".$merge['output'];
 
                 break;
             }
 
             $stacked[] = ['spec' => $blocker, 'branch' => $from, 'merged' => true];
+        }
+
+        $synced = null;
+
+        if ($sync && $error === null) {
+            $from = $this->newest($baseBranch);
+
+            if ($this->contains($branch, $from)) {
+                $synced = ['from' => $from, 'merged' => false];
+            } elseif (! $switch['ok']) {
+                $error = "{$branch} must take {$from}, but it is not checked out: run larapilot:spec-branch {$code} --sync.";
+            } else {
+                // The side that wrote the workflow files last has the word
+                // where both changed a line; the code is never chosen for.
+                $merge = $this->files->merge($from, "Merge {$from} into {$branch}", $this->files->newerSide($from));
+                $this->specs->forget();
+
+                if ($merge['ok']) {
+                    $synced = ['from' => $from, 'merged' => true];
+                } else {
+                    $error = "Merging {$from} into {$branch} stopped on a conflict in the code: resolve it by hand (git merge {$from}), then run larapilot:spec-branch {$code} --sync again. ".$merge['output'];
+                }
+            }
         }
 
         $result = [
@@ -168,6 +218,10 @@ class StoryBranchService
             'pr_base' => $baseBranch,
         ];
 
+        if ($synced !== null) {
+            $result['synced'] = $synced;
+        }
+
         if ($error !== null) {
             $result['error'] = $error;
         }
@@ -176,18 +230,66 @@ class StoryBranchService
     }
 
     /**
+     * The base as far as this repository knows it: its remote-tracking
+     * branch when a fetch brought commits the local one does not hold (a
+     * pull request merged on the forge), else the local branch. Nothing is
+     * fetched here.
+     */
+    protected function newest(string $baseBranch): string
+    {
+        $remote = 'origin/'.$baseBranch;
+
+        return $this->git->run('rev-parse', '-q', '--verify', 'refs/remotes/'.$remote)['ok'] && ! $this->contains($baseBranch, $remote)
+            ? $remote
+            : $baseBranch;
+    }
+
+    /**
      * Merge an approved story into its base. `$write` records the approval; it
      * runs on the story branch when it can, so the record travels with the
      * merge. Under `GITFLOW_PUSH` the merge is the pull request's.
      *
+     * The approved stories that waited for this one are merged after it, and
+     * the work tree goes back to the branch it was on: approving one story
+     * does not take another one off its branch.
+     *
      * @param  (callable(): void)|null  $write
      * @return array<string, mixed>
      */
-    public function land(string $code, ?callable $write = null): array
+    public function land(string $code, ?callable $write = null, bool $force = false): array
     {
         $code = SpecCode::ensure($code);
-        $write ??= static function (): void {};
+        $start = $this->offReason() === null ? $this->git->currentBranch() : null;
+        $result = $this->landOne($code, $write ?? static function (): void {}, $force);
+        $merged = ($result['merged'] ?? false) === true;
+        $also = $merged ? $this->landWaiting($code) : [];
 
+        if ($also !== []) {
+            $result['also_landed'] = $also;
+        }
+
+        // A branch that landed is left for its base; any other — and the one
+        // a merge that failed was started from — is gone back to.
+        $landed = $merged ? [$result['branch'], ...array_column($also, 'branch')] : [];
+        $moved = $start !== null && $start !== $this->git->currentBranch();
+
+        if ($moved && ! in_array($start, $landed, true) && $this->git->localBranchExists($start)) {
+            $this->switchTo($start);
+        }
+
+        if ($merged || $moved) {
+            $result['checked_out'] = $this->git->currentBranch();
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param  callable(): void  $write
+     * @return array<string, mixed>
+     */
+    protected function landOne(string $code, callable $write, bool $force): array
+    {
         if (($off = $this->offReason()) !== null) {
             $write();
 
@@ -225,49 +327,148 @@ class StoryBranchService
             return $shape + ['landed' => false, 'skipped' => false, 'pending' => 'pull_request', 'reason' => "Merge the pull request of {$branch} into {$baseBranch}."];
         }
 
+        // A branch stacked on a story still in review holds that story's
+        // commits: merged now, they would reach the base unapproved.
+        $spec = $this->specs->find($code);
+        $unapproved = $force || $spec === null ? [] : $this->unapproved($spec, $branch, $baseBranch);
+
+        if ($unapproved !== []) {
+            $write();
+            $names = implode(', ', array_map(static fn (array $row): string => $row['spec'].' ('.$row['status'].')', $unapproved));
+
+            return $shape + [
+                'landed' => false,
+                'skipped' => false,
+                'pending' => 'blockers',
+                'waiting' => $unapproved,
+                'reason' => "{$branch} holds the work of {$names}, not approved yet: it is merged into {$baseBranch} when that is.",
+            ];
+        }
+
+        // On the story branch, the documents of its code go with the
+        // approval; from another branch, they are that branch's.
+        $retry = "then run larapilot:spec-branch {$code} --land.";
+        $onBranch = $this->git->currentBranch() === $branch;
+        $dirty = $this->files->dirtyPaths();
+        $outside = $onBranch ? $this->files->outside($dirty) : $this->files->staying($dirty);
+
+        if ($outside !== []) {
+            $write();
+
+            return $shape + [
+                'landed' => false,
+                'skipped' => false,
+                'reason' => 'Uncommitted changes outside the workflow files ('.implode(', ', array_slice($outside, 0, 5)).'): commit or stash them, '.$retry,
+            ];
+        }
+
         $switch = $this->switchTo($branch);
 
         if (! $switch['ok']) {
             $write();
 
-            return $shape + ['landed' => false, 'skipped' => false, 'reason' => 'Could not check out '.$branch.': '.$switch['reason'].' Then run larapilot:spec-branch '.$code.' --land.'];
+            return $shape + ['landed' => false, 'skipped' => false, 'reason' => 'Could not check out '.$branch.': '.$switch['reason'].' Fix it, '.$retry];
         }
 
         $write();
-        $dirty = $this->dirtyPaths();
-        $state = $this->stateDirectory();
-        $outside = array_values(array_filter($dirty, static fn (string $path): bool => $state === null || ! str_starts_with($path, $state.'/')));
+        $commit = $this->files->commit("chore({$code}): approved", $onBranch);
 
-        if ($outside !== []) {
+        if (! $commit['ok']) {
+            return $shape + ['landed' => false, 'skipped' => false, 'reason' => 'Could not commit the approval: '.$commit['output']];
+        }
+
+        $shape['state_committed'] = $commit['committed'];
+        $checkout = $this->git->run('checkout', $baseBranch);
+
+        if (! $checkout['ok']) {
+            return $shape + ['landed' => false, 'skipped' => false, 'reason' => "Could not check out {$baseBranch}: ".$checkout['output'].' Fix it, '.$retry];
+        }
+
+        // The story branch was just written with everything the work tree
+        // knew: where the base says otherwise about the workflow, it wins.
+        $merged = $this->files->merge($branch, "Merge {$branch} into {$baseBranch}", 'theirs');
+
+        if (! $merged['ok']) {
+            $this->git->run('checkout', $branch);
+            $this->specs->forget();
+
             return $shape + [
                 'landed' => false,
                 'skipped' => false,
-                'reason' => 'Uncommitted changes outside the workflow files ('.implode(', ', array_slice($outside, 0, 5)).'): commit them on '.$branch.', then run larapilot:spec-branch '.$code.' --land.',
+                'reason' => "Merge of {$branch} into {$baseBranch} failed. ".($merged['output'] !== '' ? $merged['output'] : 'merge failed').' Resolve it by hand, '.$retry,
             ];
         }
 
-        $committed = false;
+        $this->specs->forget();
 
-        if ($dirty !== [] && $state !== null) {
-            $this->git->run('add', '-A', '--', $state);
-            $commit = $this->git->run('commit', '-m', "chore({$code}): approved", '--', $state);
+        return $shape + ['landed' => true, 'merged' => true, 'skipped' => false];
+    }
 
-            if (! $commit['ok']) {
-                return $shape + ['landed' => false, 'skipped' => false, 'reason' => 'Could not commit the approval: '.$commit['output']];
+    /**
+     * The approved stories whose branch waited for `$code` to land, merged in
+     * turn, and those that waited for them.
+     *
+     * @return list<array{spec: string, branch: string, base: string}>
+     */
+    protected function landWaiting(string $code): array
+    {
+        $done = strtoupper($this->config->status('done'));
+        $landed = [];
+
+        foreach ($this->specs->allSpecs() as $spec) {
+            $other = strtoupper((string) ($spec['code'] ?? ''));
+
+            if ($other === '' || $other === $code
+                || strtoupper((string) ($spec['status'] ?? '')) !== $done
+                || ! in_array($code, SpecBlockers::read((string) ($spec['body'] ?? '')) ?? [], true)) {
+                continue;
             }
 
-            $committed = true;
+            $result = $this->landOne($other, static function (): void {}, false);
+
+            if (($result['merged'] ?? false) === true) {
+                $landed[] = ['spec' => $other, 'branch' => (string) $result['branch'], 'base' => (string) $result['base']];
+                $landed = array_merge($landed, $this->landWaiting($other));
+            }
         }
 
-        $merged = $this->flow->mergeInto($baseBranch, $branch);
+        return $landed;
+    }
 
-        if (! $merged['ok']) {
-            $this->switchTo($branch);
+    /**
+     * The stories a branch holds the commits of — blockers merged in while
+     * they waited for review, and theirs — that are not approved, and that
+     * the base does not hold.
+     *
+     * @param  array<string, mixed>  $spec
+     * @param  array<string, true>  $seen
+     * @return list<array{spec: string, status: string, branch: string}>
+     */
+    protected function unapproved(array $spec, string $branch, string $baseBranch, array &$seen = []): array
+    {
+        $done = strtoupper($this->config->status('done'));
+        $waiting = [];
 
-            return $shape + ['landed' => false, 'skipped' => false, 'state_committed' => $committed, 'reason' => (string) ($merged['error'] ?? 'merge failed').' Resolve it by hand, then run larapilot:spec-branch '.$code.' --land.'];
+        foreach ($this->blockers($spec) as $blocker => $status) {
+            if (isset($seen[$blocker])) {
+                continue;
+            }
+
+            $seen[$blocker] = true;
+            $from = $this->branchOf($blocker);
+
+            if ($from !== null && $status !== $done && $this->contains($branch, $from) && ! $this->contains($baseBranch, $from)) {
+                $waiting[] = ['spec' => $blocker, 'status' => $status, 'branch' => $from];
+            }
+
+            $other = $this->specs->find($blocker);
+
+            if ($other !== null) {
+                $waiting = array_merge($waiting, $this->unapproved($other, $branch, $baseBranch, $seen));
+            }
         }
 
-        return $shape + ['landed' => true, 'merged' => true, 'skipped' => false, 'state_committed' => $committed];
+        return $waiting;
     }
 
     /**
@@ -425,61 +626,18 @@ class StoryBranchService
     }
 
     /**
+     * Check a branch out, with the workflow files of the work tree.
+     *
      * @return array{ok: bool, reason: string|null}
      */
     protected function switchTo(string $branch): array
     {
-        if ($this->git->currentBranch() === $branch) {
-            return ['ok' => true, 'reason' => null];
-        }
+        $switch = $this->files->checkout($branch);
 
-        // Uncommitted work rides along when git can carry it; git refuses
-        // only what the switch would overwrite.
-        $result = $this->git->run('checkout', $branch);
+        // The backlog on disk is another branch's now.
+        $this->specs->forget();
 
-        return $result['ok']
-            ? ['ok' => true, 'reason' => null]
-            : ['ok' => false, 'reason' => ($result['output'] !== '' ? $result['output'] : "Could not check out {$branch}.").' Commit or stash, then run larapilot:spec-branch again.'];
-    }
-
-    /**
-     * Paths with uncommitted changes, relative to the repository.
-     *
-     * @return list<string>
-     */
-    protected function dirtyPaths(): array
-    {
-        $status = $this->git->read('-c', 'core.quotePath=false', 'status', '--porcelain', '--untracked-files=all');
-        $paths = [];
-
-        foreach (preg_split('/\R/', (string) $status) ?: [] as $line) {
-            if (strlen($line) < 4) {
-                continue;
-            }
-
-            $path = substr($line, 3);
-            $paths[] = str_contains($path, ' -> ') ? substr($path, (int) strrpos($path, ' -> ') + 4) : $path;
-        }
-
-        return $paths;
-    }
-
-    /**
-     * Where Larapilot keeps its files, relative to the repository root, or
-     * null when that is outside it.
-     */
-    protected function stateDirectory(): ?string
-    {
-        $top = $this->git->read('rev-parse', '--show-toplevel');
-        $data = realpath(dirname($this->config->configPath()));
-
-        if ($top === null || $data === false) {
-            return null;
-        }
-
-        $top = rtrim((string) (realpath($top) ?: $top), '/');
-
-        return str_starts_with($data, $top.'/') ? substr($data, strlen($top) + 1) : null;
+        return $switch;
     }
 
     /**

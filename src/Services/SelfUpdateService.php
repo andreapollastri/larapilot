@@ -8,6 +8,7 @@ use Composer\Semver\Semver;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Http;
 use Larapilot\LarapilotServiceProvider;
+use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
 /**
@@ -68,9 +69,13 @@ class SelfUpdateService
         $state['current'] = $this->current();
 
         // A run whose process is gone — or that never started — is not running any more.
-        $stalled = ($state['pid'] ?? null) === null && is_string($state['started_at']) && strtotime($state['started_at']) < time() - 120;
+        $started = is_string($state['started_at']) ? (int) strtotime($state['started_at']) : 0;
+        $stalled = ($state['pid'] ?? null) === null && $started < time() - 120;
+        // Where the system cannot say whether a process lives (Windows, no
+        // posix), a run is given the time its two commands may take.
+        $gone = is_int($state['pid'] ?? null) && ! ($this->alive($state['pid']) ?? $started > time() - 1900);
 
-        if ($state['status'] === 'running' && ((is_int($state['pid'] ?? null) && ! $this->alive($state['pid'])) || $stalled)) {
+        if ($state['status'] === 'running' && ($gone || $stalled)) {
             $state['status'] = 'failed';
             $state['message'] = 'The update stopped before it finished: see the log.';
         }
@@ -309,7 +314,7 @@ class SelfUpdateService
             return $this->finish('failed', 'composer update failed (exit '.$composer.'): see the log. Nothing else changed.', $lockBefore);
         }
 
-        $refresh = $this->run(trim((string) config('larapilot.self_update.refresh', '')) ?: escapeshellarg(PHP_BINARY).' artisan larapilot:update --no-interaction');
+        $refresh = $this->run(trim((string) config('larapilot.self_update.refresh', '')) ?: escapeshellarg($this->php()).' artisan larapilot:update --no-interaction');
 
         if ($refresh !== 0) {
             return $this->finish('failed', 'The package is updated, and larapilot:update failed (exit '.$refresh.'): run it by hand.', $lockBefore);
@@ -330,11 +335,25 @@ class SelfUpdateService
      */
     public function startInBackground(bool $force = false): void
     {
-        $command = escapeshellarg(PHP_BINARY).' artisan larapilot:self-update apply'.($force ? ' --force' : '');
+        // The command line PHP: under FPM, `PHP_BINARY` is the FPM binary,
+        // which runs no script.
+        $command = escapeshellarg($this->php()).' artisan larapilot:self-update apply'.($force ? ' --force' : '');
+        $log = escapeshellarg($this->logPath());
 
         $this->save(['status' => 'running', 'pid' => null, 'started_at' => now()->toIso8601String(), 'finished_at' => null, 'message' => 'Starting…', 'forced' => $force, 'trigger' => 'manual']);
 
-        Process::fromShellCommandline('nohup '.$command.' >> '.escapeshellarg($this->logPath()).' 2>&1 &', base_path())->run();
+        $detached = DIRECTORY_SEPARATOR === '\\'
+            ? 'start /B "" '.$command.' >> '.$log.' 2>&1'
+            : 'nohup '.$command.' >> '.$log.' 2>&1 &';
+
+        Process::fromShellCommandline($detached, base_path())->run();
+    }
+
+    protected function php(): string
+    {
+        $found = (new PhpExecutableFinder)->find(false);
+
+        return is_string($found) && $found !== '' ? $found : 'php';
     }
 
     /**
@@ -424,7 +443,10 @@ class SelfUpdateService
         return $process->isSuccessful() && trim($process->getOutput()) !== '';
     }
 
-    protected function alive(int $pid): bool
+    /**
+     * Whether a process still runs; null where this system cannot say.
+     */
+    protected function alive(int $pid): ?bool
     {
         if ($pid === getmypid()) {
             return true;
@@ -434,6 +456,6 @@ class SelfUpdateService
             return @posix_kill($pid, 0);
         }
 
-        return is_dir("/proc/{$pid}");
+        return is_dir('/proc') ? is_dir("/proc/{$pid}") : null;
     }
 }

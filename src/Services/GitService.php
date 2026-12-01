@@ -1056,16 +1056,58 @@ class GitService
     }
 
     /**
+     * What git prints on stdout, byte for byte — a NUL-separated list, where
+     * the first character of a line means something, or a blob. Null when it
+     * could not run or failed. `$env` adds to git's environment.
+     *
+     * @param  list<string>  $args
+     * @param  array<string, string>  $env
+     */
+    public function raw(array $args, array $env = []): ?string
+    {
+        if (! $this->isRepository()) {
+            return null;
+        }
+
+        $process = @proc_open(array_merge(['git', '-C', $this->root()], $args), [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['file', DIRECTORY_SEPARATOR === '\\' ? 'NUL' : '/dev/null', 'w'],
+        ], $pipes, null, $env === [] ? null : array_merge(getenv(), $env));
+
+        if (! is_resource($process)) {
+            return null;
+        }
+
+        fclose($pipes[0]);
+        $output = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+
+        return proc_close($process) === 0 && is_string($output) ? $output : null;
+    }
+
+    /**
      * @return array{ok: bool, code: int, output: string}
      */
     public function run(string ...$args): array
+    {
+        return $this->runWith([], ...$args);
+    }
+
+    /**
+     * `run`, with variables added to git's environment (`GIT_INDEX_FILE`).
+     *
+     * @param  array<string, string>  $env
+     * @return array{ok: bool, code: int, output: string}
+     */
+    public function runWith(array $env, string ...$args): array
     {
         $command = array_merge(['git', '-C', $this->root()], $args);
         $process = proc_open($command, [
             0 => ['pipe', 'r'],
             1 => ['pipe', 'w'],
             2 => ['pipe', 'w'],
-        ], $pipes);
+        ], $pipes, null, $env === [] ? null : array_merge(getenv(), $env));
 
         if (! is_resource($process)) {
             return ['ok' => false, 'code' => 1, 'output' => 'Unable to run git.'];

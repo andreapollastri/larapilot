@@ -52,8 +52,10 @@ php artisan larapilot:config-show --only=settings', 'bash') ?>
     ['<code>LARAPILOT_MCP_HTTP=false</code>', 'No MCP server over HTTP'],
     ['<code>LARAPILOT_PASSKEYS=false</code>', 'No passkeys'],
     ['<code>LARAPILOT_ARTISAN</code>', 'The Artisan of the project in a container: <code>docker compose exec app php artisan</code>'],
-    ['<code>LARAPILOT_VERIFY_COMMAND</code>', 'The command that runs a story’s test group'],
+    ['<code>LARAPILOT_VERIFY_COMMAND</code>', 'The command that runs a story’s test group; <code>{php}</code>, <code>{group}</code>, <code>{junit}</code> are filled in'],
     ['<code>LARAPILOT_API_TOKEN</code>', 'An API token from the environment'],
+    ['<code>LARAPILOT_API_OPEN_HOSTS</code>', 'Hosts the tokenless API and MCP server also answer under on a developer’s machine — a tunnel, a cloud workspace: <code>*.example.dev,app.ngrok.dev</code>'],
+    ['<code>LARAPILOT_STORY_BRANCHES=false</code>', 'Git stays in your hands: <code>spec-start</code> and <code>spec-approve</code> open and merge no branch'],
 ]) ?>
 <p>Every other variable is documented beside its key in <code>config/larapilot.php</code>, and the ones of the integrations in <code>.larapilot/integrations.md</code> after install.</p>
 <?php },

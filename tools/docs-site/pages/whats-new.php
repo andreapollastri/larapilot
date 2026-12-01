@@ -9,6 +9,17 @@ return [
     'og' => ['title' => 'What’s new in Larapilot 6.0', 'kicker' => 'Release'],
     'body' => function () { ?>
 
+<h2 id="6-0-1">6.0.1 — stories that keep moving</h2>
+<p>The first tagged release with <a href="#stories-that-build-on-stories">one branch per story</a>, and the fixes that make it hold: the next story starts while the last one waits for review, and nothing in git stops it. Coming from 6.0.0, read <a href="/docs/upgrading/#to-6-0-1">To 6.0.1</a>.</p>
+<ul>
+  <li><strong>The workflow files travel with you.</strong> <code>spec-start</code>, <code>spec-branch</code>, and <code>spec-approve</code> take the backlog, the plans, and the reviews from one branch to the next, committed or not — no stash, no checkout by hand, no backlog that goes back in time. <a href="/docs/releases/#between-stories">Between stories</a>.</li>
+  <li><strong>Approvals that land.</strong> An approved story merges even when <code>.larapilot/</code> is committed (it was left behind before), a conflict in the workflow files settles itself, a story built on one still in review waits for it and lands with it, and approving a story no longer takes you off the branch you are working on. <code>spec-branch --sync</code> brings a branch level with a base that moved on — what a pull request that no longer merges needs.</li>
+  <li><strong>Fewer tokens.</strong> A story is read once: <code>spec-show --task=</code> returns the task, not the story again. Stories are sized to their work, and the guideline every agent loads is shorter than in 6.0.</li>
+  <li><strong>Verification everywhere.</strong> <code>larapilot:verify</code> runs through the PHP that runs Artisan (Windows, Sail, the dashboard), says why a run wrote no report, survives a timeout, and takes an evidence file for a criterion whose test runs in the frontend repository.</li>
+  <li><strong>CVEs and the systems under the app.</strong> Lars and Oliver check the known vulnerabilities of every dependency <em>and</em> of what the app runs on — runtimes out of support, the server, container images — and never quote a CVE from memory. <a href="/docs/security/#cves-and-systems">Read more</a>.</li>
+  <li><strong>A tighter door.</strong> With no token, the API and the MCP server over HTTP answer only under a name of your machine — not to a domain pointed at <code>127.0.0.1</code>; a file read through MCP is a file of the project.</li>
+</ul>
+
 <h2>Stories you can see and prove</h2>
 <p>Stories gained <strong>Screens</strong> as functional wireframes, <strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard sketches by hand, like the drawings of this site, and acceptance criteria as <strong>numbered EARS requirements</strong> with <code>verify:</code> and <code>traces:</code>. <strong>Open questions</strong> hold the plan until <code>larapilot:spec-answer</code> records each answer as a decision, and <strong><code>larapilot:verify</code></strong> maps every test to the criterion it proves — <code>spec-review</code> waits for it. <a href="/docs/stories/">Read more</a>.</p>
 <?= shot('spec-verify', 'The Verification table of a story: every criterion with its test or evidence', ['url' => 'fernway.test/larapilot/specs/US-006#verification']) ?>

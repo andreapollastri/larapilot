@@ -330,10 +330,6 @@ return [
         'timeout' => (int) env('LARAPILOT_HOOKS_TIMEOUT', 300),
     ],
 
-    // larapilot:verify runs the tests of one story with this command:
-    // {group} is the story code (its Pest group), {junit} the report to write.
-    // spec-review asks for a passing verification once a story numbers its
-    // acceptance criteria (AC-1, AC-2 …), unless settings.testing is MINIMAL.
     // larapilot:self-update: the Composer binary it calls to update the
     // package within the constraint of composer.json (the nightly run is
     // turned on per machine from the Updates page or with `self-update auto --on`).
@@ -344,6 +340,12 @@ return [
         'refresh' => null,
     ],
 
+    // larapilot:verify runs the tests of one story with this command:
+    // {group} is the story code (its Pest group), {junit} the report to write,
+    // {php} the PHP binary that runs Artisan. The default runs through {php}
+    // (PHPUnit when Pest is not installed), so it works on Windows too.
+    // spec-review asks for a passing verification once a story numbers its
+    // acceptance criteria (AC-1, AC-2 …), unless settings.testing is MINIMAL.
     'verify' => [
         'command' => env('LARAPILOT_VERIFY_COMMAND', 'vendor/bin/pest --group={group} --log-junit={junit}'),
         'gate' => env('LARAPILOT_VERIFY_GATE', true),
@@ -362,6 +364,15 @@ return [
         // `settings.api_auth` project setting ON to make this token mandatory
         // (the API then fails closed until it is configured).
         'token' => env('LARAPILOT_API_TOKEN'),
+
+        // With no token, on a developer's machine, the API and the MCP server
+        // over HTTP are open — to a request that names the machine: an IP
+        // address, a name with no dot (localhost), a .test / .localhost /
+        // .local / .internal domain, or the host of APP_URL. Any other name
+        // (a tunnel, a cloud workspace) is listed here, comma-separated,
+        // `*.example.dev` for every subdomain — or, better, given a token.
+        // It keeps out a web page whose domain was pointed at 127.0.0.1.
+        'open_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('LARAPILOT_API_OPEN_HOSTS', ''))))),
 
         // Per-IP rate limit for /larapilot/api/*, as a Laravel throttle spec
         // "max,minutes". Empty or a non-positive max disables throttling.

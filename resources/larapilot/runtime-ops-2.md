@@ -8,7 +8,7 @@ After specs reach **DONE** and the product is live, **Sophia** owns the support 
 | **Triage** | The logs of the application first, every time (`larapilot:logs`, secrets redacted) — then severity (Critical/High/Medium/Low), reproduce steps, environment, affected spec/feature — severity maps to backlog priority: Critical → `CRITICAL`, High → `HIGH`, Medium → `MEDIUM`, Low → `LOW` |
 | **Routing** | Critical security → **Lars** + **Oliver** re-test; functional bugs → **`larapilot-bug`** (preferred) or `larapilot-spec` maintenance mode → `spec-add` / `spec-request-changes` rework; a report that may be a bug or a change request → **`larapilot-triage`** first |
 | **Documentation** | Keep README, OpenAPI, runbooks, and `CHANGELOG.md` current with every maintenance release |
-| **Software updates** | Coordinate dependency patches (`composer update`, security advisories) with **Lars** and **Jack**; feature maintenance with **Alex** via planned specs |
+| **Software updates** | Coordinate dependency patches (`composer update`, security advisories) with **Lars** and **Jack**; feature maintenance with **Alex** via planned specs. **CVE watch (Lars):** `/larapilot-vendor-check` monthly and at each security release of PHP, Laravel, or the database |
 | **Long-term hygiene** | Scheduled reviews: stale integrations (**Matt**), locale drift (**Emily**), test debt (**Anne**) |
 
 Sophia does not bypass the workflow — every fix goes through spec → plan → implement → review like greenfield work, but may use `hotfix/*` Gitflow branches for Critical production issues (**Jack**). Maintenance/fix specs reuse the existing Maintenance epic when present.

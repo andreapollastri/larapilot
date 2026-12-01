@@ -11,7 +11,8 @@ class SpecShowCommand extends LarapilotCommand
 {
     protected $signature = 'larapilot:spec-show
                             {code : Spec code, e.g. US-001}
-                            {--task= : Return only this task id, e.g. TASK-01}
+                            {--task= : Return only this task id, e.g. TASK-01 — without the story body}
+                            {--story : With --task, return the story body as well}
                             {--fields= : Comma-separated task keys to keep (id is always kept)}';
 
     protected $description = 'Show one spec and its tasks';
@@ -26,7 +27,7 @@ class SpecShowCommand extends LarapilotCommand
         }
 
         $task = $this->option('task');
-        $sliced = $specs->slice($data, is_string($task) ? $task : null, $this->option('fields') !== null ? (string) $this->option('fields') : null);
+        $sliced = $specs->slice($data, is_string($task) ? $task : null, $this->option('fields') !== null ? (string) $this->option('fields') : null, (bool) $this->option('story'));
 
         if ($sliced === null) {
             return $this->failure(

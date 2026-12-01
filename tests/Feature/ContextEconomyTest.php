@@ -66,9 +66,27 @@ it('filters spec-show to one task and to named fields', function (): void {
 
     $one = json_decode(Artisan::output(), true);
 
+    // A story is read once, with the task list: asking for one task does not
+    // send it again.
     expect($one['data']['tasks'])->toHaveCount(1)
         ->and($one['data']['tasks'][0]['id'])->toBe('TASK-02')
-        ->and($one['data']['tasks'][0]['body'])->toContain('Write the tests');
+        ->and($one['data']['tasks'][0]['body'])->toContain('Write the tests')
+        ->and($one['data']['spec']['code'])->toBe('US-001')
+        ->and($one['data']['spec'])->not->toHaveKey('body')
+        ->and($one['data'])->not->toHaveKey('story')
+        ->and($one['data']['story_omitted'])->toBeTrue();
+
+    expect(Artisan::call('larapilot:spec-show', [
+        'code' => 'US-001',
+        '--task' => 'TASK-02',
+        '--story' => true,
+    ]))->toBe(0);
+
+    $whole = json_decode(Artisan::output(), true);
+
+    expect($whole['data']['spec'])->toHaveKey('body')
+        ->and($whole['data'])->toHaveKey('story')
+        ->and($whole['data'])->not->toHaveKey('story_omitted');
 
     expect(Artisan::call('larapilot:spec-show', [
         'code' => 'US-001',
@@ -101,7 +119,8 @@ it('filters spec-next with the same task and field options as spec-show', functi
     $one = json_decode(Artisan::output(), true);
 
     expect($one['data']['tasks'])->toHaveCount(1)
-        ->and($one['data']['tasks'][0]['id'])->toBe('TASK-01');
+        ->and($one['data']['tasks'][0]['id'])->toBe('TASK-01')
+        ->and($one['data']['spec'])->not->toHaveKey('body');
 });
 
 it('strips the pint progress matrix from quality findings', function (): void {

@@ -90,8 +90,8 @@ class RunArtisanTool extends Tool
         'larapilot:config-show' => ['--only'],
         'larapilot:search' => ['query', '--in', '--limit'],
         'larapilot:spec-list' => ['--status', '--release', '--tldr', '--full'],
-        'larapilot:spec-show' => ['code', '--task', '--fields'],
-        'larapilot:spec-next' => ['--status', '--release', '--task', '--fields'],
+        'larapilot:spec-show' => ['code', '--task', '--fields', '--story'],
+        'larapilot:spec-next' => ['--status', '--release', '--task', '--fields', '--story'],
         'larapilot:release-list' => ['--status'],
         'larapilot:release-show' => ['--semver'],
         'larapilot:release-notes' => ['--semver'],
@@ -132,6 +132,20 @@ class RunArtisanTool extends Tool
         'larapilot:mcp-list' => ['--catalog'],
     ];
 
+    /**
+     * The parameters that name a file the command reads. Through MCP the
+     * file is one of the project — a payload under `.larapilot/`, the PRD —
+     * and never an environment or a credentials file: over HTTP the agent is
+     * not on this machine, and a validation answers with what it read.
+     *
+     * @var array<string, list<string>>
+     */
+    protected array $files = [
+        'larapilot:validate-prd' => ['--file'],
+        'larapilot:validate-spec' => ['--file'],
+        'larapilot:validate-plan' => ['--file'],
+    ];
+
     public function handle(Request $request): Response
     {
         $command = $request->string('command')->toString();
@@ -158,12 +172,57 @@ class RunArtisanTool extends Tool
             return Response::error('Parameter value not accepted: '.implode(', ', $mistyped).'.');
         }
 
+        foreach ($this->files[$command] ?? [] as $name) {
+            if (! is_string($parameters[$name] ?? null)) {
+                continue;
+            }
+
+            $file = $this->projectFile($parameters[$name]);
+
+            if ($file === null) {
+                return Response::error("{$name} must name a YAML, JSON, or Markdown file of the project (not an environment or credentials file): {$parameters[$name]} is not one.");
+            }
+
+            // The command reads the path that was checked, not one it would
+            // resolve again from its own working directory.
+            $parameters[$name] = $file;
+        }
+
         $exitCode = Artisan::call($command, $parameters);
 
         return Response::json([
             'exit_code' => $exitCode,
             'output' => trim(Artisan::output()),
         ]);
+    }
+
+    /**
+     * The file a path names once links and `..` are resolved, when it is a
+     * payload or a document of the project: a YAML, JSON, or Markdown file
+     * that exists inside it, and neither an environment file nor one that
+     * holds credentials. Null otherwise — whether the file is elsewhere or
+     * nowhere, so the answer says nothing about the rest of the machine.
+     */
+    protected function projectFile(string $path): ?string
+    {
+        $absolute = str_starts_with($path, '/') || preg_match('#^[A-Za-z]:[\\\\/]#', $path) === 1 ? $path : base_path($path);
+        $real = realpath($absolute);
+        $root = realpath(base_path());
+
+        if ($real === false || $root === false || ! is_file($real)) {
+            return null;
+        }
+
+        $name = strtolower(basename($real));
+
+        if (! str_starts_with(str_replace('\\', '/', $real), rtrim(str_replace('\\', '/', $root), '/').'/')
+            || ! in_array(pathinfo($name, PATHINFO_EXTENSION), ['yaml', 'yml', 'json', 'md'], true)
+            || str_starts_with($name, '.env')
+            || in_array($name, ['auth.yaml', 'auth.json'], true)) {
+            return null;
+        }
+
+        return $real;
     }
 
     /**

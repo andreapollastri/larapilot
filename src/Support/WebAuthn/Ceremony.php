@@ -153,5 +153,11 @@ final class Ceremony
         if ($requireUserVerification && ! $data->userVerified()) {
             throw new WebAuthnException('The user was not verified (PIN or biometrics).');
         }
+
+        // A credential cannot be backed up without being eligible for it
+        // (§6.1.3): flags that say so were not written by an authenticator.
+        if (($data->flags & AuthenticatorData::FLAG_BS) !== 0 && ($data->flags & AuthenticatorData::FLAG_BE) === 0) {
+            throw new WebAuthnException('The backup flags of the authenticator contradict each other.');
+        }
     }
 }

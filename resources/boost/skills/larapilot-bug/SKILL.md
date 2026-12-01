@@ -225,7 +225,7 @@ specs:
       - [ ] Factory/seeder updated if schema touched
 ````
 
-Criteria are EARS lines numbered **AC-n** — the behavior that holds again, never the process; the process is **Done when**. **How it breaks** is a `` ```mermaid `` sequence of the failing path, the wrong step marked `✗` — 3–6 messages of a few plain words each; the dashboard sketches it by hand. A question the report leaves open goes under **Open questions** as `- [ ] **Q-n** — …`, is asked in one AskQuestion round, and is recorded with `php artisan larapilot:spec-answer US-XXX Q-n --answer="…" --skill=larapilot-bug`; `spec-plan` refuses a story with a question open.
+Criteria are EARS lines numbered **AC-n** — the behavior that holds again, never the process; the process is **Done when**. **How it breaks** is a `` ```mermaid `` sequence of the failing path, the wrong step marked `✗` — 3–6 messages of a few plain words each — drawn when the failure crosses more than one part (a job, a queue, a third party): a one-step bug — a wrong validation, a missing check — has its steps to reproduce and no diagram, and so has every fix under `effort: ECO`. A question the report leaves open goes under **Open questions** as `- [ ] **Q-n** — …`, is asked in one AskQuestion round, and is recorded with `php artisan larapilot:spec-answer US-XXX Q-n --answer="…" --skill=larapilot-bug`; `spec-plan` refuses a story with a question open.
 
 Validate → `spec-add` → delete temp file.
 

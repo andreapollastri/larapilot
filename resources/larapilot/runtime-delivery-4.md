@@ -31,7 +31,7 @@ Every project gets a pipeline scaffold (GitHub Actions, GitLab CI, Bitbucket Pip
 - lint: vendor/bin/pint --test  (or ./vendor/bin/pint --dirty)
 - analyse: vendor/bin/phpstan analyse --no-progress --memory-limit=1G  # Larastan level 5+ — never lower without human waiver
 - test: php artisan test --parallel
-- audit: composer audit
+- audit: composer audit   # + npm audit --omit=dev when JavaScript ships; an image scan (trivy, grype) when the app ships as a container
 - security: php artisan checkpoint:scan # when checkpoint installed
 - build: npm ci && npm run build # when Vite frontend exists
 - deploy: only from main/tags; Lars GO + Jack orchestration (Sarah writes deploy hook scripts when needed)
