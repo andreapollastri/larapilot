@@ -12,7 +12,12 @@ fi
 export TESTBENCH_WORKING_PATH="$TARGET/work" APP_ENV="$ENVIRONMENT"
 # The server runs on the real clock: PHP's own DateTimeImmutable cannot be frozen (see README).
 cd "$TARGET/fernway"
-nohup php -d memory_limit=1G -d auto_prepend_file="$TARGET/work/prepend.php" -S 127.0.0.1:"$PORT" -t public server.php \
+# The router loads the prepend file itself: PHP before 8.4 does not apply auto_prepend_file to the
+# router script of the built-in server.
+# It also hands APP_ENV and MAIL_MAILER of this command to Laravel: the built-in server leaves the
+# environment out of $_SERVER and $_ENV, where Laravel reads it before .env.
+printf '<?php\nforeach (["APP_ENV", "MAIL_MAILER"] as $key) { if (($value = getenv($key)) !== false) { $_ENV[$key] = $_SERVER[$key] = $value; } }\nrequire_once %s;\nreturn require %s;\n' "'$TARGET/work/prepend.php'" "'$TARGET/fernway/server.php'" > "$TARGET/work/router.php"
+nohup php -d memory_limit=1G -S 127.0.0.1:"$PORT" -t public "$TARGET/work/router.php" \
   >"$TARGET/serve-$PORT.log" 2>&1 &
 echo $! > "$TARGET/serve-$PORT.pid"
 sleep 1

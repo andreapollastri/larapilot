@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Integrations — Larapilot</title>
+<meta name="description" content="Connect Larapilot to GitHub, GitLab, Bitbucket, or Azure DevOps, Slack, Discord, or Telegram, Linear, Jira, Asana, Trello, ClickUp, or Monday, Backstage, and an external frontend repository.">
+<link rel="canonical" href="https://larapilot.web.ap.it/docs/integrations/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Larapilot">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Integrations">
+<meta property="og:description" content="Connect Larapilot to GitHub, GitLab, Bitbucket, or Azure DevOps, Slack, Discord, or Telegram, Linear, Jira, Asana, Trello, ClickUp, or Monday, Backstage, and an external frontend repository.">
+<meta property="og:url" content="https://larapilot.web.ap.it/docs/integrations/">
+<meta property="og:image" content="https://larapilot.web.ap.it/og/integrations.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Integrations — Larapilot, spec-driven AI development for Laravel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Integrations">
+<meta name="twitter:description" content="Connect Larapilot to GitHub, GitLab, Bitbucket, or Azure DevOps, Slack, Discord, or Telegram, Linear, Jira, Asana, Trello, ClickUp, or Monday, Backstage, and an external frontend repository.">
+<meta name="twitter:image" content="https://larapilot.web.ap.it/og/integrations.png">
+<meta name="twitter:image:alt" content="Integrations — Larapilot, spec-driven AI development for Laravel">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=183bb380cb">
+<script>(function(){try{var t=localStorage.getItem('lp-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://larapilot.web.ap.it/#website","url":"https://larapilot.web.ap.it/","name":"Larapilot","description":"Spec-driven AI development for Laravel.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"Integrations","description":"Connect Larapilot to GitHub, GitLab, Bitbucket, or Azure DevOps, Slack, Discord, or Telegram, Linear, Jira, Asana, Trello, ClickUp, or Monday, Backstage, and an external frontend repository.","url":"https://larapilot.web.ap.it/docs/integrations/","image":"https://larapilot.web.ap.it/og/integrations.png","inLanguage":"en","dateModified":"2026-12-01","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://larapilot.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"Larapilot"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Larapilot","item":"https://larapilot.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://larapilot.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"Integrations","item":"https://larapilot.web.ap.it/docs/integrations/"}]}]}</script></head>
+<body class="layout-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="Larapilot — home"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span><span class="ver">v6.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a><a href="/docs/how-it-works/">How it works</a><a href="/docs/use-cases/">Use cases</a><a href="/docs/dashboard/">Dashboard</a><a href="/docs/whats-new/">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/larapilot" aria-label="Larapilot on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="docs">
+  <nav class="docs-nav" aria-label="Documentation">
+          <h5>Start</h5>
+      <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li></ul>
+          <h5>Build</h5>
+      <ul><li><a href="/docs/stories/">Stories you can see and prove</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/releases/">Versions, sprints &amp; Git</a></li><li><a href="/docs/customize/">Custom skills &amp; hooks</a></li></ul>
+          <h5>See</h5>
+      <ul><li><a href="/docs/dashboard/">The dashboard</a></li><li><a href="/docs/access/">Sign-in, roles &amp; passkeys</a></li><li><a href="/docs/economics/">Economics &amp; forecasts</a></li></ul>
+          <h5>Connect</h5>
+      <ul><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li><li><a href="/docs/integrations/" aria-current="page">Integrations</a></li><li><a href="/docs/security/">Security &amp; quality</a></li></ul>
+          <h5>Reference</h5>
+      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/upgrading/">Upgrading</a></li><li><a href="/docs/whats-new/">What’s new in 6.0</a></li></ul>
+      </nav>
+  <main id="main" class="docs-main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Connect</span></nav>
+    <header class="docs-head">
+      <h1>Integrations</h1>
+      <p class="lead">All optional, all off until you configure them. Credentials live in <code>.env</code> — never in <code>.larapilot/</code> — and <code>.larapilot/</code> stays the source of truth.</p>    </header>
+    <article class="prose">
+<h2 id="forges-and-notifications">Forges and notifications<a class="anchor" href="#forges-and-notifications" aria-label="Link to this section">#</a></h2>
+<p><code>github</code>, <code>gitlab</code>, <code>bitbucket</code>, and <code>azure</code> add pull and merge requests through <code>gh</code>, <code>glab</code>, the Bitbucket Cloud API, or <code>az</code> — with <code>git_mode</code> <code>GITFLOW_PUSH</code> for the pushes. <code>notifications</code> plus <code>notify_slack</code>, <code>notify_discord</code>, or <code>notify_telegram</code> fan out task, story, pull request, schedule, and ship events.</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:settings-set <span class="f">--github</span>=YES <span class="f">--git-mode</span>=GITFLOW_PUSH
+<span class="k">php artisan</span> larapilot:github-status          <span class="c"># also gitlab-, bitbucket-, azure-status</span>
+<span class="k">php artisan</span> larapilot:settings-set <span class="f">--notifications</span>=YES <span class="f">--notify-slack</span>=YES</code></pre></div><div class="code"><div class="code-bar"><span>.env</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">LARAPILOT_SLACK_WEBHOOK_URL</span>=
+<span class="k">LARAPILOT_DISCORD_WEBHOOK_URL</span>=
+<span class="k">LARAPILOT_TELEGRAM_BOT_TOKEN</span>=
+<span class="k">LARAPILOT_TELEGRAM_CHAT_ID</span>=</code></pre></div>
+<h2 id="project-trackers">Project trackers<a class="anchor" href="#project-trackers" aria-label="Link to this section">#</a></h2>
+<p>The rest of the organisation lives in Jira? Mirror the backlog there. The tracker is a window, not a second workflow: stories become issues titled <code>US-XXX — Title</code>, plan tasks become native subtasks, push is authoritative, and pull is a drift report that changes the backlog only with <code>--apply</code> — and never sets a story to DONE.</p>
+<div class="table-wrap"><table><thead><tr><th>Provider</th><th>Auth</th><th>Subtasks</th><th>Status maps to</th></tr></thead><tbody><tr><td>Linear</td><td>Personal API key</td><td>Sub-issues</td><td>Workflow state</td></tr><tr><td>Jira (Cloud)</td><td>Email + API token</td><td>Subtasks</td><td>Status, via a transition</td></tr><tr><td>Asana</td><td>Personal access token</td><td>Subtasks</td><td>Section</td></tr><tr><td>Trello</td><td>Key + token</td><td>Checklist items</td><td>List</td></tr><tr><td>ClickUp</td><td>Personal token</td><td>Subtasks</td><td>List status</td></tr><tr><td>Monday</td><td>API token</td><td>Subitems</td><td>Status column</td></tr></tbody></table></div><div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:tracker-status <span class="f">--ping</span>   <span class="c"># provider, status map, credentials</span>
+<span class="k">php artisan</span> larapilot:tracker-push <span class="f">--dry-run</span>  <span class="c"># what would change</span>
+<span class="k">php artisan</span> larapilot:tracker-push            <span class="c"># backlog → tracker</span>
+<span class="k">php artisan</span> larapilot:tracker-pull            <span class="c"># tracker → drift report (read-only)</span></code></pre></div><p>Set <code>LARAPILOT_TRACKER_ENABLED=true</code>, <code>LARAPILOT_TRACKER_PROVIDER</code>, and the credentials of the provider — or run <code>/larapilot-tracker</code>, which asks. Commit <code>.larapilot/tracker.yaml</code>, or every machine creates duplicates.</p>
+<h2 id="frontend-companion">Frontend companion<a class="anchor" href="#frontend-companion" aria-label="Link to this section">#</a></h2>
+<p>When the frontend lives in its own repository — Angular, React or Next.js, Vue or Nuxt, Svelte or SvelteKit; one app or a monorepo shared with other products — <strong>Laravel stays the only cockpit</strong>. The PRD, the backlog, the plans, and every skill run in the backend workspace; the frontend repository is a linked write target.</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:frontend-set <span class="f">--path</span>=/absolute/path/to/frontend   <span class="c"># writes LARAPILOT_FRONTEND_REPO_PATH to .env</span>
+<span class="k">php artisan</span> larapilot:frontend-scan                                     <span class="c"># workspace, projects, rules, conventions, commands</span>
+<span class="k">php artisan</span> larapilot:frontend-set <span class="f">--project</span>=portal <span class="f">--project</span>=admin     <span class="c"># this product&#039;s projects in a monorepo</span>
+<span class="k">php artisan</span> larapilot:frontend-brief US-012                             <span class="c"># a handoff brief for the frontend team</span></code></pre></div><ul>
+  <li><strong>Workspaces</strong> — Nx, Angular CLI, pnpm / yarn / npm / bun workspaces with Turborepo or Lerna, Rush, or one app; each project with its type, targets, stack, and dependencies.</li>
+  <li><strong>The frontend team’s rules win on code</strong> — <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Cursor, Copilot, Windsurf, Junie, Kiro rules are read on purpose, because the editor never loads them from the Laravel workspace.</li>
+  <li><strong>What the code already does</strong> — standalone components, signals, <code>&lt;script setup&gt;</code>, Svelte runes, test naming: measured, and recent files are the models for new ones.</li>
+  <li><strong>Commits in the team’s style</strong>, the API client regenerated from the OpenAPI, never edited — or a <strong>handoff</strong> brief when the frontend team builds it themselves.</li>
+</ul>
+<p>Or run <code>/larapilot-frontend-companion</code>.</p>
+<h2 id="backstage">Backstage<a class="anchor" href="#backstage" aria-label="Link to this section">#</a></h2>
+<p>Publish the project into a <a href="https://backstage.io">Backstage</a> developer portal — one way; the workspace stays the source of truth.</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:backstage-export           <span class="c"># preview the bundle</span>
+<span class="k">php artisan</span> larapilot:backstage-export <span class="f">--write</span>   <span class="c"># catalog-info.yaml + mkdocs.yml + .larapilot/techdocs/</span></code></pre></div><p>Set at least <code>LARAPILOT_BACKSTAGE_OWNER</code>. For a portal plugin, <code>GET /larapilot/api/backstage</code> returns the entities and a delivery snapshot — call it through the Backstage backend proxy, so the token stays on the server. Or run <code>/larapilot-backstage</code>.</p>
+<h2 id="security-scanners-and-error-trackers">Security scanners and error trackers<a class="anchor" href="#security-scanners-and-error-trackers" aria-label="Link to this section">#</a></h2>
+<p>Aikido, Hackly, Checkpoint, OSV.dev, and the production error trackers — Boogle, Sentry, Bugsnag, Flare, Datadog, Rollbar, Honeybadger, CloudWatch — are on <a href="/docs/security/">Security &amp; quality</a>.</p>
+<h2 id="mcp-servers">MCP servers<a class="anchor" href="#mcp-servers" aria-label="Link to this section">#</a></h2>
+<p>Linear, GitHub, Sentry, Notion, Figma, Context7, and Playwright as MCP servers of every agent at once: <a href="/docs/mcp-cli-api/#mcp-servers-of-the-project">MCP, CLI &amp; API</a>.</p>
+    </article>
+    <nav class="pager" aria-label="Next and previous">
+      <a class="prev" href="/docs/mcp-cli-api/"><small>← Previous</small>MCP, CLI &amp; API</a>      <a class="next" href="/docs/security/"><small>Next →</small>Security &amp; quality</a>    </nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+          <h5>On this page</h5>
+      <ul><li class=""><a href="#forges-and-notifications">Forges and notifications</a></li><li class=""><a href="#project-trackers">Project trackers</a></li><li class=""><a href="#frontend-companion">Frontend companion</a></li><li class=""><a href="#backstage">Backstage</a></li><li class=""><a href="#security-scanners-and-error-trackers">Security scanners and error trackers</a></li><li class=""><a href="#mcp-servers">MCP servers</a></li></ul>
+        <a class="edit" href="https://github.com/andreapollastri/larapilot/edit/main/tools/docs-site/pages/integrations.php"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit this page</a>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span></a>
+        <p>Spec-driven AI development for Laravel.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li><li><a href="/docs/whats-new/">What’s new in 6.0</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/stories/">Stories</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/dashboard/">Dashboard</a></li><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/larapilot">GitHub</a></li><li><a href="https://github.com/andreapollastri/larapilot/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://packagist.org/packages/andreapollastri/larapilot">Packagist</a></li><li><a href="https://github.com/andreapollastri/larapilot/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — skills, settings, commands…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=ca846cbb89" defer></script>
+</body>
+</html>

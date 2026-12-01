@@ -11,6 +11,7 @@
 /netlify.toml export-ignore
 /phpstan.neon export-ignore
 /phpunit.xml export-ignore
+/pint.json export-ignore
 /testbench.yaml export-ignore
 /tests/ export-ignore
 /tools/ export-ignore

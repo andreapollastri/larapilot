@@ -3,7 +3,7 @@
 Class bookings for independent fitness studios: a timetable members book from in two taps,
 a waitlist that fills itself, and class packs paid by card.
 
-Laravel 13 · Livewire 3 · PostgreSQL in production, SQLite locally · Stripe Checkout through Cashier.
+Laravel 12 · Livewire 3 · PostgreSQL in production, SQLite locally · Stripe Checkout through Cashier.
 
 ```bash
 composer install

@@ -22,6 +22,12 @@ DEMO_NOW="$(at 2026-10-05T11:31:00+00:00)" "$TB" "$TARGET" larapilot:dashboard-u
 DEMO_NOW="$(at 2026-10-05T11:40:00+00:00)" "$TB" "$TARGET" larapilot:api-token generate >/dev/null
 DEMO_SHIFT_DAYS="$SHIFT" "$TB" "$TARGET" fernway:demo-team
 
+# The MCP servers the agents reach beside Larapilot and Boost — written to every agent the project has
+# (agents.sh set up Claude Code and Cursor): the tracker, the error tracker, and the docs of the libraries.
+for preset in larapilot linear sentry context7; do
+  DEMO_NOW="$(at 2026-10-05T11:05:00+00:00)" "$TB" "$TARGET" larapilot:mcp-add --preset="$preset" --agent=claude --agent=cursor --agent=vscode >/dev/null || true
+done
+
 # Hackly, the scanner settings-set associated on 5 October: php/hackly-stub.php answers its API on this
 # machine. *.test resolves to 127.0.0.1 where Laravel Herd or Valet runs dnsmasq; elsewhere use 127.0.0.1.
 python3 - "$APP/.env" "$HACKLY_PORT" <<'PY'
@@ -30,6 +36,34 @@ path, port = sys.argv[1], sys.argv[2]
 lines = [l for l in open(path).read().splitlines() if not l.startswith("LARAPILOT_HACKLY_")]
 lines += [f"LARAPILOT_HACKLY_URL=http://hackly.fernway.test:{port}", "LARAPILOT_HACKLY_TOKEN=hk_demo_fernway_not_a_real_token"]
 open(path, "w").write("\n".join(lines) + "\n")
+PY
+
+# Nightly self-updates on, and last night's run: 5.3.0 → the version of the repository. The dashboard
+# server runs on the real clock, so the run is stamped last night, whatever week the story is built in.
+NIGHTLY="$("$TB" "$TARGET" larapilot:self-update status 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["data"].get("nightly_at") or "04:31")')"
+python3 - "$APP/.larapilot" "$REPO/src/LarapilotServiceProvider.php" "$NIGHTLY" <<'PY'
+import json, re, sys
+from datetime import datetime, timedelta, timezone
+folder, provider, nightly = sys.argv[1], sys.argv[2], sys.argv[3]
+version = re.search(r"const VERSION = '([^']+)'", open(provider).read()).group(1)
+now = datetime.now(timezone.utc)
+hour, minute = (int(x) for x in nightly.split(':'))
+night = now.replace(hour=hour, minute=minute, second=2, microsecond=0)
+if night > now:
+    night -= timedelta(days=1)
+iso = lambda d: d.strftime('%Y-%m-%dT%H:%M:%S+00:00')
+state = {"auto": True, "status": "done", "current": version, "latest": version, "target": None, "major": None, "update_available": False,
+         "checked_at": iso(night), "check_error": None, "started_at": iso(night), "finished_at": iso(night + timedelta(seconds=98)),
+         "previous": "5.3.0", "message": f"Larapilot {version} is installed: the runtime, the skills, and Boost are refreshed.",
+         "forced": False, "trigger": "nightly", "lock_changed": False, "constraint": "^6.0"}
+open(f"{folder}/self-update.json", "w").write(json.dumps(state, indent=4) + "\n")
+log = [f"[{iso(night)}] nightly update: andreapollastri/larapilot ^6.0, installed 5.3.0, newest {version}",
+       f"[{iso(night)}] $ composer update andreapollastri/larapilot --with-dependencies",
+       f"  - Upgrading andreapollastri/larapilot (v5.3.0 => v{version})",
+       f"[{iso(night + timedelta(seconds=71))}] $ php artisan larapilot:update",
+       "  runtime refreshed, 29 skills published, boost:update done",
+       f"[{iso(night + timedelta(seconds=98))}] done: 5.3.0 → {version}"]
+open(f"{folder}/self-update.log", "w").write("\n".join(log) + "\n")
 PY
 
 # The dependencies checked against OSV.dev on Sunday night (needs the network; skipped offline).

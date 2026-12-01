@@ -27,10 +27,16 @@ touch "$APP/database/database.sqlite"
 DEMO_NOW="$(python3 -c "from datetime import datetime,timedelta;print((datetime.fromisoformat('2026-10-09T07:00:00+00:00')+timedelta(days=$DEMO_SHIFT_DAYS)).isoformat())")" \
   "$KIT/bin/tb" "$TARGET" fernway:demo-seed
 
+# The mail of the traffic goes to 127.0.0.1:2525: Herd's mail on a Mac, a sink everywhere else.
+SINK=""
+if ! lsof -nP -iTCP:2525 -sTCP:LISTEN >/dev/null 2>&1; then
+  python3 "$KIT/bin/smtp-sink.py" 2525 & SINK=$!
+fi
 MAIL_MAILER=array "$KIT/bin/serve.sh" "$TARGET" "$PORT" local >/dev/null
-trap 'kill "$(cat "$TARGET/serve-$PORT.pid")" 2>/dev/null || true' EXIT
+trap 'kill "$(cat "$TARGET/serve-$PORT.pid")" 2>/dev/null || true; [ -n "$SINK" ] && kill "$SINK" 2>/dev/null || true' EXIT
 python3 "$KIT/bin/traffic.py" "$TARGET" "$PORT"
 kill "$(cat "$TARGET/serve-$PORT.pid")" && rm -f "$TARGET/serve-$PORT.pid"
+[ -n "$SINK" ] && kill "$SINK" 2>/dev/null || true
 trap - EXIT
 
 # Back to the branch Sam has checked out, with the backlog as the story left it.

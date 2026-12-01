@@ -1,0 +1,46 @@
+<?php
+
+return [
+    'path' => '/docs/whats-new/',
+    'title' => 'What’s new in 6.0',
+    'nav' => 'What’s new in 6.0',
+    'description' => 'Larapilot 6.0: a dashboard on shadcn/ui, passkeys, MCP both ways, stories with screens, diagrams and EARS criteria, larapilot:verify, global search, AI economics, and self-updates.',
+    'lead' => 'The dashboard renewed, a new door with passkeys, MCP both ways, and stories you can see and prove. Here is what changed, and why.',
+    'og' => ['title' => 'What’s new in Larapilot 6.0', 'kicker' => 'Release'],
+    'body' => function () { ?>
+
+<h2>Stories you can see and prove</h2>
+<p>Stories gained <strong>Screens</strong> as functional wireframes, <strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard draws, and acceptance criteria as <strong>numbered EARS requirements</strong> with <code>verify:</code> and <code>traces:</code>. <strong>Open questions</strong> hold the plan until <code>larapilot:spec-answer</code> records each answer as a decision, and <strong><code>larapilot:verify</code></strong> maps every test to the criterion it proves — <code>spec-review</code> waits for it. <a href="/docs/stories/">Read more</a>.</p>
+<?= shot('spec-verify', 'The Verification table of a story: every criterion with its test or evidence', ['url' => 'fernway.test/larapilot/specs/US-006#verification']) ?>
+
+<h2>A dashboard on shadcn/ui</h2>
+<p>Every screen drawn with the tokens and components of shadcn/ui, in plain CSS with nothing remote: the <em>sidebar-07</em> shell that folds to its icons, a header with the breadcrumb and the signed-in user, a robot for a logo, section cards, outline badges, light and dark. <a href="/docs/dashboard/">Read more</a>.</p>
+
+<h2>Global search</h2>
+<p><strong>Search Larapilot…</strong> in the header — <kbd>⌘K</kbd> or <kbd>/</kbd> — finds stories, tasks, PRD sections, decisions, versions, documents, mockups, skills, and settings as you type, and opens each one on its place. Also <code>larapilot:search</code> and the MCP <code>SearchTool</code>. <a href="/docs/dashboard/#search">Read more</a>.</p>
+<?= shot('search-dark', 'The search of the dashboard in dark mode, searching for stripe', ['url' => 'fernway.test/larapilot']) ?>
+
+<h2>A new door, with passkeys</h2>
+<p>The sign-in stands on its own — the form on one side, an abstract drawing of developer experience on the other — and every user can add passkeys: Touch ID, Face ID, Windows Hello, a phone, a security key. A passkey stands for the password and the authenticator together, in production too. WebAuthn is verified by Larapilot itself, with no dependency. <a href="/docs/access/">Read more</a>.</p>
+
+<h2>MCP both ways</h2>
+<p>Larapilot’s MCP server now also speaks Streamable HTTP at <code>/larapilot/mcp</code>, behind the API token, for agents on other machines. And the MCP servers of Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, and OpenCode become one list — on a page and in three commands — written to every agent at once. <a href="/docs/mcp-cli-api/">Read more</a>.</p>
+
+<h2>Economics with AI, or the traditional way</h2>
+<p>The same scope priced both ways — hours, time, running costs, AI tools, the price each justifies — with <code>pricing_basis</code> deciding who keeps the saving. The Plan lays its Gantt out either way; the Forecast reads the same model. <a href="/docs/economics/#with-ai-or-the-traditional-way">Read more</a>.</p>
+
+<h2>Updates by themselves</h2>
+<p><code>larapilot:self-update</code> and the <strong>Updates</strong> page, from the version at the foot of the sidebar: check, update, force an update, and a nightly run within the constraint of <code>composer.json</code>. <a href="/docs/upgrading/">Read more</a>.</p>
+
+<h2>Breaking changes</h2>
+<p>CSS variables renamed to shadcn’s, <code>/larapilot/mcp</code> taken, passkeys in <code>auth.yaml</code>, story comments removed, the plan and review gates of 6.0 stories — see <a href="/docs/upgrading/#from-an-older-major">From an older major</a>.</p>
+
+<h2 id="earlier-versions">Earlier versions</h2>
+<ul>
+  <li><strong>5.2</strong> — Larapilot on the stack an app already runs (Laravel 10, PHP 8.1, Boost 1, Sail), and versions as a dimension of the whole product.</li>
+  <li><strong>5.1</strong> — the dashboard sign-in with roles and an authenticator, the API token, and Aikido or Hackly as the security scanner.</li>
+  <li><strong>5.0</strong> — a context five times smaller for the agent: <code>larapilot:context</code>, runtime packs compiled for the settings, session tokens; the frontend companion for monorepos; workflow hooks.</li>
+</ul>
+<p>Every change of every version: the <a href="<?= REPO ?>/blob/main/CHANGELOG.md">changelog</a>.</p>
+<?php },
+];

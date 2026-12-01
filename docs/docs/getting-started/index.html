@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Getting started — Larapilot</title>
+<meta name="description" content="Install Larapilot in a Laravel 10–13 app, set up Laravel Boost and the MCP server, and take your first story from an idea to reviewed code.">
+<link rel="canonical" href="https://larapilot.web.ap.it/docs/getting-started/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Larapilot">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Getting started with Larapilot">
+<meta property="og:description" content="Install Larapilot in a Laravel 10–13 app, set up Laravel Boost and the MCP server, and take your first story from an idea to reviewed code.">
+<meta property="og:url" content="https://larapilot.web.ap.it/docs/getting-started/">
+<meta property="og:image" content="https://larapilot.web.ap.it/og/getting-started.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Getting started with Larapilot — Larapilot, spec-driven AI development for Laravel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Getting started with Larapilot">
+<meta name="twitter:description" content="Install Larapilot in a Laravel 10–13 app, set up Laravel Boost and the MCP server, and take your first story from an idea to reviewed code.">
+<meta name="twitter:image" content="https://larapilot.web.ap.it/og/getting-started.png">
+<meta name="twitter:image:alt" content="Getting started with Larapilot — Larapilot, spec-driven AI development for Laravel">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=183bb380cb">
+<script>(function(){try{var t=localStorage.getItem('lp-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://larapilot.web.ap.it/#website","url":"https://larapilot.web.ap.it/","name":"Larapilot","description":"Spec-driven AI development for Laravel.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"Getting started","description":"Install Larapilot in a Laravel 10–13 app, set up Laravel Boost and the MCP server, and take your first story from an idea to reviewed code.","url":"https://larapilot.web.ap.it/docs/getting-started/","image":"https://larapilot.web.ap.it/og/getting-started.png","inLanguage":"en","dateModified":"2026-12-01","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://larapilot.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"Larapilot"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Larapilot","item":"https://larapilot.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://larapilot.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"Getting started","item":"https://larapilot.web.ap.it/docs/getting-started/"}]}]}</script></head>
+<body class="layout-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="Larapilot — home"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span><span class="ver">v6.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a><a href="/docs/how-it-works/">How it works</a><a href="/docs/use-cases/">Use cases</a><a href="/docs/dashboard/">Dashboard</a><a href="/docs/whats-new/">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/larapilot" aria-label="Larapilot on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="docs">
+  <nav class="docs-nav" aria-label="Documentation">
+          <h5>Start</h5>
+      <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/" aria-current="page">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li></ul>
+          <h5>Build</h5>
+      <ul><li><a href="/docs/stories/">Stories you can see and prove</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/releases/">Versions, sprints &amp; Git</a></li><li><a href="/docs/customize/">Custom skills &amp; hooks</a></li></ul>
+          <h5>See</h5>
+      <ul><li><a href="/docs/dashboard/">The dashboard</a></li><li><a href="/docs/access/">Sign-in, roles &amp; passkeys</a></li><li><a href="/docs/economics/">Economics &amp; forecasts</a></li></ul>
+          <h5>Connect</h5>
+      <ul><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li><li><a href="/docs/integrations/">Integrations</a></li><li><a href="/docs/security/">Security &amp; quality</a></li></ul>
+          <h5>Reference</h5>
+      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/upgrading/">Upgrading</a></li><li><a href="/docs/whats-new/">What’s new in 6.0</a></li></ul>
+      </nav>
+  <main id="main" class="docs-main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Start</span></nav>
+    <header class="docs-head">
+      <h1>Getting started</h1>
+      <p class="lead">Five minutes from <code>composer require</code> to a PRD you can read. You need a Laravel app, Composer, and an AI agent that Laravel Boost knows.</p>    </header>
+    <article class="prose">
+<h2 id="what-you-need">What you need<a class="anchor" href="#what-you-need" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Version</th></tr></thead><tbody><tr><td>PHP</td><td>8.1 or later, tested through 8.6 (8.2+ recommended)</td></tr><tr><td>Laravel</td><td>10.49+, 11.45.3+, 12, or 13</td></tr><tr><td>Laravel Boost</td><td>1 or 2 — Boost 2 needs PHP 8.2 and Laravel 11.45.3+; Composer picks Boost 1 below that</td></tr><tr><td>An AI agent</td><td>Claude Code, Cursor, VS Code with Copilot, Gemini CLI, Junie, Kiro, OpenCode — any agent Boost sets up</td></tr></tbody></table></div>
+<h2 id="install">Install<a class="anchor" href="#install" aria-label="Link to this section">#</a></h2>
+<p>Larapilot is a development dependency of the app you are building:</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">composer</span> require andreapollastri/larapilot <span class="f">--dev</span>
+<span class="k">php artisan</span> larapilot:install
+<span class="k">php artisan</span> boost:install</code></pre></div><p><code>larapilot:install</code> scaffolds the <code>.larapilot/</code> workspace — settings, the folders for your briefs and brand, 15 design systems, the developer docs skeleton — and sets up the <strong>quality gate</strong>: <a href="https://github.com/larastan/larastan">Larastan</a> and <a href="https://laravel.com/docs/pint">Pint</a>, added with Composer when the project has neither. <code>boost:install</code> then publishes the <code>/larapilot-*</code> skills and the guidelines to every agent of the project.</p>
+<div class="callout tip"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2Z"/></svg><div><p><strong>Already on Boost?</strong> Run <code>php artisan larapilot:update</code> instead: it adds the package to the list of <code>boost.json</code> and republishes. <code>php artisan larapilot:doctor --human</code> checks the whole install at any time.</p></div></div>
+<h3 id="the-mcp-server">The MCP server<a class="anchor" href="#the-mcp-server" aria-label="Link to this section">#</a></h3>
+<p>Boost registers the <code>larapilot</code> MCP server beside its own. If your editor does not list it, write it into the file of every agent of the project with one command:</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:mcp-add <span class="f">--preset</span>=larapilot</code></pre></div><p>Or by hand, in <code>.mcp.json</code> (Claude Code) or the file of your agent:</p>
+<div class="code"><div class="code-bar"><span>.mcp.json</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code>{
+  <span class="k">&quot;mcpServers&quot;</span>: {
+    <span class="k">&quot;laravel-boost&quot;</span>: { <span class="k">&quot;command&quot;</span>: <span class="s">&quot;php&quot;</span>, <span class="k">&quot;args&quot;</span>: [&quot;artisan&quot;, &quot;boost:mcp&quot;] },
+    <span class="k">&quot;larapilot&quot;</span>:     { <span class="k">&quot;command&quot;</span>: <span class="s">&quot;php&quot;</span>, <span class="k">&quot;args&quot;</span>: [&quot;artisan&quot;, &quot;mcp:start&quot;, &quot;larapilot&quot;] }
+  }
+}</code></pre></div>
+<h2 id="your-first-story">Your first story<a class="anchor" href="#your-first-story" aria-label="Link to this section">#</a></h2>
+<p>Open your agent in the project and say what you want to build. Every skill asks before it decides, writes through Artisan, and tells you what it wrote.</p>
+<ol>
+  <li><strong>Discover.</strong> <code>/larapilot-inception "class bookings for independent gyms"</code> — a conversation about the goal, the users, the risks, existing solutions, and the business model, then the PRD in <code>.larapilot/docs/PRD.md</code>.</li>
+  <li><strong>Specify.</strong> <code>/larapilot-spec</code> — the backlog: stories in MoSCoW order, each with its screens, diagrams, numbered criteria, and open questions.</li>
+  <li><strong>Plan.</strong> <code>/larapilot-plan US-001</code> — tasks with hours and dependencies. The plan waits until the questions of the story are answered.</li>
+  <li><strong>Build.</strong> <code>/larapilot-implement US-001</code> — a branch, one commit per task, tests named after the criterion they prove.</li>
+  <li><strong>Prove and review.</strong> <code>php artisan larapilot:verify US-001</code> maps every test to its criterion; <code>/larapilot-review US-001</code> is your gate — approve it to <strong>DONE</strong>, or send it back with feedback.</li>
+</ol>
+<div class="code"><div class="code-bar"><span>Your agent</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code>/larapilot-inception &quot;class bookings for independent gyms&quot;
+/larapilot-spec
+/larapilot-plan US-001
+/larapilot-implement US-001
+/larapilot-review US-001</code></pre></div><p>Then the next story, the same way — or a whole batch with <code>/larapilot-autopilot US-002 US-003 US-004</code>, which asks every open question up front and runs without stopping.</p>
+<h2 id="open-the-dashboard">Open the dashboard<a class="anchor" href="#open-the-dashboard" aria-label="Link to this section">#</a></h2>
+<p>Run your app and open <code>/larapilot</code>. On your machine (<code>APP_ENV=local</code>) it is open; on a shared host it asks for a user — create the first one from the shell:</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:dashboard-user add andrea <span class="f">--role</span>=admin</code></pre></div><figure class="shot"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot</span></div><a href="/img/dashboard/board.webp" data-zoom aria-label="Open the full screenshot: The Board of the dashboard: sixteen stories of Fernway from TODO to DONE"><img src="/img/dashboard/board.webp" srcset="/img/dashboard/board-1080.webp 1080w, /img/dashboard/board.webp 2160w" sizes="(max-width: 980px) 100vw, 780px" width="2160" height="1350" alt="The Board of the dashboard: sixteen stories of Fernway from TODO to DONE" loading="lazy" decoding="async"></a></div><figcaption>The Board of Fernway, the demo app these docs are written on.</figcaption></figure><p>More: <a href="/docs/dashboard/">The dashboard</a> · <a href="/docs/access/">Sign-in, roles &amp; passkeys</a>.</p>
+<h2 id="which-skill-to-start-with">Which skill to start with<a class="anchor" href="#which-skill-to-start-with" aria-label="Link to this section">#</a></h2>
+<div class="table-wrap"><table><thead><tr><th>Your project</th><th>Type</th></tr></thead><tbody><tr><td>A new idea — an app, a site, or a Laravel package</td><td><code>/larapilot-inception "your idea"</code></td></tr><tr><td>A Laravel app in production, built without Larapilot</td><td><code>/larapilot-adopt</code></td></tr><tr><td>A legacy system you are rewriting in Laravel</td><td><code>/larapilot-inception</code> with a snapshot in <code>.larapilot/legacy/</code></td></tr><tr><td>One more feature on a product that has a PRD</td><td><code>/larapilot-feature "…"</code></td></tr><tr><td>A bug</td><td><code>/larapilot-bug "…"</code></td></tr></tbody></table></div>
+<h2 id="an-existing-codebase">An existing codebase<a class="anchor" href="#an-existing-codebase" aria-label="Link to this section">#</a></h2>
+<p><code>larapilot:quality</code> asks Pint and Larastan for a clean result before every task is done. On an app that was never formatted, or that has Larastan errors today, that gate would stay red. Two settings make it fair — <code>/larapilot-adopt</code> proposes both:</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:settings-set <span class="f">--quality-scope</span>=CHANGED   <span class="c"># Pint reads only the files the branch changed</span>
+<span class="k">php artisan</span> larapilot:quality <span class="f">--baseline</span>                     <span class="c"># today&#039;s Larastan errors stay out; new ones do not</span></code></pre></div><p><code>CHANGED</code> measures a branch against the one it came from, committed and uncommitted files alike. Larastan still reads the whole project — a change can break a caller it did not touch — and the baseline keeps the errors that were already there.</p>
+<h2 id="laravel-10-php-81-and-boost-1">Laravel 10, PHP 8.1, and Boost 1<a class="anchor" href="#laravel-10-php-81-and-boost-1" aria-label="Link to this section">#</a></h2>
+<p>Boost 2 needs PHP 8.2 and Laravel 11.45.3 or later, so an older app runs Boost 1. Larapilot works there with three differences:</p>
+<ul>
+  <li><strong>Skills</strong> — Boost 1 publishes guidelines, not skills. <code>larapilot:install</code> and <code>larapilot:update</code> copy the skills into the folders of your agents (<code>.claude/skills</code>, <code>.cursor/skills</code>, …) themselves; <code>doctor</code> reports a copy out of date.</li>
+  <li><strong>Guidelines</strong> — choose <code>andreapollastri/larapilot</code> in <code>boost:install</code>; <code>larapilot:update</code> adds it to the list when it is missing.</li>
+  <li><strong>Updates</strong> — <code>larapilot:update</code> moves to Boost 2 only when it can install.</li>
+</ul>
+<h2 id="sail-and-docker">Sail and Docker<a class="anchor" href="#sail-and-docker" aria-label="Link to this section">#</a></h2>
+<p>When Artisan runs in a container, the agent on the host has to go through it. With <code>"sail": true</code> in <code>boost.json</code>, every skill runs <code>vendor/bin/sail artisan</code> and the JSON answers give paths relative to the project. Any other setup names its command in <code>.env</code>:</p>
+<div class="code"><div class="code-bar"><span>.env</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">LARAPILOT_ARTISAN</span>=&quot;docker compose exec app php artisan&quot;   <span class="c"># empty: Sail when boost.json says so, else php artisan</span>
+<span class="k">LARAPILOT_AGENT_PATHS</span>=auto                                 <span class="c"># auto · relative · absolute</span></code></pre></div><div class="callout warn"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4M12 17h.01"/></svg><div><p>Sail publishes its port on every interface, so a dashboard left open on <code>local</code> is reachable from your whole network. Bind it to your machine: <code>APP_PORT=127.0.0.1:80</code>.</p></div></div>
+<h2 id="next">Next<a class="anchor" href="#next" aria-label="Link to this section">#</a></h2>
+<div class="cards"><a class="card" href="/docs/how-it-works/"><strong class="card-title">How it works</strong><p>The loop, the layers, the status of a story, and what lands in <code>.larapilot/</code>.</p></a><a class="card" href="/docs/stories/"><strong class="card-title">Stories you can see and prove</strong><p>What a good story holds, and how it is proven.</p></a></div>    </article>
+    <nav class="pager" aria-label="Next and previous">
+      <a class="prev" href="/docs/"><small>← Previous</small>Overview</a>      <a class="next" href="/docs/how-it-works/"><small>Next →</small>How it works</a>    </nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+          <h5>On this page</h5>
+      <ul><li class=""><a href="#what-you-need">What you need</a></li><li class=""><a href="#install">Install</a></li><li class="sub"><a href="#the-mcp-server">The MCP server</a></li><li class=""><a href="#your-first-story">Your first story</a></li><li class=""><a href="#open-the-dashboard">Open the dashboard</a></li><li class=""><a href="#which-skill-to-start-with">Which skill to start with</a></li><li class=""><a href="#an-existing-codebase">An existing codebase</a></li><li class=""><a href="#laravel-10-php-81-and-boost-1">Laravel 10, PHP 8.1, and Boost 1</a></li><li class=""><a href="#sail-and-docker">Sail and Docker</a></li><li class=""><a href="#next">Next</a></li></ul>
+        <a class="edit" href="https://github.com/andreapollastri/larapilot/edit/main/tools/docs-site/pages/getting-started.php"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit this page</a>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span></a>
+        <p>Spec-driven AI development for Laravel.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li><li><a href="/docs/whats-new/">What’s new in 6.0</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/stories/">Stories</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/dashboard/">Dashboard</a></li><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/larapilot">GitHub</a></li><li><a href="https://github.com/andreapollastri/larapilot/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://packagist.org/packages/andreapollastri/larapilot">Packagist</a></li><li><a href="https://github.com/andreapollastri/larapilot/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — skills, settings, commands…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=ca846cbb89" defer></script>
+</body>
+</html>

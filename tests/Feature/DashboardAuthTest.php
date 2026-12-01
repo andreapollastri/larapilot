@@ -23,7 +23,8 @@ it('is open on a developer machine: no sign-in, an implicit admin, the sign-in r
         ->assertSee('>Users</a>', false)
         ->assertSee('>API token</a>', false)
         ->assertDontSee('Sign out', false)
-        ->assertSee('href="https://larapilot.web.ap.it"', false)
+        // The version at the foot of the sidebar opens Updates for an admin.
+        ->assertSee('class="version" href="http://localhost/larapilot/updates"', false)
         ->assertSee('<span class="brand-sub">Dashboard</span>', false);
 
     $this->get('/larapilot/users')->assertOk()->assertSee('Open here', false);

@@ -1,0 +1,116 @@
+[
+    {
+        "slug": "404.html",
+        "title": "Page not found",
+        "kicker": "Larapilot",
+        "path": "/404.html"
+    },
+    {
+        "slug": "access",
+        "title": "Sign-in, roles & passkeys",
+        "kicker": "Docs · See",
+        "path": "/docs/access/"
+    },
+    {
+        "slug": "configuration",
+        "title": "Configuration",
+        "kicker": "Docs · Reference",
+        "path": "/docs/configuration/"
+    },
+    {
+        "slug": "customize",
+        "title": "Custom skills & workflow hooks",
+        "kicker": "Docs · Build",
+        "path": "/docs/customize/"
+    },
+    {
+        "slug": "dashboard",
+        "title": "The Larapilot dashboard",
+        "kicker": "Docs · See",
+        "path": "/docs/dashboard/"
+    },
+    {
+        "slug": "docs",
+        "title": "The Larapilot documentation",
+        "kicker": "Docs",
+        "path": "/docs/"
+    },
+    {
+        "slug": "economics",
+        "title": "Economics & forecasts",
+        "kicker": "Docs · See",
+        "path": "/docs/economics/"
+    },
+    {
+        "slug": "getting-started",
+        "title": "Getting started with Larapilot",
+        "kicker": "Docs · Start",
+        "path": "/docs/getting-started/"
+    },
+    {
+        "slug": "home",
+        "title": "AI writes the code. {Larapilot keeps it on spec.}",
+        "kicker": "Spec-driven AI development for Laravel",
+        "path": "/"
+    },
+    {
+        "slug": "how-it-works",
+        "title": "How Larapilot works",
+        "kicker": "Docs · Start",
+        "path": "/docs/how-it-works/"
+    },
+    {
+        "slug": "integrations",
+        "title": "Integrations",
+        "kicker": "Docs · Connect",
+        "path": "/docs/integrations/"
+    },
+    {
+        "slug": "mcp-cli-api",
+        "title": "MCP, CLI & API",
+        "kicker": "Docs · Connect",
+        "path": "/docs/mcp-cli-api/"
+    },
+    {
+        "slug": "releases",
+        "title": "Versions, roadmap, sprints & Git",
+        "kicker": "Docs · Build",
+        "path": "/docs/releases/"
+    },
+    {
+        "slug": "security",
+        "title": "Security & quality",
+        "kicker": "Docs · Connect",
+        "path": "/docs/security/"
+    },
+    {
+        "slug": "skills",
+        "title": "The Larapilot skills",
+        "kicker": "Docs · Build",
+        "path": "/docs/skills/"
+    },
+    {
+        "slug": "stories",
+        "title": "Stories you can see and prove",
+        "kicker": "Docs · Build",
+        "path": "/docs/stories/"
+    },
+    {
+        "slug": "upgrading",
+        "title": "Upgrading Larapilot",
+        "kicker": "Docs · Reference",
+        "path": "/docs/upgrading/"
+    },
+    {
+        "slug": "use-cases",
+        "title": "Larapilot use cases",
+        "kicker": "Docs · Start",
+        "path": "/docs/use-cases/"
+    },
+    {
+        "slug": "whats-new",
+        "title": "What’s new in Larapilot 6.0",
+        "kicker": "Release",
+        "path": "/docs/whats-new/"
+    }
+]

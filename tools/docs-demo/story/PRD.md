@@ -61,7 +61,7 @@ Out of scope for now: a marketplace of studios, native apps, payroll for instruc
 
 ## Technical Architecture
 
-- **Stack:** Laravel 13, Livewire 3 monolith; PostgreSQL 17 in production, SQLite locally.
+- **Stack:** Laravel 12, Livewire 3 monolith; PostgreSQL 17 in production, SQLite locally.
 - **Payments:** Laravel Cashier on Stripe Checkout; webhooks are idempotent.
 - **Queues:** database queue; the waitlist runs on its own `waitlist` queue.
 - **Hosting:** a VPS managed with Cipi; Laravel Herd locally.

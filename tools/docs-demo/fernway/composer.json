@@ -4,23 +4,23 @@
     "description": "Class bookings for independent fitness studios.",
     "license": "proprietary",
     "require": {
-        "php": "^8.4",
+        "php": "^8.3",
         "laravel/cashier": "^16.0",
-        "laravel/framework": "^13.0",
+        "laravel/framework": "^12.0|^13.0",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^3.0",
+        "laravel/tinker": "^2.10|^3.0",
         "livewire/livewire": "^3.6"
     },
     "require-dev": {
-        "andreapollastri/larapilot": "^5.1",
+        "andreapollastri/larapilot": "^6.0",
         "fakerphp/faker": "^1.24",
         "larastan/larastan": "^3.0",
         "laravel/boost": "^2.0",
         "laravel/pint": "^1.24",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "pestphp/pest": "^4.0",
-        "pestphp/pest-plugin-laravel": "^4.0"
+        "pestphp/pest": "^3.8|^4.0",
+        "pestphp/pest-plugin-laravel": "^3.2|^4.0"
     },
     "autoload": {
         "psr-4": {

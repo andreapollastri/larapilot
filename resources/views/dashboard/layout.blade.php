@@ -18,7 +18,6 @@
         ],
         'Workspace' => [
             ['route' => 'larapilot.dashboard.about', 'active' => ['larapilot.dashboard.about'], 'label' => 'About', 'icon' => 'about'],
-            ['route' => 'larapilot.dashboard.updates', 'active' => ['larapilot.dashboard.updates'], 'label' => 'Updates', 'icon' => 'refresh', 'area' => 'updates'],
             ['route' => 'larapilot.dashboard.settings', 'active' => ['larapilot.dashboard.settings'], 'label' => 'Settings', 'icon' => 'settings'],
             ['route' => 'larapilot.dashboard.skills', 'active' => ['larapilot.dashboard.skill*'], 'label' => 'Skills', 'icon' => 'skills'],
             ['route' => 'larapilot.dashboard.mcp', 'active' => ['larapilot.dashboard.mcp*'], 'label' => 'MCP servers', 'icon' => 'mcp', 'area' => 'mcp'],
@@ -74,6 +73,32 @@
 
     if ($crumbGroup === null && request()->routeIs('larapilot.dashboard.account*')) {
         $crumbGroup = 'Access';
+    }
+
+    // Updates is not in the menu: it is the version at the foot of the sidebar,
+    // for the admins, with a dot when the last check found a newer release.
+    $updates = null;
+
+    if (Route::has('larapilot.dashboard.updates') && $access->allows('updates')) {
+        $updatesState = is_file($updatesFile = app(\Larapilot\Services\SelfUpdateService::class)->statePath())
+            ? json_decode((string) file_get_contents($updatesFile), true)
+            : null;
+        $updates = [
+            'url' => route('larapilot.dashboard.updates'),
+            'active' => request()->routeIs('larapilot.dashboard.updates*'),
+            'target' => is_array($updatesState) && ($updatesState['update_available'] ?? false) ? (string) ($updatesState['target'] ?? '') : null,
+        ];
+
+        if ($updates['active']) {
+            $crumbGroup = 'Workspace';
+        }
+    }
+
+    // The command menu opens every page of the role, Updates included.
+    $paletteNavigation = $navigation;
+
+    if ($updates !== null) {
+        $paletteNavigation['Workspace'][] = ['route' => 'larapilot.dashboard.updates', 'active' => ['larapilot.dashboard.updates*'], 'label' => 'Updates', 'icon' => 'refresh'];
     }
 @endphp
 <!DOCTYPE html>
@@ -336,8 +361,24 @@
             padding: 4px 4px 4px 8px;
         }
 
-        .version { color: var(--muted-foreground); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-        a.version:hover { color: var(--sidebar-foreground); }
+        .version {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 28px;
+            padding: 0 8px;
+            margin-left: -8px;
+            border-radius: var(--radius-md);
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+            text-decoration: none;
+        }
+        .version svg { width: 13px; height: 13px; }
+        a.version:hover { color: var(--sidebar-foreground); background: var(--sidebar-accent); }
+        a.version.is-active { color: var(--sidebar-accent-foreground); background: var(--sidebar-accent); font-weight: 500; }
+        a.version:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+        .version-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--ok, #16a34a); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok, #16a34a) 22%, transparent); }
 
         .theme-switch {
             display: inline-flex;
@@ -1270,7 +1311,17 @@
 
             <div class="sidebar-foot">
                 <div class="sidebar-meta">
-                    <a class="version" href="https://larapilot.web.ap.it" target="_blank" rel="noopener noreferrer" title="Larapilot — site and documentation">v{{ \Larapilot\LarapilotServiceProvider::VERSION }}</a>
+                    @if ($updates !== null)
+                        <a @class(['version', 'is-active' => $updates['active']]) href="{{ $updates['url'] }}" title="{{ $updates['target'] ? 'Larapilot '.$updates['target'].' is available — Updates' : 'Updates — check, update, nightly updates' }}" @if ($updates['active']) aria-current="page" @endif>
+                            @include('larapilot::dashboard.partials.icon', ['name' => 'refresh'])
+                            <span>v{{ \Larapilot\LarapilotServiceProvider::VERSION }}</span>
+                            @if ($updates['target'])
+                                <span class="version-dot" aria-hidden="true"></span><span class="sr-only">— version {{ $updates['target'] }} is available</span>
+                            @endif
+                        </a>
+                    @else
+                        <a class="version" href="https://larapilot.web.ap.it" target="_blank" rel="noopener noreferrer" title="Larapilot — site and documentation">v{{ \Larapilot\LarapilotServiceProvider::VERSION }}</a>
+                    @endif
                     <div class="theme-switch" role="group" aria-label="Theme">
                         <button type="button" data-theme-set="auto" aria-pressed="true" title="Match the system" aria-label="Match the system">
                             @include('larapilot::dashboard.partials.icon', ['name' => 'auto'])
@@ -1388,7 +1439,7 @@
                 <input type="text" id="cmdk-query" placeholder="Search stories, tasks, the PRD, docs… or go to a page" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
             </div>
             <div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Pages">
-                @foreach ($navigation as $group => $items)
+                @foreach ($paletteNavigation as $group => $items)
                     <div class="cmdk-group" role="group" aria-label="{{ $group }}">
                         <div class="cmdk-heading" aria-hidden="true">{{ $group }}</div>
                         @foreach ($items as $item)

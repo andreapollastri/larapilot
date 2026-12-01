@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Upgrading — Larapilot</title>
+<meta name="description" content="Keep Larapilot current: composer update and larapilot:update, nightly self-updates from the Updates page, moving from 5.x to 6.0, and the skills that upgrade Laravel, PHP, and the database.">
+<link rel="canonical" href="https://larapilot.web.ap.it/docs/upgrading/">
+<meta name="author" content="Andrea Pollastri">
+<meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Larapilot">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Upgrading Larapilot">
+<meta property="og:description" content="Keep Larapilot current: composer update and larapilot:update, nightly self-updates from the Updates page, moving from 5.x to 6.0, and the skills that upgrade Laravel, PHP, and the database.">
+<meta property="og:url" content="https://larapilot.web.ap.it/docs/upgrading/">
+<meta property="og:image" content="https://larapilot.web.ap.it/og/upgrading.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Upgrading Larapilot — Larapilot, spec-driven AI development for Laravel">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Upgrading Larapilot">
+<meta name="twitter:description" content="Keep Larapilot current: composer update and larapilot:update, nightly self-updates from the Updates page, moving from 5.x to 6.0, and the skills that upgrade Laravel, PHP, and the database.">
+<meta name="twitter:image" content="https://larapilot.web.ap.it/og/upgrading.png">
+<meta name="twitter:image:alt" content="Upgrading Larapilot — Larapilot, spec-driven AI development for Laravel">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<link rel="sitemap" type="application/xml" href="/sitemap.xml">
+<link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=183bb380cb">
+<script>(function(){try{var t=localStorage.getItem('lp-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://larapilot.web.ap.it/#website","url":"https://larapilot.web.ap.it/","name":"Larapilot","description":"Spec-driven AI development for Laravel.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"Upgrading","description":"Keep Larapilot current: composer update and larapilot:update, nightly self-updates from the Updates page, moving from 5.x to 6.0, and the skills that upgrade Laravel, PHP, and the database.","url":"https://larapilot.web.ap.it/docs/upgrading/","image":"https://larapilot.web.ap.it/og/upgrading.png","inLanguage":"en","dateModified":"2026-12-01","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://larapilot.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"Larapilot"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Larapilot","item":"https://larapilot.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://larapilot.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"Upgrading","item":"https://larapilot.web.ap.it/docs/upgrading/"}]}]}</script></head>
+<body class="layout-docs">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="header-in">
+    <a class="brand" href="/" aria-label="Larapilot — home"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span><span class="ver">v6.0.0</span></a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="/docs/" aria-current="page">Docs</a><a href="/docs/how-it-works/">How it works</a><a href="/docs/use-cases/">Use cases</a><a href="/docs/dashboard/">Dashboard</a><a href="/docs/whats-new/">What’s new</a>    </nav>
+    <div class="header-actions">
+      <button type="button" class="search-btn" data-search aria-label="Search the docs"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="label">Search the docs…</span><kbd data-kbd>Ctrl K</kbd></button>
+      <a class="icon-btn" href="https://github.com/andreapollastri/larapilot" aria-label="Larapilot on GitHub"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></a>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch between light and dark"><svg class="theme-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><svg class="theme-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+      <button type="button" class="icon-btn menu-btn" data-menu aria-label="Menu" aria-expanded="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="docs">
+  <nav class="docs-nav" aria-label="Documentation">
+          <h5>Start</h5>
+      <ul><li><a href="/docs/">Overview</a></li><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li></ul>
+          <h5>Build</h5>
+      <ul><li><a href="/docs/stories/">Stories you can see and prove</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/releases/">Versions, sprints &amp; Git</a></li><li><a href="/docs/customize/">Custom skills &amp; hooks</a></li></ul>
+          <h5>See</h5>
+      <ul><li><a href="/docs/dashboard/">The dashboard</a></li><li><a href="/docs/access/">Sign-in, roles &amp; passkeys</a></li><li><a href="/docs/economics/">Economics &amp; forecasts</a></li></ul>
+          <h5>Connect</h5>
+      <ul><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li><li><a href="/docs/integrations/">Integrations</a></li><li><a href="/docs/security/">Security &amp; quality</a></li></ul>
+          <h5>Reference</h5>
+      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/upgrading/" aria-current="page">Upgrading</a></li><li><a href="/docs/whats-new/">What’s new in 6.0</a></li></ul>
+      </nav>
+  <main id="main" class="docs-main">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Reference</span></nav>
+    <header class="docs-head">
+      <h1>Upgrading</h1>
+      <p class="lead">Within a major, an update is two commands — or none, if you let Larapilot update itself every night. A new major is always your decision.</p>    </header>
+    <article class="prose">
+<h2 id="within-a-major">Within a major<a class="anchor" href="#within-a-major" aria-label="Link to this section">#</a></h2>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">composer</span> update andreapollastri/larapilot laravel/boost <span class="f">--with-dependencies</span>
+<span class="k">php artisan</span> larapilot:update
+<span class="k">php artisan</span> larapilot:doctor</code></pre></div><p><code>larapilot:update</code> refreshes the rules behind the skills, the task templates, the integrations guide, and the packaged design systems (<code>--preserve-design-systems</code> keeps yours), re-registers your custom skills, realigns the forecast, then updates Boost and republishes. It never touches <code>config.yaml</code>, the PRD, the plans, the domain docs, or your skills.</p>
+<h2 id="updates-by-themselves">Updates by themselves<a class="anchor" href="#updates-by-themselves" aria-label="Link to this section">#</a></h2>
+<p>Larapilot can keep itself current within the constraint of your <code>composer.json</code>:</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:self-update check          <span class="c"># what Packagist has, and what the constraint lets in</span>
+<span class="k">php artisan</span> larapilot:self-update apply          <span class="c"># composer update, then larapilot:update in a new process</span>
+<span class="k">php artisan</span> larapilot:self-update apply <span class="f">--force</span>  <span class="c"># the same even when nothing is newer</span>
+<span class="k">php artisan</span> larapilot:self-update auto <span class="f">--on</span>      <span class="c"># every night at 04:MM, from the Laravel scheduler</span></code></pre></div><p>The nightly run needs the scheduler, waits while <code>composer.json</code> or <code>composer.lock</code> has uncommitted changes, and never runs in production. A new major is announced, never installed by itself. Admins do the same from the <strong>Updates</strong> page — opened from the version number at the foot of the sidebar, with a dot when a release is ready — which also shows the last run and its log.</p>
+<figure class="shot"><div class="frame"><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot/updates</span></div><a href="/img/dashboard/updates.webp" data-zoom aria-label="Open the full screenshot: The Updates page: the installed version, the newest release, check, update, force update, and nightly updates"><img src="/img/dashboard/updates.webp" srcset="/img/dashboard/updates-1080.webp 1080w, /img/dashboard/updates.webp 2160w" sizes="(max-width: 980px) 100vw, 780px" width="2160" height="1350" alt="The Updates page: the installed version, the newest release, check, update, force update, and nightly updates" loading="lazy" decoding="async"></a></div></figure>
+<h2 id="from-an-older-major">From an older major<a class="anchor" href="#from-an-older-major" aria-label="Link to this section">#</a></h2>
+<p><code>composer update</code> stays inside the major your <code>composer.json</code> names, so raise the constraint first:</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">composer</span> require andreapollastri/larapilot:^6.0 <span class="f">--dev</span> <span class="f">--with-all-dependencies</span>
+<span class="k">php artisan</span> larapilot:update
+<span class="k">php artisan</span> larapilot:doctor</code></pre></div><p>Nothing in <code>.larapilot/</code> is migrated: the PRD, the backlog, the plans, the decisions, and the settings are read as they are. What changes from 5.x to 6.0:</p>
+<ul>
+  <li><strong>The dashboard’s CSS variables carry shadcn’s names</strong> — a stylesheet of yours that read <code>--bg</code> or <code>--accent</code> reads <code>--background</code> and <code>--primary</code>.</li>
+  <li><strong><code>/larapilot/mcp</code></strong> is Larapilot’s MCP server over HTTP — an app route at that address is shadowed (<code>LARAPILOT_MCP_HTTP=false</code> frees it).</li>
+  <li><strong><code>auth.yaml</code> holds passkeys</strong> — a downgrade to 5.x drops them, nothing else.</li>
+  <li><strong>Story comments are gone</strong> — what changes the scope goes into the story; <code>spec-comment</code> and the <code>comments</code> setting are removed.</li>
+  <li><strong><code>spec-plan</code> refuses a story with an open question</strong>, and <strong><code>spec-review</code> one whose numbered criteria are not verified</strong> — both take <code>--force</code>; stories written before 6.0 are not gated.</li>
+  <li><strong>Forecast’s AI side</strong> reads the model Economics prices with, not a flat speed-up.</li>
+</ul>
+<p>The full list is in the <a href="https://github.com/andreapollastri/larapilot/blob/main/CHANGELOG.md">changelog</a>.</p>
+<h2 id="laravel-php-and-database">Laravel, PHP, and the database<a class="anchor" href="#laravel-php-and-database" aria-label="Link to this section">#</a></h2>
+<p>Three skills move the project to a new version, and all three start the same way: a <strong>readiness report</strong> with the criticalities — <code>blocker</code>, <code>high</code>, <code>medium</code>, <code>low</code> — and nothing changes until you choose to upgrade now, add it to the backlog, or stop at the report.</p>
+<div class="code"><div class="code-bar"><span>Terminal</span><button type="button" class="copy" data-copy aria-label="Copy"><svg class="cp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="13" height="13" x="9" y="9" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button></div><pre><code><span class="k">php artisan</span> larapilot:stack                                   <span class="c"># Laravel, PHP, database, packages, with support windows</span>
+<span class="k">php artisan</span> larapilot:upgrade-check <span class="f">--laravel</span>=13 <span class="f">--report</span>
+<span class="k">php artisan</span> larapilot:upgrade-check <span class="f">--php</span>=8.4
+<span class="k">php artisan</span> larapilot:upgrade-check <span class="f">--db</span>=pgsql:17 <span class="f">--db-from</span>=mysql:8.0</code></pre></div><ul>
+  <li><strong><code>/larapilot-laravel-upgrade</code></strong> asks Packagist which release of each dependency supports the target, then upgrades one major at a time on its own branch — the upgrade guide, Filament, Livewire, Inertia, Nova — with the gates after each step and an upgrade report with the rollback.</li>
+  <li><strong><code>/larapilot-php-upgrade</code></strong> runs the suite on the target, finds the packages that exclude it and the deprecated code, and every file that pins PHP: Docker, CI, Vapor, Herd, Sail.</li>
+  <li><strong><code>/larapilot-db-upgrade</code></strong> never touches a shared database: portable code, a rehearsal on a scratch database, the data move, and the cutover runbook.</li>
+</ul>
+<p>The <strong>About</strong> page shows the same facts: each version with its support window, and the command that checks the next upgrade.</p>
+    </article>
+    <nav class="pager" aria-label="Next and previous">
+      <a class="prev" href="/docs/configuration/"><small>← Previous</small>Configuration</a>      <a class="next" href="/docs/whats-new/"><small>Next →</small>What’s new in 6.0</a>    </nav>
+  </main>
+  <aside class="toc" aria-label="On this page">
+          <h5>On this page</h5>
+      <ul><li class=""><a href="#within-a-major">Within a major</a></li><li class=""><a href="#updates-by-themselves">Updates by themselves</a></li><li class=""><a href="#from-an-older-major">From an older major</a></li><li class=""><a href="#laravel-php-and-database">Laravel, PHP, and the database</a></li></ul>
+        <a class="edit" href="https://github.com/andreapollastri/larapilot/edit/main/tools/docs-site/pages/upgrading.php"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit this page</a>
+  </aside>
+</div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="/"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span></a>
+        <p>Spec-driven AI development for Laravel.<br>Open source, MIT. Made in Milan by <a href="https://web.ap.it">Andrea Pollastri</a>.</p>
+      </div>
+      <div><h4>Start</h4><ul><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li><li><a href="/docs/whats-new/">What’s new in 6.0</a></li></ul></div>
+      <div><h4>Docs</h4><ul><li><a href="/docs/stories/">Stories</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/dashboard/">Dashboard</a></li><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/andreapollastri/larapilot">GitHub</a></li><li><a href="https://github.com/andreapollastri/larapilot/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://packagist.org/packages/andreapollastri/larapilot">Packagist</a></li><li><a href="https://github.com/andreapollastri/larapilot/issues">Issues</a></li></ul></div>
+      <div><h4>Family</h4><ul><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
+  </div>
+</footer>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" hidden>
+  <div class="search-panel">
+    <label class="search-input"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="sr-only">Search the docs</span><input type="search" placeholder="Search the docs — skills, settings, commands…" autocomplete="off" spellcheck="false"></label>
+    <div class="search-results" role="listbox" aria-label="Results"></div>
+    <div class="search-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></div>
+  </div>
+</div>
+<script src="/assets/site.js?v=ca846cbb89" defer></script>
+</body>
+</html>

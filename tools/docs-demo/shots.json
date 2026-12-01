@@ -18,8 +18,76 @@
   "path": "/larapilot?group=version"
  },
  {
+  "name": "search",
+  "path": "/larapilot",
+  "eval": "(() => { document.querySelector('[data-cmdk-open]').click(); const i = document.getElementById('cmdk-query'); i.value = 'waitlist'; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()",
+  "waitAfterEval": 1200
+ },
+ {
+  "name": "search-dark",
+  "path": "/larapilot",
+  "dark": true,
+  "eval": "(() => { document.querySelector('[data-cmdk-open]').click(); const i = document.getElementById('cmdk-query'); i.value = 'stripe'; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()",
+  "waitAfterEval": 1200
+ },
+ {
+  "name": "search-page",
+  "path": "/larapilot/search?q=booking"
+ },
+ {
   "name": "spec",
   "path": "/larapilot/specs/US-006",
+  "height": 1000
+ },
+ {
+  "name": "spec-dark",
+  "path": "/larapilot/specs/US-006",
+  "height": 1000,
+  "dark": true
+ },
+ {
+  "name": "spec-diagrams",
+  "path": "/larapilot/specs/US-006",
+  "height": 1000,
+  "wait": 1800,
+  "eval": "(() => { const el = [...document.querySelectorAll('h2,h3,summary,.markdown strong')].find(e => /How it works/.test(e.textContent)); if (!el) return false; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 90); return true; })()",
+  "waitAfterEval": 900
+ },
+ {
+  "name": "spec-architecture",
+  "path": "/larapilot/specs/US-006",
+  "height": 1000,
+  "wait": 1800,
+  "eval": "(() => { const el = [...document.querySelectorAll('h2,h3,summary,.markdown strong')].find(e => /Architecture/.test(e.textContent)); if (!el) return false; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 90); return true; })()",
+  "waitAfterEval": 900
+ },
+ {
+  "name": "spec-criteria",
+  "path": "/larapilot/specs/US-006",
+  "height": 1000,
+  "wait": 1500,
+  "eval": "(() => { const el = [...document.querySelectorAll('h2,h3,summary,.markdown strong')].find(e => /Acceptance Criteria/.test(e.textContent)); if (!el) return false; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 90); return true; })()",
+  "waitAfterEval": 700
+ },
+ {
+  "name": "spec-verify",
+  "path": "/larapilot/specs/US-006",
+  "height": 1000,
+  "wait": 1500,
+  "eval": "(() => { const el = document.getElementById('verification'); if (!el) return false; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 90); return true; })()",
+  "waitAfterEval": 700
+ },
+ {
+  "name": "spec-payments",
+  "path": "/larapilot/specs/US-010",
+  "height": 1000,
+  "wait": 1800,
+  "eval": "(() => { const el = [...document.querySelectorAll('h2,h3,summary,.markdown strong')].find(e => /How it works/.test(e.textContent)); if (!el) return false; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 90); return true; })()",
+  "waitAfterEval": 900
+ },
+ {
+  "name": "spec-questions",
+  "path": "/larapilot/specs/US-014",
   "height": 1000
  },
  {
@@ -30,8 +98,16 @@
  {
   "name": "plan",
   "path": "/larapilot/plan",
-  "height": 1000,
-  "eval": "(() => { const c = [...document.querySelectorAll('input[type=checkbox]')].find(i => /Show tasks/.test(i.closest('label')?.textContent || i.parentElement?.textContent || '')); if (c && c.checked) c.click(); return c ? c.checked : 'no checkbox'; })()"
+  "height": 1000
+ },
+ {
+  "name": "plan-ai",
+  "path": "/larapilot/plan?estimates=ai",
+  "height": 1000
+ },
+ {
+  "name": "versions",
+  "path": "/larapilot/versions"
  },
  {
   "name": "roadmap",
@@ -53,6 +129,33 @@
  {
   "name": "inception",
   "path": "/larapilot/inception"
+ },
+ {
+  "name": "economics",
+  "path": "/larapilot/economics",
+  "height": 1000
+ },
+ {
+  "name": "economics-dark",
+  "path": "/larapilot/economics",
+  "height": 1000,
+  "dark": true
+ },
+ {
+  "name": "forecast",
+  "path": "/larapilot/forecast"
+ },
+ {
+  "name": "usage",
+  "path": "/larapilot/usage"
+ },
+ {
+  "name": "mcp-servers",
+  "path": "/larapilot/mcp-servers"
+ },
+ {
+  "name": "updates",
+  "path": "/larapilot/updates"
  },
  {
   "name": "about",
@@ -118,24 +221,16 @@
   "eval": "(() => { const h = [...document.querySelectorAll('h2,h3')].find(e => /History/.test(e.textContent)); h?.closest('section,div')?.scrollIntoView(); window.scrollBy(0, -8); return !!h; })()"
  },
  {
-  "name": "forecast",
-  "path": "/larapilot/forecast"
- },
- {
-  "name": "usage",
-  "path": "/larapilot/usage"
- },
- {
-  "name": "economics",
-  "path": "/larapilot/economics"
- },
- {
   "name": "security",
   "path": "/larapilot/security"
  },
  {
   "name": "sbom",
   "path": "/larapilot/sbom"
+ },
+ {
+  "name": "errors",
+  "path": "/larapilot/errors"
  },
  {
   "name": "docs",
@@ -157,6 +252,13 @@
   "path": "/larapilot/login"
  },
  {
+  "name": "login-dark",
+  "server": "staging",
+  "signedOut": true,
+  "path": "/larapilot/login",
+  "dark": true
+ },
+ {
   "name": "users",
   "server": "staging",
   "path": "/larapilot/users"
@@ -164,12 +266,6 @@
  {
   "name": "account",
   "server": "staging",
-  "path": "/larapilot/account/two-factor"
- },
- {
-  "name": "api-docs",
-  "path": "/larapilot/api/docs",
-  "wait": 2500,
-  "server": "staging"
+  "path": "/larapilot/account"
  }
 ]
