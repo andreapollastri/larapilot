@@ -72,7 +72,7 @@ tools/docs-demo/bin/stop.sh "$TMPDIR/fernway-demo"
 
 Then `tools/docs-site/media.mjs --shots=/tmp/shots --video=/tmp/video` puts them in `docs/` and the site build
 uses them (see `tools/docs-site/README.md`). On a machine with no network, pass `--mermaid=` the path of a local
-`mermaid.min.js` to `shots.mjs` and `video.mjs`: the diagrams of the stories load it from jsDelivr otherwise.
+`mermaid.min.js` to `shots.mjs` and `video.mjs`: the diagrams of the stories load it from jsDelivr otherwise. Pass `--handwriting=` a Caveat `.woff2` (`tools/docs-site/assets/fonts/Caveat.woff2`) the same way: the diagrams write with it.
 
 Look at every picture before running `media.mjs` (same names). `shots.mjs` prints, per job,
 the HTTP status of the page, sideways scroll, console errors, and failed requests. Pick other ports with

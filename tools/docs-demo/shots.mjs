@@ -2,6 +2,7 @@
 //
 //   node shots.mjs <jobs.json> <out-dir> [--only=name,name] [--local=http://127.0.0.1:8841] [--staging=http://127.0.0.1:8842]
 //                  [--login=user:password] [--chrome=/path/to/chrome] [--format=webp|png] [--mermaid=/path/to/mermaid.min.js]
+//                  [--handwriting=/path/to/caveat-600.woff2]
 //
 // A job: { "name": "board", "path": "/larapilot", "server": "local"|"staging"|"none", "width": 1440, "height": 900,
 //          "scale": 1.5, "dark": false, "mobile": false, "eval": "js run after load", "wait": 400,
@@ -53,13 +54,17 @@ async function go(url) { events.length = 0; await send('Page.navigate', { url })
 
 await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable'); await send('Log.enable');
 // --mermaid=/path/to/mermaid.min.js answers the CDN request of the diagrams from a local copy (a machine offline).
+// --handwriting=/path/to/a/Caveat.woff2 does the same for the handwriting of the diagrams (fontsource on jsDelivr).
 const mermaid = opts.mermaid ? readFileSync(opts.mermaid) : null;
+const handwriting = opts.handwriting ? readFileSync(opts.handwriting) : null;
 await send('Fetch.enable', { patterns: [...Object.keys(upstream).map(host => ({ urlPattern: `http://${host}/*`, requestStage: 'Request' })),
-  ...(mermaid ? [{ urlPattern: 'https://cdn.jsdelivr.net/npm/mermaid*', requestStage: 'Request' }] : [])] });
+  ...(mermaid ? [{ urlPattern: 'https://cdn.jsdelivr.net/npm/mermaid*', requestStage: 'Request' }] : []),
+  ...(handwriting ? [{ urlPattern: 'https://cdn.jsdelivr.net/fontsource/*', requestStage: 'Request' }] : [])] });
 function proxy(params) {
   const url = new URL(params.request.url);
-  if (mermaid && url.hostname === 'cdn.jsdelivr.net') {
-    ws.send(JSON.stringify({ id: ++seq, method: 'Fetch.fulfillRequest', params: { requestId: params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/javascript' }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: mermaid.toString('base64') } }));
+  if (url.hostname === 'cdn.jsdelivr.net') {
+    const [body, type] = url.pathname.startsWith('/fontsource/') ? [handwriting, 'font/woff2'] : [mermaid, 'application/javascript'];
+    ws.send(JSON.stringify({ id: ++seq, method: 'Fetch.fulfillRequest', params: { requestId: params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: type }, { name: 'Access-Control-Allow-Origin', value: '*' }], body: body.toString('base64') } }));
     return;
   }
   const target = new URL(upstream[url.hostname]);

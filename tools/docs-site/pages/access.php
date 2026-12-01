@@ -14,7 +14,7 @@ return [
     ['Any other but <code>production</code> — <code>staging</code>, <code>qa</code>, <code>preview</code>, <code>development</code>…', 'A sign-in page: a username and a password, or a passkey. An authenticator app is optional, per user'],
     ['<code>production</code>', 'Not served (404), unless <code>LARAPILOT_FORCE_IN_PROD=true</code>. Then every user signs in with a passkey, or a password <strong>and</strong> an authenticator'],
 ]) ?>
-<?= shot('login', 'The sign-in page: the form, and an abstract drawing of developer experience', ['url' => 'staging.fernway.test/larapilot/login']) ?>
+<?= shot('login', 'The sign-in page: the form, and the loop of a story sketched by hand around the pilot', ['url' => 'staging.fernway.test/larapilot/login']) ?>
 
 <h2>The first admin</h2>
 <p>An admin creates the users and sets their passwords — on the <strong>Users</strong> page, or from the shell. The first admin of a server always comes from the shell: until a user exists, a shared host answers <strong>503</strong> with the command to run, and serves nothing else.</p>

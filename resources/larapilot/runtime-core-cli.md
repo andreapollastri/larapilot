@@ -27,17 +27,18 @@
 | `on_demand` | Read one only when its `when` comes true, and only once |
 | `tokens` | Size of the skill, of `read`, and of `loaded` — Zoey's start line |
 
-The files are compiled for this project: a rule that depends on a setting shows the value the project has, and no other. A value you do not see is not the project's — never apply it from memory.
+The files are compiled for this project: a setting-dependent rule shows only the project's value — never apply another from memory.
 
-`data.session` names this conversation. Pass `--session={token}` on every later `context` call in it — another skill, a handoff, the same skill again — and `read` lists only what is new or changed. **After the conversation was compacted or summarized, pass `--fresh`**: a summary keeps the token and loses the rules. A file whose rules you cannot recall is not loaded — read it.
+Pass `--session={data.session}` on every later `context` call of the conversation (another skill, a handoff, the same skill again): `read` then lists only what is new or changed. **After a compaction or summary, pass `--fresh`**: a summary keeps the token and loses the rules. A file whose rules you cannot recall is not loaded — read it.
 
-`data.project` carries what the PRD answers for every skill — `kind`, `origin`, `delivery_target`, `business_model`, `budget_sensitivity`, `frontend_topology`, `admin_panel`, `local_dev`, `deploy_platform`, whether a PRD exists (`prd`, `prd_tokens`), the specs by status. Use it instead of opening the PRD. An answer that is missing was never given: ask, or read the PRD — never assume one.
+`data.project` carries what the PRD answers for every skill (`kind`, `origin`, `delivery_target`, `frontend_topology`, `deploy_platform`, … whether a PRD exists, the specs by status): use it instead of opening the PRD. A missing answer was never given — ask, or read the PRD; never assume one.
 
 ### Read the slice, not the document
 
 - `spec-list` — code, title, status, priority, points, epic, and `cites` (the PRD ids each spec names); no bodies. `--full` only when every body is needed.
 - `spec-show` / `spec-next` — `--task=TASK-NN` (one task), `--fields=id,title,status,dependencies` (task keys; `id` always kept). No flags: the whole spec and every task.
 - `prd-show` — the outline: sections with their size, every id with its title and MoSCoW. `--ids=FR-004,J-001,NFR-002` returns those blocks, `--section="Technical Architecture"` that section. Read the whole PRD with the file-read tool only in a skill that writes or revises it.
+- `search "…" [--in=group] [--limit=5]` — where a word, an id, or a decision is written; open only the hit.
 - `config-show --only=…` — a slice `context` does not carry: `tracker`, `backstage`, `workflow`, `personas`.
 - `quality` — verdict, summary, findings. Raw stdout only with `-v`. Never paste the Pint progress matrix.
 - A file larger than the answer you need (`.larapilot/integrations.md`, a long plan, a log): search its headings with the editor search tool and read that range.
@@ -52,7 +53,7 @@ Write a generated artifact at the path `data.paths` gives, creating parent direc
 
 ### Laravel Boost integration
 
-Boost handles Laravel conventions, Larapilot the product workflow and its artifacts. Use the Boost MCP tools for Laravel context — `Search Docs` (version-aware), `Database Schema` / `Database Query`, `Application Info`, `Tinker`, `Last Error` / `Read Log Entries`. `php artisan larapilot:update` keeps Boost and the published skills current. An app on Laravel 10 or 11 whose `composer update` fails with *affected by security advisories*: `composer config --json policy.advisories.ignore '["laravel/framework"]'`, or upgrade.
+Boost handles Laravel conventions, Larapilot the workflow and its artifacts. For Laravel context use the Boost MCP tools (`Search Docs`, `Database Schema`, `Application Info`, `Last Error`, …) rather than reading the framework. `php artisan larapilot:update` keeps Boost and the skills current. An app on Laravel 10 or 11 whose `composer update` fails with *affected by security advisories*: `composer config --json policy.advisories.ignore '["laravel/framework"]'`, or upgrade.
 
 ## Non-negotiables
 

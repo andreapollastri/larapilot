@@ -1,7 +1,7 @@
 // The demo video of the docs site: a minute through the Fernway dashboard, recorded frame by frame
 // from Chrome's screencast at twice the pixels, then encoded with ffmpeg.
 //
-//   node video.mjs <out-dir> [--local=http://127.0.0.1:8841] [--chrome=/path/to/chrome] [--mermaid=/path/to/mermaid.min.js]
+//   node video.mjs <out-dir> [--local=http://127.0.0.1:8841] [--chrome=/path/to/chrome] [--mermaid=/path/to/mermaid.min.js] [--handwriting=/path/to/caveat-600.woff2]
 //                  [--fonts=/dir/with/Geist.woff2] [--playwright=/path/to/node_modules/playwright]
 //
 // Writes <out-dir>/demo.mp4 (H.264, 1920×1200) and <out-dir>/demo-poster.jpg. Needs Playwright and ffmpeg.
@@ -38,6 +38,10 @@ const context = await browser.newContext({ viewport: { width: W, height: H }, de
 if (opts.mermaid) {
   const mermaid = readFileSync(opts.mermaid);
   await context.route('https://cdn.jsdelivr.net/npm/mermaid**', route => route.fulfill({ status: 200, contentType: 'application/javascript', body: mermaid }));
+}
+if (opts.handwriting) {
+  const handwriting = readFileSync(opts.handwriting);
+  await context.route('https://cdn.jsdelivr.net/fontsource/**', route => route.fulfill({ status: 200, contentType: 'font/woff2', headers: { 'Access-Control-Allow-Origin': '*' }, body: handwriting }));
 }
 
 // The overlay: a cursor that follows the mouse, a ring on each click, and a caption at the foot.

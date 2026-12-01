@@ -2,8 +2,8 @@
     The door of the dashboard: the sign-in, the code of the authenticator,
     its enrolment, and the page that says the door is not set up yet.
     Stands on its own — no sidebar, no project data — because whoever reads
-    it is not in yet. shadcn's login-04 split: the form on one side, the
-    artwork on the other (from 1024px).
+    it is not in yet. shadcn's login-04 split: the form on one side, a
+    hand-drawn page like the site's on the other (from 1024px).
 --}}
 <!DOCTYPE html>
 <html lang="en">
@@ -324,85 +324,86 @@
 
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ---- the artwork ---- */
+        /* ---- the artwork: a page of the sketchbook of larapilot.web.ap.it ---- */
 
-        .door-art { display: none; }
+        .door-art {
+            display: none;
+            --door-paper: #fafaf7;
+            --door-ink: #0a0a0a;
+            --door-faint: #a8a29e;
+            --door-dot: rgb(10 10 10 / 0.08);
+            --door-marker: #fde047;
+            --door-marker-line: #e2a400;
+            --door-marker-alpha: 0.85;
+        }
 
-        @media (min-width: 1024px) {
-            .door-art {
-                position: relative;
-                display: block;
-                margin: 12px 12px 12px 0;
-                overflow: hidden;
-                border-radius: calc(var(--radius) + 10px);
-                background: radial-gradient(120% 90% at 30% 20%, #18181b 0%, #09090b 55%, #050505 100%);
-                color: #fafafa;
-                isolation: isolate;
+        :root[data-theme="dark"] .door-art {
+            --door-paper: #141415;
+            --door-ink: #f4f4f2;
+            --door-faint: #5c5a55;
+            --door-dot: rgb(255 255 255 / 0.07);
+            --door-marker: #eab308;
+            --door-marker-line: #facc15;
+            --door-marker-alpha: 0.45;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) .door-art {
+                --door-paper: #141415;
+                --door-ink: #f4f4f2;
+                --door-faint: #5c5a55;
+                --door-dot: rgb(255 255 255 / 0.07);
+                --door-marker: #eab308;
+                --door-marker-line: #facc15;
+                --door-marker-alpha: 0.45;
             }
         }
 
-        .dx-art { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-        .door-art::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-            pointer-events: none;
+        @media (min-width: 1024px) {
+            .door-art {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 20px;
+                margin: 12px 12px 12px 0;
+                padding: 40px 40px 32px;
+                overflow: hidden;
+                border: 1px solid var(--border);
+                border-radius: calc(var(--radius) + 10px);
+                background-color: var(--door-paper);
+                background-image: radial-gradient(var(--door-dot) 1px, transparent 1.3px);
+                background-size: 22px 22px;
+                background-position: 11px 11px;
+                color: var(--door-ink);
+            }
         }
 
-        .door-caption {
-            position: absolute;
-            left: 40px;
-            right: 40px;
-            bottom: 36px;
-            z-index: 1;
-            display: grid;
-            gap: 10px;
-            max-width: 30rem;
+        .door-sketch { flex: 0 1 auto; width: 100%; height: auto; min-height: 0; max-width: 40rem; overflow: visible; stroke-width: 2.2; }
+        .door-sketch path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+        .door-sketch .s { stroke: currentColor; }
+        .door-sketch .s.m { stroke: var(--door-marker-line); }
+        .door-sketch .s.f { stroke: var(--door-faint); }
+        .door-sketch .h.m { stroke: var(--door-marker); opacity: var(--door-marker-alpha); }
+        .door-sketch .mk { stroke: var(--door-marker); opacity: var(--door-marker-alpha); }
+        .door-sketch .paper { fill: var(--door-paper); }
+        .door-sketch text { fill: currentColor; font-family: "Larapilot Hand", "Segoe Print", "Bradley Hand", cursive; font-weight: 600; }
+        .door-sketch .halo { paint-order: stroke; stroke: var(--door-paper); stroke-width: 10px; stroke-linejoin: round; }
+
+        .door-caption { display: grid; gap: 4px; max-width: 30rem; text-align: center; }
+        .door-caption p { margin: 0; color: color-mix(in oklab, var(--door-ink) 62%, transparent); font-size: 0.875rem; text-wrap: balance; }
+        .door-caption p + p { font-size: 0.8125rem; color: color-mix(in oklab, var(--door-ink) 48%, transparent); }
+
+        /* drawn in once, station by station; the pilot breathes */
+        @media (prefers-reduced-motion: no-preference) {
+            .door-sketch path { stroke-dasharray: 1; animation: door-draw 1.1s cubic-bezier(0.6, 0, 0.3, 1) both; animation-delay: calc(var(--i, 0) * 0.14s); }
+            .door-sketch text { animation: door-fade 0.6s ease-out both; animation-delay: calc(var(--i, 0) * 0.14s + 0.4s); }
+            .door-sketch .pilot { transform-box: fill-box; transform-origin: center; animation: door-bob 6s ease-in-out 2s infinite; }
         }
 
-        .door-caption blockquote { margin: 0; font-size: 1.125rem; font-weight: 500; line-height: 1.45; letter-spacing: -0.01em; text-wrap: balance; }
-        .door-caption p { margin: 0; color: rgb(250 250 250 / 0.6); font-size: 0.8125rem; }
-
-        .door-steps { display: flex; flex-wrap: wrap; gap: 6px; }
-
-        .door-steps span {
-            padding: 2px 8px;
-            border: 1px solid rgb(255 255 255 / 0.14);
-            border-radius: 999px;
-            background: rgb(255 255 255 / 0.04);
-            color: rgb(250 250 250 / 0.75);
-            font-family: var(--font-mono);
-            font-size: 0.6875rem;
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
-        }
-
-        .dx-orbit { transform-box: view-box; transform-origin: 0 0; animation: dx-turn 80s linear infinite; }
-        .dx-orbit-mid { animation-duration: 54s; animation-direction: reverse; }
-        .dx-orbit-fast { animation-duration: 32s; }
-        .dx-flow path { animation: dx-flow 6s linear infinite; }
-        .dx-flow .dx-flow-late { animation-delay: -2s; }
-        .dx-flow .dx-flow-later { animation-delay: -4s; }
-        .dx-pulse { transform-box: fill-box; transform-origin: center; animation: dx-pulse 6s ease-in-out infinite; }
-        .dx-float { animation: dx-float 9s ease-in-out infinite; }
-        .dx-float-b { animation-delay: -3s; animation-duration: 11s; }
-        .dx-float-c { animation-delay: -6s; animation-duration: 10s; }
-        .dx-drift { transform-box: fill-box; transform-origin: center; animation: dx-drift 24s ease-in-out infinite alternate; }
-        .dx-drift-b { animation-duration: 30s; animation-delay: -8s; }
-        .dx-drift-c { animation-duration: 27s; animation-delay: -14s; }
-        .dx-caret { animation: dx-blink 1.1s steps(1) infinite; }
-        .dx-eye { transform-box: fill-box; transform-origin: center; animation: dx-wink 7s ease-in-out infinite; }
-
-        @keyframes dx-turn { to { transform: rotate(360deg); } }
-        @keyframes dx-flow { from { stroke-dashoffset: 163; } to { stroke-dashoffset: 0; } }
-        @keyframes dx-pulse { 50% { transform: scale(1.08); opacity: 0.8; } }
-        @keyframes dx-float { 50% { transform: translateY(-8px); } }
-        @keyframes dx-drift { to { transform: translate(30px, -24px) scale(1.12); } }
-        @keyframes dx-blink { 50% { opacity: 0; } }
-        @keyframes dx-wink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+        @keyframes door-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        @keyframes door-fade { from { opacity: 0; transform: translateY(3px); } }
+        @keyframes door-bob { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -434,10 +435,9 @@
         </div>
 
         <aside class="door-art" aria-hidden="true">
-            @include('larapilot::shared.dx-art')
+            @include('larapilot::shared.door-art')
             <div class="door-caption">
-                <div class="door-steps"><span>discovery</span><span>backlog</span><span>plan</span><span>implement</span><span>review</span><span>ship</span></div>
-                <blockquote>Specs in, software out — one loop for the team and every agent it works with.</blockquote>
+                <p>One loop for the team and every agent it works with.</p>
                 <p>Spec-driven AI workflow for Laravel.</p>
             </div>
         </aside>

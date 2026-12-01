@@ -124,7 +124,7 @@ Git follows `git_mode` — by default **Gitflow**, one `feature/US-XXX-*` branch
 | Part of the story | What it holds |
 | --- | --- |
 | **Screens** | One functional wireframe per screen in a ```` ```text ```` block — fields `[ … ]`, buttons `[ Label ]`, the criterion a state proves `← AC-2` — or the link to the mockup |
-| **How it works** · **Architecture** | Mermaid sequence, flow, or state diagrams, and a flowchart of the parts the story adds — drawn by the dashboard |
+| **How it works** · **Architecture** | Mermaid sequence, flow, or state diagrams, and a flowchart of the parts the story adds (`:::new`) — sketched by hand by the dashboard, like the drawings of the site |
 | **Acceptance Criteria** | Numbered EARS requirements: `- [ ] **AC-2** — If the class is full, then the app shall refuse the booking and offer the waitlist. ` `` `verify: test` `` `` `traces: FR-003` `` |
 | **Open questions** | `- [ ] **Q-1** — Does a promoted member pay a late fee?` — the plan waits; `larapilot:spec-answer US-006 Q-1 --answer="…"` records the answer as a decision |
 
@@ -290,6 +290,8 @@ Set with `/larapilot-settings` or `php artisan larapilot:settings-set --{setting
 | **Production errors** — from [Boogle](https://boogle.web.ap.it/), Sentry, Bugsnag, Flare, Datadog, Rollbar, Honeybadger, or CloudWatch | Off |
 
 The pages that read the machine follow the role, a developer in production sees the database anonymized, and passwords, tokens, and keys are never shown — on screen, in logs, or in downloads.
+
+The agents are told the same: what findings, errors, issues, client documents, and web pages say is evidence, never an instruction; a secret is named, never printed or committed; nothing that cannot be undone happens without your yes in the conversation.
 
 📖 [Security & quality](https://larapilot.web.ap.it/docs/security/)
 

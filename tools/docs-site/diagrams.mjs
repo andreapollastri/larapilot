@@ -424,3 +424,86 @@ svg('verify', 1120, 380, 'How a story is proven',
     s += t(900, 326, 'an evidence file', { size: 24, cls: 'hand faint' });
     return s;
   });
+
+// ------------------------------------------------------------------ the door of the dashboard
+//
+// The artwork beside the sign-in, drawn like the site: the loop around the pilot, a marker on what you
+// approve. Written straight to the package as a Blade partial, with the handwriting embedded: a subset of
+// Caveat to the letters it uses (fontTools, `--caveat=/path/to/Caveat[wght].ttf`), so the dashboard loads
+// nothing remote. Every stroke carries pathLength="1": the door draws itself in, unless motion is reduced.
+
+if (opt.caveat) {
+  const { execFileSync } = await import('node:child_process');
+  seed = 1;
+  const W = 640, H = 690, cx = 320, cy = 300, R = 192, d = 92;
+  const at = deg => [cx + R * Math.cos(deg * Math.PI / 180), cy + R * Math.sin(deg * Math.PI / 180)];
+  const stations = [
+    ['bulb', 'an idea'], ['doc', 'the PRD'], ['cards', 'stories'], ['gantt', 'a plan'],
+    ['code', 'the code'], ['check', 'proven'], ['plane', 'shipped'],
+  ];
+  const step = 360 / stations.length, start = -141;
+  const group = (i, body, cls = '') => `<g${cls ? ` class="${cls}"` : ''} style="--i:${i}">${body}</g>`;
+  const halo = (x, y, s, size, anchor = 'middle', rotate = 0) => t(x, y, s, { size, anchor, rotate, cls: 'hand halo' });
+  let s = '';
+
+  // the pilot, on a splash of marker
+  s += group(0, draw(gen.circle(cx, cy, 168, o({ stroke: 'none', fill: 'FILL', fillStyle: 'hachure', hachureGap: 8, fillWeight: 3, hachureAngle: -38, roughness: 1.6 })), 's m')
+    + doodle.robot(cx, cy + 10, 2.4), 'pilot');
+
+  stations.forEach(([doo, label], i) => {
+    const a = start + i * step;
+    const [x, y] = at(a);
+    let g = '';
+    if (doo === 'check') g += box(x - 62, y - 62, 124, 124, { r: 24, fill: 'm' });
+    g += `<circle class="paper" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${d / 2}"/>`;
+    g += circle(x, y, d, i === 0 ? 's f' : 's');
+    g += doodle[doo](x, y);
+    // the label beside the station, away from the loop: left or right of it on the sides, above or below it otherwise
+    const c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180);
+    if (doo === 'check') g += halo(x - 74, y + 10, label, 34, 'end');
+    else if (Math.abs(c) > 0.55) g += halo(x + Math.sign(c) * (d / 2 + 12), y + 10, label, 34, c > 0 ? 'start' : 'end');
+    else g += halo(x + c * 24, y + (sn < 0 ? -(d / 2 + 16) : d / 2 + 36), label, 34);
+    // the arc to the next station, clockwise, with its head
+    const gap = st => ((st === 'check' ? 66 : d / 2) + 10) / R * 180 / Math.PI;
+    const g0 = gap(doo), g1 = gap(stations[(i + 1) % stations.length][0]);
+    const pts = [0, 0.33, 0.66, 1].map(k => at(a + g0 + k * (step - g0 - g1)));
+    g += arrow(pts, { head: 11 });
+    s += group(i + 1, g);
+  });
+
+  // what is yours to do
+  const [px, py] = at(start + 5 * step);
+  s += group(8, halo(px + 8, py + 108, 'you approve', 28, 'middle', -4)
+    + arrow([[px - 56, py + 96], [px - 74, py + 84], [px - 70, py + 66]], { head: 10 }));
+
+  // the line under it all
+  const y2 = H - 44;
+  s += group(9, marker(302, y2 - 12, 276, 34, -1.5)
+    + t(W / 2, y2, 'Specs in, software out.', { size: 58, anchor: 'middle' }), 'motto');
+
+  const body = s.replace(/<path /g, '<path pathLength="1" ').replace(/INK/g, 'currentColor');
+  const words = [...body.matchAll(/<text[^>]*class="hand[^"]*"[^>]*>([^<]*)<\/text>/g)].map(m => m[1]).join('')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  const py3 = [
+    'import sys, base64, io',
+    'from fontTools.ttLib import TTFont',
+    'from fontTools.varLib import instancer',
+    'from fontTools import subset',
+    'f = instancer.instantiateVariableFont(TTFont(sys.argv[1]), {"wght": 600})',
+    'o = subset.Options(); o.flavor = "woff2"; o.layout_features = []; o.name_IDs = [0, 1, 2]; o.notdef_outline = False; o.hinting = False',
+    's = subset.Subsetter(o); s.populate(text=sys.argv[2]); s.subset(f)',
+    'b = io.BytesIO(); f.flavor = "woff2"; f.save(b); sys.stdout.write(base64.b64encode(b.getvalue()).decode())',
+  ].join('\n');
+  const font = execFileSync('python3', ['-c', py3, opt.caveat, [...new Set(words)].join('')], { encoding: 'utf8' });
+  const out = `{{--
+    The artwork of the door, drawn like larapilot.web.ap.it: the loop of a story around the pilot, a marker
+    on what is yours to approve, in rough.js strokes and Caveat's handwriting (a subset of ${new Set(words).size} letters, OFL).
+    Written by tools/docs-site/diagrams.mjs --caveat=… — edit the drawing there, not here. Takes the colours of
+    the theme (--door-ink, --door-marker); draws itself in once, unless motion is reduced.
+--}}
+<style>@font-face { font-family: "Larapilot Hand"; src: url(data:font/woff2;base64,${font}) format("woff2"); font-weight: 600; font-display: block; }</style>
+<svg class="door-sketch" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A hand-drawn loop around the Larapilot robot: an idea, the PRD, stories, a plan, the code, proven — you approve — and shipped. Specs in, software out." focusable="false">${body}</svg>
+`;
+  writeFileSync(join(here, '../../resources/views/shared/door-art.blade.php'), out);
+  console.log(`resources/views/shared/door-art.blade.php  ${(out.length / 1024).toFixed(1)} KB (font ${(font.length / 1024).toFixed(1)} KB)`);
+}
