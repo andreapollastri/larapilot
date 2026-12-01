@@ -18,6 +18,21 @@ function installedLarapilot(): string
     return LarapilotServiceProvider::VERSION;
 }
 
+/**
+ * A stable release ahead of the installed one, so an update is there to apply
+ * whatever the package VERSION is. `$step` is `patch` or `minor`.
+ */
+function newerLarapilot(string $step = 'patch'): string
+{
+    [$major, $minor, $patch] = array_pad(array_map('intval', explode('.', installedLarapilot())), 3, 0);
+
+    if ($step === 'minor') {
+        return sprintf('%d.%d.0', $major, $minor + 1);
+    }
+
+    return sprintf('%d.%d.%d', $major, $minor, $patch + 1);
+}
+
 function fakeLarapilotReleases(array $versions): void
 {
     Http::fake([
@@ -47,7 +62,8 @@ afterEach(function (): void {
 
 it('finds the release the constraint lets in, and only announces a new major', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases(['v7.0.0', '6.3.0-beta1', '6.2.1', '6.1.0', installedLarapilot(), 'dev-main']);
+    $target = newerLarapilot('minor');
+    fakeLarapilotReleases(['v7.0.0', '6.3.0-beta1', $target, newerLarapilot(), installedLarapilot(), 'dev-main']);
 
     $current = app(SelfUpdateService::class)->current();
     expect(Artisan::call('larapilot:self-update', ['action' => 'check']))->toBe(0);
@@ -58,7 +74,7 @@ it('finds the release the constraint lets in, and only announces a new major', f
         ->and($data)->toMatchArray([
             'current' => installedLarapilot(),
             'latest' => '7.0.0',
-            'target' => '6.2.1',
+            'target' => $target,
             'update_available' => true,
             'major' => '7.0.0',
             'auto' => false,
@@ -76,7 +92,7 @@ it('says when Packagist is out of reach', function (): void {
 
 it('updates within the constraint, then refreshes in a new process', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases([installedLarapilot(), '6.1.0']);
+    fakeLarapilotReleases([installedLarapilot(), newerLarapilot()]);
     fakeComposer();
 
     expect(Artisan::call('larapilot:self-update', ['action' => 'apply']))->toBe(0);
@@ -108,7 +124,7 @@ it('installs nothing when nothing is newer, unless forced', function (): void {
 
 it('reports a failed composer run and changes nothing else', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases([installedLarapilot(), '6.0.99']);
+    fakeLarapilotReleases([installedLarapilot(), newerLarapilot()]);
     fakeComposer(exit: 2);
 
     expect(Artisan::call('larapilot:self-update', ['action' => 'apply']))->toBe(1);
@@ -122,7 +138,7 @@ it('reports a failed composer run and changes nothing else', function (): void {
 
 it('gives Composer a home and the PHP of the project when the web server hands down neither', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases([installedLarapilot(), '6.0.99']);
+    fakeLarapilotReleases([installedLarapilot(), newerLarapilot()]);
     fakeComposer();
 
     $script = base_path('.larapilot/tmp-fake-composer.php');
@@ -160,7 +176,7 @@ it('gives Composer a home and the PHP of the project when the web server hands d
 
 it('finds the Composer of the project, and says when there is none to find', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases([installedLarapilot(), '6.0.99']);
+    fakeLarapilotReleases([installedLarapilot(), newerLarapilot()]);
     fakeComposer();
 
     // A composer.phar at the root of the project is the one to call.
@@ -183,7 +199,7 @@ it('finds the Composer of the project, and says when there is none to find', fun
 
 it('runs nightly only when turned on, and never in production', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases([installedLarapilot(), '6.0.99']);
+    fakeLarapilotReleases([installedLarapilot(), newerLarapilot()]);
     fakeComposer();
 
     // A clean lock file, then one with changes not committed.
@@ -230,7 +246,8 @@ it('runs nightly only when turned on, and never in production', function (): voi
 
 it('serves the Updates page to an admin, who checks, starts, and schedules from it', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    fakeLarapilotReleases([installedLarapilot(), '6.2.0', '7.1.0']);
+    $target = newerLarapilot('minor');
+    fakeLarapilotReleases([installedLarapilot(), $target, '7.1.0']);
 
     $fake = new class(app(ConfigService::class)) extends SelfUpdateService
     {
@@ -258,14 +275,14 @@ it('serves the Updates page to an admin, who checks, starts, and schedules from 
     $this->get('/larapilot/updates')
         ->assertOk()
         ->assertSee('class="version is-active"', false)
-        ->assertSee('6.2.0 available')
-        ->assertSee('Update to v6.2.0')
+        ->assertSee($target.' available')
+        ->assertSee('Update to v'.$target)
         ->assertSee('Larapilot 7.1.0 is out — a new major.')
-        ->assertSee('Larapilot 6.2.0 is ready to install.');
+        ->assertSee('Larapilot '.$target.' is ready to install.');
 
     $this->get('/larapilot')
         ->assertOk()
-        ->assertSee('title="Larapilot 6.2.0 is available — Updates"', false)
+        ->assertSee('title="Larapilot '.$target.' is available — Updates"', false)
         ->assertSee('class="version-dot"', false);
 
     $this->post('/larapilot/updates/start', ['force' => '1'])->assertRedirect('/larapilot/updates');
