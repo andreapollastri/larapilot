@@ -80,6 +80,7 @@ use Larapilot\Console\Commands\SbomCommand;
 use Larapilot\Console\Commands\ScheduleApplyCommand;
 use Larapilot\Console\Commands\ScheduleSetCommand;
 use Larapilot\Console\Commands\ScheduleShowCommand;
+use Larapilot\Console\Commands\SearchCommand;
 use Larapilot\Console\Commands\SecurityIssuesCommand;
 use Larapilot\Console\Commands\SecurityLinkCommand;
 use Larapilot\Console\Commands\SecurityPlanCommand;
@@ -300,6 +301,7 @@ class LarapilotServiceProvider extends ServiceProvider
                 InstallCommand::class,
                 UpdateCommand::class,
                 SelfUpdateCommand::class,
+                SearchCommand::class,
                 DoctorCommand::class,
                 DiagnosticsCommand::class,
                 LogsCommand::class,

@@ -3,7 +3,7 @@
         <details @class([
             'decision-entry',
             'decision-entry--superseded' => ! empty($entry['is_superseded']),
-        ])>
+        ]) @if (! empty($entry['id'])) id="decision-{{ $entry['id'] }}" @endif>
             <summary class="decision-entry-summary" aria-label="Toggle decision {{ $entry['label'] ?? '' }}">
                 <div class="decision-entry-title">
                     <svg class="decision-entry-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

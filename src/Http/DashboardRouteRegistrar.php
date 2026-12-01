@@ -18,6 +18,7 @@ use Larapilot\Http\Controllers\LogViewerController;
 use Larapilot\Http\Controllers\McpController;
 use Larapilot\Http\Controllers\PasskeyController;
 use Larapilot\Http\Controllers\RoadmapController;
+use Larapilot\Http\Controllers\SearchController;
 use Larapilot\Http\Controllers\StackController;
 use Larapilot\Http\Controllers\UpdatesController;
 use Larapilot\Http\Controllers\UsersController;
@@ -254,6 +255,17 @@ class DashboardRouteRegistrar
 
                 Route::get('/about', [StackController::class, 'about'])
                     ->name('larapilot.dashboard.about');
+
+                Route::get('/search', [SearchController::class, 'index'])
+                    ->name('larapilot.dashboard.search');
+
+                Route::get('/search.json', [SearchController::class, 'json'])
+                    ->middleware('throttle:240,1')
+                    ->name('larapilot.dashboard.search.json');
+
+                Route::get('/documents/{path}', [SearchController::class, 'document'])
+                    ->where('path', '(?:docs|research)/.+')
+                    ->name('larapilot.dashboard.document');
 
                 Route::get('/updates', [UpdatesController::class, 'index'])
                     ->name('larapilot.dashboard.updates');

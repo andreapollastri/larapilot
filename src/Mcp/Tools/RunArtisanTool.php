@@ -25,6 +25,7 @@ class RunArtisanTool extends Tool
         'larapilot:config-show',
         'larapilot:spec-list',
         'larapilot:spec-show',
+        'larapilot:search',
         'larapilot:spec-next',
         'larapilot:release-list',
         'larapilot:release-show',
@@ -87,6 +88,7 @@ class RunArtisanTool extends Tool
         // The session cache it keeps is derived and git-ignored: a read.
         'larapilot:context' => ['skill', '--session', '--fresh', '--with'],
         'larapilot:config-show' => ['--only'],
+        'larapilot:search' => ['query', '--in', '--limit'],
         'larapilot:spec-list' => ['--status', '--release', '--full'],
         'larapilot:spec-show' => ['code', '--task', '--fields'],
         'larapilot:spec-next' => ['--status', '--release', '--task', '--fields'],

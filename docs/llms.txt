@@ -15,7 +15,7 @@ Every section of the documentation is one page, https://larapilot.web.ap.it/, wi
 
 ## What is new
 
-- [What 6.0 adds](https://larapilot.web.ap.it/#v6): shadcn/ui dashboard, passkeys, MCP over HTTP and the MCP servers of every agent, stories with screens, diagrams, EARS criteria, open questions, `larapilot:verify`, Economics with AI or the traditional way, self-update
+- [What 6.0 adds](https://larapilot.web.ap.it/#v6): shadcn/ui dashboard, passkeys, MCP over HTTP and the MCP servers of every agent, stories with screens, diagrams, EARS criteria, open questions, `larapilot:verify`, Economics with AI or the traditional way, self-update, one search for everything
 - [What 5.2 adds](https://larapilot.web.ap.it/#v5-2) and [5.1](https://larapilot.web.ap.it/#v5-1): versions everywhere, existing codebases, roles
 - [Upgrading](https://larapilot.web.ap.it/#deep-dive-update): `composer update`, `larapilot:update`, `larapilot:self-update`; [major releases](https://larapilot.web.ap.it/#upgrade-major)
 
@@ -42,6 +42,7 @@ Every section of the documentation is one page, https://larapilot.web.ap.it/, wi
 
 - [Dashboard](https://larapilot.web.ap.it/#deep-dive-dashboard): pages, roles, environments
 - [Sign-in, roles, passkeys](https://larapilot.web.ap.it/#deep-dive-dashboard-auth)
+- [Search](https://larapilot.web.ap.it/#deep-dive-dashboard-search): everything in `.larapilot/` from the header (Ctrl/⌘ K), `larapilot:search "words" --in=`, the MCP `SearchTool`; a code (US-012, TASK-03, FR-004) comes first
 - [Board](https://larapilot.web.ap.it/#deep-dive-dashboard-board), [Spec](https://larapilot.web.ap.it/#deep-dive-dashboard-spec), [Plan](https://larapilot.web.ap.it/#deep-dive-dashboard-plan), [Versions](https://larapilot.web.ap.it/#deep-dive-dashboard-versions), [Roadmap](https://larapilot.web.ap.it/#deep-dive-dashboard-roadmap), [Forecast](https://larapilot.web.ap.it/#deep-dive-dashboard-forecast), [Usage](https://larapilot.web.ap.it/#deep-dive-dashboard-usage)
 - [File manager](https://larapilot.web.ap.it/#deep-dive-dashboard-files), [Database](https://larapilot.web.ap.it/#deep-dive-dashboard-database), [Anonymization](https://larapilot.web.ap.it/#deep-dive-dashboard-anonymization), [Logs](https://larapilot.web.ap.it/#deep-dive-dashboard-logs), [Laravel](https://larapilot.web.ap.it/#deep-dive-dashboard-laravel), [Git](https://larapilot.web.ap.it/#deep-dive-dashboard-git)
 

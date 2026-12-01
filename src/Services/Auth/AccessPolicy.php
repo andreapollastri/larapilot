@@ -141,6 +141,10 @@ final class AccessPolicy
             // Reference.
             'api' => ['label' => 'API', 'roles' => $team, 'routes' => ['larapilot.api.*']],
             'docs' => ['label' => 'Docs', 'roles' => $team, 'routes' => ['larapilot.dashboard.docs']],
+            // Search: every role; each result is left out unless its own area is open to the role.
+            'search' => ['label' => 'Search', 'roles' => $everyone, 'routes' => ['larapilot.dashboard.search', 'larapilot.dashboard.search.*']],
+            // The documents under .larapilot/docs and .larapilot/research: reviews, security and upgrade reports, domain docs.
+            'documents' => ['label' => 'Documents', 'roles' => $team, 'routes' => ['larapilot.dashboard.document']],
             // Access — the users and the token: admins. The account is one's own.
             'account' => ['label' => 'Account', 'roles' => $everyone, 'routes' => ['larapilot.dashboard.account', 'larapilot.dashboard.account.*']],
             'users' => ['label' => 'Users', 'roles' => $admin, 'routes' => ['larapilot.dashboard.users', 'larapilot.dashboard.users.*']],

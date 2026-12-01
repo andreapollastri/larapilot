@@ -513,7 +513,7 @@
         .search-trigger kbd { display: none; }
 
         @media (min-width: 768px) {
-            .search-trigger { width: 15rem; }
+            .search-trigger { width: 17rem; }
             .search-trigger .search-text { display: inline; flex: 1; text-align: left; }
             .search-trigger kbd { display: inline-flex; }
         }
@@ -1120,8 +1120,8 @@
             position: relative;
             display: flex;
             flex-direction: column;
-            width: min(100%, 32rem);
-            max-height: min(28rem, 76vh);
+            width: min(100%, 38rem);
+            max-height: min(34rem, 76vh);
             overflow: hidden;
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
@@ -1177,6 +1177,21 @@
         .cmdk-item[aria-selected="true"] .icon { color: var(--accent-foreground); }
         .cmdk-hint { margin-left: auto; color: var(--muted-foreground); font-size: 0.75rem; }
         .cmdk-empty { padding: 24px 8px; text-align: center; color: var(--muted-foreground); font-size: 0.875rem; }
+        .cmdk-status { padding: 6px 12px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.75rem; }
+        .cmdk-heading .cmdk-count { margin-left: 4px; font-variant-numeric: tabular-nums; }
+        .cmdk-result { align-items: flex-start; }
+        .cmdk-result > .icon { margin-top: 2px; }
+        .cmdk-result-body { display: grid; gap: 1px; min-width: 0; }
+        .cmdk-result-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cmdk-result-meta { color: var(--muted-foreground); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cmdk-result-snippet { display: -webkit-box; overflow: hidden; color: var(--muted-foreground); font-size: 0.75rem; line-height: 1.45; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .cmdk-item[aria-selected="true"] .cmdk-result-meta,
+        .cmdk-item[aria-selected="true"] .cmdk-result-snippet { color: color-mix(in srgb, var(--accent-foreground) 70%, transparent); }
+        .cmdk-result mark { padding: 0 1px; border-radius: 3px; background: color-mix(in srgb, var(--warn-fill) 35%, transparent); color: inherit; }
+
+        /* A section reached from a search (#TASK-03, #decision-…, #setting-…) says so. */
+        .is-target { animation: lp-target 1.6s ease-out 1; }
+        @keyframes lp-target { 0%, 30% { box-shadow: 0 0 0 2px var(--ring); } 100% { box-shadow: 0 0 0 2px transparent; } }
 
         .cmdk-foot {
             display: flex;
@@ -1290,9 +1305,9 @@
                 <div class="topbar-actions">
                     <button type="button" class="search-trigger" data-cmdk-open aria-haspopup="dialog" aria-controls="cmdk">
                         @include('larapilot::dashboard.partials.icon', ['name' => 'search'])
-                        <span class="search-text">Go to a page…</span>
+                        <span class="search-text">Search Larapilot…</span>
                         <kbd data-cmdk-kbd>Ctrl K</kbd>
-                        <span class="sr-only">Search pages</span>
+                        <span class="sr-only">Search Larapilot</span>
                     </button>
                     <button type="button" class="icon-btn ghost" data-theme-toggle aria-label="Switch between light and dark" title="Switch between light and dark">
                         <span data-theme-icon="light">@include('larapilot::dashboard.partials.icon', ['name' => 'moon'])</span>
@@ -1363,13 +1378,14 @@
         </div>
     </div>
 
-    {{-- Command (⌘K): every page this role opens, and the theme. --}}
-    <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Go to a page" hidden>
+    {{-- Command (⌘K): every page this role opens, everything Larapilot keeps (the search), and the theme. --}}
+    <div class="cmdk" id="cmdk" role="dialog" aria-modal="true" aria-label="Search Larapilot" hidden
+        @if (\Illuminate\Support\Facades\Route::has('larapilot.dashboard.search.json')) data-search-url="{{ route('larapilot.dashboard.search.json') }}" data-search-page="{{ route('larapilot.dashboard.search') }}" @endif>
         <button type="button" class="cmdk-scrim" data-cmdk-close tabindex="-1" aria-label="Close"></button>
         <div class="cmdk-panel">
             <div class="cmdk-input">
                 @include('larapilot::dashboard.partials.icon', ['name' => 'search'])
-                <input type="text" id="cmdk-query" placeholder="Type a page or a command…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
+                <input type="text" id="cmdk-query" placeholder="Search stories, tasks, the PRD, docs… or go to a page" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="cmdk-list" aria-autocomplete="list">
             </div>
             <div class="cmdk-list" id="cmdk-list" role="listbox" aria-label="Pages">
                 @foreach ($navigation as $group => $items)
@@ -1380,6 +1396,7 @@
                         @endforeach
                     </div>
                 @endforeach
+                <div class="cmdk-remote" data-cmdk-remote></div>
                 <div class="cmdk-group" role="group" aria-label="Preferences">
                     <div class="cmdk-heading" aria-hidden="true">Preferences</div>
                     <button type="button" class="cmdk-item" role="option" data-cmdk-theme="light" data-cmdk-text="light theme appearance">@include('larapilot::dashboard.partials.icon', ['name' => 'sun'])<span>Light theme</span></button>
@@ -1388,7 +1405,12 @@
                     <button type="button" class="cmdk-item" role="option" data-cmdk-sidebar data-cmdk-text="toggle sidebar collapse expand">@include('larapilot::dashboard.partials.icon', ['name' => 'panel-left'])<span>Toggle the sidebar</span><span class="cmdk-hint">Ctrl/⌘ B</span></button>
                 </div>
             </div>
-            <div class="cmdk-empty" hidden>No page matches.</div>
+            <div class="cmdk-empty" hidden>Nothing matches.</div>
+            <div class="cmdk-status" data-cmdk-status aria-live="polite" hidden></div>
+            @foreach (\Larapilot\Services\SearchService::GROUPS as $searchGroup => $searchMeta)
+                <template data-cmdk-icon="{{ $searchGroup }}">@include('larapilot::dashboard.partials.icon', ['name' => $searchMeta['icon']])</template>
+            @endforeach
+            <template data-cmdk-icon="all">@include('larapilot::dashboard.partials.icon', ['name' => 'search'])</template>
             <div class="cmdk-foot" aria-hidden="true">
                 <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
                 <span><kbd>↵</kbd> to open</span>
@@ -1548,50 +1570,262 @@
                 });
             });
 
-            // ---- command (⌘K) ----
+            // ---- command (⌘K): pages, then everything Larapilot keeps ----
 
             var cmdk = document.getElementById('cmdk');
             var query = document.getElementById('cmdk-query');
-            var items = cmdk ? Array.prototype.slice.call(cmdk.querySelectorAll('.cmdk-item')) : [];
+            var list = document.getElementById('cmdk-list');
+            var remote = cmdk ? cmdk.querySelector('[data-cmdk-remote]') : null;
+            var status = cmdk ? cmdk.querySelector('[data-cmdk-status]') : null;
             var groups = cmdk ? Array.prototype.slice.call(cmdk.querySelectorAll('.cmdk-group')) : [];
             var empty = cmdk ? cmdk.querySelector('.cmdk-empty') : null;
+            var searchUrl = cmdk ? cmdk.getAttribute('data-search-url') : null;
             var opener = null;
+            var timer = null;
+            var pending = null;
+            var lastQuery = '';
+            var remoteCount = 0;
 
             document.querySelectorAll('[data-cmdk-kbd]').forEach(function (kbd) {
                 kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
             });
 
+            function allItems() {
+                return cmdk ? Array.prototype.slice.call(cmdk.querySelectorAll('.cmdk-item')) : [];
+            }
+
             function visible() {
-                return items.filter(function (item) { return !item.hidden; });
+                return allItems().filter(function (item) { return !item.hidden && !item.closest('[hidden]'); });
             }
 
             function select(item) {
-                items.forEach(function (other) {
+                allItems().forEach(function (other) {
                     other.setAttribute('aria-selected', other === item ? 'true' : 'false');
                 });
 
                 if (item) {
+                    if (!item.id) {
+                        item.id = 'cmdk-item-' + Math.random().toString(36).slice(2, 9);
+                    }
+
                     item.scrollIntoView({ block: 'nearest' });
                     query.setAttribute('aria-activedescendant', item.id);
+                } else {
+                    query.removeAttribute('aria-activedescendant');
                 }
+            }
+
+            function selected() {
+                return cmdk ? cmdk.querySelector('.cmdk-item[aria-selected="true"]') : null;
+            }
+
+            function refreshEmpty() {
+                var shownItems = visible();
+                var text = query.value.trim();
+
+                empty.hidden = shownItems.length > 0 || (text.length >= 2 && pending !== null);
+                empty.textContent = text.length >= 2 ? 'Nothing in Larapilot matches “' + text + '”.' : 'No page matches.';
+
+                var current = selected();
+
+                if (!current || shownItems.indexOf(current) === -1) {
+                    select(shownItems[0] || null);
+                }
+            }
+
+            function setStatus(text) {
+                if (!status) {
+                    return;
+                }
+
+                status.textContent = text || '';
+                status.hidden = !text;
+            }
+
+            function icon(name) {
+                var template = cmdk.querySelector('template[data-cmdk-icon="' + name + '"]');
+
+                return template ? template.content.cloneNode(true) : document.createTextNode('');
+            }
+
+            function renderRemote(data) {
+                remote.textContent = '';
+                remoteCount = 0;
+
+                (data.groups || []).forEach(function (group) {
+                    var section = document.createElement('div');
+                    section.className = 'cmdk-group';
+                    section.setAttribute('role', 'group');
+                    section.setAttribute('aria-label', group.label);
+
+                    var heading = document.createElement('div');
+                    heading.className = 'cmdk-heading';
+                    heading.setAttribute('aria-hidden', 'true');
+                    heading.textContent = group.label;
+
+                    if (group.total > group.results.length) {
+                        var count = document.createElement('span');
+                        count.className = 'cmdk-count';
+                        count.textContent = '· ' + group.results.length + ' of ' + group.total;
+                        heading.appendChild(count);
+                    }
+
+                    section.appendChild(heading);
+
+                    group.results.forEach(function (result) {
+                        var link = document.createElement('a');
+                        link.className = 'cmdk-item cmdk-result';
+                        link.setAttribute('role', 'option');
+                        link.href = result.url;
+                        link.appendChild(icon(group.key));
+
+                        var body = document.createElement('span');
+                        body.className = 'cmdk-result-body';
+
+                        // The server escapes every result and marks the words: <mark> is all the HTML there is.
+                        var title = document.createElement('span');
+                        title.className = 'cmdk-result-title';
+                        title.innerHTML = result.title_html;
+                        body.appendChild(title);
+
+                        if (result.meta) {
+                            var meta = document.createElement('span');
+                            meta.className = 'cmdk-result-meta';
+                            meta.textContent = result.meta;
+                            body.appendChild(meta);
+                        }
+
+                        if (result.snippet_html) {
+                            var snippet = document.createElement('span');
+                            snippet.className = 'cmdk-result-snippet';
+                            snippet.innerHTML = result.snippet_html;
+                            body.appendChild(snippet);
+                        }
+
+                        link.appendChild(body);
+                        section.appendChild(link);
+                        remoteCount++;
+                    });
+
+                    remote.appendChild(section);
+                });
+
+                if (data.total > 0) {
+                    var section = document.createElement('div');
+                    section.className = 'cmdk-group';
+                    section.setAttribute('role', 'group');
+                    section.setAttribute('aria-label', 'All results');
+
+                    var all = document.createElement('a');
+                    all.className = 'cmdk-item';
+                    all.setAttribute('role', 'option');
+                    all.setAttribute('data-cmdk-all', '');
+                    all.href = data.url;
+                    all.appendChild(icon('all'));
+
+                    var label = document.createElement('span');
+                    label.textContent = 'All ' + data.total + ' results for “' + data.query + '”';
+                    all.appendChild(label);
+
+                    var hint = document.createElement('span');
+                    hint.className = 'cmdk-hint';
+                    hint.textContent = 'Search page';
+                    all.appendChild(hint);
+
+                    section.appendChild(all);
+                    remote.appendChild(section);
+                }
+            }
+
+            function searchRemote() {
+                var text = query.value.trim();
+
+                if (!remote || !searchUrl) {
+                    return;
+                }
+
+                if (text.length < 2) {
+                    remote.textContent = '';
+                    lastQuery = '';
+                    setStatus('');
+
+                    if (pending && pending.abort) {
+                        pending.abort();
+                    }
+
+                    pending = null;
+
+                    refreshEmpty();
+
+                    return;
+                }
+
+                if (text === lastQuery) {
+                    return;
+                }
+
+                clearTimeout(timer);
+                timer = setTimeout(function () {
+                    if (pending && pending.abort) {
+                        pending.abort();
+                    }
+
+                    var controller = window.AbortController ? new AbortController() : null;
+                    pending = controller || {};
+                    setStatus('Searching…');
+
+                    fetch(searchUrl + '?q=' + encodeURIComponent(text), {
+                        headers: { 'Accept': 'application/json' },
+                        credentials: 'same-origin',
+                        signal: controller ? controller.signal : undefined
+                    }).then(function (response) {
+                        if (!response.ok) {
+                            throw new Error(String(response.status));
+                        }
+
+                        return response.json();
+                    }).then(function (data) {
+                        if (query.value.trim() !== text) {
+                            return;
+                        }
+
+                        pending = null;
+                        lastQuery = text;
+                        renderRemote(data);
+                        setStatus(data.total > 0 ? data.total + (data.total === 1 ? ' result' : ' results') + ' in Larapilot' : '');
+                        refreshEmpty();
+                    }).catch(function (error) {
+                        if (error && error.name === 'AbortError') {
+                            return;
+                        }
+
+                        pending = null;
+                        setStatus('The search did not answer. Enter opens the search page.');
+                        refreshEmpty();
+                    });
+                }, 140);
             }
 
             function filter() {
                 var words = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
 
-                items.forEach(function (item) {
-                    var text = item.getAttribute('data-cmdk-text') || '';
-
-                    item.hidden = !words.every(function (word) { return text.indexOf(word) !== -1; });
-                });
-
                 groups.forEach(function (group) {
+                    group.querySelectorAll('.cmdk-item').forEach(function (item) {
+                        var text = item.getAttribute('data-cmdk-text') || '';
+
+                        item.hidden = !words.every(function (word) { return text.indexOf(word) !== -1; });
+                    });
+
                     group.hidden = !group.querySelector('.cmdk-item:not([hidden])');
                 });
 
-                var shownItems = visible();
-                empty.hidden = shownItems.length > 0;
-                select(shownItems[0] || null);
+                if (query.value.trim() !== lastQuery && remote) {
+                    remote.textContent = '';
+                }
+
+                select(null);
+                refreshEmpty();
+                searchRemote();
             }
 
             function openCmdk() {
@@ -1602,6 +1836,8 @@
                 opener = document.activeElement;
                 cmdk.hidden = false;
                 query.value = '';
+                lastQuery = '';
+                setStatus('');
                 filter();
                 query.focus();
                 document.body.style.overflow = 'hidden';
@@ -1622,6 +1858,13 @@
 
             function run(item) {
                 if (!item) {
+                    var text = query.value.trim();
+                    var page = cmdk.getAttribute('data-search-page');
+
+                    if (page && text.length >= 2) {
+                        window.location.href = page + '?q=' + encodeURIComponent(text);
+                    }
+
                     return;
                 }
 
@@ -1636,26 +1879,30 @@
                 }
             }
 
-            items.forEach(function (item, index) {
-                item.id = 'cmdk-item-' + index;
-                item.addEventListener('mousemove', function () {
-                    if (item.getAttribute('aria-selected') !== 'true') {
+            if (list) {
+                list.addEventListener('mousemove', function (event) {
+                    var item = event.target.closest('.cmdk-item');
+
+                    if (item && item.getAttribute('aria-selected') !== 'true') {
                         select(item);
                     }
                 });
-                item.addEventListener('click', function (event) {
-                    if (!item.href) {
+
+                list.addEventListener('click', function (event) {
+                    var item = event.target.closest('.cmdk-item');
+
+                    if (item && !item.href) {
                         event.preventDefault();
                         run(item);
                     }
                 });
-            });
+            }
 
             if (query) {
                 query.addEventListener('input', filter);
                 query.addEventListener('keydown', function (event) {
                     var shownItems = visible();
-                    var current = shownItems.indexOf(cmdk.querySelector('.cmdk-item[aria-selected="true"]'));
+                    var current = shownItems.indexOf(selected());
 
                     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
                         event.preventDefault();
@@ -1666,7 +1913,7 @@
                         }
                     } else if (event.key === 'Enter') {
                         event.preventDefault();
-                        run(shownItems[current] || shownItems[0]);
+                        run(shownItems[current] || shownItems[0] || null);
                     } else if (event.key === 'Tab') {
                         event.preventDefault();
                     }
@@ -1680,6 +1927,38 @@
             document.querySelectorAll('[data-cmdk-close]').forEach(function (button) {
                 button.addEventListener('click', closeCmdk);
             });
+
+            // ---- a section reached from a search: open it, and say so ----
+
+            function reveal() {
+                var id = decodeURIComponent((window.location.hash || '').slice(1));
+                var target = id ? document.getElementById(id) : null;
+
+                if (!target) {
+                    return;
+                }
+
+                if (target.tagName === 'DETAILS') {
+                    target.open = true;
+                }
+
+                var parent = target.parentElement ? target.parentElement.closest('details') : null;
+
+                if (parent) {
+                    parent.open = true;
+                }
+
+                target.scrollIntoView({ block: 'start' });
+                target.classList.remove('is-target');
+                void target.offsetWidth;
+                target.classList.add('is-target');
+            }
+
+            window.addEventListener('hashchange', reveal);
+
+            if (window.location.hash) {
+                window.addEventListener('load', reveal);
+            }
 
             // ---- keys ----
 
@@ -1696,6 +1975,18 @@
                     }
 
                     return;
+                }
+
+                if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && cmdk && cmdk.hidden) {
+                    var field = event.target;
+                    var typing = field && (field.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(field.tagName));
+
+                    if (!typing) {
+                        event.preventDefault();
+                        openCmdk();
+
+                        return;
+                    }
                 }
 
                 if ((event.metaKey || event.ctrlKey) && !event.altKey && key === 'b') {
