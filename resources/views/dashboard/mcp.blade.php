@@ -87,6 +87,7 @@
             <ul class="tool-list">
                 <li><code>BacklogListTool</code><span>The backlog, filtered by status, epic, or version.</span></li>
                 <li><code>SpecShowTool</code><span>One spec with its plan and tasks.</span></li>
+                <li><code>SearchTool</code><span>Everything Larapilot keeps, by words or a code.</span></li>
                 <li><code>DiagnosticsTool</code><span>Status and redacted logs, for triage.</span></li>
                 <li><code>RunArtisanTool</code><span>The read and validate commands of Larapilot, and nothing that writes.</span></li>
             </ul>

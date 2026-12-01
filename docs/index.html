@@ -3492,6 +3492,11 @@
             (new-york-v4, neutral), in plain CSS with nothing remote: the <em>sidebar-07</em> shell that folds to
             its icons (<kbd>Ctrl/⌘ B</kbd>), an inset page with a breadcrumb, a command menu (<kbd>Ctrl/⌘ K</kbd>)
             for every page of your role, section cards, outline badges, light and dark</li>
+          <li><strong>One search for everything</strong> — <strong>Search Larapilot…</strong> in the header
+            (<kbd>Ctrl/⌘ K</kbd>, <kbd>/</kbd>) finds stories, tasks, PRD sections, decisions, versions, documents,
+            mockups, the inception, skills, and settings as you type, and opens each on its place; a code typed whole
+            comes first. Also <code>larapilot:search</code> and the MCP <code>SearchTool</code>.
+            <a href="#deep-dive-dashboard-search">Search</a></li>
           <li><strong>A new door</strong> — the sign-in on one side, an abstract drawing of developer experience on
             the other: branches of work flowing into the pilot, the tools it works with on their orbits</li>
           <li><strong>Passkeys</strong> — Touch ID, Face ID, Windows Hello, a phone, or a security key, added from
@@ -11374,6 +11379,7 @@ php artisan larapilot:config-show --only=tracker                      # a slice 
 php artisan larapilot:spec-show US-004 --fields=id,title,status,dependencies
 php artisan larapilot:spec-show US-004 --task=TASK-02                 # one task only
 php artisan larapilot:spec-next --status=PLANNED --fields=id,title
+php artisan larapilot:search stripe webhook --in=documents          # everything Larapilot keeps, by words or a code
 php artisan larapilot:quality -v                                      # raw Pint/Larastan output inside the JSON
 php artisan larapilot:doctor --human                                  # a table instead of JSON (also metrics --human)</code></pre>
           </div>
@@ -11448,6 +11454,7 @@ php artisan larapilot:doctor --human                                  # a table 
                 <tr>
                   <td>Backlog</td>
                   <td><code>larapilot:spec-list</code> (<code>--status=</code>, <code>--full</code> for the bodies) ·
+                    <code>larapilot:search</code> (<code>--in=</code>, <code>--limit=</code>) ·
                     <code>larapilot:spec-add</code> ·
                     <code>larapilot:spec-show</code> · <code>larapilot:spec-next</code> ·
                     <code>larapilot:spec-delete</code> · <code>larapilot:validate-spec</code> ·
@@ -11650,13 +11657,18 @@ php artisan larapilot:doctor --human                                  # a table 
                   <td>One spec with its plan tasks and working directory</td>
                 </tr>
                 <tr>
+                  <td><code>SearchTool</code></td>
+                  <td>Everything Larapilot keeps — stories, tasks, PRD sections, decisions, versions, documents,
+                    mockups, inception, skills, settings — by words or a code, optional <code>in</code> for one kind</td>
+                </tr>
+                <tr>
                   <td><code>DiagnosticsTool</code></td>
                   <td>App status, health checks, redacted log tail — see <a
                       href="#deep-dive-api-diagnostics">Diagnostics</a></td>
                 </tr>
                 <tr>
                   <td><code>RunArtisanTool</code></td>
-                  <td>Read and validate commands only: <code>config-show</code>, <code>spec-list</code>,
+                  <td>Read and validate commands only: <code>search</code>, <code>config-show</code>, <code>spec-list</code>,
                     <code>spec-show</code>, <code>spec-next</code>, <code>metrics</code>, <code>usage-report</code>,
                     <code>decision-check</code>, <code>code-history</code>, the four forge <code>*-status</code> probes,
                     <code>validate-prd</code>/<code>-spec</code>/<code>-plan</code>, <code>prd-impact</code>,
@@ -11682,7 +11694,7 @@ php artisan larapilot:doctor --human                                  # a table 
             <code>aikido-repos --use=</code> / <code>--forget</code>, <code>security-repos --use=</code> /
             <code>--forget</code>, <code>errors-list --report</code>,
             <code>upgrade-check --report</code>, <code>sbom --write=</code>, <code>vendor-audit --report</code>. Run directly with Artisan, the commands take every option as
-            before. All four tools are annotated as read-only (<code>readOnlyHint</code>), and the schema of
+            before. All five tools are annotated as read-only (<code>readOnlyHint</code>), and the schema of
             <code>command</code> lists the commands that are allowed.</p>
         </article>
 
@@ -12521,6 +12533,31 @@ php artisan larapilot:doctor --human                                  # a table 
               <code>false</code> never.</li>
             <li><strong>Admins and developers</strong> see the page, wherever the dashboard is served.
               <code>LARAPILOT_LARAVEL_VIEWER=false</code> removes the page.</li>
+          </ul>
+
+          <h4 id="deep-dive-dashboard-search">Search</h4>
+          <p><strong>Search Larapilot…</strong> in the header of every page — or <kbd>Ctrl/⌘ K</kbd>, or
+            <kbd>/</kbd> anywhere you are not typing — searches everything Larapilot keeps, as you type:</p>
+          <ul>
+            <li><strong>What it reads.</strong> Stories and their tasks, the technical plan, the PRD section by
+              section, the decisions, the versions and their release notes, the Markdown and text documents under
+              <code>.larapilot/docs/</code> and <code>.larapilot/research/</code>, the mockups, the inception, the
+              skills, and the settings. Nothing is indexed ahead: it reads <code>.larapilot/</code> as it is, so what a
+              skill wrote a second ago is found.</li>
+            <li><strong>How it matches.</strong> Case and accents do not matter, every word must be found, and a
+              word in a title weighs more than one in a body. A code typed whole — <code>US-012</code>,
+              <code>TASK-03</code>, <code>FR-004</code>, <code>release_mode</code> — comes first.</li>
+            <li><strong>Where a result opens.</strong> On its place: the task opened in its story, the PRD on its
+              section, the decision in the timeline, the setting on the Settings page. A document opens in a reader of
+              its own, <code>/larapilot/documents/{path}</code>, with the words searched marked.</li>
+            <li><strong>All results.</strong> The menu shows the first four of each kind; <strong>All
+              results</strong> — or <kbd>Enter</kbd> with nothing selected — opens <code>/larapilot/search</code>,
+              with a filter per kind.</li>
+            <li><strong>Roles.</strong> A role finds only what it may open: a stakeholder finds the stories and
+              the decisions on them, not the documents, the skills, or the settings.</li>
+            <li><strong>From the shell and the agents.</strong> <code>php artisan larapilot:search stripe webhook
+              --in=documents --limit=5</code> answers the same as JSON, each result with the address that opens it;
+              the MCP tool <code>SearchTool</code> does it for an agent, read-only.</li>
           </ul>
 
           <h4 id="deep-dive-dashboard-board">Board</h4>

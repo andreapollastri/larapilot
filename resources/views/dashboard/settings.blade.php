@@ -553,7 +553,7 @@
                             $optionHints = $meta['options'] ?? [];
                             $settingSearch = strtolower(implode(' ', [$meta['label'], $key, (string) ($meta['description'] ?? ''), (string) $currentNorm]));
                         @endphp
-                        <article class="setting-block" data-setting data-search="{{ $settingSearch }}">
+                        <article class="setting-block" id="setting-{{ $key }}" data-setting data-search="{{ $settingSearch }}">
                             <div>
                                 <div class="setting-head">
                                     <h4>{{ $meta['label'] }}</h4>

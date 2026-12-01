@@ -7,6 +7,7 @@ namespace Larapilot\Mcp;
 use Larapilot\Mcp\Tools\BacklogListTool;
 use Larapilot\Mcp\Tools\DiagnosticsTool;
 use Larapilot\Mcp\Tools\RunArtisanTool;
+use Larapilot\Mcp\Tools\SearchTool;
 use Larapilot\Mcp\Tools\SpecShowTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Tool;
@@ -25,6 +26,7 @@ class LarapilotServer extends Server
     protected array $tools = [
         BacklogListTool::class,
         SpecShowTool::class,
+        SearchTool::class,
         DiagnosticsTool::class,
         RunArtisanTool::class,
     ];

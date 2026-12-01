@@ -437,7 +437,7 @@
             @endif
 
             @if (! empty($mockups))
-                <section class="card panel">
+                <section class="card panel" id="mockups">
                     <h3>Mockups</h3>
                     @if (! empty($mockups['entry_url']))
                         <div class="mockup-preview">
@@ -485,7 +485,7 @@
             @endif
 
             @if ($plan_html)
-                <section class="card panel">
+                <section class="card panel" id="plan">
                     <h3>Technical plan</h3>
                     <div class="markdown">{!! $plan_html !!}</div>
                 </section>
@@ -509,7 +509,7 @@
                                 $taskId = (string) ($task['id'] ?? 'TASK');
                                 $isDone = strtoupper((string) ($task['status'] ?? 'TODO')) === 'DONE';
                             @endphp
-                            <details class="task-accordion">
+                            <details class="task-accordion" id="{{ $taskId }}">
                                 <summary class="task-accordion-summary" aria-label="Toggle {{ $taskId }} details">
                                     <div class="task-accordion-title">
                                         <svg class="task-accordion-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
