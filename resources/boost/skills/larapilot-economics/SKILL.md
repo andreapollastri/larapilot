@@ -77,6 +77,12 @@ Then **regime** from `data.regime.options` in `economics-show` (ids and labels).
 - **Team prompt (optional):** `Team size (current: {VALUE}) — people working in parallel`
 - Options: `1` · `1.5` · `2` · `3`. It compresses the timeline only — the client price is identical for one person or four. When `effort.person_years` is above 1, offer that figure as the team that would deliver inside a year.
 
+**Round 2b — AI in the work**
+
+- **AI use prompt:** `AI use (current: {VALUE}) — how much of the work an AI agent does` — `cautious` (about 1/6 fewer hours) · `typical` (about 1/3, default) · `agentic` (about 1/2). Review and coordination never shrink.
+- **AI tools prompt (optional):** `AI tools per person per month (current: {VALUE})` — `0` · `20` · `100` · `200`.
+- **Pricing prompt:** `Quote priced on (current: {VALUE}) — who gets the saving AI brings?` — `traditional` (the market effort; the saving is your margin, default) · `shared` (half the saved hours billed) · `ai` (the AI hours plus tools; the client gets the whole saving). Before asking, say the gap in one line from `data.ai`: hours, months, and the price at each basis.
+
 **Round 3 — Product model**
 
 - **Product prompt:** `Product model (current: {VALUE}) — how will this project make money?`
@@ -105,6 +111,9 @@ php artisan larapilot:economics-set \
   --margin=30 \
   --discount=0 \
   --team-size=1 \
+  --ai-level=typical \
+  --ai-tools-monthly=100 \
+  --pricing-basis=traditional \
   --product-model=saas \
   --price-monthly=29 \
   --churn=4

@@ -259,7 +259,7 @@ class DashboardController
     {
         $this->guard();
 
-        $plan = $this->dashboard->plan();
+        $plan = $this->dashboard->plan((string) $request->query('estimates', 'traditional'));
         $specs = $this->specs->allSpecs();
         $view = $this->views->resolve($this->scopedQuery($request, $this->versions), $specs, 'epic');
         $annotated = array_values(array_filter(

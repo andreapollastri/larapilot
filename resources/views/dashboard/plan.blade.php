@@ -13,6 +13,7 @@
         /* between the amber of work in progress and the red of a missed date */
         --risk: color-mix(in srgb, var(--danger-fill) 55%, var(--warn-fill));
     }
+    .estimate-compare { margin: 6px 0 0; max-width: 68ch; }
     .plan-page .page-head,
     .plan-page .metrics { margin-bottom: 0; }
 
@@ -1001,6 +1002,25 @@
                     @endif
                     Token spend stays on <a href="{{ route('larapilot.dashboard.usage') }}">Usage</a>.
                 </p>
+                @php
+                    $estimateMode = $estimates['shown'] ?? 'traditional';
+                    $estimateQuery = static fn (string $mode): array => array_filter(
+                        array_merge(request()->query(), ['estimates' => $mode === 'traditional' ? null : $mode]),
+                        static fn (mixed $value): bool => $value !== null && $value !== ''
+                    );
+                @endphp
+                <div class="chips group-switch" role="group" aria-label="Estimates">
+                    <span class="hint">Estimates</span>
+                    <a href="{{ route('larapilot.dashboard.plan', $estimateQuery('traditional')) }}" @class(['chip', 'current' => $estimateMode === 'traditional'])>Traditional</a>
+                    <a href="{{ route('larapilot.dashboard.plan', $estimateQuery('ai')) }}" @class(['chip', 'current' => $estimateMode === 'ai'])>With AI</a>
+                </div>
+                @if (! empty($estimates))
+                    <p class="hint estimate-compare">
+                        Traditionally ~{{ $estimates['traditional']['remaining_hours'] }} h left, done {{ $pretty($estimates['traditional']['forecast_end'] ?? null) }} ·
+                        with AI ({{ $estimates['level'] }}) ~{{ $estimates['ai']['remaining_hours'] }} h, done {{ $pretty($estimates['ai']['forecast_end'] ?? null) }}.
+                        The plans are written in traditional hours; with AI each task keeps the share <a href="{{ route('larapilot.dashboard.economics') }}#eco-ai">Economics</a> prices with, review and coordination included.
+                    </p>
+                @endif
                 @if (count($view['options'] ?? []) > 1)
                     <div class="chips group-switch" role="group" aria-label="Group the plan by">
                         <span class="hint">Group by</span>

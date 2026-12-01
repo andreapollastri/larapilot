@@ -7,6 +7,7 @@ namespace Larapilot\Services;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use Larapilot\Support\AiLeverage;
 use Larapilot\Support\AtomicFile;
 use Larapilot\Support\PlanDate;
 use Larapilot\Support\SpecBlockers;
@@ -33,6 +34,9 @@ class UsageService
      * while its spec has no plan.
      */
     protected const HOURS_PER_DAY = 6.0;
+
+    /** The AI level the Gantt being laid out reads, or null for the traditional estimates. */
+    protected ?string $aiLevel = null;
 
     protected const HOURS_PER_POINT = 4.0;
 
@@ -885,7 +889,7 @@ class UsageService
      * Forecast remaining effort against project and epic deadlines.
      *
      * @param  array<string, mixed>|null  $gantt
-     * @param  array{specs?: list<array<string, mixed>>, plans?: array<string, array<string, mixed>|null>, schedule?: array<string, mixed>}|null  $inputs  See {@see gantt()}.
+     * @param  array{specs?: list<array<string, mixed>>, plans?: array<string, array<string, mixed>|null>, schedule?: array<string, mixed>, basis?: string, ai_level?: string}|null  $inputs  See {@see gantt()}.
      * @return array<string, mixed>
      */
     public function criticality(?array $gantt = null, ?array $inputs = null): array
@@ -1017,7 +1021,7 @@ class UsageService
      * `$inputs` replaces what is on disk — the backlog, a plan by spec code,
      * the schedule — so a re-plan can be forecast before any of it is written.
      *
-     * @param  array{specs?: list<array<string, mixed>>, plans?: array<string, array<string, mixed>|null>, schedule?: array<string, mixed>}|null  $inputs
+     * @param  array{specs?: list<array<string, mixed>>, plans?: array<string, array<string, mixed>|null>, schedule?: array<string, mixed>, basis?: string, ai_level?: string}|null  $inputs
      * @return array{
      *     today: string,
      *     project_start: ?string,
@@ -1034,6 +1038,24 @@ class UsageService
      * }
      */
     public function gantt(?array $inputs = null): array
+    {
+        // `basis: ai` lays the same plans out at the hours they take with AI
+        // (the model Economics prices with); anything else keeps the
+        // traditional estimates the plans are written in.
+        $this->aiLevel = ($inputs['basis'] ?? null) === 'ai' ? AiLeverage::level((string) ($inputs['ai_level'] ?? 'typical')) : null;
+
+        try {
+            return $this->layoutGantt($inputs);
+        } finally {
+            $this->aiLevel = null;
+        }
+    }
+
+    /**
+     * @param  array{specs?: list<array<string, mixed>>, plans?: array<string, array<string, mixed>|null>, schedule?: array<string, mixed>, basis?: string, ai_level?: string}|null  $inputs
+     * @return array<string, mixed>
+     */
+    protected function layoutGantt(?array $inputs = null): array
     {
         $schedule = $inputs['schedule'] ?? $this->schedule();
         $today = (new DateTimeImmutable('today'))->format('Y-m-d');
@@ -1377,7 +1399,7 @@ class UsageService
      * What every spec has delivered and what it still asks for, in working
      * days, with its tasks placed on a timeline that starts when the spec does.
      *
-     * @param  array{specs?: list<array<string, mixed>>, plans?: array<string, array<string, mixed>|null>, schedule?: array<string, mixed>}|null  $inputs
+     * @param  array{specs?: list<array<string, mixed>>, plans?: array<string, array<string, mixed>|null>, schedule?: array<string, mixed>, basis?: string, ai_level?: string}|null  $inputs
      * @return array<string, array<string, mixed>>
      */
     protected function specWork(?array $inputs = null): array
@@ -1433,6 +1455,10 @@ class UsageService
                 static fn (array $task): bool => ! empty($task['id'])
             ));
             $hours = max(2.0, $points * self::HOURS_PER_POINT);
+
+            if ($this->aiLevel !== null) {
+                $hours *= AiLeverage::effortRatio($this->aiLevel, EconomicsService::PM_QA_BUFFER);
+            }
 
             $node = [
                 'code' => $code,
@@ -1611,7 +1637,11 @@ class UsageService
      */
     protected function taskHours(array $task, float $defaultHours): float
     {
-        return max(1.0, (float) ($task['estimate_hours'] ?? $defaultHours));
+        $hours = max(1.0, (float) ($task['estimate_hours'] ?? $defaultHours));
+
+        return $this->aiLevel === null
+            ? $hours
+            : max(0.5, round($hours * AiLeverage::taskRatio($task, $this->aiLevel, EconomicsService::PM_QA_BUFFER), 2));
     }
 
     /**

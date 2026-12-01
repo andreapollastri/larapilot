@@ -102,6 +102,9 @@ class SelfUpdateService
         return ($this->state()['auto'] ?? false) === true;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function setAutomatic(bool $on): array
     {
         return $this->save(['auto' => $on]);

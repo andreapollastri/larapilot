@@ -129,6 +129,7 @@
         $points = is_array($points ?? null) ? $points : ['total' => 0, 'done' => 0, 'wip' => 0, 'todo' => 0, 'remaining' => 0];
         $human = is_array($human ?? null) ? $human : ['hours_total' => 0.0, 'hours_remaining' => 0.0, 'sprints_total' => 0, 'sprints_remaining' => 0];
         $ai = is_array($ai ?? null) ? $ai : ['basis' => 'model', 'optimistic' => [], 'realistic' => []];
+        $model = is_array($model ?? null) ? $model : [];
         $hoursPerPoint = is_array($hours_per_point ?? null) ? $hours_per_point : ['value' => 0.0, 'source' => 'settings', 'effort' => 'STANDARD', 'planned_specs' => 0];
         $sprint = is_array($sprint ?? null) ? $sprint : ['hours_per_day' => 6.0, 'days_per_week' => 5, 'weeks' => 2, 'hours' => 60.0, 'source' => 'default'];
         $measured = is_array($measured ?? null) ? $measured : null;
@@ -217,7 +218,7 @@
                         The measure rests on {{ $measured['specs'] }} {{ $measured['specs'] === 1 ? 'spec' : 'specs' }}: a first reading, not a rate.
                     @endif
                 @else
-                    One person without an agent, beside a model of Larapilot with a person reviewing and approving. No delivered spec has hours in the ledger yet, so the AI side is a range, not a measure.
+                    One person writing every line, beside the same work with Larapilot: an agent writes most of the code, a person steers, reviews, and approves. It is the model <a href="{{ route('larapilot.dashboard.economics') }}#eco-ai">Economics</a> prices with — the building hours shrink, review and coordination do not. No delivered spec has hours in the ledger yet, so the AI side is a range, not a measure.
                 @endif
             </p>
             <div class="table-wrap">
@@ -229,8 +230,8 @@
                         @if ($isMeasured)
                             <th>AI<small>measured</small></th>
                         @else
-                            <th>AI optimistic<small>{{ $n(\Larapilot\Services\ForecastService::AI_SPEEDUP['optimistic']) }}× build · {{ $n(\Larapilot\Services\ForecastService::AI_OVERHEAD_HOURS_PER_SPEC['optimistic']) }} h a spec</small></th>
-                            <th>AI realistic<small>{{ $n(\Larapilot\Services\ForecastService::AI_SPEEDUP['realistic']) }}× build · {{ $n(\Larapilot\Services\ForecastService::AI_OVERHEAD_HOURS_PER_SPEC['realistic']) }} h a spec</small></th>
+                            <th>AI optimistic<small>{{ $model['optimistic']['level'] ?? 'agentic' }} · −{{ $model['optimistic']['saved_pct'] ?? 0 }}% hours</small></th>
+                            <th>AI realistic<small>{{ $model['realistic']['level'] ?? 'typical' }} · −{{ $model['realistic']['saved_pct'] ?? 0 }}% hours</small></th>
                         @endif
                     </tr>
                 </thead>

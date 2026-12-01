@@ -6,6 +6,7 @@ namespace Larapilot\Services;
 
 use Larapilot\Services\Boogle\BoogleException;
 use Larapilot\Services\Errors\ErrorTrackerManager;
+use Larapilot\Support\AiLeverage;
 use Larapilot\Support\Markdown;
 use Larapilot\Support\StoryBody;
 use Throwable;
@@ -482,14 +483,25 @@ class DashboardService
      *
      * @return array<string, mixed>
      */
-    public function plan(): array
+    public function plan(string $estimates = 'traditional'): array
     {
-        $gantt = $this->usageService->gantt();
+        $estimates = $estimates === 'ai' ? 'ai' : 'traditional';
+        $level = AiLeverage::level((string) ($this->economicsService->read()['ai_level'] ?? 'typical'));
+        $traditional = $this->usageService->gantt();
+        $ai = $this->usageService->gantt(['basis' => 'ai', 'ai_level' => $level]);
+        $gantt = $estimates === 'ai' ? $ai : $traditional;
 
         return [
             'schedule' => $this->usageService->schedule(),
             'gantt' => $gantt,
             'criticality' => $this->usageService->criticality($gantt),
+            // Both ways, whichever the chart shows.
+            'estimates' => [
+                'shown' => $estimates,
+                'level' => $level,
+                'traditional' => ['remaining_hours' => $traditional['remaining_hours'], 'forecast_end' => $traditional['forecast_end']],
+                'ai' => ['remaining_hours' => $ai['remaining_hours'], 'forecast_end' => $ai['forecast_end']],
+            ],
         ];
     }
 

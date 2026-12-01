@@ -40,6 +40,9 @@ Profile keys:
 | `product_model` | `auto` `fixed` `saas` `ecommerce` `package` |
 | `discount_pct` | Commercial discount taken off the list price (0–90). It comes out of the margin, never out of the cost |
 | `team_size` | People working in parallel (0.25–50). It compresses the timeline, not the price |
+| `ai_level` | `cautious` `typical` `agentic` — how much of the work AI does (about 1/6, 1/3, 1/2 fewer hours) |
+| `ai_tools_monthly` | AI subscriptions or API spend per person per month (default 100) |
+| `pricing_basis` | `traditional` (default) · `shared` · `ai` — the effort the quote is priced on |
 | `saas.*` | List price, churn, growth, infra, CAC, target customers (`price_annual` 0 = not decided, derived from the monthly price) |
 
 `economics-set` refuses a non-numeric or out-of-range flag instead of casting it to 0: `--hourly-rate` 1–5000, `--margin` 0–300, `--churn` / `--maintenance` 0–100, `--payment-fee` 0–50, `--growth` 0–200, `--hours-per-day` 1–24, `--billable-days` 1–366, `--currency` a 3-letter ISO code. Changing `--country` moves the regime to that country's default unless `--regime` is passed in the same call.
@@ -59,6 +62,8 @@ Profile keys:
 | Agents | `GET /larapilot/api/economics?hourly_rate=70&tier=premium&discount_pct=10` prices a scenario without touching the profile |
 
 Only values that differ from the saved profile travel in the URL, so the query is readable and the dot next to a control means it really was changed. While a simulation is on screen the quote download serves the built-in template with the simulated numbers — an agent-written client document is never rewritten around a dropdown.
+
+**With AI or the traditional way.** Plan hours and story points are the *traditional* effort: a developer writing every line. `effort.ai` is the same scope with AI: each task keeps a share of its hours by kind (scaffold/docs −60%, tests −55%, UI −45%, logic −40%, fixes −30%, integrations −25% at `typical`; story points −40%), review and coordination (the 15% buffer) keep all of theirs, and once three delivered stories have session minutes in the ledger the measured share replaces the model in proportion (ten stories: entirely). `ai` in the snapshot compares both ways — hours, months, running costs, AI tools, the price each justifies, and what the builder keeps per hour at the quoted price. `pricing_basis` decides who gets the saving: `traditional` keeps it as margin, `ai` passes it to the client (AI hours + tools), `shared` bills half the saved hours. Say which one is on the quote when you present it; Plan (`?estimates=ai`) and Forecast read the same model.
 
 **Discount** is applied to the list price (`quote.list_price` → `quote.discount` → `quote.gross`). The cost underneath does not move, so `margin_after_discount` falls and `below_cost` turns true when the price stops covering labour and overhead. **Team size** divides the calendar months only: person-months, overhead, and the client price are identical for one person or four.
 

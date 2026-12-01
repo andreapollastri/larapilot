@@ -973,6 +973,32 @@
     .empty-card p { margin: 0 auto 16px; max-width: 62ch; color: var(--muted-foreground); }
 
     .disclaimer { margin: 0; color: var(--muted-foreground); font-size: 0.75rem; line-height: 1.5; }
+
+    /* AI or the traditional way */
+    .eco-ai-strip { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; padding: 10px 14px; border-radius: var(--radius-lg); background: color-mix(in oklab, var(--primary) 6%, var(--card)); border: 1px solid color-mix(in oklab, var(--primary) 18%, var(--border)); font-size: 0.875rem; }
+    .eco-ai-strip .icon { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+    .eco-ai-strip a { margin-left: 4px; font-weight: 500; white-space: nowrap; }
+    .eco-ai { display: grid; gap: 18px; }
+    .eco-ai-bars { display: grid; gap: 8px; }
+    .eco-ai-bar { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 4.5rem; align-items: center; gap: 12px; font-size: 0.8125rem; }
+    .eco-ai-bar-label { color: var(--muted-foreground); }
+    .eco-ai-track { height: 12px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+    .eco-ai-fill { display: block; height: 100%; border-radius: 999px; }
+    .eco-ai-fill.trad { background: color-mix(in oklab, var(--muted-foreground) 55%, transparent); }
+    .eco-ai-fill.ai { background: var(--primary); }
+    .eco-ai-bar-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+    .eco-ai-table th small { display: block; color: var(--muted-foreground); font-weight: 400; font-size: 0.75rem; }
+    .eco-ai-table tr.is-strong td { font-weight: 600; }
+    .eco-ai-table td.num { white-space: nowrap; }
+    .eco-ai-gap { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--muted); font-size: 0.875rem; }
+    .eco-ai-gap span { color: var(--muted-foreground); }
+    .eco-ai-basis header h4 { margin: 0 0 4px; }
+    .eco-ai-options { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 12px; }
+    .eco-ai-option { display: grid; gap: 4px; align-content: start; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .eco-ai-option.is-current { border-color: color-mix(in oklab, var(--primary) 55%, var(--border)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 30%, transparent); }
+    .eco-ai-option-name { display: flex; align-items: center; gap: 6px; font-weight: 500; }
+    .eco-ai-option-price { font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .eco-ai-option .hint { margin: 0; }
 </style>
 @endpush
 
