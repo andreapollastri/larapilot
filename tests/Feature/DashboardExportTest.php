@@ -208,9 +208,8 @@ it('downloads the epics the filters leave on screen', function (): void {
         ->toBe('larapilot-epics-'.now()->format('Y-m-d').'.md');
 });
 
-it('downloads a whole spec with its plan, tasks, decisions, and comments', function (): void {
+it('downloads a whole spec with its plan, tasks, and decisions', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
     addSpec(['title' => 'Sign in with email']);
 
     $plan = planPayload();
@@ -222,12 +221,6 @@ it('downloads a whole spec with its plan, tasks, decisions, and comments', funct
         ->assertSuccessful();
     $this->artisan('larapilot:spec-start', ['code' => 'US-001'])->assertSuccessful();
     $this->artisan('larapilot:task-done', ['code' => 'US-001', 'taskId' => 'TASK-01'])->assertSuccessful();
-    $this->artisan('larapilot:spec-comment', [
-        'code' => 'US-001',
-        '--author' => 'PM',
-        '--message' => 'Please confirm the Safari scope.',
-    ])->assertSuccessful();
-
     $this->get('/larapilot/specs/US-001')
         ->assertOk()
         ->assertSee('/larapilot/specs/US-001/spec.md', false)
@@ -261,10 +254,7 @@ it('downloads a whole spec with its plan, tasks, decisions, and comments', funct
         ->toContain("```php\n# not a heading\n```")
         ->toContain("### TASK-02 — Write tests\n\n- **Status:** TODO")
         ->toContain('- **Depends on:** TASK-01')
-        ->toContain('## Internal feedback')
-        ->toContain('Remove this section before sending the file to a client.')
-        ->toContain('### PM — ')
-        ->toContain('Please confirm the Safari scope.');
+        ->not->toContain('## Internal feedback');
 });
 
 it('downloads a spec that has no plan yet', function (): void {

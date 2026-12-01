@@ -12,15 +12,15 @@
         margin: 0 0 14px;
         padding: 0;
         list-style: none;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.84rem;
     }
 
     .crumbs li { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-    .crumbs li + li::before { content: '/'; color: var(--border-strong); }
-    .crumbs a { color: var(--muted); overflow-wrap: anywhere; }
-    .crumbs a:hover { color: var(--accent); }
-    .crumbs [aria-current] { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+    .crumbs li + li::before { content: '/'; color: var(--input); }
+    .crumbs a { color: var(--muted-foreground); overflow-wrap: anywhere; }
+    .crumbs a:hover { color: var(--primary); }
+    .crumbs [aria-current] { color: var(--foreground); font-weight: 600; overflow-wrap: anywhere; }
 
     .root-tabs {
         display: flex;
@@ -42,27 +42,27 @@
         padding: 0 13px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         font-size: 0.84rem;
         font-weight: 550;
         text-decoration: none;
     }
 
-    .root-tabs a .icon { width: 15px; height: 15px; color: var(--muted); }
-    .root-tabs a:hover { border-color: var(--border-strong); color: var(--text); }
+    .root-tabs a .icon { width: 15px; height: 15px; color: var(--muted-foreground); }
+    .root-tabs a:hover { border-color: var(--input); color: var(--foreground); }
 
     .root-tabs a.is-active {
-        border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+        background: var(--secondary);
+        color: var(--accent-foreground);
         font-weight: 600;
     }
 
-    .root-tabs a.is-active .icon { color: var(--accent); }
+    .root-tabs a.is-active .icon { color: var(--primary); }
 
     .files-head h2 { overflow-wrap: anywhere; }
-    .files-head .folder-path { padding: 0; background: transparent; color: var(--muted); font-size: 0.78rem; overflow-wrap: anywhere; }
+    .files-head .folder-path { padding: 0; background: transparent; color: var(--muted-foreground); font-size: 0.78rem; overflow-wrap: anywhere; }
 
     .files-layout {
         display: grid;
@@ -83,11 +83,9 @@
         align-items: center;
         justify-content: space-between;
         padding: 14px 16px;
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         cursor: pointer;
         list-style: none;
         user-select: none;
@@ -131,20 +129,20 @@
         gap: 2px;
         min-height: 34px;
         padding: 0 6px 0 2px;
-        border-radius: var(--radius-xs);
+        border-radius: var(--radius-sm);
         list-style: none;
         cursor: pointer;
     }
 
     .tree-row::-webkit-details-marker { display: none; }
-    .tree-row:hover { background: var(--surface-3); }
+    .tree-row:hover { background: var(--accent); }
     .tree-row.is-leaf { cursor: default; }
 
     .tree-row a {
         flex: 1;
         min-width: 0;
         padding: 6px 4px;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.86rem;
         text-decoration: none;
         overflow: hidden;
@@ -152,8 +150,8 @@
         white-space: nowrap;
     }
 
-    .tree-row.is-active { background: var(--accent-soft); }
-    .tree-row.is-active a { color: var(--accent-strong); font-weight: 600; }
+    .tree-row.is-active { background: var(--secondary); }
+    .tree-row.is-active a { color: var(--accent-foreground); font-weight: 600; }
 
     .tree-caret {
         display: grid;
@@ -161,13 +159,13 @@
         flex: none;
         width: 22px;
         height: 22px;
-        color: var(--muted);
+        color: var(--muted-foreground);
     }
 
     .tree-caret .icon { width: 14px; height: 14px; transition: transform 0.15s ease; }
     details[open] > .tree-row .tree-caret .icon { transform: rotate(90deg); }
 
-    .tree-note { margin: 8px 8px 0; color: var(--muted); font-size: 0.76rem; }
+    .tree-note { margin: 8px 8px 0; color: var(--muted-foreground); font-size: 0.76rem; }
 
     /* ---- upload ---- */
     .dropzone {
@@ -176,15 +174,15 @@
         gap: 12px;
         margin-bottom: 16px;
         padding: 16px;
-        border: 1.5px dashed var(--border-strong);
-        border-radius: var(--radius);
-        background: var(--surface-2);
+        border: 1.5px dashed var(--input);
+        border-radius: var(--radius-xl);
+        background: var(--muted);
         transition: border-color 0.14s ease, background-color 0.14s ease;
     }
 
     .dropzone.is-over {
-        border-color: var(--accent);
-        background: var(--accent-soft);
+        border-color: var(--primary);
+        background: var(--secondary);
     }
 
     .dropzone-row {
@@ -195,8 +193,8 @@
         flex-wrap: wrap;
     }
 
-    .dropzone-lead { margin: 0; color: var(--text-2); font-size: 0.9rem; }
-    .dropzone-lead small { display: block; color: var(--muted); font-size: 0.78rem; }
+    .dropzone-lead { margin: 0; color: var(--foreground); font-size: 0.9rem; }
+    .dropzone-lead small { display: block; color: var(--muted-foreground); font-size: 0.78rem; }
 
     .dropzone input[type="file"] {
         position: absolute;
@@ -210,15 +208,15 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.84rem;
         cursor: pointer;
     }
 
-    .dropzone .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .dropzone .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
 
     .upload-progress { display: grid; gap: 8px; }
-    .upload-status { margin: 0; color: var(--text-2); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+    .upload-status { margin: 0; color: var(--foreground); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
 
     .upload-skipped {
         margin: 0;
@@ -243,31 +241,29 @@
     .listing-head {
         display: none;
         border-bottom: 1px solid var(--border);
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .entry { border-top: 1px solid var(--border); }
     .listing-head + .entry { border-top: 0; }
-    .entry:hover { background: var(--surface-2); }
+    .entry:hover { background: var(--muted); }
 
     .entry-name {
         display: flex;
         align-items: center;
         gap: 11px;
         min-width: 0;
-        color: var(--text);
+        color: var(--foreground);
         font-weight: 550;
         text-decoration: none;
     }
 
-    a.entry-name:hover { color: var(--accent); text-decoration: none; }
+    a.entry-name:hover { color: var(--primary); text-decoration: none; }
 
-    .entry-name > .icon { color: var(--muted); }
-    .entry.is-directory .entry-name > .icon { color: var(--accent); }
+    .entry-name > .icon { color: var(--muted-foreground); }
+    .entry.is-directory .entry-name > .icon { color: var(--primary); }
 
     .entry-label { min-width: 0; }
 
@@ -280,7 +276,7 @@
 
     .entry-label small {
         display: block;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.76rem;
         font-weight: 400;
         font-variant-numeric: tabular-nums;
@@ -289,7 +285,7 @@
     .entry-size,
     .entry-date {
         display: none;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -304,27 +300,25 @@
         height: 36px;
         padding: 0;
         border: 0;
-        border-radius: var(--radius-xs);
+        border-radius: var(--radius-sm);
         background: transparent;
-        color: var(--muted);
+        color: var(--muted-foreground);
         cursor: pointer;
         text-decoration: none;
     }
 
     .row-btn .icon { width: 17px; height: 17px; }
-    .row-btn:hover { background: var(--surface-3); color: var(--text); }
+    .row-btn:hover { background: var(--accent); color: var(--foreground); }
     .row-btn.is-danger:hover { background: color-mix(in srgb, var(--danger-fill) 14%, transparent); color: var(--danger); }
 
     .entry-tag {
         flex: none;
         padding: 1px 8px;
         border-radius: 999px;
-        background: var(--surface-3);
-        color: var(--muted);
-        font-size: 0.64rem;
+        background: var(--accent);
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
     }
 
     @media (min-width: 760px) {
@@ -338,14 +332,14 @@
         .listing-head > :last-child { text-align: right; }
     }
 
-    .listing-empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+    .listing-empty { padding: 40px 20px; text-align: center; color: var(--muted-foreground); }
     .listing-empty p { margin: 0; }
 
     .listing-foot {
         padding: 10px 16px;
         border-top: 1px solid var(--border);
-        background: var(--surface-2);
-        color: var(--muted);
+        background: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
         font-variant-numeric: tabular-nums;
     }
@@ -358,7 +352,7 @@
         margin: 8px 0 0;
         padding: 0;
         list-style: none;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
         font-variant-numeric: tabular-nums;
     }
@@ -381,7 +375,7 @@
         scrollbar-width: thin;
     }
 
-    .preview-text code { padding: 0; background: transparent; color: var(--text); font-size: inherit; }
+    .preview-text code { padding: 0; background: transparent; color: var(--foreground); font-size: inherit; }
 
     .preview-image {
         display: grid;
@@ -389,9 +383,9 @@
         padding: 20px;
         /* a checkerboard, so a transparent logo still shows its edges */
         background:
-            conic-gradient(var(--surface-3) 25%, transparent 0 50%, var(--surface-3) 0 75%, transparent 0)
+            conic-gradient(var(--accent) 25%, transparent 0 50%, var(--accent) 0 75%, transparent 0)
             0 0 / 20px 20px,
-            var(--surface);
+            var(--card);
     }
 
     /* an SVG with no size of its own would otherwise fill the whole card */
@@ -404,15 +398,15 @@
         object-fit: contain;
     }
 
-    .preview-none { padding: 44px 20px; text-align: center; color: var(--muted); }
+    .preview-none { padding: 44px 20px; text-align: center; color: var(--muted-foreground); }
     .preview-none p { margin: 0 0 14px; }
 
     .preview-note {
         margin: 0;
         padding: 10px 16px;
         border-top: 1px solid var(--border);
-        background: var(--surface-2);
-        color: var(--muted);
+        background: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
     }
 
@@ -423,8 +417,8 @@
         margin: 0;
         border-top: 0;
         border-bottom: 1px solid var(--border);
-        background: color-mix(in srgb, var(--warn-fill) 10%, var(--surface));
-        color: var(--text-2);
+        background: color-mix(in srgb, var(--warn-fill) 10%, var(--card));
+        color: var(--foreground);
     }
 
     .preview-note.is-masked .icon { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--warn); }
@@ -434,9 +428,9 @@
         width: min(calc(100vw - 32px), 440px);
         padding: 0;
         border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--surface);
-        color: var(--text);
+        border-radius: var(--radius-xl);
+        background: var(--card);
+        color: var(--foreground);
         box-shadow: var(--shadow-lg);
     }
 
@@ -444,8 +438,8 @@
 
     .modal form { display: grid; gap: 14px; padding: 22px; }
     .modal h3 { margin: 0; font-size: 1.1rem; }
-    .modal p { margin: 0; color: var(--text-2); font-size: 0.9rem; overflow-wrap: anywhere; }
-    .modal p strong { color: var(--text); font-weight: 600; }
+    .modal p { margin: 0; color: var(--foreground); font-size: 0.9rem; overflow-wrap: anywhere; }
+    .modal p strong { color: var(--foreground); font-weight: 600; }
     .modal .field { font-size: 0.7rem; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 </style>

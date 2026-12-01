@@ -16,7 +16,7 @@ it('serves the board API in local environment', function (): void {
             'status_order',
             'columns' => [
                 'TODO' => [
-                    ['code', 'mockups', 'feedback'],
+                    ['code', 'mockups'],
                 ],
             ],
             'workflow',
@@ -38,7 +38,7 @@ it('lists all specs via the API', function (): void {
             'status',
             'count',
             'items' => [
-                ['code', 'title', 'status', 'task_progress', 'mockups', 'feedback'],
+                ['code', 'title', 'status', 'task_progress', 'mockups'],
             ],
             'summary',
         ]);
@@ -78,7 +78,7 @@ it('shows a spec with plan and tasks via the API', function (): void {
         ->assertJsonPath('mockups.available', false)
         ->assertJsonPath('mockups.screens', [])
         ->assertJsonPath('spec.mockups.available', false)
-        ->assertJsonPath('spec.feedback.entries', []);
+        ->assertJsonMissingPath('spec.feedback');
 });
 
 it('includes mockup metadata in the API when HTML exists', function (): void {
@@ -180,7 +180,6 @@ it('serves the OpenAPI document', function (): void {
                 '/board',
                 '/specs',
                 '/specs/{code}',
-                '/specs/{code}/comments',
                 '/prd',
                 '/diagnostics',
             ],
@@ -238,60 +237,16 @@ it('includes specs with unknown statuses on the board API', function (): void {
         ->assertJsonPath('columns.BLOCKED.0.code', 'US-001');
 });
 
-it('accepts internal feedback comments via the API', function (): void {
+it('keeps the API read-only: stories take no comments', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
     addSpec(['status' => 'PLANNED']);
 
     $this->postJson('/larapilot/api/specs/US-001/comments', [
         'author' => 'PM',
-        'message' => 'Clarified acceptance criteria in chat.',
-    ])
-        ->assertCreated()
-        ->assertJsonPath('code', 'US-001')
-        ->assertJsonPath('entry_count', 1)
-        ->assertJsonPath('feedback.entries.0.author', 'PM')
-        ->assertJsonPath('feedback.entries.0.body', 'Clarified acceptance criteria in chat.')
-        ->assertJsonStructure(['mockups' => ['screens']]);
-
-    expect(file_get_contents(base_path('.larapilot/internal-feedback/US-001.md')))
-        ->toContain('Clarified acceptance criteria in chat.');
-});
-
-it('rejects invalid API comment submissions', function (): void {
-    $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
-    addSpec(['status' => 'PLANNED']);
-
-    $this->postJson('/larapilot/api/specs/US-001/comments', [
-        'author' => '',
-        'message' => '',
-    ])->assertUnprocessable()
-        ->assertJsonValidationErrors(['author', 'message']);
-});
-
-it('rejects API comments on done specs', function (): void {
-    $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
-    addSpec(['status' => 'DONE']);
-
-    $this->postJson('/larapilot/api/specs/US-001/comments', [
-        'author' => 'PM',
-        'message' => 'Too late.',
-    ])->assertUnprocessable()
-        ->assertJsonPath('message', 'Comments are closed for this user story.');
-});
-
-it('hides API comment endpoint when comments are disabled', function (): void {
-    $this->artisan('larapilot:install')->assertSuccessful();
-    addSpec(['status' => 'PLANNED']);
-
-    config()->set('larapilot.comments.enabled', false);
-
-    $this->postJson('/larapilot/api/specs/US-001/comments', [
-        'author' => 'PM',
-        'message' => 'Should not work.',
+        'message' => 'Should not land anywhere.',
     ])->assertNotFound();
+
+    expect(is_dir(base_path('.larapilot/internal-feedback')))->toBeFalse();
 });
 
 it('requires the API token on every request when configured', function (): void {
@@ -381,21 +336,15 @@ it('persists the api_auth setting via settings-set', function (): void {
 
 it('blocks API writes outside local environments when no token is configured', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
     addSpec(['status' => 'REVIEW']);
 
     $this->app['env'] = 'staging';
 
-    // Outside a developer's machine the API needs a token, and says how to make one.
-    $this->postJson('/larapilot/api/specs/US-001/comments', [
-        'author' => 'PM',
-        'message' => 'Unauthenticated write.',
-    ])->assertStatus(503)->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'larapilot:api-token generate'));
+    // Outside a developer's machine the door needs a token, and says how to make one.
+    $this->postJson('/larapilot/mcp', mcpInitialize())
+        ->assertStatus(503)->assertJsonPath('message', fn (string $message): bool => str_contains($message, 'larapilot:api-token generate'));
 
     config()->set('larapilot.api.token', 'secret-token');
 
-    $this->postJson('/larapilot/api/specs/US-001/comments', [
-        'author' => 'PM',
-        'message' => 'Authenticated write.',
-    ], ['Authorization' => 'Bearer secret-token'])->assertCreated();
+    $this->postJson('/larapilot/mcp', mcpInitialize(), ['Authorization' => 'Bearer secret-token'])->assertOk();
 });

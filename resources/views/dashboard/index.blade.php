@@ -34,7 +34,7 @@
 
     .board-filter-count {
         margin: 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
         font-variant-numeric: tabular-nums;
     }
@@ -42,17 +42,17 @@
     .board-filter-clear {
         min-height: 30px;
         padding: 0 12px;
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--input);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text);
+        background: var(--card);
+        color: var(--foreground);
         font: inherit;
         font-size: 0.8rem;
         font-weight: 600;
         cursor: pointer;
     }
 
-    .board-filter-clear:hover { border-color: var(--accent); color: var(--accent); }
+    .board-filter-clear:hover { border-color: var(--primary); color: var(--primary); }
 
     .board-scroll {
         width: auto;
@@ -77,7 +77,7 @@
     .column {
         flex: 0 0 min(84vw, 310px);
         min-height: 120px;
-        background: var(--surface-2);
+        background: var(--muted);
         box-shadow: none;
         scroll-snap-align: start;
     }
@@ -123,7 +123,7 @@
     .column-stats .column-count { white-space: nowrap; }
 
     .column-count {
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.74rem;
         font-weight: 550;
         font-variant-numeric: tabular-nums;
@@ -138,10 +138,10 @@
 
     .column-empty {
         padding: 18px 12px;
-        border: 1px dashed var(--border-strong);
-        border-radius: var(--radius-sm);
+        border: 1px dashed var(--input);
+        border-radius: var(--radius-md);
         text-align: center;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
     }
 
@@ -150,16 +150,16 @@
         display: block;
         padding: 13px 14px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: var(--surface);
+        border-radius: var(--radius-md);
+        background: var(--card);
         color: inherit;
         transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
     }
 
     .spec-card:hover,
     .spec-card:focus-within {
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-        box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 8%, transparent);
+        border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--foreground) 8%, transparent);
         transform: translateY(-1px);
     }
 
@@ -170,7 +170,7 @@
         border-radius: inherit;
     }
 
-    .spec-card-hit:focus-visible { outline-offset: 2px; border-radius: var(--radius-sm); }
+    .spec-card-hit:focus-visible { outline-offset: 2px; border-radius: var(--radius-md); }
 
     .merge-commit-link {
         position: relative;
@@ -188,8 +188,8 @@
     }
 
     .spec-meta strong {
-        color: var(--muted);
-        font-family: var(--mono);
+        color: var(--muted-foreground);
+        font-family: var(--font-mono);
         font-size: 0.74rem;
         font-weight: 600;
         letter-spacing: 0.01em;
@@ -213,13 +213,13 @@
         padding: 0 7px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        color: var(--text-2);
-        font-family: var(--mono);
+        color: var(--foreground);
+        font-family: var(--font-mono);
         font-size: 0.68rem;
         white-space: nowrap;
     }
 
-    .spec-tag.is-proposed { border-style: dashed; color: var(--muted); }
+    .spec-tag.is-proposed { border-style: dashed; color: var(--muted-foreground); }
 
     .spec-card h3 {
         margin: 0;
@@ -231,7 +231,7 @@
 
     .spec-card p {
         margin: 6px 0 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.79rem;
     }
 
@@ -246,7 +246,7 @@
         flex: 1;
         height: 4px;
         border-radius: 999px;
-        background: var(--surface-3);
+        background: var(--accent);
         overflow: hidden;
     }
 
@@ -258,7 +258,7 @@
     }
 
     .task-progress-label {
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.72rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
@@ -268,7 +268,7 @@
     .merge-commit {
         margin-top: 9px;
         color: var(--ok);
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         font-size: 0.72rem;
         font-weight: 600;
     }
@@ -280,10 +280,8 @@
         border-radius: 999px;
         background: color-mix(in srgb, var(--violet-fill) 14%, transparent);
         color: var(--violet);
-        font-size: 0.66rem;
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
     }
 
     .spec-indicators {
@@ -301,7 +299,7 @@
         padding: 3px 8px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        background: var(--surface-2);
+        background: var(--muted);
         font-size: 0.72rem;
         font-weight: 600;
         line-height: 1;
@@ -309,22 +307,21 @@
     }
 
     .spec-indicator svg { width: 13px; height: 13px; flex-shrink: 0; }
-    .spec-indicator--comments { color: var(--muted); }
 
     .spec-indicator--blocking {
         color: var(--warn);
         border-color: color-mix(in srgb, var(--warn-fill) 40%, var(--border));
-        background: color-mix(in srgb, var(--warn-fill) 11%, var(--surface));
+        background: color-mix(in srgb, var(--warn-fill) 11%, var(--card));
     }
 
     .group-switch { margin-top: 12px; }
     .group-switch a { text-decoration: none; }
     .group-switch a:hover { text-decoration: none; }
     .view-note { margin: 0 0 14px; }
-    .view-column .column-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.78rem; font-weight: 500; }
+    .view-column .column-sub { margin: 2px 0 0; color: var(--muted-foreground); font-size: 0.78rem; font-weight: 500; }
     .view-column .column-header strong a { color: inherit; text-decoration: none; }
     .view-column .column-header strong a:hover { text-decoration: underline; }
-    .column-progress { margin-top: 6px; height: 4px; border-radius: 999px; background: var(--surface-3); overflow: hidden; max-width: 160px; }
+    .column-progress { margin-top: 6px; height: 4px; border-radius: 999px; background: var(--accent); overflow: hidden; max-width: 160px; }
     .column-progress span { display: block; height: 100%; background: var(--ok-fill); border-radius: inherit; }
 </style>
 @endpush

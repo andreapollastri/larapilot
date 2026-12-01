@@ -19,19 +19,19 @@
         height: 6px;
         margin-top: 10px;
         border-radius: 999px;
-        background: var(--surface-3);
+        background: var(--accent);
         overflow: hidden;
     }
 
     .metric .sp-bar > span { display: block; height: 100%; }
     .metric .sp-bar .is-done { background: var(--ok-fill); }
-    .metric .sp-bar .is-wip { background: var(--accent); }
+    .metric .sp-bar .is-wip { background: var(--primary); }
 
     .metric .metric-aside {
         margin-top: 8px;
         padding-top: 8px;
         border-top: 1px solid var(--border);
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.78rem;
         line-height: 1.4;
     }
@@ -56,14 +56,12 @@
     }
 
     .compare th:first-child,
-    .compare td:first-child { text-align: left; color: var(--text-2); white-space: normal; }
+    .compare td:first-child { text-align: left; color: var(--foreground); white-space: normal; }
 
     .compare thead th {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .compare thead th small {
@@ -76,14 +74,14 @@
     }
 
     .compare tbody tr:last-child td { border-bottom: 0; }
-    .compare td.is-lead { color: var(--accent-strong); font-weight: 650; }
-    .compare tbody tr:hover { background: var(--surface-2); }
+    .compare td.is-lead { color: var(--accent-foreground); font-weight: 650; }
+    .compare tbody tr:hover { background: var(--muted); }
 
     .assumptions {
         margin: 14px 0 0;
         padding: 14px 0 0 18px;
         border-top: 1px solid var(--border);
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.85rem;
         line-height: 1.55;
     }
@@ -109,20 +107,18 @@
     }
 
     .epics th {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .epics th:first-child,
     .epics td:first-child { min-width: 180px; text-align: left; white-space: normal; }
 
-    .epics tbody tr:hover { background: var(--surface-2); }
-    .epics .epic-title { display: block; margin-top: 2px; color: var(--text-2); }
-    .epics .is-blank { color: var(--muted); }
-    .epics tfoot td { color: var(--text); font-weight: 650; border-bottom: 0; }
+    .epics tbody tr:hover { background: var(--muted); }
+    .epics .epic-title { display: block; margin-top: 2px; color: var(--foreground); }
+    .epics .is-blank { color: var(--muted-foreground); }
+    .epics tfoot td { color: var(--foreground); font-weight: 650; border-bottom: 0; }
     .forecast-panel .epics-note { margin: 14px 0 0; }
 </style>
 @endpush
@@ -133,6 +129,7 @@
         $points = is_array($points ?? null) ? $points : ['total' => 0, 'done' => 0, 'wip' => 0, 'todo' => 0, 'remaining' => 0];
         $human = is_array($human ?? null) ? $human : ['hours_total' => 0.0, 'hours_remaining' => 0.0, 'sprints_total' => 0, 'sprints_remaining' => 0];
         $ai = is_array($ai ?? null) ? $ai : ['basis' => 'model', 'optimistic' => [], 'realistic' => []];
+        $model = is_array($model ?? null) ? $model : [];
         $hoursPerPoint = is_array($hours_per_point ?? null) ? $hours_per_point : ['value' => 0.0, 'source' => 'settings', 'effort' => 'STANDARD', 'planned_specs' => 0];
         $sprint = is_array($sprint ?? null) ? $sprint : ['hours_per_day' => 6.0, 'days_per_week' => 5, 'weeks' => 2, 'hours' => 60.0, 'source' => 'default'];
         $measured = is_array($measured ?? null) ? $measured : null;
@@ -221,7 +218,7 @@
                         The measure rests on {{ $measured['specs'] }} {{ $measured['specs'] === 1 ? 'spec' : 'specs' }}: a first reading, not a rate.
                     @endif
                 @else
-                    One person without an agent, beside a model of Larapilot with a person reviewing and approving. No delivered spec has hours in the ledger yet, so the AI side is a range, not a measure.
+                    One person writing every line, beside the same work with Larapilot: an agent writes most of the code, a person steers, reviews, and approves. It is the model <a href="{{ route('larapilot.dashboard.economics') }}#eco-ai">Economics</a> prices with — the building hours shrink, review and coordination do not. No delivered spec has hours in the ledger yet, so the AI side is a range, not a measure.
                 @endif
             </p>
             <div class="table-wrap">
@@ -233,8 +230,8 @@
                         @if ($isMeasured)
                             <th>AI<small>measured</small></th>
                         @else
-                            <th>AI optimistic<small>{{ $n(\Larapilot\Services\ForecastService::AI_SPEEDUP['optimistic']) }}× build · {{ $n(\Larapilot\Services\ForecastService::AI_OVERHEAD_HOURS_PER_SPEC['optimistic']) }} h a spec</small></th>
-                            <th>AI realistic<small>{{ $n(\Larapilot\Services\ForecastService::AI_SPEEDUP['realistic']) }}× build · {{ $n(\Larapilot\Services\ForecastService::AI_OVERHEAD_HOURS_PER_SPEC['realistic']) }} h a spec</small></th>
+                            <th>AI optimistic<small>{{ $model['optimistic']['level'] ?? 'agentic' }} · −{{ $model['optimistic']['saved_pct'] ?? 0 }}% hours</small></th>
+                            <th>AI realistic<small>{{ $model['realistic']['level'] ?? 'typical' }} · −{{ $model['realistic']['saved_pct'] ?? 0 }}% hours</small></th>
                         @endif
                     </tr>
                 </thead>

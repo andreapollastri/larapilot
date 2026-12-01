@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Support\Facades\Route;
+use Larapilot\Http\Middleware\AuditLarapilotApiWrites;
 use Larapilot\Services\ApiAuditService;
 
 it('adds baseline security headers to the API and dashboard', function (): void {
@@ -82,25 +85,35 @@ it('does not rate-limit when the limit is disabled', function (): void {
     }
 });
 
+/**
+ * The API answers reads only; a write route behind the same door stands in
+ * for the next one, so the audit of writes keeps a test.
+ */
+function auditedWriteRoute(): string
+{
+    Route::middleware(['web', AuditLarapilotApiWrites::class])
+        ->withoutMiddleware([ValidateCsrfToken::class])
+        ->post('/larapilot/api/_probe', fn () => response()->json(['ok' => true], 201));
+
+    return '/larapilot/api/_probe';
+}
+
 it('writes an audit line for mutating API requests only', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
     addSpec(['status' => 'PLANNED']);
+    $route = auditedWriteRoute();
 
     $this->getJson('/larapilot/api/board')->assertOk();
 
     $audit = app(ApiAuditService::class);
     expect($audit->entries())->toBe([]);
 
-    $this->postJson('/larapilot/api/specs/US-001/comments', [
-        'author' => 'CI',
-        'message' => 'Nightly check.',
-    ])->assertCreated();
+    $this->postJson($route, ['note' => 'Nightly check.'])->assertCreated();
 
     $entries = $audit->entries();
     expect($entries)->toHaveCount(1)
         ->and($entries[0]['method'])->toBe('POST')
-        ->and($entries[0]['path'])->toBe('/larapilot/api/specs/US-001/comments')
+        ->and($entries[0]['path'])->toBe($route)
         ->and($entries[0]['status'])->toBe(201)
         ->and($entries[0]['token'])->toBeFalse();
 
@@ -111,13 +124,9 @@ it('can disable the API audit log', function (): void {
     config()->set('larapilot.api.audit', false);
 
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
     addSpec(['status' => 'PLANNED']);
 
-    $this->postJson('/larapilot/api/specs/US-001/comments', [
-        'author' => 'CI',
-        'message' => 'No audit.',
-    ])->assertCreated();
+    $this->postJson(auditedWriteRoute(), ['note' => 'No audit.'])->assertCreated();
 
     expect(is_file(app(ApiAuditService::class)->path()))->toBeFalse();
 });

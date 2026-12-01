@@ -6,6 +6,7 @@ namespace Larapilot\Services;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use Larapilot\Support\AiLeverage;
 use Larapilot\Support\EffortEstimate;
 
 /**
@@ -28,23 +29,13 @@ class ForecastService
     public const DAYS_PER_WEEK = 5;
 
     /**
-     * How much faster Larapilot does the build work of a spec than a person
-     * does, when the ledger has no measure yet. Writing and testing the code
-     * is what the agent takes over; the human-in-the-loop time is not sped
-     * up, it is the overhead below.
-     *
-     * @var array<string, float>
+     * The AI levels the two cases read when the ledger has no measure yet:
+     * the realistic case is the level of the Economics profile (typical by
+     * default), the optimistic one the agentic level. The same model prices
+     * the work on Economics (`AiLeverage`): the building hours shrink, review
+     * and coordination do not.
      */
-    public const AI_SPEEDUP = ['optimistic' => 10.0, 'realistic' => 5.0];
-
-    /**
-     * Hours a person spends on each spec whatever its size, when Larapilot
-     * builds it: reading the plan, reviewing the change, answering the
-     * agent, approving.
-     *
-     * @var array<string, float>
-     */
-    public const AI_OVERHEAD_HOURS_PER_SPEC = ['optimistic' => 0.5, 'realistic' => 1.0];
+    public const OPTIMISTIC_LEVEL = 'agentic';
 
     /**
      * Delivered specs with hours in the ledger it takes before the measured
@@ -144,10 +135,7 @@ class ForecastService
             'human' => $human,
             'measured' => $measured,
             'ai' => $ai,
-            'model' => [
-                'speedup' => self::AI_SPEEDUP,
-                'overhead_hours_per_spec' => self::AI_OVERHEAD_HOURS_PER_SPEC,
-            ],
+            'model' => $this->model(),
             'epics' => $this->epics($rows, $hoursPerPoint['value'], $sprint['hours'], $measured, $ai['basis']),
             'versions' => $versionsOn ? $this->byVersion($rows, $hoursPerPoint['value'], $sprint['hours'], $measured, $ai['basis']) : [],
             'scope' => [
@@ -233,7 +221,30 @@ class ForecastService
 
         return $basis === 'measured' && $measured !== null
             ? $points * $measured['hours_per_point']
-            : $points * $hoursPerPoint / self::AI_SPEEDUP['realistic'] + self::AI_OVERHEAD_HOURS_PER_SPEC['realistic'];
+            : $points * $hoursPerPoint * $this->model()['realistic']['ratio'];
+    }
+
+    /**
+     * The two cases of the model: the AI level, the hours with AI for each
+     * traditional hour, and the share of hours saved.
+     *
+     * @return array{realistic: array{level: string, ratio: float, saved_pct: int}, optimistic: array{level: string, ratio: float, saved_pct: int}, buffer: float}
+     */
+    public function model(): array
+    {
+        $level = AiLeverage::level((string) ($this->economics->read()['ai_level'] ?? 'typical'));
+        $optimistic = AiLeverage::LEVELS[$level] >= AiLeverage::LEVELS[self::OPTIMISTIC_LEVEL] ? $level : self::OPTIMISTIC_LEVEL;
+        $case = static function (string $level): array {
+            $ratio = AiLeverage::effortRatio($level, EconomicsService::PM_QA_BUFFER);
+
+            return ['level' => $level, 'ratio' => $ratio, 'saved_pct' => (int) round((1 - $ratio) * 100)];
+        };
+
+        return [
+            'realistic' => $case($level),
+            'optimistic' => $case($optimistic),
+            'buffer' => EconomicsService::PM_QA_BUFFER,
+        ];
     }
 
     /**
@@ -405,12 +416,12 @@ class ForecastService
     {
         $forecast = ['basis' => 'model'];
 
-        foreach (self::AI_SPEEDUP as $case => $speedup) {
-            $overhead = self::AI_OVERHEAD_HOURS_PER_SPEC[$case];
+        foreach (['optimistic', 'realistic'] as $case) {
+            $ratio = $this->model()[$case]['ratio'];
 
             $forecast[$case] = $this->figures(
-                $points['total'] * $hoursPerPoint / $speedup + $sizedSpecs * $overhead,
-                $points['remaining'] * $hoursPerPoint / $speedup + $sizedOpenSpecs * $overhead,
+                $points['total'] * $hoursPerPoint * $ratio,
+                $points['remaining'] * $hoursPerPoint * $ratio,
                 $human,
                 $sprintHours
             );
@@ -546,12 +557,14 @@ class ForecastService
                 $measured['thin'] ? sprintf(' Under %d specs it is a first reading, not a rate.', self::MIN_MEASURED_SPECS) : ''
             );
         } else {
+            $model = $this->model();
             $lines[] = sprintf(
-                'With Larapilot the build work of a spec is modelled %s× faster (optimistic) to %s× faster (realistic) than a person, plus %s h to %s h a person spends on every spec to read the plan, review the change, answer the agent, and approve. The range is a model until the ledger holds hours for a delivered spec.',
-                self::number(self::AI_SPEEDUP['optimistic']),
-                self::number(self::AI_SPEEDUP['realistic']),
-                self::number(self::AI_OVERHEAD_HOURS_PER_SPEC['optimistic']),
-                self::number(self::AI_OVERHEAD_HOURS_PER_SPEC['realistic'])
+                'With Larapilot, AI writes most of the code and people steer and review: the same model as Economics takes %d%% off the hours (realistic, the %s level) to %d%% (optimistic, the %s level). Only the building hours shrink; review and coordination — %d%% of the work — stay as they are. Controlled studies span from AI slowing experts down by a fifth to saving more than half of a well-scoped task, so these are middle readings, and the ledger replaces them once it holds hours for a delivered spec.',
+                $model['realistic']['saved_pct'],
+                $model['realistic']['level'],
+                $model['optimistic']['saved_pct'],
+                $model['optimistic']['level'],
+                (int) round(($model['buffer'] - 1) * 100)
             );
         }
 

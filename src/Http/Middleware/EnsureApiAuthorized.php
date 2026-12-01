@@ -71,7 +71,7 @@ class EnsureApiAuthorized
             // Open, and with no CSRF in this group: a write must be one no
             // web page can send from a developer's browser — JSON, which a
             // cross-site form cannot post, and not from another site. A
-            // comment lands in the feedback the agent reads.
+            // call to the MCP server over HTTP runs a tool for the agent.
             if (! $request->isMethodSafe() && $this->crossSite($request)) {
                 abort(403, 'On an open API a write is accepted only as JSON from this site or a client outside the browser. Send Content-Type: application/json, or make a token: php artisan larapilot:api-token generate.');
             }

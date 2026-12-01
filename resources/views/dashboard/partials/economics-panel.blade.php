@@ -16,6 +16,7 @@
     $simulation = is_array($simulation ?? null) ? $simulation : ['active' => false, 'overrides' => []];
     $quoteDoc = is_array($quote_document ?? null) ? $quote_document : [];
     $breakdown = is_array($effort['breakdown'] ?? null) ? $effort['breakdown'] : [];
+    $aiWay = is_array($ai ?? null) && is_array($ai['traditional'] ?? null) ? $ai : null;
     $warnings = is_array($effort['warnings'] ?? null) ? $effort['warnings'] : [];
 
     // The page speaks the PRD language, like the downloadable quote. Only the
@@ -220,6 +221,19 @@
                 </div>
             @endif
         </div>
+
+        @if ($aiWay)
+            <p class="eco-ai-strip">
+                @include('larapilot::dashboard.partials.icon', ['name' => 'sparkles'])
+                <span>{{ $t('ai.strip', [
+                    'ai_hours' => $hours($aiWay['ai']['hours']),
+                    'ai_months' => $plain($aiWay['ai']['calendar_months']),
+                    'trad_hours' => $hours($aiWay['traditional']['hours']),
+                    'trad_months' => $plain($aiWay['traditional']['calendar_months']),
+                    'pct' => $aiWay['saved_pct'],
+                ]) }} <a href="#eco-ai">{{ $t('ai.title') }} →</a></span>
+            </p>
+        @endif
     </section>
 
     {{-- ============ WHAT TO READ FIRST ============ --}}
@@ -257,6 +271,9 @@
         <ul>
             @if ($isSaas)
                 <li><a href="#eco-subscription">{{ $t('saas.how.title') }}</a></li>
+            @endif
+            @if ($aiWay)
+                <li><a href="#eco-ai">{{ $t('ai.title') }}</a></li>
             @endif
             <li><a href="#eco-price">{{ $t('s3.title') }}</a></li>
             <li><a href="#eco-after">{{ $t('after.title') }}</a></li>
@@ -304,7 +321,7 @@
             </div>
         @endif
 
-        @foreach (['quote' => 'The quote', 'account' => 'Who is selling', 'saas' => 'Subscription'] as $group => $title)
+        @foreach (['quote' => 'The quote', 'ai' => 'AI in the work', 'account' => 'Who is selling', 'saas' => 'Subscription'] as $group => $title)
             @php $fields = $grouped[$group] ?? []; @endphp
             @if ($fields !== [] && ($group !== 'saas' || $isSaas))
                 @if ($group === 'account')
@@ -790,6 +807,127 @@
         </section>
     @endif
 
+    {{-- ============ WITH AI OR THE TRADITIONAL WAY ============ --}}
+    @if ($aiWay)
+        @php
+            $aiTrad = $aiWay['traditional'];
+            $aiAi = $aiWay['ai'];
+            $aiMax = max(1.0, (float) $aiTrad['hours'], (float) $aiAi['hours']);
+            $aiRows = [
+                ['label' => $t('ai.row.hours'), 'trad' => $hours($aiTrad['hours']), 'ai' => $hours($aiAi['hours']), 'strong' => true],
+                ['label' => $t('ai.row.months'), 'trad' => $t('ai.row.months.value', ['months' => $plain($aiTrad['calendar_months'])]), 'ai' => $t('ai.row.months.value', ['months' => $plain($aiAi['calendar_months'])])],
+                ['label' => $t('ai.row.running'), 'trad' => $money($aiTrad['running']), 'ai' => $money($aiAi['running'])],
+                ['label' => $t('ai.row.tools'), 'trad' => $t('ai.row.tools.none'), 'ai' => $money($aiAi['tools'])],
+                ['label' => $t('ai.row.price'), 'hint' => $t('ai.row.price.hint', ['margin' => $plain($quote['margin_pct'] ?? 0)]), 'trad' => $money($aiTrad['price']), 'ai' => $money($aiAi['price'])],
+                ['label' => $t('ai.row.keep'), 'trad' => $money($aiTrad['keep']), 'ai' => $money($aiAi['keep'])],
+                ['label' => $t('ai.row.per_hour'), 'trad' => $money2($aiTrad['keep_per_hour']), 'ai' => $money2($aiAi['keep_per_hour']), 'strong' => true],
+            ];
+        @endphp
+        <section class="eco-section" id="eco-ai">
+            <div class="eco-section-head">
+                <span class="eco-section-num">{{ ++$number }}</span>
+                <div>
+                    <h3>{{ $t('ai.title') }}</h3>
+                    <p>{{ $t('ai.lead') }}</p>
+                </div>
+            </div>
+
+            <article class="card panel eco-ai">
+                <div class="eco-ai-bars" aria-hidden="true">
+                    <div class="eco-ai-bar"><span class="eco-ai-bar-label">{{ $t('ai.col.traditional') }}</span><span class="eco-ai-track"><span class="eco-ai-fill trad" style="width: {{ round($aiTrad['hours'] / $aiMax * 100, 1) }}%"></span></span><span class="eco-ai-bar-value">{{ $hours($aiTrad['hours']) }}</span></div>
+                    <div class="eco-ai-bar"><span class="eco-ai-bar-label">{{ $t('ai.col.ai') }}</span><span class="eco-ai-track"><span class="eco-ai-fill ai" style="width: {{ round($aiAi['hours'] / $aiMax * 100, 1) }}%"></span></span><span class="eco-ai-bar-value">{{ $hours($aiAi['hours']) }}</span></div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="table eco-ai-table">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th class="num">{{ $t('ai.col.traditional') }}<small>{{ $t('ai.col.traditional.sub') }}</small></th>
+                                <th class="num">{{ $t('ai.col.ai') }}<small>{{ $t('ai.col.ai.sub') }}</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($aiRows as $row)
+                                <tr @class(['is-strong' => ! empty($row['strong'])])>
+                                    <th>{{ $row['label'] }}@if (! empty($row['hint']))<small>{{ $row['hint'] }}</small>@endif</th>
+                                    <td class="num">{{ $row['trad'] }}</td>
+                                    <td class="num">{{ $row['ai'] }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="eco-ai-gap">
+                    <strong>{{ $t('ai.gap', ['hours' => $hours($aiWay['saved_hours']), 'pct' => $aiWay['saved_pct'], 'months' => $plain($aiWay['saved_months'])]) }}</strong>
+                    <span>{{ $t('ai.gap.you', ['ai' => $money2($aiAi['keep_per_hour']), 'trad' => $money2($aiTrad['keep_per_hour'])]) }}</span>
+                    <span>{{ $t('ai.gap.client', ['saving' => $money($aiWay['client_saving'])]) }}</span>
+                </div>
+            </article>
+
+            <article class="card panel eco-ai-basis">
+                <header>
+                    <h4>{{ $t('ai.basis.title') }}</h4>
+                    <p class="hint">{{ $t('ai.basis.lead') }}</p>
+                </header>
+                <div class="eco-ai-options">
+                    @foreach (['traditional', 'shared', 'ai'] as $option)
+                        <div @class(['eco-ai-option', 'is-current' => $aiWay['basis'] === $option])>
+                            <span class="eco-ai-option-name">{{ $t('ai.basis.'.$option) }}@if ($aiWay['basis'] === $option) <span class="chip current">{{ $t('ai.basis.current') }}</span>@endif</span>
+                            <span class="eco-ai-option-price">{{ $money($aiWay['prices'][$option]) }}</span>
+                            <span class="hint">{{ $t('ai.basis.'.$option.'.hint') }}</span>
+                        </div>
+                    @endforeach
+                </div>
+            </article>
+
+            <details class="card eco-fold" data-fold="ai-how">
+                <summary>{{ $t('ai.how.title') }}</summary>
+                <section class="panel">
+                    <p class="hint">{{ $t('ai.how.lead', ['buffer' => (int) round((($effort['buffer'] ?? 1.15) - 1) * 100)]) }}</p>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr><th>{{ $t('ai.how.th.kind') }}</th><th class="num">{{ $t('ai.how.th.traditional') }}</th><th class="num">{{ $t('ai.how.th.saving') }}</th><th class="num">{{ $t('ai.how.th.ai') }}</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($aiWay['kinds'] as $kind)
+                                    <tr>
+                                        <th>{{ $t('ai.kind.'.$kind['kind']) }}</th>
+                                        <td class="num">{{ $hours($kind['traditional']) }}</td>
+                                        <td class="num">−{{ $kind['saving_pct'] }}%</td>
+                                        <td class="num">{{ $hours($kind['ai']) }}</td>
+                                    </tr>
+                                @endforeach
+                                <tr>
+                                    <th>{{ $t('ai.how.review') }}</th>
+                                    <td class="num">{{ $hours($aiWay['review_hours']) }}</td>
+                                    <td class="num">0%</td>
+                                    <td class="num">{{ $hours($aiWay['review_hours']) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="hint">{{ $t('ai.how.level.'.$aiWay['level']) }}</p>
+                    <p class="hint">
+                        @if (! empty($aiWay['measured']))
+                            {{ $t('ai.how.measured', [
+                                'specs' => $aiWay['measured']['specs'],
+                                'logged' => $hours($aiWay['measured']['logged_hours']),
+                                'estimate' => $hours($aiWay['measured']['estimate_hours']),
+                                'weight' => (int) round($aiWay['measured_weight'] * 100),
+                            ]) }}
+                        @else
+                            {{ $t('ai.how.unmeasured') }}
+                        @endif
+                    </p>
+                    <p class="hint">{{ $t('ai.how.evidence') }}</p>
+                </section>
+            </details>
+        </section>
+    @endif
+
     {{-- ============ THE PRICE, AND WHERE IT GOES ============ --}}
     <section class="eco-section" id="eco-price">
         <div class="eco-section-head">
@@ -1214,7 +1352,7 @@
                                     <tr>
                                         <td><strong>{{ $row['code'] ?? '' }}</strong> — {{ $row['title'] ?? '' }}
                                             @if (! empty($row['epic']) || ! empty($row['release']))
-                                                <small style="display:block;color:var(--muted)">{{ trim(($row['epic'] ?? '').(! empty($row['epic']) && ! empty($row['release']) ? ' · ' : '').($row['release'] ?? '')) }}</small>
+                                                <small style="display:block;color:var(--muted-foreground)">{{ trim(($row['epic'] ?? '').(! empty($row['epic']) && ! empty($row['release']) ? ' · ' : '').($row['release'] ?? '')) }}</small>
                                             @endif
                                         </td>
                                         <td>{{ $row['status'] ?? '' }}</td>
@@ -1397,6 +1535,16 @@
                     <dd>{{ $t('words.'.$word.'.def', $replace) }} <span class="eco-here">{{ $t('words.here', ['value' => $here]) }}</span></dd>
                 </div>
             @endforeach
+            @if ($aiWay)
+                <div>
+                    <dt>{{ $t('ai.words.traditional') }}</dt>
+                    <dd>{{ $t('ai.words.traditional.body') }} <span class="eco-here">{{ $t('words.here', ['value' => $hours($aiWay['traditional']['hours'])]) }}</span></dd>
+                </div>
+                <div>
+                    <dt>{{ $t('ai.words.ai') }}</dt>
+                    <dd>{{ $t('ai.words.ai.body') }} <span class="eco-here">{{ $t('words.here', ['value' => $hours($aiWay['ai']['hours'])]) }}</span></dd>
+                </div>
+            @endif
         </dl>
     </section>
 

@@ -19,11 +19,10 @@ class OpenApiService
                 'title' => 'Larapilot Workflow API',
                 'version' => '1.0.0',
                 'description' => 'JSON API for the Larapilot workflow board. '
-                    .'Exposes backlog specs (user stories), plans, tasks, mockups, internal feedback, the PRD, '
+                    .'Exposes backlog specs (user stories), plans, tasks, mockups, the PRD, '
                     .'a Backstage catalog/TechDocs bundle, '
                     .'and read-only diagnostics from `.larapilot/` artifacts. '
-                    .'Read endpoints are available in the same environments where the `/larapilot` dashboard is browsable (never in production). '
-                    .'POST `/specs/{code}/comments` appends internal feedback when comments are enabled.',
+                    .'Read endpoints are available in the same environments where the `/larapilot` dashboard is browsable (never in production).',
             ],
             'servers' => [
                 ['url' => $baseUrl],
@@ -39,7 +38,6 @@ class OpenApiService
                 ['name' => 'Board', 'description' => 'Kanban board overview'],
                 ['name' => 'Specs', 'description' => 'User stories (backlog specs)'],
                 ['name' => 'Versions', 'description' => 'The versions of the product: what each holds, has delivered, and is forecast to land'],
-                ['name' => 'Feedback', 'description' => 'Internal PM/dev comments on user stories'],
                 ['name' => 'PRD', 'description' => 'Product Requirements Document'],
                 ['name' => 'Backstage', 'description' => 'Software-catalog entities, TechDocs metadata, and a delivery snapshot for backstage.io'],
                 ['name' => 'Metrics', 'description' => 'Backlog / plan progress and effort-timing snapshot'],
@@ -138,44 +136,6 @@ class OpenApiService
                                 ],
                             ],
                             '404' => ['$ref' => '#/components/responses/NotFound'],
-                        ],
-                    ],
-                ],
-                '/specs/{code}/comments' => [
-                    'post' => [
-                        'tags' => ['Feedback'],
-                        'summary' => 'Add internal feedback comment',
-                        'description' => 'Appends a PM/dev comment to the spec\'s internal feedback log (`.larapilot/internal-feedback/{code}.md`). '
-                            .'Comments are rejected when disabled globally, when the spec is DONE, or when author/message are missing.',
-                        'operationId' => 'createSpecComment',
-                        'parameters' => [
-                            [
-                                'name' => 'code',
-                                'in' => 'path',
-                                'required' => true,
-                                'description' => 'Spec code (e.g. US-001)',
-                                'schema' => ['type' => 'string', 'pattern' => '^[A-Za-z0-9][A-Za-z0-9._-]*$'],
-                            ],
-                        ],
-                        'requestBody' => [
-                            'required' => true,
-                            'content' => [
-                                'application/json' => [
-                                    'schema' => ['$ref' => '#/components/schemas/CommentCreateRequest'],
-                                ],
-                            ],
-                        ],
-                        'responses' => [
-                            '201' => [
-                                'description' => 'Comment appended',
-                                'content' => [
-                                    'application/json' => [
-                                        'schema' => ['$ref' => '#/components/schemas/CommentCreateResponse'],
-                                    ],
-                                ],
-                            ],
-                            '404' => ['$ref' => '#/components/responses/NotFound'],
-                            '422' => ['$ref' => '#/components/responses/UnprocessableEntity'],
                         ],
                     ],
                 ],
@@ -311,7 +271,7 @@ class OpenApiService
                         'tags' => ['Backstage'],
                         'summary' => 'Backstage integration bundle',
                         'description' => 'Returns the Backstage software-catalog entities generated from this repository (Component plus an API entity per registered OpenAPI contract), '
-                            .'the rendered `catalog-info.yaml`, TechDocs metadata, and a lean delivery snapshot (metrics, per-status counts, blocking feedback, story list). '
+                            .'the rendered `catalog-info.yaml`, TechDocs metadata, and a lean delivery snapshot (metrics, per-status counts, story list). '
                             .'Intended for a Backstage entity provider or frontend plugin, proxied through the Backstage backend so the API token stays server-side.',
                         'operationId' => 'getBackstageBundle',
                         'responses' => [
@@ -427,19 +387,6 @@ class OpenApiService
                             ],
                         ],
                     ],
-                    'UnprocessableEntity' => [
-                        'description' => 'Validation or business rule failure',
-                        'content' => [
-                            'application/json' => [
-                                'schema' => [
-                                    'type' => 'object',
-                                    'properties' => [
-                                        'message' => ['type' => 'string', 'example' => 'Comments are closed for this user story.'],
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ],
                 ],
                 'schemas' => [
                     'TaskProgress' => [
@@ -509,81 +456,6 @@ class OpenApiService
                         ],
                         'required' => ['path', 'screens', 'browsable'],
                     ],
-                    'FeedbackSummary' => [
-                        'type' => 'object',
-                        'description' => 'Counts-only feedback summary for board cards and list items. Full entries are returned by the spec detail endpoint.',
-                        'properties' => [
-                            'enabled' => ['type' => 'boolean'],
-                            'available' => ['type' => 'boolean'],
-                            'entry_count' => ['type' => 'integer', 'minimum' => 0],
-                            'blocking_count' => ['type' => 'integer', 'minimum' => 0],
-                            'writable' => ['type' => 'boolean'],
-                            'path' => ['type' => 'string', 'example' => '.larapilot/internal-feedback/US-001.md'],
-                        ],
-                        'required' => ['enabled', 'entry_count', 'blocking_count', 'writable', 'path'],
-                    ],
-                    'FeedbackEntry' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'at' => ['type' => 'string'],
-                            'author' => ['type' => 'string'],
-                            'status' => ['type' => 'string'],
-                            'body' => ['type' => 'string'],
-                            'blocks_merge' => ['type' => 'boolean'],
-                        ],
-                        'required' => ['at', 'author', 'status', 'body', 'blocks_merge'],
-                    ],
-                    'FeedbackEntryDetail' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'at' => ['type' => 'string'],
-                            'author' => ['type' => 'string'],
-                            'status' => ['type' => 'string'],
-                            'body' => ['type' => 'string'],
-                            'body_html' => ['type' => 'string'],
-                            'preview' => ['type' => 'string'],
-                            'blocks_merge' => ['type' => 'boolean'],
-                        ],
-                        'required' => ['at', 'author', 'status', 'body', 'body_html', 'preview', 'blocks_merge'],
-                    ],
-                    'FeedbackDetail' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'enabled' => ['type' => 'boolean'],
-                            'writable' => ['type' => 'boolean'],
-                            'path' => ['type' => 'string'],
-                            'entry_count' => ['type' => 'integer', 'minimum' => 0],
-                            'blocking_count' => ['type' => 'integer', 'minimum' => 0],
-                            'content' => ['type' => 'string', 'nullable' => true],
-                            'html' => ['type' => 'string', 'nullable' => true],
-                            'entries' => [
-                                'type' => 'array',
-                                'items' => ['$ref' => '#/components/schemas/FeedbackEntryDetail'],
-                            ],
-                        ],
-                        'required' => ['enabled', 'writable', 'path', 'entry_count', 'blocking_count', 'entries'],
-                    ],
-                    'CommentCreateRequest' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'author' => ['type' => 'string', 'maxLength' => 80, 'example' => 'PM'],
-                            'message' => ['type' => 'string', 'maxLength' => 10000, 'example' => 'Please confirm Safari SSO scope.'],
-                            'blocks_merge' => ['type' => 'boolean', 'default' => false],
-                        ],
-                        'required' => ['author', 'message'],
-                    ],
-                    'CommentCreateResponse' => [
-                        'type' => 'object',
-                        'properties' => [
-                            'code' => ['type' => 'string', 'example' => 'US-001'],
-                            'path' => ['type' => 'string', 'example' => '.larapilot/internal-feedback/US-001.md'],
-                            'entry_count' => ['type' => 'integer', 'minimum' => 0],
-                            'blocking_count' => ['type' => 'integer', 'minimum' => 0],
-                            'feedback' => ['$ref' => '#/components/schemas/FeedbackDetail'],
-                            'mockups' => ['$ref' => '#/components/schemas/MockupDetail'],
-                        ],
-                        'required' => ['code', 'path', 'entry_count', 'blocking_count', 'feedback', 'mockups'],
-                    ],
                     'Epic' => [
                         'type' => 'object',
                         'properties' => [
@@ -618,7 +490,6 @@ class OpenApiService
                             'merge_commit' => ['type' => 'object', 'additionalProperties' => true],
                             'task_progress' => ['$ref' => '#/components/schemas/TaskProgress'],
                             'mockups' => ['$ref' => '#/components/schemas/MockupSummary'],
-                            'feedback' => ['$ref' => '#/components/schemas/FeedbackSummary'],
                         ],
                         'required' => ['code', 'title', 'status'],
                     ],
@@ -729,7 +600,6 @@ class OpenApiService
                             'workdir' => ['type' => 'string'],
                             'task_progress' => ['$ref' => '#/components/schemas/TaskProgress'],
                             'mockups' => ['$ref' => '#/components/schemas/MockupDetail', 'nullable' => true],
-                            'feedback' => ['$ref' => '#/components/schemas/FeedbackDetail'],
                         ],
                     ],
                     'PrdHeading' => [
@@ -773,10 +643,9 @@ class OpenApiService
                             'points' => ['type' => 'integer', 'minimum' => 0],
                             'epic' => ['$ref' => '#/components/schemas/Epic', 'nullable' => true],
                             'tasks' => ['$ref' => '#/components/schemas/TaskProgress'],
-                            'blocking_feedback' => ['type' => 'integer', 'minimum' => 0],
                             'techdocs_path' => ['type' => 'string', 'nullable' => true, 'example' => 'backlog/US-001.md'],
                         ],
-                        'required' => ['code', 'title', 'status', 'tasks', 'blocking_feedback'],
+                        'required' => ['code', 'title', 'status', 'tasks'],
                     ],
                     'BackstageSnapshot' => [
                         'type' => 'object',
@@ -797,13 +666,6 @@ class OpenApiService
                             'metrics' => ['type' => 'object', 'additionalProperties' => true],
                             'status_order' => ['type' => 'array', 'items' => ['type' => 'string']],
                             'counts_by_status' => ['type' => 'object', 'additionalProperties' => ['type' => 'integer']],
-                            'blocking_feedback' => [
-                                'type' => 'object',
-                                'properties' => [
-                                    'count' => ['type' => 'integer', 'minimum' => 0],
-                                    'specs' => ['type' => 'array', 'items' => ['type' => 'string']],
-                                ],
-                            ],
                             'prd' => [
                                 'type' => 'object',
                                 'properties' => [

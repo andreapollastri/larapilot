@@ -8,39 +8,39 @@
     @media (min-width: 1000px) { .anon-top { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
     .anon-card { padding: 18px 20px; }
     .anon-card h3 { margin: 0 0 6px; font-size: 1rem; }
-    .anon-card p { margin: 0 0 8px; color: var(--text-2); font-size: 0.88rem; }
-    .anon-card ul { margin: 6px 0 0; padding-left: 1.1em; color: var(--text-2); font-size: 0.86rem; }
+    .anon-card p { margin: 0 0 8px; color: var(--foreground); font-size: 0.88rem; }
+    .anon-card ul { margin: 6px 0 0; padding-left: 1.1em; color: var(--foreground); font-size: 0.86rem; }
     .anon-card li { margin-bottom: 4px; }
     .anon-locale { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 10px; }
     .anon-locale .field { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; }
-    .anon-locale .field > span { font-size: 0.78rem; font-weight: 600; color: var(--text-2); }
+    .anon-locale .field > span { font-size: 0.78rem; font-weight: 600; color: var(--foreground); }
     .anon-locale select { width: 100%; }
     .anon-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
     .anon-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
-    .anon-pill.keep { background: var(--surface-3); color: var(--muted); }
-    .anon-pill.mask { background: color-mix(in srgb, var(--danger-solid) 13%, transparent); color: var(--danger-solid); }
-    .anon-pill.fake { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+    .anon-pill.keep { background: var(--accent); color: var(--muted-foreground); }
+    .anon-pill.mask { background: color-mix(in srgb, var(--destructive) 13%, transparent); color: var(--destructive); }
+    .anon-pill.fake { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary); }
     .anon-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
     .anon-tools input[type="search"] { flex: 1 1 240px; min-width: 0; max-width: 360px; }
     .anon-table { padding: 0; overflow: hidden; }
     .anon-table + .anon-table { margin-top: 10px; }
     .anon-table > summary { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 12px 16px; cursor: pointer; list-style: none; }
     .anon-table > summary::-webkit-details-marker { display: none; }
-    .anon-table > summary .icon { width: 14px; height: 14px; color: var(--muted); transition: transform 0.15s ease; }
+    .anon-table > summary .icon { width: 14px; height: 14px; color: var(--muted-foreground); transition: transform 0.15s ease; }
     .anon-table[open] > summary .icon { transform: rotate(90deg); }
     .anon-table > summary strong { overflow-wrap: anywhere; }
-    .anon-table .count { color: var(--muted); font-size: 0.78rem; }
+    .anon-table .count { color: var(--muted-foreground); font-size: 0.78rem; }
     .anon-scroll { overflow-x: auto; }
     .anon-grid { width: 100%; border-collapse: collapse; min-width: 640px; }
     .anon-grid th, .anon-grid td { padding: 8px 14px; border-top: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    .anon-grid th { color: var(--muted); font-size: 0.7rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+    .anon-grid th { color: var(--muted-foreground); font-size: 0.75rem; font-weight: 650;}
     .anon-grid code { font-size: 0.84rem; }
-    .anon-grid .type { color: var(--muted); font-size: 0.78rem; font-family: var(--mono); overflow-wrap: anywhere; }
+    .anon-grid .type { color: var(--muted-foreground); font-size: 0.78rem; font-family: var(--font-mono); overflow-wrap: anywhere; }
     .anon-grid select { min-height: 34px; padding: 4px 28px 4px 10px; font-size: 0.85rem; width: 100%; max-width: 320px; }
-    .anon-grid .sample { color: var(--text-2); font-size: 0.82rem; font-family: var(--mono); overflow-wrap: anywhere; max-width: 260px; }
-    .anon-grid tr.is-custom td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+    .anon-grid .sample { color: var(--foreground); font-size: 0.82rem; font-family: var(--font-mono); overflow-wrap: anywhere; max-width: 260px; }
+    .anon-grid tr.is-custom td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
     .anon-save { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid var(--border); }
-    .anon-secret { color: var(--muted); font-size: 0.84rem; }
+    .anon-secret { color: var(--muted-foreground); font-size: 0.84rem; }
 </style>
 @endpush
 

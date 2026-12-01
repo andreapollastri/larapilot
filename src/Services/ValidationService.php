@@ -7,6 +7,7 @@ namespace Larapilot\Services;
 use Larapilot\Support\ArtifactSections;
 use Larapilot\Support\PrdIds;
 use Larapilot\Support\SpecCode;
+use Larapilot\Support\StoryBody;
 
 class ValidationService
 {
@@ -170,12 +171,93 @@ class ValidationService
                     $findings[] = $this->finding('SPEC_MISSING_SECTION', 'error', "{$prefix}.body", "Spec body is missing section: {$section}.", "Include a marked heading for {$section} (## or **heading**) in the artifact language.");
                 }
             }
+
+            array_push($findings, ...$this->storyFindings($body, $prefix));
         }
 
         return [
             'ok' => ! $this->hasErrors($findings),
             'findings' => $findings,
         ];
+    }
+
+    /**
+     * What makes a story checkable and readable: numbered EARS criteria that
+     * say how each is verified, and a picture — a functional screen or a
+     * diagram — beside the prose. Ids that clash and a verification that
+     * does not exist are errors; the rest are warnings, so an older story
+     * still passes.
+     *
+     * @return list<array<string, string>>
+     */
+    protected function storyFindings(string $body, string $prefix): array
+    {
+        $findings = [];
+        $criteria = StoryBody::criteria($body);
+        $path = "{$prefix}.body";
+        $open = StoryBody::openQuestions($body);
+
+        if ($open !== []) {
+            $findings[] = $this->finding(
+                'SPEC_OPEN_QUESTIONS',
+                'warning',
+                $path,
+                'Open questions: '.implode(', ', array_column($open, 'id')).'. The story is saved, and it cannot be planned until they are answered.',
+                'Ask them now, all together; record each answer with larapilot:spec-answer {code} {Q-id} --answer="…".'
+            );
+        }
+
+        if ($criteria === []) {
+            return $findings;
+        }
+
+        $unnumbered = array_values(array_filter($criteria, static fn (array $criterion): bool => $criterion['id'] === null));
+
+        if ($unnumbered !== []) {
+            $findings[] = $this->finding(
+                'SPEC_AC_NO_ID',
+                'warning',
+                $path,
+                count($unnumbered).' acceptance '.(count($unnumbered) === 1 ? 'criterion has' : 'criteria have').' no id.',
+                'Number every criterion — **AC-1**, **AC-2** … — so plan tasks, tests, and larapilot:verify can point at it.'
+            );
+        }
+
+        $ids = array_values(array_filter(array_column($criteria, 'id')));
+
+        foreach (array_unique(array_diff_assoc($ids, array_unique($ids))) as $duplicate) {
+            $findings[] = $this->finding('SPEC_AC_DUPLICATE_ID', 'error', $path, "Acceptance criterion id {$duplicate} is used twice.", 'Give every criterion its own id.');
+        }
+
+        foreach ($criteria as $criterion) {
+            if ($criterion['verify_raw'] !== null && ! in_array($criterion['verify_raw'], StoryBody::VERIFY, true)) {
+                $findings[] = $this->finding('SPEC_AC_BAD_VERIFY', 'error', $path, "{$criterion['key']} is verified by \"{$criterion['verify_raw']}\".", 'verify: test, benchmark, or manual.');
+            }
+        }
+
+        $prose = array_values(array_filter($criteria, static fn (array $criterion): bool => ! $criterion['ears']));
+
+        if ($prose !== []) {
+            $findings[] = $this->finding(
+                'SPEC_AC_NOT_EARS',
+                'warning',
+                $path,
+                'Not in EARS form: '.implode(', ', array_column($prose, 'key')).'.',
+                'Write each criterion as a requirement the app meets: "When <trigger>, the app shall <response>", "If <unwanted case>, then the app shall …", "While <state>, …", or "The app shall …" (in the artifact language: deve, debe, doit).'
+            );
+        }
+
+        if (! StoryBody::hasPicture($body)) {
+            $findings[] = $this->finding(
+                'SPEC_NO_PICTURE',
+                'warning',
+                $path,
+                'The story is prose only.',
+                'Add **Screens** (a functional wireframe in a ```text block, or the mockup) and/or **How it works** (a ```mermaid sequence or flow diagram) — the reader should see the story before reading it.'
+            );
+        }
+
+        return $findings;
     }
 
     /**

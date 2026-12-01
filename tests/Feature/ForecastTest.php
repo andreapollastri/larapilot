@@ -51,19 +51,23 @@ it('forecasts the backlog from its story points, the effort setting, and a six-h
         ->and($forecast['measured'])->toBeNull()
         ->and($forecast['ai']['basis'])->toBe('model');
 
-    // Realistic: 40 h ÷ 5 + 3 sized specs × 1 h; open: 28 h ÷ 5 + 2 × 1 h.
-    expect($forecast['ai']['realistic'])->toBe(['hours_total' => 11.0, 'hours_remaining' => 7.6, 'sprints_total' => 1, 'sprints_remaining' => 1, 'speedup' => 3.6])
-        // Optimistic: 40 h ÷ 10 + 3 × 0.5 h; open: 28 h ÷ 10 + 2 × 0.5 h.
-        ->and($forecast['ai']['optimistic'])->toBe(['hours_total' => 5.5, 'hours_remaining' => 3.8, 'sprints_total' => 1, 'sprints_remaining' => 1, 'speedup' => 7.3]);
+    // The Economics model: building hours keep 60% (typical) or 46% (agentic) of
+    // themselves, review and coordination — 15% of the work — keep all of theirs.
+    // Realistic: 40 h × (0.60 + 0.15) / 1.15; open: 28 h × the same.
+    expect($forecast['model']['realistic'])->toBe(['level' => 'typical', 'ratio' => 0.6522, 'saved_pct' => 35])
+        ->and($forecast['model']['optimistic'])->toBe(['level' => 'agentic', 'ratio' => 0.5304, 'saved_pct' => 47])
+        ->and($forecast['ai']['realistic'])->toBe(['hours_total' => 26.1, 'hours_remaining' => 18.3, 'sprints_total' => 1, 'sprints_remaining' => 1, 'speedup' => 1.5])
+        // Optimistic: 40 h × (0.46 + 0.15) / 1.15; open: 28 h × the same.
+        ->and($forecast['ai']['optimistic'])->toBe(['hours_total' => 21.2, 'hours_remaining' => 14.9, 'sprints_total' => 1, 'sprints_remaining' => 1, 'speedup' => 1.9]);
 
     expect($forecast['epics'])->toHaveCount(3)
-        ->and($forecast['epics'][0])->toBe(['code' => 'EP-001', 'title' => 'Core', 'specs' => 2, 'points' => 8, 'points_done' => 3, 'points_remaining' => 5, 'human_hours' => 32.0, 'ai_hours' => 8.4, 'sprints' => 1])
-        ->and($forecast['epics'][1])->toBe(['code' => 'EP-002', 'title' => 'Billing', 'specs' => 1, 'points' => 2, 'points_done' => 0, 'points_remaining' => 2, 'human_hours' => 8.0, 'ai_hours' => 2.6, 'sprints' => 1])
+        ->and($forecast['epics'][0])->toBe(['code' => 'EP-001', 'title' => 'Core', 'specs' => 2, 'points' => 8, 'points_done' => 3, 'points_remaining' => 5, 'human_hours' => 32.0, 'ai_hours' => 20.9, 'sprints' => 1])
+        ->and($forecast['epics'][1])->toBe(['code' => 'EP-002', 'title' => 'Billing', 'specs' => 1, 'points' => 2, 'points_done' => 0, 'points_remaining' => 2, 'human_hours' => 8.0, 'ai_hours' => 5.2, 'sprints' => 1])
         ->and($forecast['epics'][2])->toBe(['code' => null, 'title' => 'No epic', 'specs' => 1, 'points' => 0, 'points_done' => 0, 'points_remaining' => 0, 'human_hours' => 0.0, 'ai_hours' => 0.0, 'sprints' => 0]);
 
     $assumptions = implode("\n", $forecast['assumptions']);
 
-    expect($assumptions)->toContain('assumed to be 4 h', 'STANDARD effort setting', '6 h a day × 5 days × 2 weeks = 60 h', 'six-hour delivery day', '10× faster (optimistic) to 5× faster (realistic)', '1 spec carries no story points');
+    expect($assumptions)->toContain('assumed to be 4 h', 'STANDARD effort setting', '6 h a day × 5 days × 2 weeks = 60 h', 'six-hour delivery day', 'takes 35% off the hours (realistic, the typical level) to 47% (optimistic, the agentic level)', '1 spec carries no story points');
 });
 
 it('measures what a story point took on the ledger of the delivered specs', function (): void {
@@ -183,8 +187,8 @@ it('serves the forecast page before Usage in the Insights group, with its report
         ->assertSee('- **Story points:** 5 (0 done · 0 in progress or review · 5 to do · 5 remaining)', false)
         ->assertSee('- **Hours per story point:** 4 h (assumed, effort STANDARD)', false)
         ->assertSee('## Human vs AI', false)
-        ->assertSee('| Hours | 20 h | 2.5 h | 5 h |', false)
-        ->assertSee('| EP-001 — Core | 1 | 5 | 0 | 20 h | 5 h | 1 |', false)
+        ->assertSee('| Hours | 20 h | 10.6 h | 13 h |', false)
+        ->assertSee('| EP-001 — Core | 1 | 5 | 0 | 20 h | 13 h | 1 |', false)
         ->assertSee('## Assumptions', false);
 
     // The ledger turns the model into a measure.

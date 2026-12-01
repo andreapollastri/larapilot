@@ -128,7 +128,7 @@ Show the drift table before offering `--apply`. Two things pull will **never** d
 - **Set a spec to DONE.** DONE is a human review gate that records the merge commit — route to `/larapilot-review` or `larapilot:spec-approve`.
 - **Change spec text.** Titles, bodies, and acceptance criteria are owned by `.larapilot/`; a card edited in the tracker is overwritten on the next push.
 
-Enable `LARAPILOT_TRACKER_PULL_COMMENTS=true` only if the user wants tracker comments imported as internal feedback. They arrive non-blocking and are imported once.
+Comments on a card stay in the tracker: a story has no comment thread in Larapilot, so pull never imports them. What changes the scope goes into the story through `/larapilot-spec`.
 
 ### 6. Keep it fresh (optional)
 

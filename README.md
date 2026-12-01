@@ -46,9 +46,9 @@ Three layers, each with one job:
 | --- | --- |
 | **Boost skills** (`/larapilot-*`) | Drive the conversation in your editor |
 | **Artisan commands** (`larapilot:*`) | Persist state and enforce the workflow — skills never write workflow files by hand |
-| **MCP server** (`larapilot`) | Lets the agent read backlog, specs, and diagnostics mid-conversation |
+| **MCP server** (`larapilot`) | Lets the agent read backlog, specs, and diagnostics mid-conversation — over stdio, or over HTTP from another machine |
 
-The workflow engine blocks invalid transitions: no implement before plan, no approve before review, no approve with open `[blocks-merge]` feedback or unfinished tasks (unless you pass `--force`).
+The workflow engine blocks invalid transitions: no implement before plan, no approve before review, no approve with unfinished tasks (unless you pass `--force`).
 
 ---
 
@@ -66,7 +66,7 @@ Already on Boost? Run `php artisan larapilot:update`: it adds `andreapollastri/l
 
 The dashboard is at `/larapilot`: open on your machine (`APP_ENV=local`), behind a sign-in on any other environment — see [Dashboard sign-in & roles](#dashboard-sign-in--roles).
 
-If your editor does not list the MCP servers after `boost:install`, register them:
+If your editor does not list the MCP servers after `boost:install`, `php artisan larapilot:mcp-add --preset=larapilot` writes Larapilot into the file of every agent of the project ([MCP servers](#mcp-servers)), or register them by hand:
 
 ```json
 {
@@ -131,6 +131,17 @@ php artisan larapilot:doctor
 
 `larapilot:update` refreshes the runtime packs, `task-templates.md`, `integrations.md`, and the packaged design systems (`--preserve-design-systems` keeps yours), re-registers your custom skills, moves a handbook left in `_project_docs/` by an older version into `.larapilot/docs/handbook/`, **realigns the delivery forecast** of a project that is already planned, then runs `composer update laravel/boost` (skipped inside a Composer script, and on a Boost 1 that cannot reach Boost 2) and `boost:update` — and, on Boost 1, copies the skills itself. It does not touch `composer.json`. Runtime-only refresh: `php artisan larapilot:update --skip-boost`. It never touches `config.yaml` (except to repoint an old `paths.project_docs: _project_docs/`), the PRD, plans, domain docs, or custom skills. In the backlog and the schedule it writes only what takes no decision — an id and a plain date on a milestone that lacks them, the release a milestone is named after, the deadline of an epic on the specs of that epic that lack it — and it says what the forecast now misses: dates that do not hold and inputs it could not read are for `/larapilot-schedule`. `php artisan larapilot:schedule-apply --repair --dry-run` lists those repairs without writing them. Do not re-run `larapilot:install` on an existing project unless you mean `--force`.
 
+**Updates by themselves** — Larapilot can keep itself current within the constraint of your `composer.json`, the way [Studio](https://studio.web.ap.it) does:
+
+```bash
+php artisan larapilot:self-update check          # what Packagist has, and what the constraint lets in
+php artisan larapilot:self-update apply          # composer update andreapollastri/larapilot --with-dependencies, then larapilot:update
+php artisan larapilot:self-update apply --force  # the same even when nothing is newer: a reinstall and a refresh
+php artisan larapilot:self-update auto --on      # every night at 04:MM, from the Laravel scheduler
+```
+
+The nightly run needs the scheduler (`* * * * * php artisan schedule:run`, or `php artisan schedule:work`), waits while `composer.json` or `composer.lock` has changes not committed, and never runs in production. A new major is announced, never installed by itself. The **Updates** page (admins) does the same with buttons and shows the last run with its log. The state is per machine (`.larapilot/self-update.*`, git-ignored); the lock file an update changes is yours to commit.
+
 **From 4.x to 5.0** — `composer update` stays inside the major your `composer.json` names, so raise the constraint first:
 
 ```bash
@@ -178,6 +189,21 @@ php artisan larapilot:install  →  /larapilot-adopt  →  /larapilot-spec  → 
 Optional around the loop: `/larapilot-design` before plan · `/larapilot-ship` when the MVP stories are **DONE** · `/larapilot-settings` for project modes · `/larapilot-usage` for time and tokens · `/larapilot-schedule` to re-plan the order and the dates · `/larapilot-economics` for quotes and pricing.
 
 **Status machine:** `TODO` → `PLANNED` → `IN PROGRESS` → `REVIEW` → `DONE`. A rejected review sends the story back to `TODO` with your feedback attached.
+
+### Stories you can see and prove
+
+A story is read by a client, a PM, a developer, and an agent, so it shows what it describes before it says it:
+
+| Part of the story | What it holds |
+| --- | --- |
+| **Screens** | One functional wireframe per screen in a ```` ```text ```` block — fields `[ … ]`, buttons `[ Label ]`, the criterion a state proves `← AC-2` — or the link to the mockup |
+| **How it works** / **Architecture** | A ```` ```mermaid ```` sequence, flow, or state diagram; a flowchart of the parts the story adds. The dashboard draws them, on the spec, the plan, and the PRD |
+| **Acceptance Criteria** | Numbered EARS requirements, each with how it is proven and what it keeps: `- [ ] **AC-2** — If the password is wrong, then the app shall refuse the sign-in and keep the email. `` `verify: test` `` `` `traces: FR-003` `` |
+| **Open questions** | What nobody can answer yet: `- [ ] **Q-1** — Does a locked account get an email?` |
+
+- **Questions come before the plan.** `spec-plan` refuses a story with a question open; `php artisan larapilot:spec-answer US-001 Q-1 --answer="Yes, with a reset link"` ticks it, writes the answer beside it, and journals it as a decision. `/larapilot-autopilot` asks every open question of its batch in one round, then runs without stopping.
+- **Criteria are proven, not ticked.** A test that proves a criterion carries its id and the story's group — `it('AC-2 refuses a wrong password', …)->group('US-001')` — and `php artisan larapilot:verify US-001` runs that group (`--junit=` reads a report from CI instead), maps every test to its criterion, and checks the evidence of a `benchmark` or `manual` criterion in `.larapilot/docs/test-results/US-001/AC-n*.md`. The table is kept beside the evidence (`verify.md`), shown on the spec page, and read by the review. `spec-review` refuses a story whose numbered criteria are not all proven, unless `settings.testing` is `MINIMAL` (`--force` overrides; `LARAPILOT_VERIFY_GATE=false` turns the gate off).
+- `validate-spec` warns about a criterion with no id or not in EARS form and about a story with no picture; a story written before 6.0 still passes, and is not gated.
 
 **Git** follows `settings.git_mode` (default **`GITFLOW`, no auto-push**): one `feature/US-XXX-*` branch per story, one atomic Conventional Commit per plan task; push and remote PRs only under `GITFLOW_PUSH`. With `release_mode=YES`, stories can branch from `release/x.y.z` instead of `develop`. Details: [Git workflow](https://larapilot.web.ap.it/#deep-dive-gitflow).
 
@@ -468,7 +494,6 @@ php artisan larapilot:hook-run task.done --phase=before --spec=US-001 --task=TAS
 | `economics.yaml` · `economics.snapshot.yaml` · `economics.market.yaml` | Economics profile, last computed quote, researched competitors |
 | `usage/` | Lucille ledger (`ledger.jsonl`) and schedule |
 | `mockups/{spec}/` | Static HTML previews; `styles/{slug}/` for style variants |
-| `internal-feedback/{code}.md` | PM/dev comments until **DONE** |
 | `skills/{name}/SKILL.md` | Your custom Boost skills |
 | `client-materials/` · `legacy/` · `research/` · `brand/` | Inputs for inception, legacy snapshots, prior-art / reference-product / parity reports, brand assets |
 | `design-systems/` | The 15 packaged design systems (see [Design systems](#design-systems)) — add your own beside them |
@@ -535,12 +560,12 @@ Set with `/larapilot-settings` or `php artisan larapilot:settings-set --{setting
 | Business | `account` → `NONE` (`FREELANCE` · `COMPANY` unlock Economics) |
 | Delivery extras | `release_mode` → `NO` · `project_docs` → `NO` · `sprints` → `NO` (two-week sprints on the Board, the Plan, and in planning) · `public_roadmap` → `NO` (a public link to the [roadmap](#roadmap)) |
 | Automation | `hooks` → `NO` ([workflow hooks](#workflow-hooks--your-commands-on-the-loop) from `.larapilot/hooks.yaml`) |
-| Access & security | `comments` → `NO` · `api_auth` → `NO` (the API token is required on a developer's machine too; elsewhere it always is) · `security_scan` → `NO` · `security` → `NO` with `security_provider` `aikido` · `hackly` ([security scanners](#security-scanners--aikido-or-hackly)) · `errors` → `NO` with `errors_provider` ([production errors](#production-errors)) |
+| Access & security | `api_auth` → `NO` (the API token is required on a developer's machine too; elsewhere it always is) · `security_scan` → `NO` · `security` → `NO` with `security_provider` `aikido` · `hackly` ([security scanners](#security-scanners--aikido-or-hackly)) · `errors` → `NO` with `errors_provider` ([production errors](#production-errors)) |
 | Integrations | `github` · `gitlab` · `bitbucket` · `azure` · `notifications` · `notify_slack` · `notify_discord` · `notify_telegram` → all `NO` |
 
 ```bash
 php artisan larapilot:settings-set --effort=ECO --testing=MINIMAL
-php artisan larapilot:settings-set --release-mode=YES --comments=YES
+php artisan larapilot:settings-set --release-mode=YES --project-docs=YES
 php artisan larapilot:settings-set --sprints=YES --public-roadmap=YES --security-provider=hackly
 ```
 
@@ -563,9 +588,11 @@ A few switches live in `.env` alone, because they decide what the package regist
 
 ## Dashboard & API (dev/staging)
 
-**Larapilot · Dashboard** at `/larapilot`. Who gets in follows `APP_ENV` alone: open on a developer's machine (`local`, `testing`), a sign-in page on every other environment (`staging`, `qa`, `preview`, `development`, …), and **not served in `production`** unless `LARAPILOT_FORCE_IN_PROD=true` — then every user signs in with a password **and** an authenticator app. Each user has a role, and sees the pages of that role: [Dashboard sign-in & roles](#dashboard-sign-in--roles). The mockups at `/mockups` and their assets sit behind the same sign-in, for every role that sees **Design**.
+**Larapilot · Dashboard** at `/larapilot`. Who gets in follows `APP_ENV` alone: open on a developer's machine (`local`, `testing`), a sign-in page on every other environment (`staging`, `qa`, `preview`, `development`, …), and **not served in `production`** unless `LARAPILOT_FORCE_IN_PROD=true` — then every user signs in with a password **and** an authenticator app, or with a **passkey**. Each user has a role, and sees the pages of that role: [Dashboard sign-in & roles](#dashboard-sign-in--roles). The mockups at `/mockups` and their assets sit behind the same sign-in, for every role that sees **Design**.
 
-The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versions, Roadmap, Design), **Workspace** (About, Settings, Skills, File manager, Database, Logs, Laravel, Git), **Insights** (Forecast, Usage, Economics, Security, SBOM, Errors), **Reference** (API, Docs), and **Access** (Users, API token, Anonymization — admins). Its foot shows the signed-in user, who opens **Account**, and **Sign out**; the version number links to [larapilot.web.ap.it](https://larapilot.web.ap.it).
+**Design system: shadcn/ui.** Since 6.0 every screen is drawn with the tokens and the components of [shadcn/ui](https://ui.shadcn.com) — style `new-york-v4`, base colour `neutral`, with shadcn's own variable names and values (`--background`, `--primary`, `--muted-foreground`, `--sidebar-*`, `--radius`, …) — in plain CSS, with no build step, no web font, and nothing remote. The shell is shadcn's **sidebar-07**: a sidebar that collapses to its icons (**Ctrl/⌘ B**, remembered per browser) inside an inset page, a header with the breadcrumb, and a **command menu** (**Ctrl/⌘ K**) that opens any page of your role, switches the theme, or folds the sidebar. On a phone the sidebar is a sheet. The tokens live in `resources/views/shared/tokens.blade.php`; the status colours, the heat scale, and the link colour are the few Larapilot extensions, from the Tailwind palette.
+
+The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versions, Roadmap, Design), **Workspace** (About, Updates — admins, Settings, Skills, MCP servers, File manager, Database, Logs, Laravel, Git), **Insights** (Forecast, Usage, Economics, Security, SBOM, Errors), **Reference** (API, Docs), and **Access** (Users, API token, Anonymization — admins). Its foot holds the theme switch and the version number — a link to [larapilot.web.ap.it](https://larapilot.web.ap.it). The signed-in user sits top right in the header — name, role, and how the session was opened — with **Account**, **Passkeys**, and **Sign out** in its menu.
 
 | Page | URL | What you see |
 | --- | --- | --- |
@@ -574,9 +601,10 @@ The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versi
 | Inception | `/larapilot/inception` | Discovery choices snapshot |
 | Versions | `/larapilot/versions` | Every version with its progress, its forecast against its milestone, and the open stories no version claims; one page per version with its stories, epics, and release notes — [Versions](#versions) |
 | Roadmap | `/larapilot/roadmap` | The versions of the release ledger as **Shipped · Now · Next · Later**, with their stories in public words, and the public link when `public_roadmap` is on — [Roadmap](#roadmap) |
-| Plan | `/larapilot/plan` | Epics — or **Group by: Version · Sprint**, and the version scope — milestones, schedule criticality, and the delivery forecast: a dependency-aware Gantt with open work queued from today, one spec at a time; a milestone that names a release is done once that release is shipped. Re-planned with `/larapilot-schedule`. **Download plan (.md)** saves the epics, every story with its status, priority, points, release, blockers, and forecast window, the tasks of each planned story, the milestones, and the delivery order |
+| Plan | `/larapilot/plan` | Epics — or **Group by: Version · Sprint**, and the version scope — milestones, schedule criticality, and the delivery forecast: a dependency-aware Gantt with open work queued from today, one spec at a time; a milestone that names a release is done once that release is shipped. Re-planned with `/larapilot-schedule`. **Estimates: Traditional · With AI** lays the Gantt out at either, and the page says when the work ends both ways. **Download plan (.md)** saves the epics, every story with its status, priority, points, release, blockers, and forecast window, the tasks of each planned story, the milestones, and the delivery order |
 | Design | `/larapilot/design` | Every screen first, as a card. A click opens that mockup as a site you browse, with **All screens** to come back; prev / next through every flow, style compare with **Use this style**, zip download |
 | Settings | `/larapilot/settings` | Every project mode with its options explained |
+| MCP servers | `/larapilot/mcp-servers` | Larapilot's own MCP server — the stdio command for the agents of this machine and the HTTP address for the others — and **every MCP server of the project**, read from the file of each agent (Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, OpenCode) as one list, with the agents that have each one and the secrets masked. **Admins** add a server to every agent at once — from the catalog (Linear, GitHub, Sentry, Notion, Figma, Context7, Playwright), Larapilot itself, or any command or URL — remove one, and **Check** whether a remote one answers and with which tools — [MCP servers](#mcp-servers) |
 | Skills | `/larapilot/skills` | Every skill the agents of the project can run, whoever brought it — the project, Larapilot, another package, Laravel Boost, a hand that dropped it into the folder of an agent — with which agent has it. Click one to **read it**. Under them, **what the agents are told**: `CLAUDE.md`, `AGENTS.md`, and the rules around them, one part for each author |
 | File manager | `/larapilot/files` | **Admins only.** The five material folders — `brand/`, `client-materials/`, `design-systems/`, `legacy/`, `skills/` — each with what it is for. Browse the tree, preview, read a PDF in the page, download, upload files or a whole folder (structure kept), rename, delete. A sixth folder, **Project**, shows the application itself, read only. **Download zip** on every folder |
 | Database | `/larapilot/database` | The tables and views of the database in `.env`, whatever the driver — MySQL, MariaDB, PostgreSQL, SQLite, SQL Server. Rows a page at a time with sort, search, and foreign keys that lead to the row they point at; the structure of each table; a **diagram** of the tables and the foreign keys between them; the **migrations** that ran and the ones still to run; **Download SQL** for a dump of the whole database, and **Other formats** for its structure alone, for Laravel **migrations**, and for **seeders** with its rows — the dump and the seeders with **Anonymize personal data**. Read only; passwords and tokens are never shown. Admins and developers; a developer in production sees the rows anonymized only |
@@ -589,16 +617,17 @@ The sidebar groups the pages as **Workflow** (Board, PRD, Inception, Plan, Versi
 | SBOM | `/larapilot/sbom` | Every package the project ships — Composer, the JavaScript of the repository, and the frontend companion — from the lockfiles: version, direct or transitive, production or development, license (copyleft flagged), abandoned packages. **Check vulnerabilities** asks OSV.dev; the vulnerable packages come grouped with the version that fixes them and the command to run, and what was decided about each. Downloads: **SBOM (.md)**, **CycloneDX (.json)**, **Vulnerabilities (.md)** |
 | Errors | `/larapilot/errors` | What the running application threw, as the tracker of the project recorded it: one row for each bug, how many times it was thrown, and what was decided about it — day by day when the tracker records every throw. Always in the menu; with `errors` off it says what Boogle is, how to connect it, and which other trackers can be read instead |
 | Economics | `/larapilot/economics` | What the project costs, what the client pays, what is left for you — every sum written as a receipt (`account` ≠ NONE) |
-| Spec | `/larapilot/specs/{code}` | Story, plan, tasks, mockups, decisions, internal feedback. The story keeps its lines as written, and its `**Status:**` follows the backlog. **Download spec (.md)** saves all of it, tasks included, in one file |
+| Spec | `/larapilot/specs/{code}` | Story — its screens and diagrams drawn — plan, tasks, mockups, decisions, the open questions that hold the plan, and the **Verification** table of `larapilot:verify`. The story keeps its lines as written, and its `**Status:**` follows the backlog. **Download spec (.md)** saves all of it, tasks included, in one file |
 | API docs | `/larapilot/api/docs` | Swagger UI over the JSON API |
 | Docs | `/larapilot/docs` | Delivery loop, packaged skills, persona roster |
-| Account | `/larapilot/account` | Your password, and your authenticator turned on or off — every signed-in user |
-| Users | `/larapilot/users` | **Admins.** Create users with a role, change roles and passwords, rename, reset a lost authenticator, remove |
+| Account | `/larapilot/account` | Your passkeys — add one, rename it, remove it — your password, and your authenticator turned on or off — every signed-in user |
+| Users | `/larapilot/users` | **Admins.** Create users with a role, change roles and passwords, rename, reset a lost authenticator, remove every passkey of a user, remove |
 | API token | `/larapilot/api-token` | **Admins.** Generate, rotate, or revoke the token of the JSON API — shown once |
 | Anonymization | `/larapilot/anonymization` | **Admins.** What every column of the database becomes in an anonymized copy — [Anonymization](#anonymization) |
+| Updates | `/larapilot/updates` | **Admins.** The installed version, the constraint of `composer.json`, the newest release, **Check now**, **Update**, **Force update**, the nightly updates on or off, and the last run with its log — [Upgrade](#upgrade) |
 | About | `/larapilot/about` | What the project runs on: Laravel, PHP, the database server, Node — each with its upstream support window drawn as a bar (bug fixes, security fixes, today) and an alert when it is past or near its end — the project, PHP extensions and limits, connections, drivers, the packages that shape an upgrade (Filament, Nova, Livewire, Inertia, …), frontend, CI and deploy, and every file that pins a version. The host, port, and name of the database are shown to admins only |
 
-The dashboard follows the system theme; pin **light** or **dark** from the sidebar. Every page works on a phone. A page your role does not see is not in your menu, and answers **403** with the reason.
+The dashboard follows the system theme; pin **light** or **dark** from the sidebar, the header, or the command menu. Every page works on a phone. A page your role does not see is not in your menu, and answers **403** with the reason.
 
 | Plan | Spec | Database |
 | --- | --- | --- |
@@ -616,7 +645,9 @@ There is no `dashboard_auth` setting and no HTTP Basic Auth. The dashboard has i
 | --- | --- |
 | `local`, `testing` | Open. No sign-in: whoever reaches it acts as an admin |
 | any other but `production` — `staging`, `qa`, `preview`, `development`, … | A sign-in page: username and password. An authenticator app is optional — each user turns it on from **Account** |
-| `production` | Not served (404), unless `LARAPILOT_FORCE_IN_PROD=true`. Then every user signs in with a password **and** an authenticator app, and enrols one at the first sign-in if they have none |
+| `production` | Not served (404), unless `LARAPILOT_FORCE_IN_PROD=true`. Then every user signs in with a password **and** an authenticator app — enrolled at the first sign-in if they have none — or with a passkey |
+
+The sign-in page stands on its own: the form on one side and, from a laptop up, an abstract drawing of developer experience on the other — branches of work flowing into the pilot, the tools it works with on their orbits — in pure SVG and CSS, still when the system asks for less motion.
 
 | Sign-in | Users | Account |
 | --- | --- | --- |
@@ -631,11 +662,12 @@ php artisan larapilot:dashboard-user role giulia dev                  # admin ·
 php artisan larapilot:dashboard-user password giulia                  # a new password; her open sessions end
 php artisan larapilot:dashboard-user rename giulia giulia.rossi
 php artisan larapilot:dashboard-user totp-reset giulia                # a lost phone: she enrols again
+php artisan larapilot:dashboard-user passkey-reset giulia             # a lost laptop: every passkey of hers goes
 php artisan larapilot:dashboard-user remove giulia
 php artisan larapilot:dashboard-user list
 ```
 
-`--role` defaults to `admin`. Users live in `.larapilot/auth.yaml` — password hashes (bcrypt or argon2id), roles, and the authenticator secrets encrypted with `APP_KEY` — git-ignored, with no database table and no `User` model. Each server has its own users.
+`--role` defaults to `admin`. Users live in `.larapilot/auth.yaml` — password hashes (bcrypt or argon2id), roles, the authenticator secrets encrypted with `APP_KEY`, and the public keys of their passkeys — git-ignored, with no database table and no `User` model. Each server has its own users.
 
 | Role | Sees |
 | --- | --- |
@@ -649,10 +681,11 @@ Every role has **Account**. The menu shows each role its pages; any other page a
 - **Users** (admins) creates users with a role, changes roles and passwords, renames, resets a lost authenticator, and removes users. An admin never acts on themself there — another admin does — and can act on every other admin. **Account** is every user's own: their password, and their authenticator turned on or off.
 - **A change takes effect at once.** A new role, a new password, or a removed user applies on the next request of every open session.
 - **The authenticator** is any TOTP app (RFC 6238) — Google Authenticator, Microsoft Authenticator, 1Password, Authy. It is enrolled from a QR code drawn on the server; the secret is kept encrypted with `APP_KEY` and never leaves the server. A code is good once, thirty seconds either side of the clock. The app shows the account under `LARAPILOT_DASHBOARD_AUTH_ISSUER` (default `APP_NAME`).
+- **Passkeys** (WebAuthn): every user adds them from **Account** — Touch ID, Face ID, Windows Hello, a phone, a security key, or a password manager — and signs in with **Sign in with a passkey**, typing nothing. The browser asks for the fingerprint, the face, or the PIN every time (user verification is required), so a passkey stands for the password and the second factor together: it skips the code of the authenticator, in production too. It cannot be phished: it answers this site only. The sign-in is discoverable — the browser offers the passkeys it holds — and the challenge is one-time, kept in the session for five minutes. Larapilot verifies the ceremonies itself, with no dependency: ES256, RS256 (Windows Hello), and Ed25519 (libsodium); attestation is not asked for, the signature counter is checked against cloning, and a removed passkey signs out every session opened with it. Only public keys are stored. A browser offers passkeys over **HTTPS** or on `localhost`. `LARAPILOT_PASSKEY_RP_ID` binds them to a parent domain (shared between `staging.example.com` and `qa.example.com`, say), `LARAPILOT_PASSKEY_ORIGINS` names the origins when a proxy rewrites them, `LARAPILOT_PASSKEYS=false` turns them off.
 - **Passwords** have at least twelve characters and are not the username. A username is letters, digits, and `. _ @ + -`, up to 64 characters.
 - **Throttling.** Wrong passwords are limited per address — `LARAPILOT_DASHBOARD_AUTH_MAX_ATTEMPTS`, 20 a minute — and per name, 5 a minute from anywhere; wrong codes per name. Behind a load balancer or a CDN, have the application trust the proxy (`TrustProxies`), or every visitor shares one address.
 - **Sessions.** The sign-in and sign-out are forms with CSRF; the session is regenerated at every sign-in.
-- **Audit trail.** `.larapilot/auth-audit.log`, git-ignored, keeps one JSON line per sign-in, failure, second factor, user change, API token, anonymization map, and file-manager zip — never a password, a code, or a token. `LARAPILOT_DASHBOARD_AUTH_AUDIT=false` turns it off; `LARAPILOT_DASHBOARD_AUTH_AUDIT_FILE` moves it.
+- **Audit trail.** `.larapilot/auth-audit.log`, git-ignored, keeps one JSON line per sign-in, failure, second factor, passkey added, removed, or refused, user change, API token, MCP server added or removed, anonymization map, and file-manager zip — never a password, a code, or a token. `LARAPILOT_DASHBOARD_AUTH_AUDIT=false` turns it off; `LARAPILOT_DASHBOARD_AUTH_AUDIT_FILE` moves it.
 - **From 5.0.** An `auth.yaml` written before 5.1 is read as it is, every user an admin, and `larapilot:update` rewrites it with roles and says whom it changed.
 - **In production** the package must be installed on the server: a deploy with `composer install --no-dev` leaves out a Larapilot required with `--dev`. Serve the dashboard over **HTTPS** on every shared host.
 
@@ -752,7 +785,7 @@ Every role has **Account**. The menu shows each role its pages; any other page a
 | --- | --- |
 | [![The Roadmap in the dashboard: 0.1.0 shipped and 0.2.0 being built, each story in public words](https://larapilot.web.ap.it/img/dashboard/roadmap.webp)](https://larapilot.web.ap.it/img/dashboard/roadmap.webp) | [![The public roadmap link: the same lanes with no code, person, or hour](https://larapilot.web.ap.it/img/dashboard/roadmap-public.webp)](https://larapilot.web.ap.it/img/dashboard/roadmap-public.webp) |
 
-- **The public link.** With `public_roadmap` on (`php artisan larapilot:settings-set --public-roadmap=YES`), the page shows a link to send outside: `/larapilot/roadmap/p/{token}`. It shows the same lanes and leaves out spec and epic codes, people, hours, points, costs and tokens, branches, tags and commits, comments and blockers, mockups, and the stories a release does not claim or that are hidden. The token is unguessable and **regenerated with one click** — the old link stops at once. It is a secret of each host, kept in `.larapilot/roadmap-link.yaml`, out of Git. The link answers **even in `production`**, where the dashboard is hidden, as long as the setting is on and the package is installed there; it is throttled to 60 requests a minute.
+- **The public link.** With `public_roadmap` on (`php artisan larapilot:settings-set --public-roadmap=YES`), the page shows a link to send outside: `/larapilot/roadmap/p/{token}`. It shows the same lanes and leaves out spec and epic codes, people, hours, points, costs and tokens, branches, tags and commits, blockers, mockups, and the stories a release does not claim or that are hidden. The token is unguessable and **regenerated with one click** — the old link stops at once. It is a secret of each host, kept in `.larapilot/roadmap-link.yaml`, out of Git. The link answers **even in `production`**, where the dashboard is hidden, as long as the setting is on and the package is installed there; it is throttled to 60 requests a minute.
 - **Public wording.** `.larapilot/roadmap.yaml`, committed, keeps what the public reads in place of the ledger: an intro, a title, a one-line summary, and a target for a version; a title and a summary for a story; what is hidden.
 
 ```bash
@@ -796,7 +829,7 @@ With `release_mode` on, the version is a dimension of the whole product: of ever
 | **A sprint** | Two weeks of five days of one person: 60 hours with the six-hour delivery day, or the day of the Economics profile when one is set |
 | **By a person** | Points × hours per point; sprints = those hours ÷ the hours of a sprint, the last one started counted whole |
 | **With Larapilot, measured** | Once delivered specs carry hours in Lucille's ledger: the hours they took ÷ their points, applied to the backlog. Called a first reading under three specs |
-| **With Larapilot, modelled** | Before that, a range: the build work of a person ÷ 10 (optimistic) or ÷ 5 (realistic), plus 0.5 or 1 hour of a person per spec for reading the plan, reviewing, and approving |
+| **With Larapilot, modelled** | Before that, the model Economics prices with ([With AI or the traditional way](#with-ai-or-the-traditional-way)): about 35% fewer hours (realistic, the `typical` AI level of the profile) to 47% (optimistic, `agentic`) — the building hours shrink, review and coordination do not |
 
 The same figures come by epic, and **Download report.md** saves them with their assumptions.
 
@@ -805,9 +838,8 @@ The same figures come by epic, and **Download report.md** saves them with their 
 | Endpoint | Returns |
 | --- | --- |
 | `GET /larapilot/api/board` | Metrics and specs grouped by status |
-| `GET /larapilot/api/specs` · `/specs/{code}` | Specs with task progress, mockups, feedback, release, and sprint (paginated, `?status=`, `?version=1.2.0,none`) |
+| `GET /larapilot/api/specs` · `/specs/{code}` | Specs with task progress, mockups, release, and sprint (paginated, `?status=`, `?version=1.2.0,none`) |
 | `GET /larapilot/api/versions` · `/versions/{version}` | Every version with its progress, forecast, milestone, and risk; one version with its stories, epics, and release notes |
-| `POST /larapilot/api/specs/{code}/comments` | Append internal feedback (`comments=YES`) |
 | `GET /larapilot/api/prd` | PRD Markdown and heading index |
 | `GET /larapilot/api/metrics` | Delivery snapshot + effort timing + `build`: the estimates of the delivered specs beside the time they took |
 | `GET /larapilot/api/economics` | Economics snapshot; what-if parameters (`?hourly_rate=70&discount_pct=10&tier=premium`) are computed, never stored |
@@ -828,7 +860,7 @@ php artisan larapilot:api-token generate     # show · generate · rotate · rev
 | any other environment | **HTTP 503**, with how to make one | Every request needs it |
 | `production` | Not served (404), unless `LARAPILOT_FORCE_IN_PROD=true`; then as above | |
 
-`api_auth` matters on a developer's machine only: elsewhere the token is always required. The dashboard sign-in does not close the API: on `local` with no token, anyone who reaches the port reads it. Make a token, or turn `api_auth` on, whenever the machine is reachable from others — a Sail port on every interface included. With the API open, a write (`POST …/comments`) is accepted only as JSON and not from another site (`Content-Type: application/json`, no cross-site `Origin` or `Sec-Fetch-Site`): a web page in your browser cannot post a comment the agent would then read. A wrong or missing token is **HTTP 401**. A user signed in on the dashboard whose role sees the API (admin, dev, pm) reads it from the browser — the Swagger UI included — without the token; never a write, the group has no CSRF. Call the API from a server, never from browser code that would carry the token.
+`api_auth` matters on a developer's machine only: elsewhere the token is always required. The dashboard sign-in does not close the API: on `local` with no token, anyone who reaches the port reads it. Make a token, or turn `api_auth` on, whenever the machine is reachable from others — a Sail port on every interface included. The API answers reads only. The one route behind the same door that takes a `POST` — the [MCP server over HTTP](#mcp-servers) — is accepted only as JSON and not from another site (`Content-Type: application/json`, no cross-site `Origin` or `Sec-Fetch-Site`): a web page in your browser cannot call a tool for you. A wrong or missing token is **HTTP 401**. A user signed in on the dashboard whose role sees the API (admin, dev, pm) reads it from the browser — the Swagger UI included — without the token; never a write, the group has no CSRF. Call the API from a server, never from browser code that would carry the token.
 
 Rate limited per IP (`LARAPILOT_API_RATE_LIMIT`, default `120,1`), mutating requests audited to `.larapilot/api-audit.log`, `ETag` / `304` on the read endpoints. Workflow **state** changes only through skills and Artisan — never from the dashboard or the API.
 
@@ -856,6 +888,28 @@ php artisan larapilot:economics-set --product-model=saas --price-monthly=29 --ch
 - **Market research** from Jennifer and Benjamin (`larapilot:economics-market-write`) is plotted, never invented; skipped on a one-off client delivery unless you ask.
 - **The maintenance retainer** is priced from the inception answers (delivery target, who runs the server, support window, ship method) from a 12% baseline, and the page shows the arithmetic.
 - **The client quote** is written by `/larapilot-economics` in the PRD's own language (`.larapilot/docs/quote.md`, download at `/larapilot/economics/quote.md` or `economics-show --format=quote`), with infrastructure and security chapters derived from the project's real settings. A built-in template covers `en` · `it` · `es` · `fr` · `de` · `pt` · `nl` · `pl` until one is written.
+
+### With AI or the traditional way
+
+The hours of the plans and the story points are the **traditional effort**: a developer writing every line — the way estimates have always been made, and the way a client reads them. Economics sets the same scope **with AI** beside it:
+
+| Kind of work (by task type and title) | AI saves, `typical` |
+| --- | --- |
+| Models, migrations, factories, scaffolding · documentation and copy | 60% |
+| Tests | 55% |
+| Screens and UI | 45% |
+| Business logic (and story points not planned yet) | 40% |
+| Fixes and rework | 30% |
+| Integrations, infrastructure, security | 25% |
+| Review and coordination — the 15% PM/QA buffer | 0% |
+
+`ai_level` `cautious` halves the saving, `agentic` raises it by a third (never above 80% on a task); at the default level a backlog takes about a third fewer hours. These are middle readings of the controlled studies — from AI slowing experienced developers down by a fifth in large codebases they knew ([METR, 2025](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/)) to a fifth faster on an enterprise task ([Google, 2024](https://arxiv.org/abs/2410.12944)) and more than half on a well-scoped one ([GitHub Copilot, 2023](https://arxiv.org/abs/2302.06590)) — and the project replaces them with its own pace once three delivered stories have session minutes in Lucille's ledger.
+
+The page shows both ways in plain words — hours, time to deliver, running costs, AI tools (`ai_tools_monthly`, per person), the price each justifies, what you keep at the price on the quote and per hour of work — and `pricing_basis` decides who gets the saving: `traditional` (the default: the market effort of the work, the saving is your margin), `shared` (half the saved hours billed), or `ai` (the AI hours plus the tools: the client gets it all). The **Plan** shows both forecasts and lays its Gantt out at either (**Estimates: Traditional | With AI**); **Forecast** reads the same model.
+
+```bash
+php artisan larapilot:economics-set --ai-level=typical --ai-tools-monthly=100 --pricing-basis=shared
+```
 
 Figures are planning estimates, not tax advice.
 
@@ -1173,13 +1227,14 @@ Skills call these for you — run them by hand for scripting, CI, or debugging. 
 
 | Area | Commands |
 | --- | --- |
-| Setup & health | `install` · `update` · `doctor` (`--human`) · `context {skill}` (`--session=`, `--fresh`, `--with=`) · `config-show` (`--only=settings,paths,frontend,tracker,dev_docs,backstage,workflow,personas`) · `settings-set` · `quality` (`--fix`, `--baseline`) |
-| Access | `dashboard-user {list\|add\|remove\|role\|password\|rename\|totp-reset}` (`--role=admin\|dev\|pm\|ext`, `--password=`) · `api-token {show\|generate\|rotate\|revoke}` |
+| Setup & health | `install` · `update` · `self-update {status\|check\|apply\|auto}` (`--force`, `--on`, `--off`) · `doctor` (`--human`) · `context {skill}` (`--session=`, `--fresh`, `--with=`) · `config-show` (`--only=settings,paths,frontend,tracker,dev_docs,backstage,workflow,personas`) · `settings-set` · `quality` (`--fix`, `--baseline`) |
+| Access | `dashboard-user {list\|add\|remove\|role\|password\|rename\|totp-reset\|passkey-reset}` (`--role=admin\|dev\|pm\|ext`, `--password=`) · `api-token {show\|generate\|rotate\|revoke}` |
+| MCP servers | `mcp-list` (`--check`, `--catalog`) · `mcp-add {name}` (`--preset=`, `--url=`, `--transport=`, `--command=`, repeatable `--arg` / `--env-var` / `--header` / `--agent`) · `mcp-remove {name}` (`--agent=`) |
 | Discovery | `prd-write` · `validate-prd` · `prd-show` (`--ids=`, `--section=`) · `prd-impact` (`--ids=`) · `choices-set` · `frontend-set` (`--project=`, `--mode=`) · `frontend-scan` (`--project=`, `--full`, `--no-cli`, `--fresh`) · `frontend-rules` (`--file=`) · `frontend-brief` |
-| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `spec-add` · `spec-show` (`--task=`, `--fields=`) · `spec-next` (`--release=`) · `spec-delete` · `validate-spec` · `spec-comment` · `spec-sprint {code} {n\|none}` |
+| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `spec-add` · `spec-show` (`--task=`, `--fields=`) · `spec-next` (`--release=`) · `spec-delete` · `validate-spec` · `spec-answer {code} {Q-n} --answer=` · `spec-sprint {code} {n\|none}` |
 | Design | `mockup-choose-style US-XXX --style=` |
-| Plan & build | `validate-plan` · `spec-plan` · `spec-start` · `task-done` · `spec-review` |
-| Review | `spec-approve` (`--force`) · `spec-request-changes` (`--include-feedback`) |
+| Plan & build | `validate-plan` · `spec-plan` (`--force`) · `spec-start` · `task-done` · `verify {code}` (`--junit=`, `--timeout=`) · `spec-review` (`--force`) |
+| Review | `spec-approve` (`--force`) · `spec-request-changes` |
 | Traceability | `decision-log` · `decision-check` · `code-log` · `code-history` · `trace-code {spec}` (`--task=`, repeatable `--see` / `--path`, `--dry-run`) |
 | Metrics & usage | `metrics` · `usage-log` · `usage-report` (`--insights`, `--format=json\|md\|human`) · `schedule-set` (`--release=` for a milestone of one release) |
 | Schedule | `schedule-show` (`--only=queue,epics,deadlines,releases,alerts,findings`) · `schedule-apply --file=` (`--dry-run`) |
@@ -1197,7 +1252,45 @@ Skills call these for you — run them by hand for scripting, CI, or debugging. 
 
 All commands are prefixed `larapilot:`. Release commands need `release_mode=YES` and take `--semver=` (Artisan reserves `--version`); nothing is pushed without `--push`.
 
-The **`larapilot` MCP server** exposes four tools: `BacklogListTool`, `SpecShowTool`, `DiagnosticsTool`, and `RunArtisanTool`, which runs only read and validate commands (`config-show`, `spec-list`, `spec-show`, `spec-next`, `release-list`, `release-show`, `release-notes`, `metrics`, `usage-report`, `decision-check`, `code-history`, `prd-show`, `prd-impact`, the forge probes, the three validators, `doctor`, `diagnostics`, `logs`, `quality`, `frontend-scan`, `frontend-rules`, `backstage-export`, `tracker-status`, `hook-list`, `context`, `schedule-show`, `stack`, `upgrade-check`, `sbom`, `vendor-audit`, `security-status` / `security-issues` / `security-plan` / `security-repos` (for Aikido and Hackly), their Aikido names `aikido-status` / `aikido-issues` / `aikido-plan` / `aikido-repos`, `errors-status` / `errors-list` / `errors-plan`, and their old names `boogle-status` / `boogle-errors` / `boogle-plan`). The parameters are checked too: each command takes through MCP only the ones that read, and an option that writes a file is refused — `quality --fix` / `--baseline`, `backstage-export --write` / `--force` / `--catalog=` / `--mkdocs=` / `--file=`, `usage-report --output=`, `aikido-issues --report`, `security-issues --report`, `aikido-repos --use=` / `--forget`, `security-repos --use=` / `--forget`, `errors-list --report`, `upgrade-check --report`, `sbom --write=`, `vendor-audit --report`, `release-notes --write` / `--file=`. Run directly with Artisan, the commands take every option as before. All four tools are annotated as read-only (`readOnlyHint`). The commands that decide, write, or scan — `security-link`, `security-push`, `security-scan`, `security-register` — are not allowed through MCP.
+The **`larapilot` MCP server** exposes four tools: `BacklogListTool`, `SpecShowTool`, `DiagnosticsTool`, and `RunArtisanTool`, which runs only read and validate commands (`config-show`, `spec-list`, `spec-show`, `spec-next`, `release-list`, `release-show`, `release-notes`, `metrics`, `usage-report`, `decision-check`, `code-history`, `prd-show`, `prd-impact`, the forge probes, the three validators, `doctor`, `diagnostics`, `logs`, `quality`, `frontend-scan`, `frontend-rules`, `backstage-export`, `tracker-status`, `hook-list`, `context`, `schedule-show`, `stack`, `upgrade-check`, `sbom`, `vendor-audit`, `security-status` / `security-issues` / `security-plan` / `security-repos` (for Aikido and Hackly), their Aikido names `aikido-status` / `aikido-issues` / `aikido-plan` / `aikido-repos`, `errors-status` / `errors-list` / `errors-plan`, and their old names `boogle-status` / `boogle-errors` / `boogle-plan`). The parameters are checked too: each command takes through MCP only the ones that read, and an option that writes a file is refused — `quality --fix` / `--baseline`, `backstage-export --write` / `--force` / `--catalog=` / `--mkdocs=` / `--file=`, `usage-report --output=`, `aikido-issues --report`, `security-issues --report`, `aikido-repos --use=` / `--forget`, `security-repos --use=` / `--forget`, `errors-list --report`, `upgrade-check --report`, `sbom --write=`, `vendor-audit --report`, `release-notes --write` / `--file=`. Run directly with Artisan, the commands take every option as before. All four tools are annotated as read-only (`readOnlyHint`). The commands that decide, write, or scan — `security-link`, `security-push`, `security-scan`, `security-register` — are not allowed through MCP. `mcp-list` is, without `--check` (which reaches the remote servers).
+
+### MCP servers
+
+**Larapilot's own server, two ways.** Over stdio for the agents of this machine — `php artisan mcp:start larapilot` (or the Artisan of the project: Sail, `LARAPILOT_ARTISAN`) — and, since 6.0, over **Streamable HTTP at `/larapilot/mcp`** for agents elsewhere: a teammate's editor, Studio, a CI runner. The HTTP server stands behind the door of the JSON API — the API token, as a bearer token or in `X-Larapilot-Token`, wherever one exists; open on a developer's machine while none does, and to no page of another site; closed (503) on a shared host until a token is made; hidden in production unless the dashboard is forced there — and its throttle. `LARAPILOT_MCP_HTTP=false` turns it off.
+
+```bash
+claude mcp add --transport http larapilot https://staging.example.com/larapilot/mcp \
+  --header "Authorization: Bearer ${LARAPILOT_API_TOKEN}"
+```
+
+**The servers of the project, one list.** Every coding agent keeps its MCP servers in its own file, in its own shape. Larapilot reads them all as one list — and writes a server to all of them at once:
+
+| Agent | File | Shape |
+| --- | --- | --- |
+| Claude Code | `.mcp.json` | `mcpServers` · `{command, args, env}` · `{type: http, url, headers}` |
+| Cursor | `.cursor/mcp.json` | `mcpServers` · `{command, args, env}` · `{url, headers}` |
+| VS Code (Copilot) | `.vscode/mcp.json` | `servers` · `{type: stdio, …}` · `{type: http, url, headers}` |
+| Gemini CLI | `.gemini/settings.json` | `mcpServers` · `{command, args, env}` · `{httpUrl, headers}` |
+| Junie | `.junie/mcp/mcp.json` | `mcpServers` |
+| Kiro | `.kiro/settings/mcp.json` | `mcpServers` |
+| OpenCode | `opencode.json` | `mcp` · `{type: local, command: […], environment}` · `{type: remote, url, headers}` |
+
+An agent counts when its file exists or `boost.json` names it; with none, Claude Code's file is the one made. Every other key of a file is kept as it was, and a file that is not valid JSON is never rewritten.
+
+```bash
+php artisan larapilot:mcp-list                                    # every server, the agents that have it, secrets masked
+php artisan larapilot:mcp-list --check                            # and whether each remote one answers, with how many tools
+php artisan larapilot:mcp-add --preset=larapilot                  # Larapilot itself, with the Artisan of the project
+php artisan larapilot:mcp-add --preset=linear                     # linear · github · sentry · notion · figma · context7 · playwright
+php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header='Authorization: Bearer ${DOCS_TOKEN}'
+php artisan larapilot:mcp-add pw --command=npx --arg=@playwright/mcp@latest --arg=--headless --agent=claude --agent=cursor
+php artisan larapilot:mcp-remove docs
+```
+
+- **The catalog** holds the services Larapilot already works with and the tools its skills lean on — Linear, GitHub, Sentry, Notion, Figma, Context7 (hosted: the agent signs in with OAuth the first time, nothing secret in the files) and Playwright (local, through `npx`).
+- **Secrets.** These files are committed: write a reference to a variable of the developer (`${GITHUB_TOKEN}`), never the value. The list masks every value of `env` and `headers` that is not a reference. **Check** sends a header only when it holds no reference — the server's environment is not the developer's — so a server behind a token answers "sign-in needed", which is what the agent sees before signing in.
+- **Who.** The **MCP servers** page is for admins and developers; only an admin adds, removes, or checks — a server is a command that runs on every developer's machine. Every change is a line of the audit trail.
+- **The skills know.** `larapilot:context` lists, as `mcp.servers`, the servers the agents have beside Larapilot and Boost — `{"linear": "http", "sentry": "http"}` — with a line that tells the agent to read the tracker or the error tracker through them when their tools are loaded. A project with none pays nothing: the key is absent.
 
 ---
 

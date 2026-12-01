@@ -70,6 +70,7 @@ class RunArtisanTool extends Tool
         'larapilot:upgrade-check',
         'larapilot:sbom',
         'larapilot:vendor-audit',
+        'larapilot:mcp-list',
     ];
 
     /**
@@ -125,6 +126,8 @@ class RunArtisanTool extends Tool
         'larapilot:upgrade-check' => ['--laravel', '--php', '--php-from', '--db', '--db-from', '--offline', '--gate'],
         'larapilot:sbom' => ['--full'],
         'larapilot:vendor-audit' => ['--cached', '--new', '--limit', '--fail-on', '--gate'],
+        // `--check` reaches the remote servers: run by hand, not by an agent through MCP.
+        'larapilot:mcp-list' => ['--catalog'],
     ];
 
     public function handle(Request $request): Response

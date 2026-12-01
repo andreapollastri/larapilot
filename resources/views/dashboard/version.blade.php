@@ -6,7 +6,7 @@
 <style>
     .version-crumb { margin: 0 0 4px; font-size: 0.8rem; }
     .version-head-chips { display: inline-flex; gap: 6px; vertical-align: middle; margin-left: 8px; }
-    .version-bar { height: 8px; border-radius: 999px; background: var(--surface-3); overflow: hidden; display: flex; margin-top: 10px; }
+    .version-bar { height: 8px; border-radius: 999px; background: var(--accent); overflow: hidden; display: flex; margin-top: 10px; }
     .version-bar span { display: block; height: 100%; }
     .version-bar .is-done { background: var(--status-done); }
     .version-bar .is-wip { background: var(--status-progress); }
@@ -15,9 +15,9 @@
     .version-panel > .hint { margin: 0 0 12px; }
     .version-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 0.84rem; }
     .version-table th, .version-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    .version-table th { color: var(--muted); font-size: 0.7rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+    .version-table th { color: var(--muted-foreground); font-size: 0.75rem; font-weight: 650;}
     .version-table td.num, .version-table th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .version-table tbody tr:hover { background: var(--surface-2); }
+    .version-table tbody tr:hover { background: var(--muted); }
     .version-table code { font-size: 0.8rem; }
     .version-notes { border-top: 1px solid var(--border); padding-top: 6px; }
     .version-notes h1 { font-size: 1.1rem; }

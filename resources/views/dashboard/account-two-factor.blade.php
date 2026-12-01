@@ -4,23 +4,23 @@
 
 @push('styles')
 <style>
-    .totp-card { max-width: 640px; padding: 22px; }
+    .totp-card { max-width: 640px; padding: 24px; }
     .totp-card h3 { margin: 0 0 8px; }
-    .totp-steps { margin: 0 0 8px; padding-left: 1.2em; color: var(--text-2); }
+    .totp-steps { margin: 0 0 16px; padding-left: 1.2em; color: var(--muted-foreground); }
     .totp-steps li { margin-bottom: 6px; }
-    .totp-pair { display: grid; gap: 16px; align-items: start; margin: 14px 0 4px; }
+    .totp-pair { display: grid; gap: 16px; align-items: center; margin: 0 0 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); }
     @media (min-width: 560px) { .totp-pair { grid-template-columns: auto minmax(0, 1fr); } }
-    .totp-qr { display: grid; place-items: center; width: fit-content; padding: 10px; background: #fff; border: 1px solid var(--border); border-radius: 12px; }
-    .totp-qr svg { display: block; width: 180px; height: 180px; }
-    .totp-secret { min-width: 0; }
-    .totp-secret p { margin: 0 0 6px; font-size: 0.86rem; color: var(--text-2); }
-    .totp-secret code { display: block; padding: 8px 10px; font-size: 0.95rem; letter-spacing: 0.06em; overflow-wrap: anywhere; }
-    .totp-card form { display: grid; gap: 12px; margin-top: 14px; }
-    .totp-card .field { display: grid; gap: 5px; }
-    .totp-card .field > span { font-size: 0.82rem; font-weight: 600; color: var(--text-2); }
-    .totp-card .control { width: 100%; }
-    .totp-card .control.otp { font-family: var(--mono); font-size: 1.4rem; letter-spacing: 0.35em; text-align: center; }
-    .totp-card .alert { padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--danger-solid) 12%, transparent); color: var(--danger-solid); font-size: 0.9rem; }
+    .totp-qr { display: grid; place-items: center; width: fit-content; padding: 10px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+    .totp-qr svg { display: block; width: 168px; height: 168px; }
+    .totp-secret { min-width: 0; font-size: 0.8125rem; color: var(--muted-foreground); }
+    .totp-secret p { margin: 0 0 6px; }
+    .totp-secret strong { color: var(--foreground); }
+    .totp-secret code { display: block; margin-top: 6px; padding: 8px 10px; font-size: 0.875rem; letter-spacing: 0.06em; overflow-wrap: anywhere; }
+    .totp-card form { display: grid; gap: 16px; margin-top: 8px; }
+    .totp-card .field > span { font-size: 0.875rem; font-weight: 500; }
+    .totp-card .control.otp { height: 3rem; font-family: var(--font-mono); font-size: 1.5rem; letter-spacing: 0.4em; text-align: center; text-indent: 0.4em; }
+    .totp-card .btn { justify-self: start; }
+    .totp-card .alert { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border: 1px solid color-mix(in oklab, var(--destructive) 35%, var(--border)); border-radius: var(--radius-lg); color: var(--destructive); font-size: 0.875rem; }
 </style>
 @endpush
 

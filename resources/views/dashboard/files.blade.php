@@ -26,8 +26,8 @@
     }
 
     .folder-card:hover {
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-        box-shadow: 0 8px 22px color-mix(in srgb, var(--text) 9%, transparent);
+        border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+        box-shadow: 0 8px 22px color-mix(in srgb, var(--foreground) 9%, transparent);
         text-decoration: none;
         transform: translateY(-1px);
     }
@@ -44,9 +44,9 @@
         flex: none;
         width: 40px;
         height: 40px;
-        border-radius: var(--radius-sm);
-        background: var(--accent-soft);
-        color: var(--accent);
+        border-radius: var(--radius-md);
+        background: var(--secondary);
+        color: var(--primary);
     }
 
     .folder-icon .icon { width: 20px; height: 20px; }
@@ -63,30 +63,28 @@
     .folder-tag {
         padding: 1px 8px;
         border-radius: 999px;
-        background: var(--surface-3);
-        color: var(--muted);
-        font-size: 0.64rem;
+        background: var(--accent);
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
     }
 
     .folder-card .folder-path {
         padding: 0;
         background: transparent;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.74rem;
     }
 
     .folder-card p {
         margin: 0;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.9rem;
         line-height: 1.5;
     }
 
     .folder-used {
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
     }
 
@@ -98,7 +96,7 @@
         margin-top: auto;
         padding-top: 14px;
         border-top: 1px solid var(--border);
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.8rem;
         font-variant-numeric: tabular-nums;
     }
@@ -107,7 +105,7 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        color: var(--accent);
+        color: var(--primary);
         font-weight: 600;
     }
 

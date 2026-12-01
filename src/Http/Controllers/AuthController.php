@@ -11,6 +11,7 @@ use Illuminate\Http\Response;
 use Larapilot\Services\Auth\AccessPolicy;
 use Larapilot\Services\Auth\AuthAuditService;
 use Larapilot\Services\Auth\DashboardSession;
+use Larapilot\Services\Auth\PasskeyService;
 use Larapilot\Services\DashboardAuthService;
 use Larapilot\Support\QrSvg;
 use Larapilot\Support\Totp;
@@ -26,6 +27,7 @@ class AuthController
         protected DashboardAuthService $users,
         protected AccessPolicy $policy,
         protected AuthAuditService $audit,
+        protected PasskeyService $passkeys,
     ) {}
 
     public function showLogin(): View|RedirectResponse|Response
@@ -57,6 +59,7 @@ class AuthController
         return view('larapilot::auth.login', [
             'mode' => $this->policy->mode(),
             'totp_mandatory' => $this->policy->requiresTotp(),
+            'passkeys' => $this->passkeys->enabled(),
         ]);
     }
 

@@ -10,9 +10,9 @@
     <a href="{{ route('larapilot.dashboard.sbom') }}">Dependencies (SBOM)</a>
 </nav>
 <style>
-    .security-tabs { display: flex; gap: 2px; max-width: 100%; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); align-self: flex-start; }
+    .security-tabs { display: flex; gap: 2px; max-width: 100%; padding: 4px; overflow-x: auto; scrollbar-width: none; border: 1px solid var(--border); border-radius: 999px; background: var(--muted); align-self: flex-start; }
     .security-tabs::-webkit-scrollbar { display: none; }
-    .security-tabs a { display: inline-flex; flex: none; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; color: var(--text-2); font-size: 0.84rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
-    .security-tabs a:hover { background: var(--surface-3); color: var(--text); text-decoration: none; }
-    .security-tabs a.is-current { background: var(--surface); color: var(--accent-strong); box-shadow: var(--shadow); }
+    .security-tabs a { display: inline-flex; flex: none; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 999px; color: var(--foreground); font-size: 0.84rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
+    .security-tabs a:hover { background: var(--accent); color: var(--foreground); text-decoration: none; }
+    .security-tabs a.is-current { background: var(--card); color: var(--accent-foreground); box-shadow: var(--shadow-xs); }
 </style>

@@ -25,7 +25,7 @@
     }
 
     .gallery-tools .field { flex: 1 1 260px; max-width: 420px; }
-    .gallery-count { margin: 0; color: var(--muted); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+    .gallery-count { margin: 0; color: var(--muted-foreground); font-size: 0.84rem; font-variant-numeric: tabular-nums; }
 
     .screen-section { padding: 18px 16px 20px; }
 
@@ -55,15 +55,15 @@
     }
 
     .flow-specs a.chip {
-        color: var(--accent-strong);
-        font-family: var(--mono);
+        color: var(--accent-foreground);
+        font-family: var(--font-mono);
         font-size: 0.72rem;
         font-weight: 600;
         text-decoration: none;
     }
 
     .flow-specs a.chip:hover {
-        border-color: var(--accent);
+        border-color: var(--primary);
         text-decoration: none;
     }
 
@@ -84,9 +84,9 @@
         flex: none;
         padding: 2px 9px;
         border-radius: 999px;
-        background: var(--accent-soft);
-        color: var(--accent-strong);
-        font-family: var(--mono);
+        background: var(--secondary);
+        color: var(--accent-foreground);
+        font-family: var(--font-mono);
         font-size: 0.72rem;
         font-weight: 600;
     }
@@ -105,8 +105,8 @@
         padding: 0;
         margin: 0;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: var(--surface);
+        border-radius: var(--radius-md);
+        background: var(--card);
         color: inherit;
         font: inherit;
         text-align: left;
@@ -119,14 +119,14 @@
 
     .screen-card:hover {
         text-decoration: none;
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-        box-shadow: 0 8px 22px color-mix(in srgb, var(--text) 9%, transparent);
+        border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+        box-shadow: 0 8px 22px color-mix(in srgb, var(--foreground) 9%, transparent);
         transform: translateY(-2px);
     }
 
     .screen-card.is-active {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
     }
 
     .screen-thumb {
@@ -166,8 +166,8 @@
         gap: 6px;
         padding: 5px 11px;
         border-radius: 999px;
-        background: var(--accent);
-        color: var(--accent-contrast);
+        background: var(--primary);
+        color: var(--primary-foreground);
         font-size: 0.74rem;
         font-weight: 600;
         opacity: 0;
@@ -201,15 +201,15 @@
     .screen-file {
         flex: none;
         margin-left: auto;
-        color: var(--muted);
-        font-family: var(--mono);
+        color: var(--muted-foreground);
+        font-family: var(--font-mono);
         font-size: 0.7rem;
     }
 
     .screen-specs {
         flex: 1 0 100%;
-        color: var(--muted);
-        font-family: var(--mono);
+        color: var(--muted-foreground);
+        font-family: var(--font-mono);
         font-size: 0.68rem;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -222,19 +222,17 @@
         border-radius: 999px;
         background: color-mix(in srgb, var(--ok-fill) 14%, transparent);
         color: var(--ok);
-        font-size: 0.62rem;
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
-    .gallery-empty { padding: 36px 20px; text-align: center; color: var(--muted); }
+    .gallery-empty { padding: 36px 20px; text-align: center; color: var(--muted-foreground); }
     .gallery-empty[hidden] { display: none; }
 
     .empty-card { padding: 48px 24px; text-align: center; }
     .empty-card h2 { margin: 0 0 8px; font-size: 1.2rem; }
-    .empty-card p { margin: 0 auto; max-width: 62ch; color: var(--muted); }
+    .empty-card p { margin: 0 auto; max-width: 62ch; color: var(--muted-foreground); }
 
     /* ---- one screen, opened: the mockup itself, as wide as the window ---- */
     .design-viewer { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -253,7 +251,7 @@
     .design-crumb { display: flex; flex-direction: column; min-width: 0; flex: 1 1 180px; }
 
     .design-crumb .flow {
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.72rem;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -266,7 +264,7 @@
 
     .design-nav .counter {
         margin-right: 4px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
         font-variant-numeric: tabular-nums;
     }
@@ -277,16 +275,16 @@
         width: 36px;
         height: 36px;
         padding: 0;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-sm);
-        background: var(--surface);
-        color: var(--text);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-md);
+        background: var(--card);
+        color: var(--foreground);
         cursor: pointer;
     }
 
     .design-nav .step .icon { width: 16px; height: 16px; }
-    .design-nav .step:hover { border-color: var(--accent); color: var(--accent); }
-    .design-nav .step:disabled { opacity: 0.4; cursor: default; border-color: var(--border); color: var(--muted); }
+    .design-nav .step:hover { border-color: var(--primary); color: var(--primary); }
+    .design-nav .step:disabled { opacity: 0.4; cursor: default; border-color: var(--border); color: var(--muted-foreground); }
 
     .design-frame {
         width: 100%;
@@ -302,18 +300,16 @@
         gap: 8px 10px;
         padding: 10px 14px;
         border-bottom: 1px solid var(--border);
-        background: var(--surface-2);
+        background: var(--muted);
     }
 
     .style-bar[hidden] { display: none !important; }
 
     .style-bar .lead {
         margin-right: 4px;
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     #style-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -324,22 +320,22 @@
         gap: 6px;
         min-height: 32px;
         padding: 0 13px;
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--input);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text);
+        background: var(--card);
+        color: var(--foreground);
         font-family: inherit;
         font-size: 0.8rem;
         font-weight: 600;
         cursor: pointer;
     }
 
-    .style-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .style-chip:hover { border-color: var(--primary); color: var(--primary); }
 
     .style-chip.is-active {
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+        background: var(--secondary);
+        color: var(--accent-foreground);
     }
 
     .style-chip.is-chosen::after {
@@ -358,17 +354,17 @@
     .style-choose .btn-mini {
         min-height: 28px;
         padding: 0 11px;
-        border: 1px solid var(--accent);
-        border-radius: var(--radius-xs);
-        background: var(--accent);
-        color: var(--accent-contrast);
+        border: 1px solid var(--primary);
+        border-radius: var(--radius-sm);
+        background: var(--primary);
+        color: var(--primary-foreground);
         font-family: inherit;
         font-size: 0.74rem;
         font-weight: 600;
         cursor: pointer;
     }
 
-    .style-choose .btn-mini:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+    .style-choose .btn-mini:hover { background: var(--accent-foreground); border-color: var(--accent-foreground); }
 
     #flow-gallery .screen-grid {
         --thumb-zoom: 0.2;

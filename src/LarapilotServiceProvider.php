@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larapilot;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\RateLimiter;
@@ -53,6 +54,9 @@ use Larapilot\Console\Commands\HookListCommand;
 use Larapilot\Console\Commands\HookRunCommand;
 use Larapilot\Console\Commands\InstallCommand;
 use Larapilot\Console\Commands\LogsCommand;
+use Larapilot\Console\Commands\McpAddCommand;
+use Larapilot\Console\Commands\McpListCommand;
+use Larapilot\Console\Commands\McpRemoveCommand;
 use Larapilot\Console\Commands\MetricsCommand;
 use Larapilot\Console\Commands\MockupChooseStyleCommand;
 use Larapilot\Console\Commands\NotifyCommand;
@@ -84,10 +88,11 @@ use Larapilot\Console\Commands\SecurityRegisterCommand;
 use Larapilot\Console\Commands\SecurityReposCommand;
 use Larapilot\Console\Commands\SecurityScanCommand;
 use Larapilot\Console\Commands\SecurityStatusCommand;
+use Larapilot\Console\Commands\SelfUpdateCommand;
 use Larapilot\Console\Commands\SettingsSetCommand;
 use Larapilot\Console\Commands\SpecAddCommand;
+use Larapilot\Console\Commands\SpecAnswerCommand;
 use Larapilot\Console\Commands\SpecApproveCommand;
-use Larapilot\Console\Commands\SpecCommentCommand;
 use Larapilot\Console\Commands\SpecDeleteCommand;
 use Larapilot\Console\Commands\SpecListCommand;
 use Larapilot\Console\Commands\SpecNextCommand;
@@ -112,6 +117,7 @@ use Larapilot\Console\Commands\ValidatePrdCommand;
 use Larapilot\Console\Commands\ValidateSpecCommand;
 use Larapilot\Console\Commands\VendorAuditCommand;
 use Larapilot\Console\Commands\VendorLinkCommand;
+use Larapilot\Console\Commands\VerifyCommand;
 use Larapilot\Http\ApiRouteRegistrar;
 use Larapilot\Http\DashboardRouteRegistrar;
 use Larapilot\Http\MockupAssetsRouteRegistrar;
@@ -163,7 +169,6 @@ use Larapilot\Services\GitService;
 use Larapilot\Services\Hackly\HacklyClient;
 use Larapilot\Services\Hackly\HacklyLedger;
 use Larapilot\Services\HacklyService;
-use Larapilot\Services\InternalFeedbackService;
 use Larapilot\Services\Laravel\DumpRecorder;
 use Larapilot\Services\Laravel\MailRecorder;
 use Larapilot\Services\LaravelViewerService;
@@ -180,6 +185,7 @@ use Larapilot\Services\ReleaseFlowService;
 use Larapilot\Services\ReleaseService;
 use Larapilot\Services\RoadmapService;
 use Larapilot\Services\SecurityService;
+use Larapilot\Services\SelfUpdateService;
 use Larapilot\Services\SkillLibraryService;
 use Larapilot\Services\SpecService;
 use Larapilot\Services\SprintService;
@@ -195,7 +201,7 @@ use Laravel\Mcp\Facades\Mcp;
 
 class LarapilotServiceProvider extends ServiceProvider
 {
-    public const VERSION = '5.2.1';
+    public const VERSION = '6.0.0';
 
     public function register(): void
     {
@@ -243,7 +249,6 @@ class LarapilotServiceProvider extends ServiceProvider
         $this->app->singleton(MockupCssProcessor::class);
         $this->app->singleton(MockupService::class);
         $this->app->singleton(MockupPackageService::class);
-        $this->app->singleton(InternalFeedbackService::class);
         $this->app->singleton(DashboardService::class);
         $this->app->singleton(DashboardExportService::class);
         $this->app->singleton(ApiService::class);
@@ -283,12 +288,18 @@ class LarapilotServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The nightly self-update, when this machine turned it on.
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $this->app->make(SelfUpdateService::class)->schedule($schedule);
+        });
+
         // Commands and publishing stay available even when larapilot is
         // disabled, so larapilot:doctor can diagnose a disabled install.
         if ($this->app->runningInConsole()) {
             $this->commands([
                 InstallCommand::class,
                 UpdateCommand::class,
+                SelfUpdateCommand::class,
                 DoctorCommand::class,
                 DiagnosticsCommand::class,
                 LogsCommand::class,
@@ -330,6 +341,9 @@ class LarapilotServiceProvider extends ServiceProvider
                 VendorAuditCommand::class,
                 VendorLinkCommand::class,
                 StackCommand::class,
+                McpListCommand::class,
+                McpAddCommand::class,
+                McpRemoveCommand::class,
                 UpgradeCheckCommand::class,
                 ErrorsStatusCommand::class,
                 ErrorsListCommand::class,
@@ -344,11 +358,12 @@ class LarapilotServiceProvider extends ServiceProvider
                 SpecAddCommand::class,
                 SpecShowCommand::class,
                 SpecSprintCommand::class,
+                SpecAnswerCommand::class,
+                VerifyCommand::class,
                 SpecNextCommand::class,
                 SpecPlanCommand::class,
                 SpecStartCommand::class,
                 SpecReviewCommand::class,
-                SpecCommentCommand::class,
                 SpecRequestChangesCommand::class,
                 TaskDoneCommand::class,
                 TraceCodeCommand::class,

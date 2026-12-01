@@ -129,9 +129,8 @@ it('sends a spec back to todo with rework feedback', function (): void {
         ->and($spec['body'])->toContain('empty-password');
 });
 
-it('blocks review and approval until tasks and blocking feedback are resolved', function (): void {
+it('blocks review and approval until the tasks are done', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
-    enableComments();
 
     addSpec();
     planSpec();
@@ -142,14 +141,7 @@ it('blocks review and approval until tasks and blocking feedback are resolved', 
     $this->artisan('larapilot:spec-review', ['code' => 'US-001'])->assertExitCode(4);
     $this->artisan('larapilot:spec-review', ['code' => 'US-001', '--force' => true])->assertSuccessful();
 
-    $this->artisan('larapilot:spec-comment', [
-        'code' => 'US-001',
-        '--author' => 'PM',
-        '--message' => 'Blocking regression.',
-        '--blocks-merge' => true,
-    ])->assertSuccessful();
-
-    // Blocking feedback and incomplete tasks block approval unless forced.
+    // Incomplete tasks block approval unless forced.
     $this->artisan('larapilot:spec-approve', ['code' => 'US-001'])->assertExitCode(4);
     $this->artisan('larapilot:spec-approve', ['code' => 'US-001', '--force' => true])->assertSuccessful();
 

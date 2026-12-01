@@ -17,7 +17,6 @@ use Larapilot\Services\DecisionService;
 use Larapilot\Services\EconomicsService;
 use Larapilot\Services\FunctionalSummaryWriter;
 use Larapilot\Services\GitGraphService;
-use Larapilot\Services\InternalFeedbackService;
 use Larapilot\Services\MockupPackageService;
 use Larapilot\Services\MockupService;
 use Larapilot\Services\PrdService;
@@ -33,7 +32,6 @@ class DashboardController
         protected ConfigService $config,
         protected DashboardService $dashboard,
         protected SpecService $specs,
-        protected InternalFeedbackService $feedback,
         protected EconomicsService $economics,
         protected FunctionalSummaryWriter $summary,
         protected PrdService $prd,
@@ -261,7 +259,7 @@ class DashboardController
     {
         $this->guard();
 
-        $plan = $this->dashboard->plan();
+        $plan = $this->dashboard->plan((string) $request->query('estimates', 'traditional'));
         $specs = $this->specs->allSpecs();
         $view = $this->views->resolve($this->scopedQuery($request, $this->versions), $specs, 'epic');
         $annotated = array_values(array_filter(
@@ -609,49 +607,6 @@ class DashboardController
         }
 
         return $this->markdown($content, $this->exports->specFilename($code));
-    }
-
-    public function storeComment(Request $request, string $code): RedirectResponse
-    {
-        $this->guard();
-
-        if (! SpecCode::isValid($code)) {
-            abort(404);
-        }
-
-        if (! $this->config->commentsEnabled()) {
-            abort(404);
-        }
-
-        $spec = $this->specs->find($code);
-
-        if ($spec === null) {
-            abort(404);
-        }
-
-        if (! $this->feedback->canComment($spec)) {
-            return redirect()
-                ->route('larapilot.dashboard.spec', $code)
-                ->with('larapilot_error', 'Comments are closed for this user story.');
-        }
-
-        $validated = $request->validate([
-            'author' => ['required', 'string', 'max:80'],
-            'message' => ['required', 'string', 'max:10000'],
-            'blocks_merge' => ['sometimes', 'boolean'],
-        ]);
-
-        $this->feedback->append(
-            $code,
-            $validated['author'],
-            $validated['message'],
-            strtoupper((string) ($spec['status'] ?? 'TODO')),
-            (bool) ($validated['blocks_merge'] ?? false)
-        );
-
-        return redirect()
-            ->route('larapilot.dashboard.spec', $code)
-            ->with('larapilot_success', 'Comment added.');
     }
 
     protected function markdown(string $content, string $filename): Response

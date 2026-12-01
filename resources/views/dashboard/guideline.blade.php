@@ -17,13 +17,13 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.86rem;
         font-weight: 500;
         text-decoration: none;
     }
 
-    .back-link:hover { color: var(--accent); text-decoration: none; }
+    .back-link:hover { color: var(--primary); text-decoration: none; }
     .back-link .icon { width: 15px; height: 15px; }
 
     .skill-head { padding: 20px 18px; margin-bottom: 18px; }
@@ -32,8 +32,8 @@
         .skill-head { padding: 24px 28px; }
     }
 
-    .skill-head h2 { margin: 0 0 6px; font-family: var(--mono); font-size: 1.3rem; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-    .skill-head .about { margin: 10px 0 0; color: var(--text-2); font-size: 0.98rem; line-height: 1.6; max-width: 84ch; }
+    .skill-head h2 { margin: 0 0 6px; font-family: var(--font-mono); font-size: 1.3rem; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+    .skill-head .about { margin: 10px 0 0; color: var(--foreground); font-size: 0.98rem; line-height: 1.6; max-width: 84ch; }
 
     .skill-facts {
         display: flex;
@@ -43,11 +43,11 @@
         padding: 14px 0 0;
         border-top: 1px solid var(--border);
         list-style: none;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.8rem;
     }
 
-    .skill-facts b { color: var(--text-2); font-weight: 600; }
+    .skill-facts b { color: var(--foreground); font-weight: 600; }
     .skill-facts code { padding: 0; background: transparent; font-size: 0.78rem; overflow-wrap: anywhere; }
 
     .skill-chip {
@@ -56,23 +56,21 @@
         gap: 6px;
         padding: 3px 10px;
         border-radius: 999px;
-        font-family: var(--font);
-        font-size: 0.68rem;
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
         white-space: nowrap;
         vertical-align: middle;
         --tone: var(--status-todo);
         background: color-mix(in srgb, var(--tone) 15%, transparent);
-        color: color-mix(in srgb, var(--tone) 54%, var(--text));
+        color: color-mix(in srgb, var(--tone) 54%, var(--foreground));
     }
 
     .skill-chip::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: var(--tone); }
     .skill-chip.registered { --tone: var(--status-done); }
     .skill-chip.hand { --tone: var(--status-progress); }
     .skill-chip.package { --tone: var(--violet); }
-    .skill-chip.boost { --tone: var(--accent); }
+    .skill-chip.boost { --tone: var(--primary); }
 
     .skill-layout {
         display: grid;
@@ -93,11 +91,9 @@
         justify-content: space-between;
         gap: 10px;
         padding: 14px 16px;
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         cursor: pointer;
         list-style: none;
         user-select: none;
@@ -114,18 +110,18 @@
         justify-content: space-between;
         gap: 10px;
         padding: 6px 9px;
-        border-radius: var(--radius-xs);
-        color: var(--text-2);
+        border-radius: var(--radius-sm);
+        color: var(--foreground);
         font-size: 0.84rem;
         line-height: 1.35;
         text-decoration: none;
         overflow-wrap: anywhere;
     }
 
-    .toc a small { flex: none; color: var(--muted); font-size: 0.7rem; }
-    .toc a:hover { background: var(--surface-3); color: var(--text); }
-    .toc a.is-here { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-    .toc .level-3 a { padding-left: 22px; color: var(--muted); font-size: 0.82rem; }
+    .toc a small { flex: none; color: var(--muted-foreground); font-size: 0.7rem; }
+    .toc a:hover { background: var(--accent); color: var(--foreground); }
+    .toc a.is-here { background: var(--secondary); color: var(--accent-foreground); font-weight: 600; }
+    .toc .level-3 a { padding-left: 22px; color: var(--muted-foreground); font-size: 0.82rem; }
 
     @media (min-width: 1000px) {
         .toc {
@@ -152,12 +148,12 @@
         flex-wrap: wrap;
         padding: 14px 18px;
         border-bottom: 1px solid var(--border);
-        background: var(--surface-2);
-        border-radius: var(--radius) var(--radius) 0 0;
+        background: var(--muted);
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
     }
 
-    .guide-part > header h3 { margin: 0; font-family: var(--mono); font-size: 0.95rem; overflow-wrap: anywhere; }
-    .guide-part > header p { margin: 2px 0 0; color: var(--muted); font-size: 0.78rem; }
+    .guide-part > header h3 { margin: 0; font-family: var(--font-mono); font-size: 0.95rem; overflow-wrap: anywhere; }
+    .guide-part > header p { margin: 2px 0 0; color: var(--muted-foreground); font-size: 0.78rem; }
 
     .skill-body { padding: 22px 18px; }
 

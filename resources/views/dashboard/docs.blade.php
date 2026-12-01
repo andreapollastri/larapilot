@@ -23,11 +23,9 @@
 
     .docs-panel h3 {
         margin: 26px 0 10px;
-        color: var(--muted);
-        font-size: 0.72rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
     }
 
     .docs-panel .sub { margin: 0 0 18px; max-width: 80ch; }
@@ -43,8 +41,8 @@
     .flow-step {
         padding: 14px 16px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: var(--surface-2);
+        border-radius: var(--radius-md);
+        background: var(--muted);
     }
 
     .flow-step strong {
@@ -58,13 +56,13 @@
         counter-increment: step;
         content: counter(step, decimal-leading-zero);
         margin-right: 8px;
-        color: var(--accent);
-        font-family: var(--mono);
+        color: var(--primary);
+        font-family: var(--font-mono);
         font-size: 0.72rem;
     }
 
     .flow-step span {
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.8rem;
         line-height: 1.5;
     }
@@ -82,28 +80,26 @@
     .branch-list li {
         padding: 12px 14px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        color: var(--text-2);
+        border-radius: var(--radius-md);
+        color: var(--foreground);
         font-size: 0.875rem;
         line-height: 1.5;
     }
 
-    .branch-list li strong { color: var(--text); font-weight: 600; }
+    .branch-list li strong { color: var(--foreground); font-weight: 600; }
 
     .branch-list li.is-on {
-        border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-        background: var(--accent-soft);
+        border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+        background: var(--secondary);
     }
 
     .branch-list li.is-on::after {
         content: 'Active';
         float: right;
         margin-left: 10px;
-        color: var(--accent);
-        font-size: 0.66rem;
+        color: var(--primary);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
     }
 
     .branch-list code { font-size: 0.78rem; }
@@ -131,11 +127,9 @@
     .skills-table th,
     .personas-table th {
         border-top: 0;
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .skills-table td:first-child,
@@ -147,7 +141,7 @@
     .skill-optional {
         display: inline-block;
         margin-left: 4px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.74rem;
     }
 
@@ -161,19 +155,19 @@
         display: block;
         padding: 14px 16px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: var(--surface-2);
+        border-radius: var(--radius-md);
+        background: var(--muted);
         color: inherit;
         text-decoration: none;
     }
 
-    .folder-list a:hover { border-color: var(--accent); }
+    .folder-list a:hover { border-color: var(--primary); }
     .folder-list code { font-size: 0.78rem; }
 
     .folder-list span {
         display: block;
         margin-top: 6px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.8rem;
         line-height: 1.45;
     }
@@ -270,9 +264,6 @@
                 </li>
                 <li @class(['is-on' => $isYes($s['hooks'] ?? 'NO')])>
                     <strong>Hooks = YES</strong> — the commands and skills of <code>.larapilot/hooks.yaml</code> run on the transitions: a <code>before</code> hook that fails blocks <code>spec-start</code>, <code>task-done</code>, <code>spec-review</code>, <code>spec-approve</code>, …; an <code>after</code> hook is reported.
-                </li>
-                <li @class(['is-on' => $isYes($s['comments'] ?? 'NO')])>
-                    <strong>Comments = YES</strong> — dashboard spec feedback UI, API comments, and larapilot:spec-comment until DONE.
                 </li>
                 <li @class(['is-on' => $isYes($s['security_scan'] ?? 'NO')])>
                     <strong>Security scan = YES</strong> — <code>/larapilot-review</code> and <code>/larapilot-ship</code> run <code>larapilot:checkpoint-scan</code>; FAIL findings block until fixed or waived. The last scan is on <a href="{{ route('larapilot.dashboard.security.checkpoint') }}">Security → Checkpoint</a>.

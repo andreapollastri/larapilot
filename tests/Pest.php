@@ -7,6 +7,7 @@ use Larapilot\Services\Auth\DashboardSession;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\DashboardAuthService;
 use Larapilot\Services\GitService;
+use Larapilot\Services\Mcp\McpProbe;
 use Larapilot\Services\PlanService;
 use Larapilot\Services\ReleaseFlowService;
 use Larapilot\Services\ReleaseService;
@@ -132,9 +133,15 @@ function addSpec(array $overrides = []): void
         ->assertSuccessful();
 }
 
-function enableComments(): void
+/**
+ * A JSON-RPC `initialize` for Larapilot's MCP server over HTTP: the one
+ * route behind the door of the API that takes a POST.
+ *
+ * @return array<string, mixed>
+ */
+function mcpInitialize(): array
 {
-    test()->artisan('larapilot:settings-set', ['--comments' => 'YES'])->assertSuccessful();
+    return ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize', 'params' => ['protocolVersion' => McpProbe::PROTOCOL, 'capabilities' => new stdClass, 'clientInfo' => ['name' => 'test', 'version' => '1']]];
 }
 
 /**

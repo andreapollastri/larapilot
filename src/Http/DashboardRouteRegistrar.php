@@ -15,8 +15,11 @@ use Larapilot\Http\Controllers\FileManagerController;
 use Larapilot\Http\Controllers\ForecastController;
 use Larapilot\Http\Controllers\LaravelViewerController;
 use Larapilot\Http\Controllers\LogViewerController;
+use Larapilot\Http\Controllers\McpController;
+use Larapilot\Http\Controllers\PasskeyController;
 use Larapilot\Http\Controllers\RoadmapController;
 use Larapilot\Http\Controllers\StackController;
+use Larapilot\Http\Controllers\UpdatesController;
 use Larapilot\Http\Controllers\UsersController;
 use Larapilot\Http\Controllers\VersionsController;
 use Larapilot\Http\Middleware\AddLarapilotSecurityHeaders;
@@ -87,6 +90,15 @@ class DashboardRouteRegistrar
 
                 Route::post('/logout', [AuthController::class, 'logout'])
                     ->name('larapilot.auth.logout');
+
+                // A passkey: the options of the ceremony, then what the browser signed.
+                Route::post('/passkeys/options', [PasskeyController::class, 'loginOptions'])
+                    ->middleware('throttle:30,1')
+                    ->name('larapilot.auth.passkey.options');
+
+                Route::post('/passkeys/login', [PasskeyController::class, 'login'])
+                    ->middleware('throttle:30,1')
+                    ->name('larapilot.auth.passkey.login');
             });
 
         Route::middleware($middleware)
@@ -138,6 +150,21 @@ class DashboardRouteRegistrar
 
                 Route::get('/git', [DashboardController::class, 'git'])
                     ->name('larapilot.dashboard.git');
+
+                Route::get('/mcp-servers', [McpController::class, 'index'])
+                    ->name('larapilot.dashboard.mcp');
+
+                Route::post('/mcp-servers', [McpController::class, 'store'])
+                    ->name('larapilot.dashboard.mcp.store');
+
+                Route::post('/mcp-servers/{server}/delete', [McpController::class, 'destroy'])
+                    ->where('server', '[A-Za-z0-9][A-Za-z0-9_.-]*')
+                    ->name('larapilot.dashboard.mcp.delete');
+
+                Route::post('/mcp-servers/{server}/check', [McpController::class, 'check'])
+                    ->where('server', '[A-Za-z0-9][A-Za-z0-9_.-]*')
+                    ->middleware('throttle:20,1')
+                    ->name('larapilot.dashboard.mcp.check');
 
                 Route::get('/plan', [DashboardController::class, 'plan'])
                     ->name('larapilot.dashboard.plan');
@@ -228,6 +255,20 @@ class DashboardRouteRegistrar
                 Route::get('/about', [StackController::class, 'about'])
                     ->name('larapilot.dashboard.about');
 
+                Route::get('/updates', [UpdatesController::class, 'index'])
+                    ->name('larapilot.dashboard.updates');
+
+                Route::post('/updates/check', [UpdatesController::class, 'check'])
+                    ->middleware('throttle:12,1')
+                    ->name('larapilot.dashboard.updates.check');
+
+                Route::post('/updates/start', [UpdatesController::class, 'start'])
+                    ->middleware('throttle:6,1')
+                    ->name('larapilot.dashboard.updates.start');
+
+                Route::post('/updates/auto', [UpdatesController::class, 'automatic'])
+                    ->name('larapilot.dashboard.updates.auto');
+
                 Route::get('/errors', [DashboardController::class, 'errors'])
                     ->name('larapilot.dashboard.errors');
 
@@ -254,10 +295,6 @@ class DashboardRouteRegistrar
                 Route::get('/specs/{code}/spec.md', [DashboardController::class, 'specDownload'])
                     ->where('code', '[A-Za-z0-9][A-Za-z0-9._-]*')
                     ->name('larapilot.dashboard.spec.download');
-
-                Route::post('/specs/{code}/comments', [DashboardController::class, 'storeComment'])
-                    ->where('code', '[A-Za-z0-9][A-Za-z0-9._-]*')
-                    ->name('larapilot.dashboard.spec.comments.store');
 
                 self::registerFileManager();
 
@@ -356,6 +393,22 @@ class DashboardRouteRegistrar
         Route::post('/account/two-factor/disable', [AccountController::class, 'disableTwoFactor'])
             ->name('larapilot.dashboard.account.two-factor.disable');
 
+        Route::post('/account/passkeys/options', [PasskeyController::class, 'registerOptions'])
+            ->middleware('throttle:30,1')
+            ->name('larapilot.dashboard.account.passkeys.options');
+
+        Route::post('/account/passkeys', [PasskeyController::class, 'register'])
+            ->middleware('throttle:30,1')
+            ->name('larapilot.dashboard.account.passkeys');
+
+        Route::post('/account/passkeys/{passkey}/rename', [PasskeyController::class, 'rename'])
+            ->where('passkey', '[A-Za-z0-9_-]+')
+            ->name('larapilot.dashboard.account.passkeys.rename');
+
+        Route::post('/account/passkeys/{passkey}/delete', [PasskeyController::class, 'destroy'])
+            ->where('passkey', '[A-Za-z0-9_-]+')
+            ->name('larapilot.dashboard.account.passkeys.delete');
+
         Route::get('/users', [UsersController::class, 'index'])
             ->name('larapilot.dashboard.users');
 
@@ -377,6 +430,10 @@ class DashboardRouteRegistrar
         Route::post('/users/{user}/two-factor/reset', [UsersController::class, 'resetTwoFactor'])
             ->where('user', '[^/]+')
             ->name('larapilot.dashboard.users.two-factor.reset');
+
+        Route::post('/users/{user}/passkeys/reset', [UsersController::class, 'resetPasskeys'])
+            ->where('user', '[^/]+')
+            ->name('larapilot.dashboard.users.passkeys.reset');
 
         Route::post('/users/{user}/delete', [UsersController::class, 'destroy'])
             ->where('user', '[^/]+')

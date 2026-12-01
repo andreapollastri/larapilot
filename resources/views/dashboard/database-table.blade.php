@@ -13,15 +13,15 @@
         margin: 0 0 14px;
         padding: 0;
         list-style: none;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.84rem;
     }
 
     .crumbs li { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-    .crumbs li + li::before { content: '/'; color: var(--border-strong); }
-    .crumbs a { color: var(--muted); }
-    .crumbs a:hover { color: var(--accent); }
-    .crumbs [aria-current] { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+    .crumbs li + li::before { content: '/'; color: var(--input); }
+    .crumbs a { color: var(--muted-foreground); }
+    .crumbs a:hover { color: var(--primary); }
+    .crumbs [aria-current] { color: var(--foreground); font-weight: 600; overflow-wrap: anywhere; }
 
     .db-head h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
 
@@ -32,7 +32,7 @@
         margin: 8px 0 0;
         padding: 0;
         list-style: none;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
         font-variant-numeric: tabular-nums;
     }
@@ -56,11 +56,9 @@
         align-items: center;
         justify-content: space-between;
         padding: 14px 16px;
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         cursor: pointer;
         list-style: none;
         user-select: none;
@@ -94,18 +92,18 @@
         gap: 8px;
         min-height: 34px;
         padding: 0 8px;
-        border-radius: var(--radius-xs);
-        color: var(--text-2);
+        border-radius: var(--radius-sm);
+        color: var(--foreground);
         font-size: 0.86rem;
         text-decoration: none;
     }
 
-    .db-side-list a:hover { background: var(--surface-3); text-decoration: none; }
-    .db-side-list a .icon { width: 15px; height: 15px; color: var(--muted); }
+    .db-side-list a:hover { background: var(--accent); text-decoration: none; }
+    .db-side-list a .icon { width: 15px; height: 15px; color: var(--muted-foreground); }
     .db-side-list a span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .db-side-list a[aria-current] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-    .db-side-list a[aria-current] .icon { color: var(--accent); }
-    .db-side-note { margin: 8px; color: var(--muted); font-size: 0.8rem; }
+    .db-side-list a[aria-current] { background: var(--secondary); color: var(--accent-foreground); font-weight: 600; }
+    .db-side-list a[aria-current] .icon { color: var(--primary); }
+    .db-side-note { margin: 8px; color: var(--muted-foreground); font-size: 0.8rem; }
 
     /* ---- rows / structure ---- */
     .db-tools {
@@ -125,10 +123,10 @@
         gap: 8px;
         max-width: 100%;
         padding: 4px 6px 4px 12px;
-        border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+        border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
         border-radius: 999px;
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        background: var(--secondary);
+        color: var(--accent-foreground);
         font-size: 0.8rem;
     }
 
@@ -143,7 +141,7 @@
         color: inherit;
     }
 
-    .db-filtered a:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    .db-filtered a:hover { background: color-mix(in srgb, var(--primary) 18%, transparent); }
     .db-filtered a .icon { width: 14px; height: 14px; }
 
     .db-grid-card { overflow: hidden; }
@@ -179,29 +177,29 @@
         position: sticky;
         top: 0;
         z-index: 1;
-        background: var(--surface-2);
-        color: var(--text-2);
+        background: var(--muted);
+        color: var(--foreground);
         font-weight: 600;
     }
 
     .db-grid thead th a { display: flex; align-items: center; gap: 5px; color: inherit; text-decoration: none; }
-    .db-grid thead th a:hover { color: var(--accent); }
-    .db-grid thead th .icon { width: 13px; height: 13px; color: var(--muted); }
-    .db-grid thead th .is-up { transform: rotate(-90deg); color: var(--accent); }
-    .db-grid thead th .is-down { transform: rotate(90deg); color: var(--accent); }
-    .db-grid thead th small { display: block; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; font-weight: 400; }
+    .db-grid thead th a:hover { color: var(--primary); }
+    .db-grid thead th .icon { width: 13px; height: 13px; color: var(--muted-foreground); }
+    .db-grid thead th .is-up { transform: rotate(-90deg); color: var(--primary); }
+    .db-grid thead th .is-down { transform: rotate(90deg); color: var(--primary); }
+    .db-grid thead th small { display: block; color: var(--muted-foreground); font-family: var(--font-mono); font-size: 0.7rem; font-weight: 400; }
 
     .db-grid tbody tr { cursor: pointer; }
-    .db-grid tbody tr:hover td { background: var(--surface-2); }
+    .db-grid tbody tr:hover td { background: var(--muted); }
     .db-grid tbody tr:last-child td { border-bottom: 0; }
 
-    .db-grid td { font-family: var(--mono); font-size: 0.78rem; color: var(--text); }
+    .db-grid td { font-family: var(--font-mono); font-size: 0.78rem; color: var(--foreground); }
     .db-grid td.is-number { text-align: right; font-variant-numeric: tabular-nums; }
-    .db-grid td.is-null { color: var(--muted); font-style: italic; }
+    .db-grid td.is-null { color: var(--muted-foreground); font-style: italic; }
     .db-grid thead th.is-number a { justify-content: flex-end; }
     .db-grid thead th.is-number { text-align: right; }
     .db-grid td.is-masked,
-    .db-grid td.is-binary { color: var(--muted); }
+    .db-grid td.is-binary { color: var(--muted-foreground); }
     .db-grid td.is-bool { color: var(--violet); }
 
     .db-grid .db-open { width: 1%; padding: 2px 4px 2px 8px; }
@@ -213,13 +211,13 @@
         height: 30px;
         padding: 0;
         border: 0;
-        border-radius: var(--radius-xs);
+        border-radius: var(--radius-sm);
         background: transparent;
-        color: var(--muted);
+        color: var(--muted-foreground);
         cursor: pointer;
     }
 
-    .db-grid .db-open button:hover { background: var(--surface-3); color: var(--accent); }
+    .db-grid .db-open button:hover { background: var(--accent); color: var(--primary); }
     .db-grid .db-open .icon { width: 15px; height: 15px; }
 
     .db-pager {
@@ -230,8 +228,8 @@
         gap: 10px 16px;
         padding: 10px 16px;
         border-top: 1px solid var(--border);
-        background: var(--surface-2);
-        color: var(--muted);
+        background: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.8rem;
         font-variant-numeric: tabular-nums;
     }
@@ -262,20 +260,18 @@
     .db-def tr:last-child td { border-bottom: 0; }
 
     .db-def th {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
     .db-def td code { white-space: nowrap; }
     .db-def .db-col { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
     .db-def .db-col .icon { width: 14px; height: 14px; color: var(--warn); }
-    .db-def .db-notes { display: flex; flex-wrap: wrap; gap: 4px 6px; color: var(--muted); }
+    .db-def .db-notes { display: flex; flex-wrap: wrap; gap: 4px 6px; color: var(--muted-foreground); }
     .db-def .db-notes small { display: block; flex-basis: 100%; }
-    .db-def-empty { margin: 0; padding: 18px 16px; color: var(--muted); font-size: 0.86rem; }
+    .db-def-empty { margin: 0; padding: 18px 16px; color: var(--muted-foreground); font-size: 0.86rem; }
 
     .db-create-head {
         display: flex;
@@ -293,8 +289,8 @@
         padding: 14px 16px;
         max-height: 60vh;
         overflow: auto;
-        background: var(--surface-2);
-        font-family: var(--mono);
+        background: var(--muted);
+        font-family: var(--font-mono);
         font-size: 0.78rem;
         line-height: 1.6;
         white-space: pre-wrap;
@@ -302,7 +298,7 @@
         scrollbar-width: thin;
     }
 
-    .db-sql code { padding: 0; background: transparent; color: var(--text); font: inherit; white-space: inherit; }
+    .db-sql code { padding: 0; background: transparent; color: var(--foreground); font: inherit; white-space: inherit; }
 
     /* ---- one row ---- */
     .db-modal {
@@ -310,9 +306,9 @@
         max-height: min(86vh, 900px);
         padding: 0;
         border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--surface);
-        color: var(--text);
+        border-radius: var(--radius-xl);
+        background: var(--card);
+        color: var(--foreground);
         box-shadow: var(--shadow-lg);
     }
 
@@ -338,20 +334,20 @@
         align-items: baseline;
         gap: 8px;
         margin-top: 12px;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.8rem;
         font-weight: 600;
     }
 
-    .db-modal dt small { color: var(--muted); font-family: var(--mono); font-size: 0.72rem; font-weight: 400; }
+    .db-modal dt small { color: var(--muted-foreground); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 400; }
 
     .db-modal dd {
         margin: 4px 0 0;
         padding: 8px 10px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-xs);
-        background: var(--surface-2);
-        font-family: var(--mono);
+        border-radius: var(--radius-sm);
+        background: var(--muted);
+        font-family: var(--font-mono);
         font-size: 0.8rem;
         line-height: 1.55;
         white-space: pre-wrap;
@@ -359,7 +355,7 @@
     }
 
     .db-modal dd.is-null,
-    .db-modal dd.is-masked { color: var(--muted); font-style: italic; }
+    .db-modal dd.is-masked { color: var(--muted-foreground); font-style: italic; }
 </style>
 @endpush
 

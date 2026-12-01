@@ -55,9 +55,4 @@ interface TrackerDriver
      * Drop a subtask whose plan task no longer exists.
      */
     public function removeTask(RemoteRef $parent, RemoteRef $ref): void;
-
-    /**
-     * @return list<RemoteComment>
-     */
-    public function readComments(RemoteRef $ref): array;
 }

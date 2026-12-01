@@ -10,19 +10,19 @@
     .token-grid h3 { margin: 0 0 6px; font-size: 1.02rem; }
     .token-state { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
     .token-state.on { background: color-mix(in srgb, var(--status-done) 16%, transparent); color: var(--status-done); }
-    .token-state.off { background: var(--surface-3); color: var(--muted); }
+    .token-state.off { background: var(--accent); color: var(--muted-foreground); }
     .facts { display: grid; gap: 8px; margin: 12px 0 0; }
     .facts > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; }
-    .facts dt { color: var(--muted); font-size: 0.82rem; }
+    .facts dt { color: var(--muted-foreground); font-size: 0.82rem; }
     .facts dd { margin: 0; overflow-wrap: anywhere; }
     .token-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .token-fresh { margin: 0 0 16px; padding: 14px; border: 1px solid color-mix(in srgb, var(--status-done) 45%, var(--border)); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--status-done) 7%, transparent); }
+    .token-fresh { margin: 0 0 16px; padding: 14px; border: 1px solid color-mix(in srgb, var(--status-done) 45%, var(--border)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--status-done) 7%, transparent); }
     .token-fresh strong { display: block; margin-bottom: 8px; }
     .token-fresh .row { display: flex; flex-wrap: wrap; gap: 8px; }
-    .token-fresh input { flex: 1 1 260px; min-width: 0; font-family: var(--mono); font-size: 0.9rem; }
+    .token-fresh input { flex: 1 1 260px; min-width: 0; font-family: var(--font-mono); font-size: 0.9rem; }
     .token-fresh .hint { margin: 8px 0 0; }
-    pre.snippet { margin: 10px 0 0; padding: 12px 14px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-3); font-size: 0.8rem; line-height: 1.5; }
-    pre.snippet code { padding: 0; background: none; color: var(--text); }
+    pre.snippet { margin: 10px 0 0; padding: 12px 14px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--accent); font-size: 0.8rem; line-height: 1.5; }
+    pre.snippet code { padding: 0; background: none; color: var(--foreground); }
 </style>
 @endpush
 

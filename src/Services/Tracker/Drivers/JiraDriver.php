@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Larapilot\Services\Tracker\Drivers;
 
 use Illuminate\Http\Client\PendingRequest;
-use Larapilot\Services\Tracker\RemoteComment;
 use Larapilot\Services\Tracker\RemoteRef;
 use Larapilot\Services\Tracker\RemoteStory;
 use Larapilot\Services\Tracker\StoryPayload;
@@ -156,35 +155,6 @@ class JiraDriver extends Driver
     public function removeTask(RemoteRef $parent, RemoteRef $ref): void
     {
         $this->delete($this->url('/issue/'.$ref->id), [], 'remove task');
-    }
-
-    public function readComments(RemoteRef $ref): array
-    {
-        $payload = $this->getOrMissing($this->url('/issue/'.$ref->id.'/comment'), [], 'read comments');
-
-        if ($payload === null) {
-            return [];
-        }
-
-        $comments = [];
-
-        foreach ($this->rows($payload, 'comments') as $comment) {
-            $body = $this->str($comment, 'body');
-
-            if ($body === null) {
-                continue;
-            }
-
-            $author = is_array($comment['author'] ?? null) ? $comment['author'] : [];
-
-            $comments[] = new RemoteComment(
-                $body,
-                $this->str($author, 'displayName') ?? 'Jira',
-                $this->str($comment, 'created'),
-            );
-        }
-
-        return $comments;
     }
 
     /* ---------------------------------------------------------------------

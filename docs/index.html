@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Larapilot — Spec-driven AI product workflow for Laravel</title>
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
   <meta name="description" content="Spec-driven Laravel workflow via Laravel Boost. 30 personas, 29 /larapilot-* skills plus your own custom skills, developer domain docs, Economics pricing tool, Lucille usage ledger, optional forges, trackers, Backstage and chat notifications." />
   <meta name="theme-color" content="#e03a2d" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
@@ -2079,7 +2080,7 @@
     <div class="hero-plane" aria-hidden="true"></div>
     <div class="hero-content">
       <div class="hero-copy">
-      <div class="hero-brand">larapilot<span>.</span><a class="hero-version" href="#v5" title="Version 5 vs version 4">v5.2.1</a></div>
+      <div class="hero-brand">larapilot<span>.</span><a class="hero-version" href="#v6" title="What 6.0 adds">v6.0.0</a></div>
       <h1>From product idea to reviewed Laravel code.</h1>
       <p>
         Spec-driven workflow for Laravel — integrated with
@@ -2487,14 +2488,14 @@
               <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot</span></div>
               <img src="img/dashboard/board.webp" width="2160" height="1350" loading="lazy" decoding="async" alt="The Board: sixteen stories by status, with points, priority, task progress, and merge commits">
             </div>
-            <figcaption><strong>Board.</strong> Sixteen stories by status: three to do, two planned, two in progress, one waiting for review with a blocking comment, eight done with the merge that closed each one. <a href="#deep-dive-dashboard-board">More</a></figcaption>
+            <figcaption><strong>Board.</strong> Sixteen stories by status: three to do, two planned, two in progress, one waiting for review, eight done with the merge that closed each one. <a href="#deep-dive-dashboard-board">More</a></figcaption>
           </figure>
           <figure class="shot tour-panel" id="tour-spec" role="tabpanel" aria-labelledby="tour-tab-spec">
             <div class="shot-frame">
               <div class="shot-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot/specs/US-006</span></div>
               <img src="img/dashboard/spec.webp" width="2160" height="1500" loading="lazy" decoding="async" alt="A spec in review: header, user story, acceptance criteria, and the mockup that covers it">
             </div>
-            <figcaption><strong>Spec detail.</strong> US-006 in review, as the spec skill wrote it: header, story, acceptance criteria, then the mockup of the full class, the plan, the tasks, and the comments of the team. <a href="#deep-dive-dashboard-spec">More</a></figcaption>
+            <figcaption><strong>Spec detail.</strong> US-006 in review, as the spec skill wrote it: header, story, acceptance criteria, then the mockup of the full class, the plan, and the tasks. <a href="#deep-dive-dashboard-spec">More</a></figcaption>
           </figure>
           <figure class="shot tour-panel" id="tour-plan" role="tabpanel" aria-labelledby="tour-tab-plan">
             <div class="shot-frame">
@@ -2847,7 +2848,7 @@
                 <td>Nothing — <a href="#deep-dive-dev-docs">always on</a></td>
               </tr>
               <tr>
-                <td>Release mode, project handbook, comments, dashboard and API auth, security scan, forges,
+                <td>Release mode, project handbook, dashboard and API auth, security scan, forges,
                   trackers, notifications are <strong>off</strong></td>
                 <td><a href="#deep-dive-settings"><code>/larapilot-settings</code></a></td>
               </tr>
@@ -3480,6 +3481,51 @@
           </table>
         </div>
         <p>Events, phases, and the rules: <a href="#deep-dive-hooks">Workflow hooks</a>.</p>
+
+        <h3 id="v6">What 6.0 adds</h3>
+        <p>6.0.0 (2026-12-01) renews the whole dashboard on <strong>shadcn/ui</strong>, opens the door with
+          <strong>passkeys</strong>, makes Larapilot speak <strong>MCP</strong> both ways, writes stories you can
+          <strong>see and prove</strong>, prices the work <strong>with AI or the traditional way</strong>, and keeps
+          itself current. Story comments are gone; everything else in <code>.larapilot/</code> reads as it is.</p>
+        <ul>
+          <li><strong>A dashboard on shadcn/ui</strong> — every screen drawn with shadcn's tokens and components
+            (new-york-v4, neutral), in plain CSS with nothing remote: the <em>sidebar-07</em> shell that folds to
+            its icons (<kbd>Ctrl/⌘ B</kbd>), an inset page with a breadcrumb, a command menu (<kbd>Ctrl/⌘ K</kbd>)
+            for every page of your role, section cards, outline badges, light and dark</li>
+          <li><strong>A new door</strong> — the sign-in on one side, an abstract drawing of developer experience on
+            the other: branches of work flowing into the pilot, the tools it works with on their orbits</li>
+          <li><strong>Passkeys</strong> — Touch ID, Face ID, Windows Hello, a phone, or a security key, added from
+            <strong>Account</strong>; the sign-in asks for nothing typed, and the verified passkey stands for the
+            password and the authenticator together, production included. WebAuthn verified by Larapilot itself,
+            with no dependency (ES256, RS256, Ed25519); an admin removes a lost one from <strong>Users</strong> or
+            with <code>dashboard-user passkey-reset</code>. <a href="#deep-dive-dashboard-auth">Sign-in</a></li>
+          <li><strong>Larapilot over HTTP</strong> — the <code>larapilot</code> MCP server at
+            <code>/larapilot/mcp</code> (Streamable HTTP) for agents on other machines, behind the API token</li>
+          <li><strong>The MCP servers of the project</strong> — one page and three commands
+            (<code>mcp-list</code>, <code>mcp-add</code>, <code>mcp-remove</code>) for the servers of Claude Code,
+            Cursor, VS Code, Gemini CLI, Junie, Kiro, and OpenCode: one list, a server added to every agent at
+            once, a catalog (Linear, GitHub, Sentry, Notion, Figma, Context7, Playwright), a check of the remote
+            ones, and <code>larapilot:context</code> telling the skills which servers they can reach</li>
+          <li><strong>Stories you can see</strong> — <strong>Screens</strong> as functional wireframes,
+            <strong>How it works</strong> and <strong>Architecture</strong> as Mermaid diagrams the dashboard draws,
+            and acceptance criteria as numbered EARS requirements (<code>**AC-2** — If …, then the app shall …</code>)
+            with <code>verify: test|benchmark|manual</code> and <code>traces:</code></li>
+          <li><strong>Questions before the plan</strong> — a story's <strong>Open questions</strong> hold
+            <code>spec-plan</code> until <code>larapilot:spec-answer</code> records each answer as a decision; the
+            autopilot asks them all up front</li>
+          <li><strong>Criteria proven, not ticked</strong> — <code>larapilot:verify US-001</code> runs the story's Pest
+            group, maps each test to the <code>AC-n</code> its name carries, checks the evidence of benchmarks and manual
+            checks, and <code>spec-review</code> waits for it</li>
+          <li><strong>With AI or the traditional way</strong> — Economics sets the same scope side by side: hours,
+            time, running costs, AI tools, the price each justifies, and what you keep per hour; you choose who gets
+            the saving. Plan and Forecast read the same model. <a href="#deep-dive-economics-ai">How it is
+            worked out</a></li>
+          <li><strong>Updates</strong> — <code>larapilot:self-update</code> and an <strong>Updates</strong> page: check,
+            update, force an update, and a nightly run within the constraint of <code>composer.json</code>, never a new
+            major by itself</li>
+          <li><strong>The user top right, a robot for a logo</strong> — the signed-in user with Account, Passkeys, and
+            Sign out in the header; the pilot robot in the sidebar, the favicon, and the door</li>
+        </ul>
 
         <h3 id="v5-2">What 5.2 adds</h3>
         <p>5.2.0 (2026-10-12) makes Larapilot fit an app that is already there, on the stack it runs on: Laravel 10,
@@ -5360,8 +5406,8 @@ updated_at: '2026-07-27T11:04:12+00:00'</code></pre>
                 </tr>
                 <tr>
                   <td>Comment added</td>
-                  <td>Imported once as <strong>non-blocking</strong> internal feedback</td>
-                  <td>Opt-in via <code>LARAPILOT_TRACKER_PULL_COMMENTS=true</code></td>
+                  <td>Stays in the tracker</td>
+                  <td>A story has no comment thread: scope changes go into the story</td>
                 </tr>
               </tbody>
             </table>
@@ -5784,7 +5830,7 @@ GO — Slack notified.</code></pre>
             <div class="code-block-header">Terminal — in your Laravel project</div>
             <pre><code>composer show andreapollastri/larapilot --latest | grep -E '^(versions|latest)'
 <span class="comment"># versions : * 4.1.2</span>
-<span class="comment"># latest   : 5.2.1 released 2026-10-15</span>
+<span class="comment"># latest   : 6.0.0 released 2026-12-01</span>
 
 composer why andreapollastri/larapilot
 <span class="comment"># laravel/laravel dev-main requires andreapollastri/larapilot (^4.0)</span></code></pre>
@@ -6468,8 +6514,7 @@ php artisan boost:update   <span class="comment"># the 4.x skills back in your e
                     <code>public_roadmap</code> (a public link to the Roadmap, OFF)</li>
                   <li><strong>Business</strong> — <code>account</code> (<code>NONE</code> · <code>FREELANCE</code> ·
                     <code>COMPANY</code>; anything but <code>NONE</code> unlocks Economics)</li>
-                  <li><strong>Access &amp; security</strong> — <code>comments</code> (dashboard + API internal
-                    feedback), <code>api_auth</code> (the API token required on a developer's machine too),
+                  <li><strong>Access &amp; security</strong> — <code>api_auth</code> (the API token required on a developer's machine too),
                     <code>security_scan</code> (checkpoint in review and pre-ship), <code>security</code> +
                     <code>security_provider</code> (the findings of Aikido or Hackly) — all OFF by default. Who gets
                     into the dashboard is not a setting: it follows <code>APP_ENV</code>
@@ -7200,8 +7245,7 @@ php artisan larapilot:hook-run task.done --phase=before --spec=US-001 --task=TAS
                 </tr>
                 <tr>
                   <td>Access &amp; security</td>
-                  <td><a href="#deep-dive-comments"><code>comments</code></a> ·
-                    <a href="#deep-dive-api-auth"><code>api_auth</code></a> ·
+                  <td><a href="#deep-dive-api-auth"><code>api_auth</code></a> ·
                     <a href="#deep-dive-security-scan"><code>security_scan</code></a> ·
                     <a href="#deep-dive-aikido-setting"><code>security</code> + <code>security_provider</code></a> ·
                     <a href="#deep-dive-boogle-setting"><code>errors</code> + <code>errors_provider</code></a></td>
@@ -7549,16 +7593,6 @@ php artisan larapilot:economics-set --country=IT --regime=forfettario_15 --hourl
             <code>php artisan larapilot:settings-set --hooks=YES</code>; <code>LARAPILOT_HOOKS_ENABLED=false</code>
             turns them off on one machine. Details: <a href="#deep-dive-hooks">Workflow hooks</a>.</p>
 
-          <h4 id="deep-dive-comments">Internal feedback / comments <span class="chip">opt-in</span></h4>
-          <p><code>settings.comments</code> (default <code>NO</code>) gates the comment form on dashboard spec pages,
-            <code>POST /larapilot/api/specs/{code}/comments</code>, and <code>larapilot:spec-comment</code>. Turn it on
-            with <code>php artisan larapilot:settings-set --comments=YES</code>. Comments land in
-            <code>.larapilot/internal-feedback/{code}.md</code>; a comment flagged <code>[blocks-merge]</code> stops
-            <code>spec-approve</code> until it is resolved (or <code>--force</code>). The env kill-switch
-            <code>LARAPILOT_COMMENTS_ENABLED=false</code> still disables writes even when the project setting is ON.
-            Projects installed before v3.0.3 with an explicit <code>comments: true</code> keep it.
-          </p>
-
           <h4 id="deep-dive-dashboard-auth">Dashboard sign-in &amp; roles <span class="chip">follows APP_ENV</span></h4>
           <p>There is no <code>dashboard_auth</code> setting and no HTTP Basic Auth since 5.1. The
             <a href="#deep-dive-dashboard">dashboard</a> — and the mockups at <code>/mockups</code> with their assets —
@@ -7673,7 +7707,7 @@ php artisan larapilot:dashboard-user list</code></pre>
               changes roles and passwords, renames, resets a lost authenticator, and removes users. An admin never
               acts on themself there — another admin does — and can act on every other admin.</li>
             <li><strong>Account</strong> is every user's own: a new password, and the authenticator turned on or off.
-              The signed-in user and <strong>Sign out</strong> sit at the foot of the sidebar.</li>
+              The signed-in user sits top right in the header, with <strong>Sign out</strong> in its menu.</li>
             <li><strong>A change takes effect at once</strong> — a new role, a new password, or a removed user
               applies on the next request of every open session.</li>
             <li><strong>The authenticator</strong> is any TOTP app (RFC 6238): Google Authenticator, Microsoft
@@ -7910,7 +7944,6 @@ php artisan larapilot:errors-status</code></pre>
   --hooks=NO \
   --sprints=NO \
   --public-roadmap=NO \
-  --comments=NO \
   --api-auth=NO \
   --security-scan=NO \
   --security=NO \
@@ -8776,7 +8809,6 @@ php artisan larapilot:prd-impact                       # the whole PRD: every id
 │   ├── launch/               <span class="comment"># launch checks</span>
 │   └── support/              <span class="comment"># bug intake, triage notes</span>
 ├── mockups/{spec}/           <span class="comment"># HTML mockups; styles/{slug}/ for variants</span>
-├── internal-feedback/        <span class="comment"># PM/dev comments per spec</span>
 ├── usage/                    <span class="comment"># Lucille ledger.jsonl + schedule.yaml</span>
 ├── skills/{name}/SKILL.md    <span class="comment"># your custom Boost skills</span>
 ├── client-materials/         <span class="comment"># drop client docs before inception</span>
@@ -8802,7 +8834,7 @@ php artisan larapilot:prd-impact                       # the whole PRD: every id
                   <td><code>effort</code>, <code>backlog</code>, <code>git_mode</code>, <code>testing</code>,
                     <code>account</code>, <code>auto_approve</code>, <code>lucille</code>, <code>decision_log</code>,
                     <code>code_history</code>, <code>release_mode</code>, <code>project_docs</code>, <code>sprints</code>,
-                    <code>public_roadmap</code>, <code>comments</code>, <code>api_auth</code>, <code>security_scan</code>,
+                    <code>public_roadmap</code>, <code>api_auth</code>, <code>security_scan</code>,
                     <code>security</code>, <code>security_provider</code>, <code>errors</code>,
                     <code>errors_provider</code>, <code>github</code>,
                     <code>gitlab</code>, <code>bitbucket</code>, <code>azure</code>,
@@ -8879,12 +8911,6 @@ php artisan larapilot:prd-impact                       # the whole PRD: every id
                   <td>Static HTML previews at <code>/mockups/{spec}</code> (wherever the dashboard is, behind its sign-in); gallery at
                     <code>/larapilot/design</code> (presentation index + zip of HTML/assets); linked on spec
                     detail and in the JSON API when present</td>
-                </tr>
-                <tr>
-                  <td><code>internal-feedback/{code}.md</code></td>
-                  <td>Dashboard · <code>larapilot:spec-comment</code></td>
-                  <td>Append-only PM/dev notes until the spec is <span class="status status-done">DONE</span>; blocking
-                    comments flagged with <code>[blocks-merge]</code></td>
                 </tr>
                 <tr>
                   <td><code>design-systems/</code></td>
@@ -9526,8 +9552,8 @@ nav:
       - 'US-001 — Login': backlog/US-001.md</code></pre>
           </div>
           <p>Specs and plans are YAML on disk, so each story page is rendered to Markdown: status/priority/points/epic
-            table, task progress, internal-feedback counts, then the spec body, the technical plan, and the task
-            checklist. Internal feedback bodies stay in the repo — only counts are published.</p>
+            table, task progress, then the spec body, the technical plan, and the task
+            checklist.</p>
 
           <h4>Live delivery data</h4>
           <p>For a Backstage frontend plugin or entity provider, two endpoints share the
@@ -9544,7 +9570,7 @@ nav:
                 <tr>
                   <td><code>GET /larapilot/api/backstage</code></td>
                   <td>Entities, rendered YAML, TechDocs metadata, and <code>snapshot</code> — metrics, per-status
-                    counts, blocking feedback, and a story list <em>without</em> spec bodies or plan text, so a portal
+                    counts, and a story list <em>without</em> spec bodies or plan text, so a portal
                     can poll many repos cheaply</td>
                 </tr>
                 <tr>
@@ -9560,11 +9586,10 @@ nav:
   "entity_ref": "component:default/acme-shop",
   "metrics": { "total": 12, "done": 5, "completion_rate": 41.7, "total_tasks": 61, "done_tasks": 40 },
   "counts_by_status": { "TODO": 5, "PLANNED": 2, "IN PROGRESS": 1, "REVIEW": 1, "DONE": 3 },
-  "blocking_feedback": { "count": 1, "specs": ["US-003"] },
   "stories": [
     {
       "code": "US-001", "title": "Login", "status": "PLANNED", "priority": "HIGH", "points": 3,
-      "tasks": { "total": 2, "done": 0 }, "blocking_feedback": 0,
+      "tasks": { "total": 2, "done": 0 },
       "techdocs_path": "backlog/US-001.md"
     }
   ],
@@ -9737,8 +9762,8 @@ php artisan larapilot:tracker-pull --apply    # write mapped statuses back</code
               drift — a story is in sync when its forward mapping matches the remote label.</li>
             <li>A remote status outside the map is reported as drift with no suggestion, never guessed at.</li>
           </ul>
-          <p>Set <code>LARAPILOT_TRACKER_PULL_COMMENTS=true</code> to import tracker comments as internal feedback —
-            non-blocking, and imported once each.</p>
+          <p>Comments on a card stay in the tracker: a story has no comment thread in Larapilot, so a change of
+            scope goes into the story through <code>/larapilot-spec</code>.</p>
 
           <h4>Configuration</h4>
           <div class="table-card">
@@ -9766,11 +9791,6 @@ php artisan larapilot:tracker-pull --apply    # write mapped statuses back</code
                   <td><code>LARAPILOT_TRACKER_SYNC_TASKS</code></td>
                   <td><code>true</code></td>
                   <td>Mirror plan tasks as native subtasks</td>
-                </tr>
-                <tr>
-                  <td><code>LARAPILOT_TRACKER_PULL_COMMENTS</code></td>
-                  <td><code>false</code></td>
-                  <td>Import remote comments as internal feedback</td>
                 </tr>
                 <tr>
                   <td><code>LARAPILOT_MONDAY_DESCRIPTION_COLUMN</code></td>
@@ -11431,7 +11451,6 @@ php artisan larapilot:doctor --human                                  # a table 
                     <code>larapilot:spec-add</code> ·
                     <code>larapilot:spec-show</code> · <code>larapilot:spec-next</code> ·
                     <code>larapilot:spec-delete</code> · <code>larapilot:validate-spec</code> ·
-                    <code>larapilot:spec-comment</code> (<code>--blocks-merge</code>) ·
                     <code>larapilot:spec-sprint {code} {n|none}</code>
                   </td>
                   <td><code>/larapilot-spec</code>, shortcuts, dashboard comments; sprints when
@@ -11458,7 +11477,7 @@ php artisan larapilot:doctor --human                                  # a table 
                 <tr>
                   <td>Review</td>
                   <td><code>larapilot:spec-approve</code> (<code>--commit=</code>, <code>--force</code>) ·
-                    <code>larapilot:spec-request-changes</code> (<code>--include-feedback</code>)</td>
+                    <code>larapilot:spec-request-changes</code></td>
                   <td><code>/larapilot-review</code></td>
                 </tr>
                 <tr>
@@ -11674,8 +11693,7 @@ php artisan larapilot:doctor --human                                  # a table 
             <code>/larapilot</code>. It is where you read what the skills write: review backlog progress, read
             the PRD, browse the <strong>Design</strong> gallery, inspect settings/choices, Lucille usage, and Economics
             quotes — then drill into spec detail between skill sessions.
-            With <code>comments=YES</code> you can also post <strong>internal feedback</strong> from the spec page,
-            the <strong>File manager</strong> uploads and organizes the material the skills
+            The <strong>File manager</strong> uploads and organizes the material the skills
             read, <strong>Database</strong> shows the tables of the application and what is in them, and
             <strong>Logs</strong> reads what it logged — workflow state still changes only via skills/CLI. Outside
             your machine it asks for a user, and each user sees the pages of their role
@@ -11757,8 +11775,9 @@ php artisan larapilot:doctor --human                                  # a table 
           <p>Four roles — <code>admin</code>, <code>dev</code>, <code>pm</code>, <code>ext</code> — decide which pages
             each user sees; the menu shows only those, and any other page answers <code>403</code>. The sidebar
             groups the pages as <strong>Workflow</strong>, <strong>Workspace</strong>, <strong>Insights</strong>,
-            <strong>Reference</strong>, and <strong>Access</strong> (Users, API token, Anonymization — admins); its
-            foot shows the signed-in user, who opens <strong>Account</strong>, and <strong>Sign out</strong>. The
+            <strong>Reference</strong>, and <strong>Access</strong> (Users, API token, Anonymization — admins); the
+            signed-in user sits top right in the header and opens <strong>Account</strong>, <strong>Passkeys</strong>,
+            and <strong>Sign out</strong>. The
             version under the title — <strong>Larapilot · Dashboard</strong> — links to
             <a href="https://larapilot.web.ap.it" target="_blank" rel="noopener">larapilot.web.ap.it</a>. This gate
             never applies to <code>/larapilot/api/*</code>, which has its <a href="#deep-dive-api-auth">token</a>, nor
@@ -11987,8 +12006,9 @@ php artisan larapilot:doctor --human                                  # a table 
           </div>
 
           <p>Pages are reached from a sidebar grouped as Workflow, Workspace, Insights, Reference, and Access —
-            each user sees the pages of their role; on a phone the sidebar is a drawer behind the menu button. Its
-            foot shows the signed-in user and <strong>Sign out</strong>, and the version, which links to
+            each user sees the pages of their role; on a phone the sidebar is a drawer behind the menu button. The
+            signed-in user and <strong>Sign out</strong> sit top right in the header; the foot of the sidebar shows the
+            version, which links to
             <a href="https://larapilot.web.ap.it" target="_blank" rel="noopener">larapilot.web.ap.it</a>. The dashboard follows the system theme, and the switch at the
             foot of the sidebar pins <strong>light</strong> or <strong>dark</strong> for that browser.</p>
 
@@ -12507,7 +12527,7 @@ php artisan larapilot:doctor --human                                  # a table 
           <p>Summary metrics at the top: total specs, done count, completion rate, and WIP. A search field and
             priority, epic, and status filters narrow the columns; the counts follow whatever is still visible.
             Each workflow column lists spec cards — code, title, epic, story points, priority, subtask progress bar,
-            mockup indicator when HTML exists, pill badges for comment and blocking counts when feedback exists, and
+            mockup indicator when HTML exists, and
             a merge-request link when the story is <span class="status status-done">DONE</span>. That link sits beside
             the card target, so the board does not leave a blank card next to a merged story.
             <strong>Download status (.md)</strong> saves the board as it stands — a summary, specs and story points
@@ -12976,9 +12996,10 @@ php artisan larapilot:roadmap-show                                       <span c
                 </tr>
                 <tr>
                   <td><strong>With Larapilot, modelled</strong></td>
-                  <td>Before that, a range: the build work of a person ÷ 10 (optimistic) or ÷ 5 (realistic), plus 0.5
-                    or 1 hour of a person on every spec — reading the plan, answering the agent, reviewing,
-                    approving</td>
+                  <td>Before that, the model Economics prices with: about 35% fewer hours (realistic, the
+                    <code>typical</code> AI level) to 47% (optimistic, <code>agentic</code>) — the building hours shrink,
+                    review and coordination do not. <a href="#deep-dive-economics-ai">With AI or the traditional
+                    way</a></td>
                 </tr>
               </tbody>
             </table>
@@ -13040,13 +13061,6 @@ php artisan larapilot:roadmap-show                                       <span c
               <code>/mockups/{code}</code>, behind the dashboard sign-in). All mockups also live in the
               <strong>Design</strong> gallery at <code>/larapilot/design</code>
             </li>
-            <li><strong>Internal feedback</strong> — accordion list of PM/dev comments (author, date, status, preview);
-              blocking items show a <strong>Needs rework</strong> badge. Post new comments with a Markdown toolbar and
-              compact footer (blocking checkbox, log path) until the story is <span
-                class="status status-done">DONE</span>. Toggle with <code>settings.comments</code> /
-              <code>larapilot:settings-set --comments=YES|NO</code>; <code>LARAPILOT_COMMENTS_ENABLED=false</code> is a
-              deployment kill-switch — see <a href="#deep-dive-comments">Comments</a>.
-            </li>
             <li><strong>Technical plan</strong> — plan Markdown once <code>/larapilot-plan</code> has run</li>
             <li><strong>Tasks</strong> — expandable subtasks with status, type, body, and commit SHA when marked done
             </li>
@@ -13054,8 +13068,7 @@ php artisan larapilot:roadmap-show                                       <span c
           <p>Status badge, story points, and merge commit appear in the header. <strong>Download spec (.md)</strong>
             (<code>/larapilot/specs/{code}/spec.md</code>) saves the whole spec in one file: the facts of the
             header, the user story, the technical plan, <strong>every task</strong> with its status, type,
-            estimate, dependencies, commit, and body, the decision journal, and the internal feedback, oldest
-            first, under a note to remove it before the file goes to a client. Headings inside a story, a plan,
+            estimate, dependencies, commit, and body, and the decision journal. Headings inside a story, a plan,
             or a task are moved under the heading of the file, so the outline stays in order. The dashboard
             mirrors repo state — skills remain the only way to change it.</p>
         </article>
@@ -13282,6 +13295,39 @@ php artisan larapilot:roadmap-show                                       <span c
             would refuse.
           </div>
 
+          <h4 id="deep-dive-economics-ai">With AI or the traditional way</h4>
+          <p>The hours of the plans and the story points are the <strong>traditional effort</strong>: a developer
+            writing every line, the way estimates have always been made. The page sets the same scope <strong>with
+            AI</strong> beside it. Each task keeps a share of its hours by what it is — found from its type and title:</p>
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr><th>Kind of work</th><th>AI saves (<code>typical</code>)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Models, migrations, factories, scaffolding · documentation and copy</td><td>60%</td></tr>
+                <tr><td>Tests</td><td>55%</td></tr>
+                <tr><td>Screens and UI</td><td>45%</td></tr>
+                <tr><td>Business logic, and stories not planned yet</td><td>40%</td></tr>
+                <tr><td>Fixes and rework</td><td>30%</td></tr>
+                <tr><td>Integrations, infrastructure, security</td><td>25%</td></tr>
+                <tr><td>Review and coordination — the 15% buffer</td><td>0%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p><code>ai_level: cautious</code> halves the saving, <code>agentic</code> raises it by a third (never above
+            80% on a task); at the default a backlog takes about a third fewer hours. The numbers are middle readings
+            of the controlled studies — from AI slowing experienced developers down by a fifth in large codebases they
+            knew (METR, 2025) to a fifth faster on an enterprise task (Google, 2024) and more than half on a
+            well-scoped one (GitHub Copilot, 2023) — and the project's own pace replaces them once three delivered
+            stories have session minutes in Lucille's ledger (ten: entirely).</p>
+          <p>Side by side: hours, time to deliver, running costs, AI tools (<code>ai_tools_monthly</code>, per person),
+            the price each way justifies, what you keep at the price on the quote, and what each hour of your work is
+            worth. <code>pricing_basis</code> decides who gets the saving: <code>traditional</code> (the default — the
+            market effort of the work, the saving is your margin), <code>shared</code> (half the saved hours billed),
+            or <code>ai</code> (the AI hours plus the tools — the client gets it all). The Plan shows both forecasts
+            and lays the Gantt out at either; Forecast reads the same model.</p>
+
           <h4 id="deep-dive-economics-models">Sold as — the four ways a project makes money</h4>
           <p>The <strong>Sold as</strong> toggle decides which half of the page is the real one. It never changes
             the hours or the build price — those come from the backlog either way. It changes the question the
@@ -13347,8 +13393,7 @@ php artisan larapilot:roadmap-show                                       <span c
           <h3>API</h3>
           <p class="lead">JSON API over the same artifacts as the dashboard. Read endpoints for scripts, CI dashboards,
             external frontend repo setup, bug-triage <a href="#deep-dive-api-diagnostics">diagnostics</a>, or
-            tooling; <code>POST /specs/{code}/comments</code> appends internal feedback when enabled. Workflow state
-            still changes only via skills/CLI.</p>
+            tooling. The API answers reads only: workflow state changes only via skills/CLI.</p>
 
           <h4>Activation</h4>
           <p>API routes are served where the dashboard is: enabled when <a href="#deep-dive-dashboard">dashboard
@@ -13406,14 +13451,13 @@ Http::baseUrl(env('LARAPILOT_BASE_URL').'/larapilot/api')
                   <td><code>GET</code></td>
                   <td><code>/larapilot/api/board</code></td>
                   <td>Metrics, status order, and specs grouped by workflow column — each spec includes
-                    <code>mockups.screens</code> (absolute preview URLs) and a counts-only <code>feedback</code>
-                    summary
+                    <code>mockups.screens</code> (absolute preview URLs)
                   </td>
                 </tr>
                 <tr>
                   <td><code>GET</code></td>
                   <td><code>/larapilot/api/specs</code></td>
-                  <td>Specs with task progress, mockup screens, counts-only feedback summaries, and the
+                  <td>Specs with task progress, mockup screens, and the
                     <code>release</code>, <code>sprint</code>, and <code>sprint_proposed</code> of each. Optional
                     <code>?status=TODO</code> and <code>?version=1.2.0,none</code> filters; paginated with <code>?page</code> / <code>?per_page</code>
                     (1–200, default 50) — body carries <code>total</code>, <code>page</code>, <code>per_page</code>,
@@ -13432,14 +13476,7 @@ Http::baseUrl(env('LARAPILOT_BASE_URL').'/larapilot/api')
                   <td><code>GET</code></td>
                   <td><code>/larapilot/api/specs/{code}</code></td>
                   <td>Single spec with plan body, tasks, workdir, task progress; each spec embeds
-                    <code>mockups.screens</code> (absolute preview URLs) and <code>feedback.entries</code>
-                  </td>
-                </tr>
-                <tr>
-                  <td><code>POST</code></td>
-                  <td><code>/larapilot/api/specs/{code}/comments</code></td>
-                  <td>Append internal feedback — JSON body: <code>author</code>, <code>message</code>, optional
-                    <code>blocks_merge</code>. Returns <code>201</code> with updated feedback snapshot.
+                    <code>mockups.screens</code> (absolute preview URLs)
                   </td>
                 </tr>
                 <tr>
@@ -13521,8 +13558,7 @@ Http::baseUrl(env('LARAPILOT_BASE_URL').'/larapilot/api')
       "code": "US-002",
       "title": "Project Management",
       "task_progress": { "total": 0, "done": 0 },
-      "mockups": { "available": false, "screen_count": 0, "screens": [] },
-      "feedback": { "enabled": true, "available": false, "entry_count": 0, "blocking_count": 0, "writable": true, "entries": [] }
+      "mockups": { "available": false, "screen_count": 0, "screens": [] }
     }],
     "DONE": [{
       "code": "US-001",
@@ -13536,15 +13572,6 @@ Http::baseUrl(env('LARAPILOT_BASE_URL').'/larapilot/api')
           { "file": "index.html", "label": "Index", "url": "https://app.test/mockups/US-001" },
           { "file": "desktop.html", "label": "Desktop", "url": "https://app.test/mockups/US-001/desktop.html" }
         ]
-      },
-      "feedback": {
-        "enabled": true,
-        "entry_count": 1,
-        "blocking_count": 0,
-        "writable": true,
-        "entries": [
-          { "at": "2026-07-15 17:00", "author": "PM", "status": "REVIEW", "body": "Looks good.", "blocks_merge": false }
-        ]
       }
     }]
   },
@@ -13555,8 +13582,7 @@ Http::baseUrl(env('LARAPILOT_BASE_URL').'/larapilot/api')
             <code>LARAPILOT_FORCE_IN_PROD=true</code>, and on a shared host it answers only with its token — it is
             closed (<code>503</code>) until one exists. Mockup preview URLs are
             absolute in API
-            responses when the mockup route is browsable. Comment writes need <code>comments=YES</code>, honor
-            <code>LARAPILOT_COMMENTS_ENABLED</code>, and reject DONE specs with <code>422</code>. Diagnostics honor
+            responses when the mockup route is browsable. Diagnostics honor
             <code>LARAPILOT_DIAGNOSTICS_ENABLED</code> and redact secrets in log tails.
           </p>
         </article>
@@ -13726,7 +13752,7 @@ Http::baseUrl(env('LARAPILOT_BASE_URL').'/larapilot/api')
   </div>
 
   <footer>
-    <p>Larapilot v5.2.1 · Open source · MIT · <a href="https://github.com/andreapollastri/larapilot" target="_blank" rel="noopener">GitHub</a></p>
+    <p>Larapilot v6.0.0 · Open source · MIT · <a href="https://github.com/andreapollastri/larapilot" target="_blank" rel="noopener">GitHub</a></p>
     <p>Made by <a href="https://web.ap.it" target="_blank" rel="noopener">Andrea Pollastri</a></p>
   </footer>
 

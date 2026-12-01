@@ -11,7 +11,7 @@
 | Catalog descriptor | `catalog-info.yaml` (repo root) | `Component` entity for the app, plus an `API` entity per registered OpenAPI contract |
 | TechDocs config | `mkdocs.yml` (repo root) | Points Backstage TechDocs at the generated docs directory |
 | TechDocs sources | `.larapilot/techdocs/` | `index.md` (delivery snapshot), `prd.md`, `backlog/index.md`, `backlog/US-XXX.md` |
-| Live snapshot | `GET {api}/backstage` | Metrics, per-status counts, blocking feedback, lean story list for a portal plugin |
+| Live snapshot | `GET {api}/backstage` | Metrics, per-status counts, lean story list for a portal plugin |
 
 All of it comes from `php artisan larapilot:backstage-export` — never hand-write these files from a skill.
 

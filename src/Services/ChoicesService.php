@@ -139,7 +139,6 @@ class ChoicesService
             'hooks' => $this->config->allowedHooksModes(),
             'sprints' => $this->config->allowedSprintsModes(),
             'public_roadmap' => $this->config->allowedPublicRoadmapModes(),
-            'comments' => $this->config->allowedCommentsModes(),
             'api_auth' => $this->config->allowedApiAuthModes(),
             'security_scan' => $this->config->allowedSecurityScanModes(),
             'aikido' => $this->config->allowedAikidoModes(),

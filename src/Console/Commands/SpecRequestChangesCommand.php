@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Larapilot\Console\Commands;
 
 use Larapilot\Services\ConfigService;
-use Larapilot\Services\InternalFeedbackService;
 use Larapilot\Services\SpecService;
 use Larapilot\Support\LarapilotCommand;
 use Larapilot\Support\PayloadFile;
@@ -15,7 +14,6 @@ class SpecRequestChangesCommand extends LarapilotCommand
     protected $signature = 'larapilot:spec-request-changes
                             {code : Spec code}
                             {--file= : Feedback YAML or JSON file}
-                            {--include-feedback : Append blocking internal-feedback comments marked [blocks-merge]}
                             {--skill-hooks-done= : Skill hooks of the before phase already run, comma-separated (settings.hooks)}';
 
     protected $description = 'Send a spec in REVIEW back to TODO with rework feedback';
@@ -25,7 +23,6 @@ class SpecRequestChangesCommand extends LarapilotCommand
     public function handle(
         SpecService $specs,
         ConfigService $config,
-        InternalFeedbackService $feedback,
     ): int {
         $code = (string) $this->argument('code');
         $spec = $specs->find($code);
@@ -52,22 +49,12 @@ class SpecRequestChangesCommand extends LarapilotCommand
 
         $feedbackMarkdown = trim((string) ($payload['markdown'] ?? $payload['body'] ?? ''));
 
-        if ($this->option('include-feedback')) {
-            $fromFeedback = $feedback->blockingMarkdown($code);
-
-            if ($fromFeedback !== '') {
-                $feedbackMarkdown = trim($feedbackMarkdown) === ''
-                    ? $fromFeedback
-                    : trim($feedbackMarkdown)."\n\n".$fromFeedback;
-            }
-        }
-
         if ($feedbackMarkdown === '') {
             return $this->failure(
                 'E_INVALID_INPUT',
                 'Feedback markdown is empty.',
                 $this->exitForCode('E_INVALID_INPUT'),
-                'Provide markdown/body in the payload or use --include-feedback with blocking comments.'
+                'Provide markdown/body in the payload: what to change, and why.'
             );
         }
 
@@ -85,7 +72,6 @@ class SpecRequestChangesCommand extends LarapilotCommand
             'code' => $code,
             'status' => $config->status('todo'),
             'rework' => true,
-            'included_feedback' => (bool) $this->option('include-feedback'),
         ]);
     }
 }

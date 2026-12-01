@@ -6,7 +6,7 @@ namespace Larapilot\Support;
 
 /**
  * Advisory exclusive lock around read-modify-write cycles on workflow
- * files (backlog, plans, internal feedback). Re-entrant per path within
+ * files (backlog, plans, ledgers). Re-entrant per path within
  * the same process, so nested service calls do not deadlock.
  */
 final class FileLock

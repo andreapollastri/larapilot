@@ -63,9 +63,6 @@ return [
         'sprints' => false,
         // A public product roadmap at a token link — OFF by default.
         'public_roadmap' => false,
-        // Internal feedback comments on the dashboard, JSON API, and
-        // `larapilot:spec-comment` — OFF by default; set true to enable.
-        'comments' => false,
         // Require the API token on every /larapilot/api/* request on a developer's
         // machine too — OFF by default. Outside `local` the token is always required:
         // this setting only closes the API in `local`/`testing`, where it is otherwise
@@ -295,7 +292,6 @@ return [
         'legacy' => '.larapilot/legacy/',
         'research' => '.larapilot/research/',
         'design_systems' => '.larapilot/design-systems/',
-        'internal_feedback' => '.larapilot/internal-feedback/',
         'usage' => '.larapilot/usage/',
         'choices' => '.larapilot/choices.yaml',
         'schedule' => '.larapilot/usage/schedule.yaml',
@@ -334,10 +330,23 @@ return [
         'timeout' => (int) env('LARAPILOT_HOOKS_TIMEOUT', 300),
     ],
 
-    // Optional deployment kill-switch for internal feedback. Project-level
-    // on/off lives in `settings.comments` (see `/larapilot-settings`).
-    'comments' => [
-        'enabled' => env('LARAPILOT_COMMENTS_ENABLED', true),
+    // larapilot:verify runs the tests of one story with this command:
+    // {group} is the story code (its Pest group), {junit} the report to write.
+    // spec-review asks for a passing verification once a story numbers its
+    // acceptance criteria (AC-1, AC-2 …), unless settings.testing is MINIMAL.
+    // larapilot:self-update: the Composer binary it calls to update the
+    // package within the constraint of composer.json (the nightly run is
+    // turned on per machine from the Updates page or with `self-update auto --on`).
+    'self_update' => [
+        'composer' => env('LARAPILOT_COMPOSER', 'composer'),
+        // What refreshes the runtime, skills, and Boost after the package
+        // moved; empty means `php artisan larapilot:update`, in a new process.
+        'refresh' => null,
+    ],
+
+    'verify' => [
+        'command' => env('LARAPILOT_VERIFY_COMMAND', 'vendor/bin/pest --group={group} --log-junit={junit}'),
+        'gate' => env('LARAPILOT_VERIFY_GATE', true),
     ],
 
     'api' => [
@@ -431,8 +440,6 @@ return [
         'pull' => [
             // Map remote status back to a Larapilot status in the drift report.
             'statuses' => env('LARAPILOT_TRACKER_PULL_STATUSES', true),
-            // Import remote comments as internal feedback (never blocking).
-            'comments' => env('LARAPILOT_TRACKER_PULL_COMMENTS', false),
         ],
 
         'providers' => [
@@ -577,7 +584,38 @@ return [
             // anonymization map, or data export — never a password, a code, or a token.
             'audit' => env('LARAPILOT_DASHBOARD_AUTH_AUDIT', true),
             'audit_file' => env('LARAPILOT_DASHBOARD_AUTH_AUDIT_FILE', '.larapilot/auth-audit.log'),
+            // Passkeys (WebAuthn): a user adds them from Account and signs in with
+            // one — Touch ID, Windows Hello, a phone, a security key. The browser
+            // asks for the PIN or the biometrics every time, so a passkey stands
+            // for the password and the authenticator together, production included.
+            // A browser offers passkeys over HTTPS, or on localhost.
+            'passkeys' => [
+                'enabled' => env('LARAPILOT_PASSKEYS', true),
+                // The relying party id: the host of the dashboard by default. Set it
+                // to a parent domain (example.com for staging.example.com) to share
+                // passkeys between hosts — once set, keep it: passkeys are bound to it.
+                'rp_id' => env('LARAPILOT_PASSKEY_RP_ID'),
+                // The name the browser shows in its prompt.
+                'rp_name' => env('LARAPILOT_PASSKEY_RP_NAME', env('APP_NAME', 'Larapilot')),
+                // The origins a ceremony may come from, comma-separated; by default the
+                // scheme and host of the request — set it when a proxy rewrites them.
+                'origins' => env('LARAPILOT_PASSKEY_ORIGINS'),
+                // Milliseconds the browser waits for the person.
+                'timeout' => (int) env('LARAPILOT_PASSKEY_TIMEOUT', 120000),
+            ],
         ],
+    ],
+
+    // MCP. Larapilot's own server (`larapilot`) runs over stdio for the agents
+    // of this machine — `php artisan mcp:start larapilot` — and, with `http` on,
+    // over Streamable HTTP at /larapilot/mcp for agents elsewhere (a teammate,
+    // Studio, a CI runner): behind the API token, like the JSON API, and open
+    // on a developer's machine while no token exists. The MCP servers page of
+    // the dashboard (and larapilot:mcp-list / mcp-add / mcp-remove) manages the
+    // servers every agent of the project reads: .mcp.json, .cursor/mcp.json,
+    // .vscode/mcp.json, .gemini/settings.json, .junie/mcp/mcp.json, …
+    'mcp' => [
+        'http' => env('LARAPILOT_MCP_HTTP', true),
     ],
 
     // File manager on the dashboard (/larapilot/files): browse, upload, rename,

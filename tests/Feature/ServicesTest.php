@@ -86,7 +86,6 @@ it('exposes default project settings and updates them', function (): void {
         'decision_log' => 'YES',
         'code_history' => 'NO',
         'traceability_comments' => 'YES',
-        'comments' => 'NO',
         'api_auth' => 'NO',
         'security_scan' => 'NO',
         'aikido' => 'NO',
@@ -115,7 +114,6 @@ it('exposes default project settings and updates them', function (): void {
         ->and($config->decisionLogEnabled())->toBeTrue()
         ->and($config->codeHistoryEnabled())->toBeFalse()
         ->and($config->traceabilityCommentsEnabled())->toBeTrue()
-        ->and($config->commentsEnabled())->toBeFalse()
         ->and($config->apiAuthEnabled())->toBeFalse()
         ->and($config->securityScanEnabled())->toBeFalse()
         ->and($config->aikidoEnabled())->toBeFalse()

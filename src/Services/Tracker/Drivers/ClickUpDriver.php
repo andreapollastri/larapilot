@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Larapilot\Services\Tracker\Drivers;
 
 use Illuminate\Http\Client\PendingRequest;
-use Larapilot\Services\Tracker\RemoteComment;
 use Larapilot\Services\Tracker\RemoteRef;
 use Larapilot\Services\Tracker\RemoteStory;
 use Larapilot\Services\Tracker\StoryPayload;
@@ -163,35 +162,6 @@ class ClickUpDriver extends Driver
     public function removeTask(RemoteRef $parent, RemoteRef $ref): void
     {
         $this->delete(self::ENDPOINT.'/task/'.$ref->id, [], 'remove task');
-    }
-
-    public function readComments(RemoteRef $ref): array
-    {
-        $payload = $this->getOrMissing(self::ENDPOINT.'/task/'.$ref->id.'/comment', [], 'read comments');
-
-        if ($payload === null) {
-            return [];
-        }
-
-        $comments = [];
-
-        foreach ($this->rows($payload, 'comments') as $comment) {
-            $text = $this->str($comment, 'comment_text');
-
-            if ($text === null) {
-                continue;
-            }
-
-            $user = is_array($comment['user'] ?? null) ? $comment['user'] : [];
-
-            $comments[] = new RemoteComment(
-                $text,
-                $this->str($user, 'username') ?? 'ClickUp',
-                $this->timestamp($this->str($comment, 'date')),
-            );
-        }
-
-        return $comments;
     }
 
     /* ---------------------------------------------------------------------

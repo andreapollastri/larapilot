@@ -25,11 +25,9 @@
         padding: 3px 10px 3px 9px;
         border-radius: 999px;
         background: color-mix(in srgb, var(--tone) 16%, transparent);
-        color: color-mix(in srgb, var(--tone) 52%, var(--text));
-        font-size: 0.7rem;
+        color: color-mix(in srgb, var(--tone) 52%, var(--foreground));
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
     }
 
     .sev-chip::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: var(--tone); }
@@ -40,8 +38,8 @@
         gap: 12px;
         padding: 16px 18px;
         border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--border));
-        border-radius: var(--radius);
-        background: color-mix(in srgb, var(--tone) 9%, var(--surface));
+        border-radius: var(--radius-xl);
+        background: color-mix(in srgb, var(--tone) 9%, var(--card));
         --tone: var(--warn-fill);
     }
 
@@ -52,7 +50,7 @@
     .verdict.is-warn .icon { color: var(--warn); }
     .verdict.is-fail .icon { color: var(--danger); }
     .verdict strong { display: block; font-size: 1.02rem; font-weight: 650; }
-    .verdict p { margin: 3px 0 0; color: var(--text-2); font-size: 0.9rem; line-height: 1.5; max-width: 84ch; }
+    .verdict p { margin: 3px 0 0; color: var(--foreground); font-size: 0.9rem; line-height: 1.5; max-width: 84ch; }
 
     .metric .sev-chip { margin-bottom: 8px; }
     .metric-value { font-variant-numeric: tabular-nums; }
@@ -75,23 +73,23 @@
         gap: 6px;
         min-height: 36px;
         padding: 0 13px;
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--input);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         font: inherit;
         font-size: 0.82rem;
         font-weight: 600;
         cursor: pointer;
     }
 
-    .toggle b { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-    .toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .toggle b { color: var(--muted-foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .toggle:hover { border-color: var(--primary); color: var(--primary); }
 
     .toggle[aria-pressed="true"] {
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+        background: var(--secondary);
+        color: var(--accent-foreground);
     }
 
     .findings { padding: 0; overflow: hidden; }
@@ -110,12 +108,12 @@
     }
 
     .finding > summary::-webkit-details-marker { display: none; }
-    .finding > summary:hover { background: var(--surface-2); }
-    .finding[open] > summary { background: var(--surface-2); }
+    .finding > summary:hover { background: var(--muted); }
+    .finding[open] > summary { background: var(--muted); }
 
     .finding-title { min-width: 0; }
     .finding-title strong { display: block; font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; }
-    .finding-title small { display: block; margin-top: 2px; color: var(--muted); font-size: 0.78rem; line-height: 1.4; }
+    .finding-title small { display: block; margin-top: 2px; color: var(--muted-foreground); font-size: 0.78rem; line-height: 1.4; }
 
     .state {
         display: inline-flex;
@@ -124,26 +122,26 @@
         padding: 3px 10px;
         border-radius: 999px;
         border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         font-size: 0.72rem;
         font-weight: 600;
         white-space: nowrap;
     }
 
     .state.is-new { border-color: color-mix(in srgb, var(--warn-fill) 55%, var(--border)); color: var(--warn); }
-    .state.is-in_backlog { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent-strong); }
-    .state.is-waived, .state.is-false_positive { color: var(--muted); }
+    .state.is-in_backlog { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); color: var(--accent-foreground); }
+    .state.is-waived, .state.is-false_positive { color: var(--muted-foreground); }
 
     .scanner-choice { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
     @media (min-width: 900px) { .scanner-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .scanner-card { display: flex; flex-direction: column; gap: 10px; padding: 20px; }
     .scanner-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; }
-    .scanner-card p { margin: 0; color: var(--text-2); font-size: 0.9rem; }
-    .scanner-card ul { margin: 0; padding-left: 1.1rem; color: var(--text-2); font-size: 0.86rem; line-height: 1.6; }
-    .scanner-card pre { margin: 4px 0 0; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-3); font-size: 0.8rem; }
+    .scanner-card p { margin: 0; color: var(--foreground); font-size: 0.9rem; }
+    .scanner-card ul { margin: 0; padding-left: 1.1rem; color: var(--foreground); font-size: 0.86rem; line-height: 1.6; }
+    .scanner-card pre { margin: 4px 0 0; padding: 10px 12px; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--accent); font-size: 0.8rem; }
     .scanner-card pre code { padding: 0; background: none; font-size: inherit; }
-    .scanner-card .kind { padding: 1px 8px; border-radius: 999px; background: var(--surface-3); color: var(--muted); font-size: 0.72rem; font-weight: 600; }
+    .scanner-card .kind { padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--muted-foreground); font-size: 0.72rem; font-weight: 600; }
 
     @media (max-width: 639px) {
         .finding > summary { grid-template-columns: minmax(0, 1fr) auto; }
@@ -156,7 +154,7 @@
         grid-template-columns: minmax(0, 1fr);
         gap: 16px 28px;
         padding: 4px 18px 20px;
-        background: var(--surface-2);
+        background: var(--muted);
     }
 
     @media (min-width: 900px) {
@@ -165,11 +163,9 @@
 
     .finding-body h4 {
         margin: 0 0 4px;
-        color: var(--muted);
-        font-size: 0.68rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .finding-body p { margin: 0 0 14px; font-size: 0.9rem; line-height: 1.6; overflow-wrap: anywhere; }
@@ -177,16 +173,16 @@
     .finding-facts { margin: 0; font-size: 0.86rem; }
     .finding-facts div { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); }
     .finding-facts div:first-child { border-top: 0; padding-top: 0; }
-    .finding-facts dt { color: var(--muted); }
+    .finding-facts dt { color: var(--muted-foreground); }
     .finding-facts dd { margin: 0; overflow-wrap: anywhere; }
 
-    .none { padding: 30px 20px; text-align: center; color: var(--muted); }
+    .none { padding: 30px 20px; text-align: center; color: var(--muted-foreground); }
     .none[hidden] { display: none; }
 
     .closed-list { margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
     .closed-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--border); }
     .closed-list li:first-child { border-top: 0; }
-    .closed-list small { color: var(--muted); }
+    .closed-list small { color: var(--muted-foreground); }
 
     .repo-choice { display: flex; align-items: end; gap: 10px 12px; flex-wrap: wrap; }
     .repo-choice .field { flex: 1 1 280px; max-width: 520px; }
@@ -314,7 +310,7 @@ php artisan larapilot:settings-set --security-provider=hackly</code></pre>
             @if (! empty($status['hints']) && empty($repositories['repositories']))
                 <section class="card panel">
                     <h3 style="margin: 0 0 8px; font-size: 1rem">What to check</h3>
-                    <ul class="notes" style="margin: 0; padding-left: 1.1rem; color: var(--text-2); font-size: 0.9rem; line-height: 1.6">
+                    <ul class="notes" style="margin: 0; padding-left: 1.1rem; color: var(--foreground); font-size: 0.9rem; line-height: 1.6">
                         @foreach ($status['hints'] as $line)
                             <li>{{ $line }}</li>
                         @endforeach

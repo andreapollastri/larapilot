@@ -11,6 +11,7 @@ use Larapilot\Support\PlanDate;
 use Larapilot\Support\PrdIds;
 use Larapilot\Support\SpecCode;
 use Larapilot\Support\SpecStatusLine;
+use Larapilot\Support\StoryBody;
 use Symfony\Component\Yaml\Yaml;
 
 class SpecService
@@ -99,6 +100,11 @@ class SpecService
             }
 
             $cites = PrdIds::cited(((string) ($spec['title'] ?? ''))."\n".((string) ($spec['body'] ?? '')));
+            $open = count(StoryBody::openQuestions((string) ($spec['body'] ?? '')));
+
+            if ($open > 0) {
+                $item['open_questions'] = $open;
+            }
 
             if ($cites !== []) {
                 $item['cites'] = $cites;
@@ -197,7 +203,10 @@ class SpecService
     }
 
     /**
-     * @return array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string}|null
+     * The spec, its plan tasks, and its `story`: the acceptance criteria by
+     * id with how each is verified, and the questions still open.
+     *
+     * @return array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string, story: array<string, mixed>}|null
      */
     public function show(string $code): ?array
     {
@@ -221,6 +230,23 @@ class SpecService
             'spec' => $spec,
             'tasks' => $tasks,
             'workdir' => $this->workdir($spec),
+            'story' => self::story((string) ($spec['body'] ?? '')),
+        ];
+    }
+
+    /**
+     * @return array{criteria: list<array<string, mixed>>, open_questions: list<array{id: string, text: string, open: bool}>}
+     */
+    public static function story(string $body): array
+    {
+        return [
+            'criteria' => array_map(static fn (array $criterion): array => array_filter([
+                'key' => $criterion['key'],
+                'verify' => $criterion['verify'],
+                'traces' => $criterion['traces'],
+                'numbered' => $criterion['id'] === null ? false : null,
+            ], static fn (mixed $value): bool => $value !== null && $value !== []), StoryBody::criteria($body)),
+            'open_questions' => StoryBody::openQuestions($body),
         ];
     }
 
@@ -228,8 +254,8 @@ class SpecService
      * Narrow a spec-show payload. `--task` keeps one task (null when that
      * id is absent). `--fields` keeps those task keys; `id` is always kept.
      *
-     * @param  array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string}  $data
-     * @return array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string}|null
+     * @param  array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string, story?: array<string, mixed>}  $data
+     * @return array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string, story?: array<string, mixed>}|null
      */
     public function slice(array $data, ?string $taskId, ?string $fields): ?array
     {
@@ -283,7 +309,7 @@ class SpecService
      *
      * @param  array<string, int>  $ranks  Spec code → rank; a spec with none comes last.
      * @param  list<string>|null  $only
-     * @return array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string}|null
+     * @return array{spec: array<string, mixed>, tasks: array<int, array<string, mixed>>, workdir: string, story?: array<string, mixed>}|null
      */
     public function next(?string $status = null, array $ranks = [], ?array $only = null): ?array
     {
@@ -565,22 +591,12 @@ class SpecService
 
             $this->writeBacklog($remaining);
 
-            foreach ([$this->specPath($code), $this->planPath($code), $this->feedbackPath($code)] as $path) {
+            foreach ([$this->specPath($code), $this->planPath($code)] as $path) {
                 if (is_file($path)) {
                     unlink($path);
                 }
             }
         });
-    }
-
-    protected function feedbackPath(string $code): string
-    {
-        $config = $this->config->resolve();
-        $directory = rtrim($this->config->absolutePath(
-            $config['paths']['internal_feedback'] ?? '.larapilot/internal-feedback/'
-        ), '/');
-
-        return $directory.'/'.SpecCode::ensure($code).'.md';
     }
 
     /**

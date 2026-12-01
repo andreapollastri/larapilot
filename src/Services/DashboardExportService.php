@@ -332,30 +332,6 @@ class DashboardExportService
             }
         }
 
-        $comments = is_array($data['feedback']['entries'] ?? null) ? $data['feedback']['entries'] : [];
-
-        if (! empty($data['feedback']['enabled']) && $comments !== []) {
-            $lines[] = '';
-            $lines[] = '## Internal feedback';
-            $lines[] = '';
-            $lines[] = '_Notes between the team. Remove this section before sending the file to a client._';
-
-            // Stored newest first; a conversation reads oldest first.
-            foreach (array_reverse($comments) as $entry) {
-                $lines[] = '';
-                $lines[] = '### '.$this->inline((string) ($entry['author'] ?? '')).' — '.$this->inline((string) ($entry['at'] ?? ''));
-                $lines[] = '';
-                $lines[] = '- **Status at the time:** '.$this->inline($this->dash((string) ($entry['status'] ?? '')));
-
-                if (! empty($entry['blocks_merge'])) {
-                    $lines[] = '- **Blocks merge:** yes';
-                }
-
-                $lines[] = '';
-                $lines[] = $this->embed((string) ($entry['body'] ?? ''), 4);
-            }
-        }
-
         return rtrim(implode("\n", $lines))."\n";
     }
 

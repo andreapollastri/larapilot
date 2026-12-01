@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Larapilot\Services\Tracker\Drivers;
 
 use Illuminate\Http\Client\PendingRequest;
-use Larapilot\Services\Tracker\RemoteComment;
 use Larapilot\Services\Tracker\RemoteRef;
 use Larapilot\Services\Tracker\RemoteStory;
 use Larapilot\Services\Tracker\StoryPayload;
@@ -187,44 +186,6 @@ class LinearDriver extends Driver
               issueDelete(id: $id) { success }
             }
         GQL, ['id' => $ref->id], 'remove task');
-    }
-
-    public function readComments(RemoteRef $ref): array
-    {
-        $data = $this->graphql(self::ENDPOINT, <<<'GQL'
-            query LarapilotComments($id: ID!) {
-              issues(filter: { id: { eq: $id } }, first: 1) {
-                nodes { comments { nodes { body createdAt user { name } } } }
-              }
-            }
-        GQL, ['id' => $ref->id], 'read comments');
-
-        $nodes = $this->rows(is_array($data['issues'] ?? null) ? $data['issues'] : [], 'nodes');
-        $issue = $nodes[0] ?? null;
-
-        if ($issue === null) {
-            return [];
-        }
-
-        $comments = [];
-
-        foreach ($this->rows(is_array($issue['comments'] ?? null) ? $issue['comments'] : [], 'nodes') as $node) {
-            $body = $this->str($node, 'body');
-
-            if ($body === null) {
-                continue;
-            }
-
-            $user = is_array($node['user'] ?? null) ? $node['user'] : [];
-
-            $comments[] = new RemoteComment(
-                $body,
-                $this->str($user, 'name') ?? 'Linear',
-                $this->str($node, 'createdAt'),
-            );
-        }
-
-        return $comments;
     }
 
     /* ---------------------------------------------------------------------

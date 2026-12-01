@@ -44,6 +44,7 @@ class UsersController
                 'role' => $user['role'],
                 'role_label' => AccessPolicy::roleLabel($user['role']),
                 'totp' => $user['totp'] !== null,
+                'passkeys' => count($user['passkeys']),
                 'created_at' => $user['created_at'],
                 'last_login_at' => $user['last_login_at'],
                 'self' => $name === $self,
@@ -191,6 +192,32 @@ class UsersController
         return $this->done("The authenticator of {$user} is reset. ".($this->policy->requiresTotp()
             ? 'They enrol a new one at their next sign-in.'
             : 'They sign in with the password alone until they enrol a new one.'));
+    }
+
+    /**
+     * Every passkey of a user goes — a lost laptop, a phone given back. Their
+     * sessions opened with one are signed out at their next request.
+     */
+    public function resetPasskeys(string $user): RedirectResponse
+    {
+        $this->guard();
+
+        if ($this->users->user($user) === null) {
+            abort(404);
+        }
+
+        if ($this->isSelf($user)) {
+            return $this->failed('Your passkeys stay as they are.', 'Remove your own passkeys one by one from your account; another admin can remove them all.');
+        }
+
+        $removed = $this->users->removePasskeys($user);
+        $this->audit->record('passkey.reset', ['user' => $user, 'actor' => $this->actor(), 'removed' => $removed]);
+
+        if ($removed === 0) {
+            return $this->done("{$user} had no passkey.");
+        }
+
+        return $this->done("The {$removed} passkey".($removed === 1 ? '' : 's')." of {$user} ".($removed === 1 ? 'is' : 'are').' removed. They sign in with the password until they add a new one.');
     }
 
     public function destroy(string $user): RedirectResponse

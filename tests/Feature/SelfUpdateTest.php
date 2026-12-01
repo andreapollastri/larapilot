@@ -1,0 +1,201 @@
+<?php
+
+declare(strict_types=1);
+
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Http;
+use Larapilot\Services\ConfigService;
+use Larapilot\Services\SelfUpdateService;
+
+function fakeLarapilotReleases(array $versions): void
+{
+    Http::fake([
+        'repo.packagist.org/*' => Http::response(['packages' => ['andreapollastri/larapilot' => array_map(
+            static fn (string $version): array => ['version' => $version],
+            $versions
+        )]]),
+    ]);
+}
+
+function fakeComposer(int $exit = 0): string
+{
+    $script = base_path('.larapilot/tmp-fake-composer.php');
+    file_put_contents($script, "<?php echo 'composer '.implode(' ', array_slice(\$argv, 1)).PHP_EOL; exit({$exit});");
+
+    config()->set('larapilot.self_update.composer', escapeshellarg(PHP_BINARY).' '.escapeshellarg($script));
+    config()->set('larapilot.self_update.refresh', escapeshellarg(PHP_BINARY).' -r '.escapeshellarg('echo "refreshed".PHP_EOL;'));
+
+    return $script;
+}
+
+afterEach(function (): void {
+    foreach (['self-update.json', 'self-update.log', 'tmp-fake-composer.php'] as $file) {
+        @unlink(base_path(".larapilot/{$file}"));
+    }
+});
+
+it('finds the release the constraint lets in, and only announces a new major', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    fakeLarapilotReleases(['v7.0.0', '6.3.0-beta1', '6.2.1', '6.1.0', '6.0.0', 'dev-main']);
+
+    $current = app(SelfUpdateService::class)->current();
+    expect(Artisan::call('larapilot:self-update', ['action' => 'check']))->toBe(0);
+
+    $data = json_decode(Artisan::output(), true)['data'];
+
+    expect($current)->toBe('6.0.0')
+        ->and($data)->toMatchArray([
+            'current' => '6.0.0',
+            'latest' => '7.0.0',
+            'target' => '6.2.1',
+            'update_available' => true,
+            'major' => '7.0.0',
+            'auto' => false,
+        ])
+        ->and(file_get_contents(base_path('.gitignore')))->toContain('/.larapilot/self-update.*');
+});
+
+it('says when Packagist is out of reach', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    Http::fake(['repo.packagist.org/*' => Http::response('', 503)]);
+
+    expect(Artisan::call('larapilot:self-update', ['action' => 'check']))->toBe(1)
+        ->and(app(SelfUpdateService::class)->state()['check_error'])->toContain('Packagist could not be reached');
+});
+
+it('updates within the constraint, then refreshes in a new process', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    fakeLarapilotReleases(['6.0.0', '6.1.0']);
+    fakeComposer();
+
+    expect(Artisan::call('larapilot:self-update', ['action' => 'apply']))->toBe(0);
+
+    $state = app(SelfUpdateService::class)->state();
+    $log = (string) file_get_contents(base_path('.larapilot/self-update.log'));
+
+    expect($state)->toMatchArray(['status' => 'done', 'previous' => '6.0.0', 'trigger' => 'manual', 'forced' => false, 'pid' => null])
+        ->and($state['message'])->toContain('6.0.0')
+        ->and($log)->toContain('composer update andreapollastri/larapilot --with-dependencies --no-interaction --no-progress')
+        ->and($log)->toContain('refreshed')
+        ->and($log)->toContain('--- done');
+});
+
+it('installs nothing when nothing is newer, unless forced', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    fakeLarapilotReleases(['6.0.0', '7.0.0']);
+    fakeComposer();
+
+    $updates = app(SelfUpdateService::class);
+
+    expect($updates->apply())->toMatchArray(['status' => 'current'])
+        ->and($updates->state()['message'])->toContain('Larapilot 7.0.0 is out: a new major is installed by hand')
+        ->and(is_file($updates->logPath()))->toBeFalse();
+
+    expect($updates->apply(force: true))->toMatchArray(['status' => 'done', 'forced' => true])
+        ->and($updates->state()['message'])->toBe('Larapilot 6.0.0 reinstalled; runtime, skills, and Boost refreshed.');
+});
+
+it('reports a failed composer run and changes nothing else', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    fakeLarapilotReleases(['6.0.0', '6.0.1']);
+    fakeComposer(exit: 2);
+
+    expect(Artisan::call('larapilot:self-update', ['action' => 'apply']))->toBe(1);
+
+    $state = app(SelfUpdateService::class)->state();
+
+    expect($state['status'])->toBe('failed')
+        ->and($state['message'])->toBe('composer update failed (exit 2): see the log. Nothing else changed.')
+        ->and((string) file_get_contents(base_path('.larapilot/self-update.log')))->not->toContain('refreshed');
+});
+
+it('runs nightly only when turned on, and never in production', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    fakeLarapilotReleases(['6.0.0', '6.0.1']);
+    fakeComposer();
+
+    // A clean lock file, then one with changes not committed.
+    $updates = new class(app(ConfigService::class)) extends SelfUpdateService
+    {
+        public bool $dirty = false;
+
+        protected function lockDirty(): bool
+        {
+            return $this->dirty;
+        }
+    };
+    $events = static function (): array {
+        $schedule = new Schedule;
+        app(SelfUpdateService::class)->schedule($schedule);
+
+        return array_map(static fn ($event): array => [$event->command, $event->expression], $schedule->events());
+    };
+
+    expect($updates->apply(nightly: true))->toMatchArray(['status' => 'skipped', 'message' => 'Automatic updates are off.'])
+        ->and($events())->toBe([]);
+
+    $this->artisan('larapilot:self-update', ['action' => 'auto'])->assertExitCode(2);
+    $this->artisan('larapilot:self-update', ['action' => 'auto', '--on' => true])->assertSuccessful();
+
+    [$minute] = explode(' ', $events()[0][1]);
+
+    expect($updates->automatic())->toBeTrue()
+        ->and($events()[0][0])->toContain('larapilot:self-update apply --nightly')
+        ->and($events()[0][1])->toBe("{$minute} 4 * * *")
+        ->and($updates->nightlyTime())->toBe(sprintf('04:%02d', (int) $minute));
+
+    $updates->dirty = true;
+    expect($updates->apply(nightly: true))->toMatchArray(['status' => 'skipped', 'message' => 'composer.json or composer.lock has changes not committed yet: the nightly update waits for a clean lock file.']);
+
+    $updates->dirty = false;
+    expect($updates->apply(nightly: true))->toMatchArray(['status' => 'done', 'trigger' => 'nightly']);
+
+    $this->app['env'] = 'production';
+
+    expect($events())->toBe([])
+        ->and($updates->apply(force: true))->toMatchArray(['status' => 'skipped']);
+});
+
+it('serves the Updates page to an admin, who checks, starts, and schedules from it', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    fakeLarapilotReleases(['6.0.0', '6.2.0', '7.1.0']);
+
+    $fake = new class(app(ConfigService::class)) extends SelfUpdateService
+    {
+        public ?bool $started = null;
+
+        public function startInBackground(bool $force = false): void
+        {
+            $this->started = $force;
+        }
+    };
+    $this->app->instance(SelfUpdateService::class, $fake);
+
+    $this->get('/larapilot/updates')->assertOk()->assertSee('v6.0.0')->assertSee('Not checked yet')->assertSee('>Updates</a>', false);
+
+    $this->post('/larapilot/updates/check')->assertRedirect('/larapilot/updates');
+
+    $this->get('/larapilot/updates')
+        ->assertOk()
+        ->assertSee('6.2.0 available')
+        ->assertSee('Update to v6.2.0')
+        ->assertSee('Larapilot 7.1.0 is out — a new major.')
+        ->assertSee('Larapilot 6.2.0 is ready to install.');
+
+    $this->post('/larapilot/updates/start', ['force' => '1'])->assertRedirect('/larapilot/updates');
+    expect($fake->started)->toBeTrue();
+
+    $this->post('/larapilot/updates/auto', ['auto' => '1'])->assertRedirect('/larapilot/updates');
+    expect($fake->automatic())->toBeTrue();
+    $this->get('/larapilot/updates')->assertSee('Nightly updates on: every night at '.$fake->nightlyTime(), false);
+
+    // Not a page for a developer on a shared host.
+    dashboardUser('andrea');
+    dashboardUser('dev', role: 'dev');
+    sharedHost();
+    signInDashboard('dev')->assertRedirect();
+
+    $this->get('/larapilot/updates')->assertForbidden();
+    $this->get('/larapilot')->assertOk()->assertDontSee('/larapilot/updates', false);
+});

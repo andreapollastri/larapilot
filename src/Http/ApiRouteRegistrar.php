@@ -10,7 +10,9 @@ use Larapilot\Http\Controllers\ApiController;
 use Larapilot\Http\Middleware\AddLarapilotSecurityHeaders;
 use Larapilot\Http\Middleware\AuditLarapilotApiWrites;
 use Larapilot\Http\Middleware\EnsureApiAuthorized;
+use Larapilot\Mcp\LarapilotServer;
 use Larapilot\Services\ConfigService;
+use Laravel\Mcp\Facades\Mcp;
 
 class ApiRouteRegistrar
 {
@@ -43,10 +45,6 @@ class ApiRouteRegistrar
                     ->where('code', '[A-Za-z0-9][A-Za-z0-9._-]*')
                     ->name('larapilot.api.specs.show');
 
-                Route::post('/specs/{code}/comments', [ApiController::class, 'storeComment'])
-                    ->where('code', '[A-Za-z0-9][A-Za-z0-9._-]*')
-                    ->name('larapilot.api.specs.comments.store');
-
                 Route::get('/versions', [ApiController::class, 'versions'])
                     ->name('larapilot.api.versions.index');
 
@@ -78,6 +76,33 @@ class ApiRouteRegistrar
                 Route::get('/docs', [ApiController::class, 'docs'])
                     ->name('larapilot.api.docs');
             });
+
+        self::registerMcp($prefix);
+    }
+
+    /**
+     * Larapilot's MCP server over Streamable HTTP, at `/larapilot/mcp`: the
+     * same tools as `php artisan mcp:start larapilot`, for agents that are not
+     * on this machine. It stands behind the door of the API — its token
+     * outside a developer's machine — and its throttle, with no CSRF: the
+     * clients are agents, not pages, and the door turns away a request a
+     * page of another site could send.
+     */
+    public static function registerMcp(string $prefix): void
+    {
+        if (! filter_var(config('larapilot.mcp.http', true), FILTER_VALIDATE_BOOL)) {
+            return;
+        }
+
+        Mcp::web($prefix.'/mcp', LarapilotServer::class)
+            ->middleware([
+                ...(array) config('larapilot.dashboard_route.middleware', ['web']),
+                AddLarapilotSecurityHeaders::class.':api',
+                'throttle:larapilot-api',
+                EnsureApiAuthorized::class,
+            ])
+            ->withoutMiddleware(self::csrfMiddleware())
+            ->name('larapilot.api.mcp');
     }
 
     /**

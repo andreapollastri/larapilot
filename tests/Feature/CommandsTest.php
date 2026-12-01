@@ -386,7 +386,6 @@ it('installs default project settings into config.yaml', function (): void {
         ->and($yaml)->toContain('auto_approve: false')
         ->and($yaml)->toContain('lucille: true')
         ->and($yaml)->toContain('traceability_comments: true')
-        ->and($yaml)->toContain('comments: false')
         ->and($yaml)->toContain('api_auth: false')
         ->and($yaml)->toContain('security_scan: false')
         ->and($yaml)->toContain('github: false')
@@ -439,7 +438,6 @@ it('persists project settings via settings-set', function (): void {
         'decision_log' => 'NO',
         'code_history' => 'YES',
         'traceability_comments' => 'NO',
-        'comments' => 'NO',
         'api_auth' => 'YES',
         'security_scan' => 'YES',
         'aikido' => 'NO',

@@ -87,7 +87,7 @@ From the field-filtered `spec-show`: `data.spec`, task ids and dependencies, `da
 Group tasks by dependencies. For each task:
 
 1. Alex / Joe implement per the task body contract — backend under `data.workdir`, frontend under `data.frontend.repo_path` when `repo: frontend`; a UI task starts by reading its mockup screens (**Mockup fidelity**)
-2. Anne writes/runs tests per `settings.testing` — `php artisan test` / Pest for Laravel; for `repo: frontend` tasks the commands `frontend-scan` gives (`target_projects[].commands`, then `commands.affected`), never a guessed `npm test`
+2. Anne writes/runs tests per `settings.testing` — `php artisan test` / Pest for Laravel; a test that proves a criterion is named after it and tagged with the story, `it('AC-2 refuses a wrong password', …)->group('{code}')`; for `repo: frontend` tasks the commands `frontend-scan` gives (`target_projects[].commands`, then `commands.affected`), never a guessed `npm test`
 3. Albert updates the touched `{paths.dev_docs}/{domain}.md` files (create from `TEMPLATE.md` when the domain is new) — **a task is not done while its domain doc describes the old behavior**
 4. Alex commits (one atomic commit per task, code + tests + domain docs together). Push + remote PR **only** when `git_mode` is `GITFLOW_PUSH` (or the user explicitly asks); with a forge ON, open or update the PR/MR and print its URL
 5. `task-done` when verified — the CLI also ticks the task's `- [ ]` completion criteria and may emit a `task_done` notification; never edit the plan YAML manually. An autopilot spec worker skips this call and step 6; the parent runs both after the worker returns
@@ -118,6 +118,6 @@ Robert and Lars still speak in character when the **parent** summarizes merged f
 
 ### Phase 3 — Handoff
 
-`php artisan larapilot:spec-review {code}` with a summary note; `larapilot:notify --event=spec_review` when notifications are ON.
+`php artisan larapilot:verify {code}` first, when the story numbers its criteria: it runs the story's test group and maps each test to its `AC-n`; a `benchmark` or `manual` criterion needs its evidence file (`{paths.test_results}/{code}/AC-n.md`). An `untested` or failing criterion is work, not a note: write or fix the test, then verify again. `spec-review` refuses a story that is not verified (unless `settings.testing` is `MINIMAL`); `--force` is the user's call, never yours. Then `php artisan larapilot:spec-review {code}` with a summary note; `larapilot:notify --event=spec_review` when notifications are ON.
 
-Report in **6 lines maximum**: spec code (with its version under release mode), tasks completed, tests run, review outcome, developer domain docs written or updated, mockup fidelity (`mirrored`, or the agreed deviations). A table is allowed only in this handoff.
+Report in **6 lines maximum**: spec code (with its version under release mode), tasks completed, tests run and criteria verified (`AC 4/4`), review outcome, developer domain docs written or updated, mockup fidelity (`mirrored`, or the agreed deviations). A table is allowed only in this handoff.

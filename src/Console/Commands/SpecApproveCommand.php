@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Larapilot\Console\Commands;
 
 use Larapilot\Services\ConfigService;
-use Larapilot\Services\InternalFeedbackService;
 use Larapilot\Services\NotifyService;
 use Larapilot\Services\PlanService;
 use Larapilot\Services\SpecService;
@@ -16,7 +15,7 @@ class SpecApproveCommand extends LarapilotCommand
     protected $signature = 'larapilot:spec-approve
                             {code : Spec code}
                             {--commit= : Optional merge commit SHA to link (auto-detected from recent history when omitted)}
-                            {--force : Approve even with blocking feedback or incomplete plan tasks}
+                            {--force : Approve even with incomplete plan tasks or criteria not verified}
                             {--skill-hooks-done= : Skill hooks of the before phase already run, comma-separated (settings.hooks)}';
 
     protected $description = 'Mark a reviewed spec as DONE after human approval';
@@ -27,7 +26,6 @@ class SpecApproveCommand extends LarapilotCommand
         SpecService $specs,
         ConfigService $config,
         PlanService $plans,
-        InternalFeedbackService $feedback,
         NotifyService $notify,
     ): int {
         $code = (string) $this->argument('code');
@@ -42,17 +40,6 @@ class SpecApproveCommand extends LarapilotCommand
         }
 
         if (! (bool) $this->option('force')) {
-            $blocking = $feedback->blockingCount($code);
-
-            if ($blocking > 0) {
-                return $this->failure(
-                    'E_PRECONDITION',
-                    "Spec {$code} has {$blocking} blocking feedback comment(s).",
-                    $this->exitForCode('E_PRECONDITION'),
-                    'Resolve the [blocks-merge] comments (or rework via spec-request-changes), or pass --force to override.'
-                );
-            }
-
             $progress = $plans->taskProgress($code);
 
             if ($progress['total'] > 0 && $progress['done'] < $progress['total']) {

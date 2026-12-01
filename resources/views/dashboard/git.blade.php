@@ -43,7 +43,7 @@
         display: grid;
         grid-template-columns: repeat(var(--week-count), minmax(0, 1fr));
         gap: var(--gap);
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.7rem;
         line-height: 1.2;
         min-width: 0;
@@ -64,8 +64,8 @@
         left: 0;
         z-index: 1;
         align-self: stretch;
-        background: var(--surface);
-        color: var(--muted);
+        background: var(--card);
+        color: var(--muted-foreground);
         font-size: 0.64rem;
     }
 
@@ -120,7 +120,7 @@
         justify-content: flex-end;
         gap: 4px;
         margin-top: 12px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.72rem;
     }
 
@@ -199,12 +199,12 @@
         margin: 0 0 14px;
         padding: 0;
         list-style: none;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.8rem;
     }
 
     .legend li { display: inline-flex; align-items: center; gap: 7px; }
-    .legend small { color: var(--muted); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+    .legend small { color: var(--muted-foreground); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
 
     /* ---- branch table ---- */
     .branch-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
@@ -212,12 +212,10 @@
     .branch-table th {
         padding: 0 12px 8px;
         border-bottom: 1px solid var(--border);
-        color: var(--muted);
-        font-size: 0.68rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
         text-align: left;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
@@ -230,8 +228,8 @@
     .branch-table tr:last-child td { border-bottom: 0; }
     .branch-table th:first-child, .branch-table td:first-child { padding-left: 0; }
     .branch-table th:last-child, .branch-table td:last-child { padding-right: 0; }
-    .branch-table tr.is-current td { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); }
-    .branch-table tr.is-current td:first-child { box-shadow: inset 3px 0 0 var(--accent); padding-left: 10px; }
+    .branch-table tr.is-current td { background: color-mix(in srgb, var(--secondary) 55%, transparent); }
+    .branch-table tr.is-current td:first-child { box-shadow: inset 3px 0 0 var(--primary); padding-left: 10px; }
 
     .branch-name {
         display: flex;
@@ -244,7 +242,7 @@
     .branch-name code {
         padding: 0;
         background: transparent;
-        color: var(--text);
+        color: var(--foreground);
         font-size: 0.84rem;
         font-weight: 600;
         overflow-wrap: anywhere;
@@ -253,54 +251,50 @@
     .branch-type {
         padding: 1px 7px;
         border-radius: 999px;
-        background: var(--surface-3);
-        color: var(--muted);
-        font-size: 0.64rem;
+        background: var(--accent);
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
     }
 
     .branch-here {
         padding: 1px 8px;
         border-radius: 999px;
-        background: var(--accent);
-        color: var(--accent-contrast);
-        font-size: 0.64rem;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
     }
 
-    .branch-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
-    .branch-subject { display: block; color: var(--text-2); overflow-wrap: anywhere; }
+    .branch-sub { display: block; margin-top: 3px; color: var(--muted-foreground); font-size: 0.78rem; line-height: 1.45; }
+    .branch-subject { display: block; color: var(--foreground); overflow-wrap: anywhere; }
 
     .sha {
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         font-size: 0.76rem;
-        color: var(--muted);
+        color: var(--muted-foreground);
         white-space: nowrap;
     }
 
-    a.sha { color: var(--accent); }
+    a.sha { color: var(--primary); }
 
     /* how far a branch is from the branch it is heading for */
     .gap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px; width: 132px; margin-top: 6px; }
-    .gap-side { display: flex; height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+    .gap-side { display: flex; height: 6px; border-radius: 3px; background: var(--accent); overflow: hidden; }
     .gap-side.is-behind { justify-content: flex-end; }
     .gap-fill { display: block; height: 100%; min-width: 3px; }
     .gap-side.is-behind .gap-fill { background: var(--git-other); border-radius: 3px 0 0 3px; }
-    .gap-side.is-ahead .gap-fill { background: var(--accent); border-radius: 0 3px 3px 0; }
-    .gap-key { display: flex; justify-content: space-between; width: 132px; margin-top: 3px; color: var(--muted); font-size: 0.68rem; font-variant-numeric: tabular-nums; }
+    .gap-side.is-ahead .gap-fill { background: var(--primary); border-radius: 0 3px 3px 0; }
+    .gap-key { display: flex; justify-content: space-between; width: 132px; margin-top: 3px; color: var(--muted-foreground); font-size: 0.68rem; font-variant-numeric: tabular-nums; }
 
-    .state { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
-    .state .icon { width: 15px; height: 15px; flex: none; color: var(--muted); }
+    .state { display: inline-flex; align-items: center; gap: 6px; color: var(--foreground); }
+    .state .icon { width: 15px; height: 15px; flex: none; color: var(--muted-foreground); }
     .state.is-merged .icon { color: var(--ok); }
     .state.is-local .icon, .state.is-gone .icon { color: var(--warn); }
 
     .branch-more { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
-    .branch-more > summary { cursor: pointer; color: var(--text-2); font-size: 0.86rem; font-weight: 600; }
-    .branch-more > summary small { color: var(--muted); font-weight: 400; }
+    .branch-more > summary { cursor: pointer; color: var(--foreground); font-size: 0.86rem; font-weight: 600; }
+    .branch-more > summary small { color: var(--muted-foreground); font-weight: 400; }
     .branch-more[open] > summary { margin-bottom: 12px; }
 
     @media (max-width: 759px) {
@@ -314,13 +308,11 @@
             content: attr(data-label);
             display: block;
             margin-bottom: 2px;
-            color: var(--muted);
-            font-size: 0.66rem;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
             font-weight: 650;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
         }
-        .branch-table tr.is-current { padding-left: 10px; box-shadow: inset 3px 0 0 var(--accent); }
+        .branch-table tr.is-current { padding-left: 10px; box-shadow: inset 3px 0 0 var(--primary); }
         .branch-table tr.is-current td { background: transparent; }
         .branch-table tr.is-current td:first-child { box-shadow: none; padding-left: 0; }
     }
@@ -340,15 +332,15 @@
         height: var(--row);
     }
 
-    .commit:hover { background: var(--surface-2); }
+    .commit:hover { background: var(--muted); }
     .commit.is-dim .commit-text, .commit.is-dim .commit-side { opacity: 0.42; }
 
     .commit svg { display: block; width: calc(var(--lanes) * var(--lane)); height: var(--row); overflow: visible; }
     .commit path { fill: none; stroke: var(--kind); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .commit .ring { fill: var(--surface); }
-    .commit:hover .ring { fill: var(--surface-2); }
+    .commit .ring { fill: var(--card); }
+    .commit:hover .ring { fill: var(--muted); }
     .commit .dot { fill: var(--kind); }
-    .commit .dot.is-merge { fill: var(--surface); stroke: var(--kind); stroke-width: 2; }
+    .commit .dot.is-merge { fill: var(--card); stroke: var(--kind); stroke-width: 2; }
     .commit .halo { fill: none; stroke: var(--kind); stroke-width: 1.5; opacity: 0.55; }
     .commit.is-dim .dot { opacity: 0.5; }
 
@@ -377,13 +369,13 @@
     .commit-subject {
         min-width: 0;
         overflow: hidden;
-        color: var(--text);
+        color: var(--foreground);
         font-size: 0.86rem;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .commit.is-merge .commit-subject { color: var(--text-2); }
+    .commit.is-merge .commit-subject { color: var(--foreground); }
 
     .commit-meta {
         display: flex;
@@ -391,7 +383,7 @@
         gap: 6px;
         margin-top: 2px;
         min-width: 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.74rem;
         white-space: nowrap;
     }
@@ -429,11 +421,11 @@
         gap: 5px;
         max-width: 190px;
         padding: 1px 8px;
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--input);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text-2);
-        font-family: var(--mono);
+        background: var(--card);
+        color: var(--foreground);
+        font-family: var(--font-mono);
         font-size: 0.68rem;
         font-weight: 600;
         line-height: 1.5;
@@ -441,20 +433,20 @@
     }
 
     .ref > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-    .ref .icon { width: 11px; height: 11px; flex: none; color: var(--muted); }
+    .ref .icon { width: 11px; height: 11px; flex: none; color: var(--muted-foreground); }
     .ref .swatch { width: 7px; height: 7px; }
-    .ref.is-current { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
-    .ref.is-current .swatch { box-shadow: 0 0 0 1.5px var(--accent-contrast); }
+    .ref.is-current { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+    .ref.is-current .swatch { box-shadow: 0 0 0 1.5px var(--primary-foreground); }
     .ref.is-tag { border-style: dashed; }
-    .ref.is-remote { color: var(--muted); font-weight: 500; }
+    .ref.is-remote { color: var(--muted-foreground); font-weight: 500; }
 
     .spec-link {
         flex: none;
         padding: 0 6px;
         border-radius: 5px;
-        background: var(--accent-soft);
-        color: var(--accent-strong);
-        font-family: var(--mono);
+        background: var(--secondary);
+        color: var(--accent-foreground);
+        font-family: var(--font-mono);
         font-size: 0.68rem;
         font-weight: 600;
         line-height: 1.6;
@@ -462,8 +454,8 @@
 
     @media (min-width: 900px) {
         .commit-body { grid-template-columns: minmax(0, 1fr) 150px 96px 64px; }
-        .commit-side { display: block; min-width: 0; overflow: hidden; color: var(--text-2); font-size: 0.8rem; text-overflow: ellipsis; white-space: nowrap; }
-        .commit-side.is-date { color: var(--muted); font-variant-numeric: tabular-nums; }
+        .commit-side { display: block; min-width: 0; overflow: hidden; color: var(--foreground); font-size: 0.8rem; text-overflow: ellipsis; white-space: nowrap; }
+        .commit-side.is-date { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
         .commit-side.is-sha { text-align: right; }
         .commit-meta .narrow, .commit-meta .narrow-sep { display: none; }
         .refs.is-wide { display: inline-flex; }
@@ -480,13 +472,13 @@
         margin-top: 14px;
         padding-top: 14px;
         border-top: 1px solid var(--border);
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
     }
 
     .how-to-read { margin-top: 14px; }
-    .how-to-read > summary { cursor: pointer; color: var(--text-2); font-size: 0.84rem; font-weight: 600; }
-    .how-to-read ul { margin: 10px 0 0; padding-left: 1.1rem; color: var(--text-2); font-size: 0.84rem; line-height: 1.6; max-width: 84ch; }
+    .how-to-read > summary { cursor: pointer; color: var(--foreground); font-size: 0.84rem; font-weight: 600; }
+    .how-to-read ul { margin: 10px 0 0; padding-left: 1.1rem; color: var(--foreground); font-size: 0.84rem; line-height: 1.6; max-width: 84ch; }
 </style>
 @endpush
 
@@ -562,7 +554,7 @@
             </div>
             <div class="card metric">
                 <div class="metric-label">You are on</div>
-                <div class="metric-value" style="font-size: 1.05rem; font-family: var(--mono); letter-spacing: 0">{{ $graph['current'] ?? ($graph['detached'] ? $graph['head'] : '—') }}</div>
+                <div class="metric-value" style="font-size: 1.05rem; font-family: var(--font-mono); letter-spacing: 0">{{ $graph['current'] ?? ($graph['detached'] ? $graph['head'] : '—') }}</div>
                 @if ($graph['detached'])
                     <div class="metric-note">A commit, not a branch (detached HEAD)</div>
                 @endif

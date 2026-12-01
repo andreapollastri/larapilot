@@ -102,7 +102,6 @@ class ConfigService
                 'legacy' => $this->absolutePath($config['paths']['legacy'] ?? '.larapilot/legacy/'),
                 'research' => $this->absolutePath($config['paths']['research'] ?? '.larapilot/research/'),
                 'design_systems' => $this->absolutePath($config['paths']['design_systems'] ?? '.larapilot/design-systems/'),
-                'internal_feedback' => $this->absolutePath($config['paths']['internal_feedback'] ?? '.larapilot/internal-feedback/'),
                 'usage' => $this->absolutePath($config['paths']['usage'] ?? '.larapilot/usage/'),
                 'choices' => $this->absolutePath($config['paths']['choices'] ?? '.larapilot/choices.yaml'),
                 'schedule' => $this->absolutePath($config['paths']['schedule'] ?? '.larapilot/usage/schedule.yaml'),
@@ -574,7 +573,6 @@ class ConfigService
             'decision_log' => true,
             'code_history' => false,
             'traceability_comments' => true,
-            'comments' => false,
             'api_auth' => false,
             'security_scan' => false,
             'aikido' => false,
@@ -859,24 +857,6 @@ class ConfigService
     public function accountEnabled(): bool
     {
         return $this->accountMode() !== 'NONE';
-    }
-
-    /**
-     * Internal feedback comments on the dashboard, JSON API, and
-     * `larapilot:spec-comment` — ON by default. Also honour the optional
-     * `LARAPILOT_COMMENTS_ENABLED` env kill-switch.
-     */
-    public function commentsEnabled(): bool
-    {
-        if (! config('larapilot.enabled', true)) {
-            return false;
-        }
-
-        if (! (bool) config('larapilot.comments.enabled', true)) {
-            return false;
-        }
-
-        return $this->settings()['comments'] === 'YES';
     }
 
     /**
@@ -1301,14 +1281,6 @@ class ConfigService
     /**
      * @return list<string>
      */
-    public function allowedCommentsModes(): array
-    {
-        return $this->allowedYesNoModes();
-    }
-
-    /**
-     * @return list<string>
-     */
     public function allowedApiAuthModes(): array
     {
         return $this->allowedYesNoModes();
@@ -1600,7 +1572,6 @@ class ConfigService
             $this->absolutePath($config['paths']['research'] ?? '.larapilot/research/').'/reference-products',
             $this->absolutePath($config['paths']['design_systems'] ?? '.larapilot/design-systems/'),
             ...$designSystems,
-            $this->absolutePath($config['paths']['internal_feedback'] ?? '.larapilot/internal-feedback/'),
             $this->absolutePath($config['paths']['usage'] ?? '.larapilot/usage/'),
             dirname($this->absolutePath($config['paths']['prd'] ?? '.larapilot/docs/PRD.md')),
             $this->absolutePath('.larapilot/brand/'),
@@ -1642,7 +1613,6 @@ class ConfigService
             '.larapilot/client-materials/README.md' => 'client-materials/README.md',
             '.larapilot/legacy/README.md' => 'legacy/README.md',
             '.larapilot/research/README.md' => 'research/README.md',
-            '.larapilot/internal-feedback/README.md' => 'internal-feedback/README.md',
             '.larapilot/usage/README.md' => 'usage/README.md',
         ];
 

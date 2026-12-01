@@ -28,6 +28,9 @@ class EconomicsSetCommand extends LarapilotCommand
                             {--owner-working= : YES or NO — working shareholder in a company (default YES for COMPANY)}
                             {--extraction= : auto, dividends, or mixed (company extraction strategy)}
                             {--product-model= : auto, fixed, saas, ecommerce, or package}
+                            {--ai-level= : How much of the work AI does: cautious, typical, or agentic}
+                            {--ai-tools-monthly= : AI subscriptions or API spend per person per month}
+                            {--pricing-basis= : The effort the quote is priced on: traditional, shared, or ai}
                             {--price-monthly= : SaaS list price per month}
                             {--price-annual= : SaaS list price per year}
                             {--churn= : Monthly SaaS churn percent}
@@ -56,6 +59,7 @@ class EconomicsSetCommand extends LarapilotCommand
         'team-size' => [0.25, 50.0],
         'maintenance' => [0.0, 100.0],
         'overhead-monthly' => [0.0, 1000000.0],
+        'ai-tools-monthly' => [0.0, 100000.0],
         'price-monthly' => [0.0, 100000.0],
         'price-annual' => [0.0, 1000000.0],
         'churn' => [0.0, 100.0],
@@ -119,6 +123,7 @@ class EconomicsSetCommand extends LarapilotCommand
             'team-size' => 'team_size',
             'maintenance' => 'maintenance_annual_pct',
             'overhead-monthly' => 'overhead_monthly',
+            'ai-tools-monthly' => 'ai_tools_monthly',
         ] as $option => $key) {
             $value = $this->option($option);
             if ($value === null || $value === false || $value === '') {
@@ -162,6 +167,13 @@ class EconomicsSetCommand extends LarapilotCommand
         $extraction = $this->option('extraction');
         if (is_string($extraction) && trim($extraction) !== '') {
             $partial['extraction'] = strtolower(trim($extraction));
+        }
+
+        foreach (['ai-level' => 'ai_level', 'pricing-basis' => 'pricing_basis'] as $option => $key) {
+            $value = $this->option($option);
+            if (is_string($value) && trim($value) !== '') {
+                $partial[$key] = strtolower(trim($value));
+            }
         }
 
         $model = $this->option('product-model');

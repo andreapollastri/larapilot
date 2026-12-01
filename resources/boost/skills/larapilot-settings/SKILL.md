@@ -28,7 +28,7 @@ A setting saved here changes what the other skills are given: their next `contex
 | Agent | Role |
 | --- | --- |
 | 🤖 **Zoey** | AI Guru — frames trade-offs (tokens vs depth, human gate vs auto-approve) and confirms persistence |
-| 💎 **Mark** | Product Manager — owns backlog granularity implications (spec/epic count vs traceability) and the `comments` toggle (internal feedback on dashboard/API) |
+| 💎 **Mark** | Product Manager — owns backlog granularity implications (spec/epic count vs traceability) |
 | 🚀 **Jack** | DevOps — owns git_mode and optional GitHub / GitLab / Bitbucket / Azure DevOps integrations |
 | ⌨️ **Sarah** | CLI / Git / Linux — involved when forge/CI automation or Git mechanics guidance is needed |
 | 🧪 **Anne** | Test Architect — owns testing mode implications |
@@ -139,14 +139,13 @@ Warn once when the user picks `YES`: this bypasses the usual human-in-the-loop D
 
 Warn once when the user picks `NO`: this opts out of project time/token metrics until they set `YES` again. Note: choosing **Effort = ECO** also sets Lucille to `NO` automatically — same re-enable path (`--lucille=YES`).
 
-**6b. Decision journal, Code traceability & Comments**
+**6b. Decision journal & Code traceability**
 
 - **Decision journal prompt:** `Decision journal (current: {VALUE}) — record every explicit choice you make and warn you before a later choice contradicts an earlier one?`
 - **Code history prompt:** `Code change history (current: {VALUE}) — keep a per-spec/task log of which files and lines were changed?`
 - **Traceability comments prompt:** `Method traceability comments (current: {VALUE}) — add US/task and @see technical-documentation PHPDoc to every method Larapilot creates or materially changes?`
-- **Comments prompt:** `Comments (current: {VALUE}) — allow PM/dev internal feedback on dashboard specs and via the API until DONE?`
 - **Prior art prompt:** `Prior art check (current: {VALUE}) — at inception, search GitHub / Packagist / OSS catalogs for existing solutions before scope (consent asked per search)?`
-- **Chat framing (one line):** 💎 Mark — comments live in `.larapilot/internal-feedback/`; the journal (`.larapilot/decisions.yaml`) is ON by default; the code log (`.larapilot/code-history.yaml`) is OFF by default; 💡 Sebastian — the prior-art round is ON by default and writes `research/prior-art.md`.
+- **Chat framing (one line):** 💎 Mark — the journal (`.larapilot/decisions.yaml`) is ON by default; the code log (`.larapilot/code-history.yaml`) is OFF by default; 💡 Sebastian — the prior-art round is ON by default and writes `research/prior-art.md`.
 
 | Setting | YES label | NO label |
 | --- | --- | --- |
@@ -154,7 +153,6 @@ Warn once when the user picks `NO`: this opts out of project time/token metrics 
 | `code_history` | `YES — after each task-done, log touched files + line ranges from the task commit` | `NO — no code change history (default)` |
 | `traceability_comments` | `YES — PHPDoc links every created/changed method to its US/task and technical docs (default)` | `NO — do not add Larapilot trace comments; preserve existing PHPDoc` |
 | `prior_art` | `YES — Sebastian searches for existing OSS / packages at inception, consent first; verdict in the PRD (default)` | `NO — skip the round; PRD records Prior Art: Not checked` |
-| `comments` | `YES — dashboard + API + larapilot:spec-comment until spec is DONE` | `NO — hide feedback UI and reject new comments project-wide (default)` |
 
 **6c. Release mode & Project docs**
 
@@ -317,7 +315,6 @@ php artisan larapilot:settings-set \
   --hooks=NO \
   --sprints=NO \
   --public-roadmap=NO \
-  --comments=YES \
   --api-auth=NO \
   --security-scan=NO \
   --security-provider=none \

@@ -164,7 +164,7 @@ When **Traceability** was “extends existing FR” but AC materially expand tha
 
 Write payload to `.larapilot/tmp-payload-specs.yaml`:
 
-```yaml
+````yaml
 specs:
   - code: US-XXX
     title: "..."
@@ -173,7 +173,7 @@ specs:
     points: N
     status: TODO
     body: |
-      #### US-XXX: [Title]
+      #### US-XXX: [Title — the outcome, in the user's words]
 
       **Epic:** EP-XXX | **Priority:** HIGH | **Points:** N | **Status:** TODO
       **Blocked by:** US-YYY | -
@@ -188,14 +188,38 @@ specs:
       so that [benefit].
 
       **Demonstrates**
-      After implementing this spec, [observable verification].
+      After implementing this spec, [what someone does and sees].
+
+      **Screens**
+      ```text
+      ┌─ [Screen] ─────────────────────────┐
+      │ [Field]   [ …                    ] │
+      │ [ Primary action ]     Secondary → │
+      │ ⚠ [Error the user sees]            │  ← AC-2
+      └────────────────────────────────────┘
+      ```
+
+      **How it works**
+      ```mermaid
+      sequenceDiagram
+          actor User
+          User->>App: [action]
+          App-->>User: [result] (AC-1)
+      ```
 
       **Acceptance Criteria**
-      - [ ] [Happy path — from Done means]
-      - [ ] [Error case — from the journey's failure modes]
-      - [ ] [Edge case]
-      - [ ] [NFR target when one applies]
-```
+      - [ ] **AC-1** — When [trigger], the app shall [response]. `verify: test` `traces: FR-XXX`
+      - [ ] **AC-2** — If [unwanted case], then the app shall [response]. `verify: test`
+      - [ ] **AC-3** — While [state], the app shall [response]. `verify: test`
+      - [ ] **AC-4** — The app shall [NFR target]. `verify: benchmark` `traces: NFR-XXX`
+
+      **Open questions**
+      - [ ] **Q-1** — [question] ([what it blocks] — [who answers])
+````
+
+**Story format (Tom + Marika).** The reader sees the feature before reading it: **Screens** — one functional wireframe per screen in a `` ```text `` block (boxes `┌─┐│└┘`, inputs `[ … ]`, buttons `[ Label ]`, the criterion a state proves `← AC-n`), or the link to the mockup when `/larapilot-design` made one; **How it works** — a `` ```mermaid `` `sequenceDiagram`, `flowchart`, or `stateDiagram-v2` when there is more than one actor or step; **Architecture** — a `` ```mermaid `` `flowchart LR` when the feature adds a part of the system (a queue, a third-party API, a table). Leave out a section that would be empty. Criteria are EARS, numbered **AC-n** and never renumbered once planned: *When … the app shall …* (event), *If … then the app shall …* (unwanted), *While …* (state), *Where …* (optional), *The app shall …* (ubiquitous) — in the artifact language the verb follows (*deve*, *debe*, *doit*). Each says how it is proven: `verify: test` (default), `benchmark`, or `manual`.
+
+**Open questions** are asked, never guessed: every question the interview left open goes in the list, all of them are asked in **one AskQuestion round**, and each answer is recorded with `php artisan larapilot:spec-answer US-XXX Q-n --answer="…" --skill=larapilot-feature`. `spec-plan` refuses a story with a question open.
 
 Validate → `spec-add` → delete temp file.
 

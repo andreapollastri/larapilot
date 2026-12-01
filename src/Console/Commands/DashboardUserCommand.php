@@ -19,7 +19,7 @@ use Larapilot\Support\LarapilotCommand;
 class DashboardUserCommand extends LarapilotCommand
 {
     protected $signature = 'larapilot:dashboard-user
-                            {action=list : list · add · remove · role · password · rename · totp-reset}
+                            {action=list : list · add · remove · role · password · rename · totp-reset · passkey-reset}
                             {username? : The user the action is about}
                             {value? : The role for `role` (admin, dev, pm, ext), the new name for `rename`}
                             {--password= : Password for add / password (prompted securely when omitted in an interactive shell)}
@@ -40,11 +40,12 @@ class DashboardUserCommand extends LarapilotCommand
                 'password', 'passwd' => $this->password($auth, $config, $policy, $audit),
                 'rename' => $this->rename($auth, $config, $policy, $audit),
                 'totp-reset', '2fa-reset' => $this->totpReset($auth, $config, $policy, $audit),
+                'passkey-reset', 'passkeys-reset' => $this->passkeyReset($auth, $config, $policy, $audit),
                 default => $this->failure(
                     'E_INVALID_INPUT',
                     "Unknown action: {$action}.",
                     $this->exitForCode('E_INVALID_INPUT'),
-                    'Use one of: list, add, remove, role, password, rename, totp-reset.'
+                    'Use one of: list, add, remove, role, password, rename, totp-reset, passkey-reset.'
                 ),
             };
         } catch (InvalidArgumentException $exception) {
@@ -218,6 +219,35 @@ class DashboardUserCommand extends LarapilotCommand
         ] + $this->state($auth, $config, $policy));
     }
 
+    /**
+     * Every passkey of a user goes: a lost laptop, a phone given back. Their
+     * sessions opened with one end at their next request.
+     */
+    protected function passkeyReset(DashboardAuthService $auth, ConfigService $config, AccessPolicy $policy, AuthAuditService $audit): int
+    {
+        $username = $this->requireUsername('passkey-reset');
+
+        if ($username === null) {
+            return $this->exitForCode('E_INVALID_INPUT');
+        }
+
+        if ($auth->user($username) === null) {
+            return $this->failure('E_NOT_FOUND', "No dashboard user named {$username}.", $this->exitForCode('E_NOT_FOUND'));
+        }
+
+        $removed = $auth->removePasskeys($username);
+        $audit->record('passkey.reset', ['user' => $username, 'actor' => 'cli', 'removed' => $removed]);
+
+        return $this->success('dashboard_user', [
+            'action' => 'passkey-reset',
+            'username' => $username,
+            'removed' => $removed,
+            'hint' => $removed > 0
+                ? 'The user signs in with the password until they add a new passkey from their account.'
+                : 'This user had no passkey.',
+        ] + $this->state($auth, $config, $policy));
+    }
+
     protected function requireUsername(string $usage): ?string
     {
         $username = trim((string) $this->argument('username'));
@@ -267,7 +297,7 @@ class DashboardUserCommand extends LarapilotCommand
     }
 
     /**
-     * @return array{users: list<array{username: string, role: string, role_label: string, totp: bool, last_login_at: string|null}>, count: int, admins: list<string>, mode: string, path: string, hint: string|null}
+     * @return array{users: list<array{username: string, role: string, role_label: string, totp: bool, passkeys: int, last_login_at: string|null}>, count: int, admins: list<string>, mode: string, path: string, hint: string|null}
      */
     protected function state(DashboardAuthService $auth, ConfigService $config, AccessPolicy $policy): array
     {
@@ -279,6 +309,7 @@ class DashboardUserCommand extends LarapilotCommand
                 'role' => $user['role'],
                 'role_label' => AccessPolicy::roleLabel($user['role']),
                 'totp' => $user['totp'] !== null,
+                'passkeys' => count($user['passkeys']),
                 'last_login_at' => $user['last_login_at'],
             ];
         }

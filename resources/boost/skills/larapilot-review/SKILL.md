@@ -46,7 +46,7 @@ When `settings.auto_approve` is **`NO`** (default): always ask the human Approve
 
 Robert speaks in character. For the selected spec, he presents:
 
-- Spec title, code, acceptance criteria
+- Spec title, code, acceptance criteria — when they are numbered, as the table of `{paths.test_results}/{code}/verify.md` (criterion → tests → result, from `larapilot:verify`); a criterion not `pass` or `evidence` is a **Critical blocker** — run `php artisan larapilot:verify {code}` again when the report is older than the last commit
 - What was demonstrated (from spec `Demonstrates`)
 - Git evidence per `settings.git_mode` — `NO_GITFLOW`: commits on current branch; `GITFLOW`: feature branch + per-task commits (remote PR optional); `GITFLOW_PUSH`: feature branch + push + internal PR toward `develop`. Do **not** reject for missing push/PR when mode is `GITFLOW` or `NO_GITFLOW`
 - Factory/seeder evidence — factories exist/updated for touched models; `migrate:fresh --seed` produces coherent demo data (or note if spec is non-data)

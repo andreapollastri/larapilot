@@ -32,7 +32,6 @@ class TrackerService
         protected TrackerLinkStore $links,
         protected SpecService $specs,
         protected PlanService $plans,
-        protected InternalFeedbackService $feedback,
     ) {}
 
     public function enabled(): bool
@@ -69,7 +68,6 @@ class TrackerService
             'sync_tasks' => $this->manager->syncTasks(),
             'pull' => [
                 'statuses' => $this->manager->pullStatuses(),
-                'comments' => $this->manager->pullComments(),
             ],
             'status_map' => $this->manager->statusMap(),
             'link_file' => $this->config->relativePath($this->links->path()),
@@ -175,7 +173,6 @@ class TrackerService
             'url' => $ref->url,
             'fingerprint' => $fingerprint,
             'pushed_at' => now()->toIso8601String(),
-            'comments_synced_at' => $link['comments_synced_at'] ?? null,
             'tasks' => $tasks['links'],
         ], fn (mixed $value): bool => $value !== null && $value !== []));
 
@@ -338,7 +335,6 @@ class TrackerService
         $stories = [];
         $errors = [];
         $applied = 0;
-        $imported = 0;
 
         foreach ($specs as $spec) {
             $code = (string) $spec['code'];
@@ -357,7 +353,6 @@ class TrackerService
             }
 
             $applied += $report['applied'] ? 1 : 0;
-            $imported += (int) $report['imported_comments'];
             $stories[] = $report;
         }
 
@@ -377,7 +372,6 @@ class TrackerService
                 'in_sync' => count($stories) - count($drifted),
                 'drifted' => count($drifted),
                 'applied' => $applied,
-                'imported_comments' => $imported,
                 'missing' => count(array_filter($stories, fn (array $story): bool => $story['remote_status'] === null && $story['missing'])),
             ],
             'errors' => $errors,
@@ -406,7 +400,6 @@ class TrackerService
                 'missing' => true,
                 'applied' => false,
                 'blocked' => 'The linked record no longer exists in '.$driver->label().'. Re-run tracker-push to recreate it.',
-                'imported_comments' => 0,
             ];
         }
 
@@ -426,10 +419,6 @@ class TrackerService
             }
         }
 
-        $imported = $this->manager->pullComments() && $apply
-            ? $this->importComments($provider, $code, $ref, $localStatus)
-            : 0;
-
         return [
             'code' => $code,
             'ref' => $ref->label(),
@@ -443,55 +432,7 @@ class TrackerService
             'blocked' => $blocked ?? ($suggested === null && ! $inSync
                 ? 'Remote status "'.(string) $remote->status.'" is not in the status map, so no Larapilot status can be inferred.'
                 : null),
-            'imported_comments' => $imported,
         ];
-    }
-
-    /**
-     * Append remote comments as internal feedback, newest cursor first so a
-     * repeated pull does not duplicate them. Never blocking — a tracker
-     * comment is context, not a merge gate.
-     */
-    protected function importComments(string $provider, string $code, RemoteRef $ref, string $localStatus): int
-    {
-        $link = $this->links->find($provider, $code) ?? [];
-        $cursor = is_string($link['comments_synced_at'] ?? null) ? $link['comments_synced_at'] : null;
-        $driver = $this->manager->driver();
-        $imported = 0;
-        $latest = $cursor;
-
-        foreach ($driver->readComments($ref) as $comment) {
-            if (! $comment->isNewerThan($cursor)) {
-                continue;
-            }
-
-            try {
-                $this->feedback->append(
-                    $code,
-                    $driver->label().' · '.$comment->author,
-                    trim($comment->body),
-                    $localStatus,
-                    false,
-                );
-            } catch (\RuntimeException|\InvalidArgumentException) {
-                // Comments disabled, or the spec is DONE and closed for
-                // feedback — skip rather than fail the pull.
-                continue;
-            }
-
-            $imported++;
-
-            if ($comment->createdAt !== null && ($latest === null || strtotime($comment->createdAt) > strtotime($latest))) {
-                $latest = $comment->createdAt;
-            }
-        }
-
-        if ($imported > 0) {
-            $link['comments_synced_at'] = $latest ?? now()->toIso8601String();
-            $this->links->put($provider, $code, $link);
-        }
-
-        return $imported;
     }
 
     /* ---------------------------------------------------------------------

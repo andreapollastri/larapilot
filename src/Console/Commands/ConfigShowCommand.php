@@ -98,7 +98,6 @@ class ConfigShowCommand extends LarapilotCommand
             'sync_tasks' => $tracker->syncTasks(),
             'pull' => [
                 'statuses' => $tracker->pullStatuses(),
-                'comments' => $tracker->pullComments(),
             ],
             'status_map' => $tracker->statusMap(),
             'link_file' => $config->relativePath($links->path()),

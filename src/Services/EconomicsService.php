@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larapilot\Services;
 
+use Larapilot\Support\AiLeverage;
 use Larapilot\Support\ArtifactLanguage;
 use Larapilot\Support\AtomicFile;
 use Larapilot\Support\EconomicsStrings;
@@ -62,7 +63,11 @@ class EconomicsService
         'churn_monthly_pct' => [0.1, 100.0],
         'growth_monthly_pct' => [0.0, 200.0],
         'target_customers' => [0.0, 10000000.0],
+        'ai_tools_monthly' => [0.0, 100000.0],
     ];
+
+    /** Which effort the quote is priced on. */
+    public const PRICING_BASES = ['traditional', 'shared', 'ai'];
 
     /**
      * Subscription inputs that live under `saas.` in the profile.
@@ -233,6 +238,12 @@ class EconomicsService
             'owner_working' => $account === 'COMPANY' ? true : null,
             'extraction' => 'auto',
             'product_model' => 'auto',
+            // AI in the work: how much it takes off the hours (cautious, typical,
+            // agentic), what its tools cost a month per person, and which effort
+            // the quote is priced on (traditional, shared, ai).
+            'ai_level' => 'typical',
+            'ai_tools_monthly' => 100.0,
+            'pricing_basis' => 'traditional',
             'saas' => [
                 'price_monthly' => 29.0,
                 'price_annual' => 0.0,
@@ -363,11 +374,27 @@ class EconomicsService
             $current['extraction'] = $extraction;
         }
 
+        if (isset($current['ai_level'])) {
+            $level = strtolower(trim((string) $current['ai_level']));
+            if (! isset(AiLeverage::LEVELS[$level])) {
+                throw new \InvalidArgumentException('Invalid ai_level. Allowed: '.implode(', ', array_keys(AiLeverage::LEVELS)).'.');
+            }
+            $current['ai_level'] = $level;
+        }
+
+        if (isset($current['pricing_basis'])) {
+            $basis = strtolower(trim((string) $current['pricing_basis']));
+            if (! in_array($basis, self::PRICING_BASES, true)) {
+                throw new \InvalidArgumentException('Invalid pricing_basis. Allowed: '.implode(', ', self::PRICING_BASES).'.');
+            }
+            $current['pricing_basis'] = $basis;
+        }
+
         if (array_key_exists('owner_working', $current) && $current['owner_working'] !== null) {
             $current['owner_working'] = (bool) $current['owner_working'];
         }
 
-        foreach (['hourly_rate', 'hours_per_day', 'margin_target_pct', 'maintenance_annual_pct', 'overhead_monthly'] as $numeric) {
+        foreach (['hourly_rate', 'hours_per_day', 'margin_target_pct', 'maintenance_annual_pct', 'overhead_monthly', 'ai_tools_monthly'] as $numeric) {
             if (array_key_exists($numeric, $current)) {
                 $current[$numeric] = max(0, (float) $current[$numeric]);
             }
@@ -492,6 +519,7 @@ class EconomicsService
         if ($account === 'NONE') {
             return $payload + [
                 'quote' => null,
+                'ai' => null,
                 'tax' => null,
                 'alternate' => null,
                 'scenarios' => [],
@@ -512,7 +540,9 @@ class EconomicsService
         $regime = TaxCatalog::regime($country, $account, $regimeId);
         $countryMeta = TaxCatalog::country($country);
 
-        $quote = $this->buildQuote($effort, $profile, $regime, $countryMeta);
+        $basis = in_array($profile['pricing_basis'] ?? null, self::PRICING_BASES, true) ? (string) $profile['pricing_basis'] : 'traditional';
+        $quote = $this->buildQuote($this->effortForBasis($effort, $basis), $profile, $regime, $countryMeta);
+        $quote['pricing_basis'] = $basis;
         $tax = $this->applyTax(
             (float) $quote['gross'],
             (float) $quote['overhead_operating'],
@@ -562,6 +592,7 @@ class EconomicsService
                 'options' => $this->regimeOptions($country, $account),
             ],
             'quote' => $quote,
+            'ai' => $this->aiComparison($effort, $profile, $quote, $regime, $countryMeta, $account),
             'maintenance' => $maintenance + [
                 'annual' => (float) $quote['maintenance_year'],
                 'monthly' => (float) $quote['maintenance_monthly'],
@@ -673,6 +704,16 @@ class EconomicsService
             $clean['owner_working'] = filter_var($overrides['owner_working'], FILTER_VALIDATE_BOOLEAN);
         }
 
+        $level = strtolower(trim((string) ($overrides['ai_level'] ?? '')));
+        if (isset(AiLeverage::LEVELS[$level])) {
+            $clean['ai_level'] = $level;
+        }
+
+        $basis = strtolower(trim((string) ($overrides['pricing_basis'] ?? '')));
+        if (in_array($basis, self::PRICING_BASES, true)) {
+            $clean['pricing_basis'] = $basis;
+        }
+
         $tier = strtolower(trim((string) ($overrides['tier'] ?? '')));
         if (in_array($tier, EconomicsMarketService::TIERS, true)) {
             $clean['tier'] = $tier;
@@ -722,7 +763,7 @@ class EconomicsService
             $profile[$key] = $overrides[$key];
         }
 
-        foreach (['product_model', 'vat_mode', 'extraction', 'owner_working'] as $key) {
+        foreach (['product_model', 'vat_mode', 'extraction', 'owner_working', 'ai_level', 'pricing_basis'] as $key) {
             if (array_key_exists($key, $overrides)) {
                 $profile[$key] = $overrides[$key];
             }
@@ -759,6 +800,9 @@ class EconomicsService
             '--overhead-monthly='.$this->flagNumber($profile['overhead_monthly'] ?? 0),
             '--maintenance='.$this->flagNumber($profile['maintenance_annual_pct'] ?? 0),
             '--product-model='.($profile['product_model'] ?? 'auto'),
+            '--ai-level='.AiLeverage::level((string) ($profile['ai_level'] ?? 'typical')),
+            '--ai-tools-monthly='.$this->flagNumber($profile['ai_tools_monthly'] ?? 0),
+            '--pricing-basis='.($profile['pricing_basis'] ?? 'traditional'),
             '--price-monthly='.$this->flagNumber($saas['price_monthly'] ?? 0),
             '--churn='.$this->flagNumber($saas['churn_monthly_pct'] ?? 0),
         ];
@@ -885,6 +929,28 @@ class EconomicsService
         $built = $data['effort']['built'] ?? null;
         if (is_array($built)) {
             $lines[] = '- **Delivered so far:** '.$built['specs'].' specs with a build time, '.$built['quoted_hours'].' h in this quote, built in '.$built['build_display'].' (time in progress, pauses included)';
+        }
+
+        $ai = is_array($data['ai'] ?? null) ? $data['ai'] : null;
+        if ($ai !== null) {
+            $lines[] = '';
+            $lines[] = '## With AI or the traditional way';
+            $lines[] = '';
+            $lines[] = '| | Traditional | With AI ('.$ai['level'].') |';
+            $lines[] = '| --- | --- | --- |';
+            $lines[] = '| Hours of work | '.$ai['traditional']['hours'].' h | '.$ai['ai']['hours'].' h |';
+            $lines[] = '| Time to deliver | '.$ai['traditional']['calendar_months'].' months | '.$ai['ai']['calendar_months'].' months |';
+            $lines[] = '| Running costs | '.$this->money((float) $ai['traditional']['running'], $currency).' | '.$this->money((float) $ai['ai']['running'], $currency).' |';
+            $lines[] = '| AI tools | — | '.$this->money((float) $ai['ai']['tools'], $currency).' |';
+            $lines[] = '| A price that covers the work | '.$this->money((float) $ai['traditional']['price'], $currency).' | '.$this->money((float) $ai['ai']['price'], $currency).' |';
+            $lines[] = '| You keep, at the quoted price | '.$this->money((float) $ai['traditional']['keep'], $currency).' | '.$this->money((float) $ai['ai']['keep'], $currency).' |';
+            $lines[] = '| For each hour you work | '.$this->money((float) $ai['traditional']['keep_per_hour'], $currency).' | '.$this->money((float) $ai['ai']['keep_per_hour'], $currency).' |';
+            $lines[] = '';
+            $lines[] = '- **Saved:** '.$ai['saved_hours'].' h ('.$ai['saved_pct'].'%), about '.$ai['saved_months'].' months sooner';
+            $lines[] = '- **Quote priced on:** '.$ai['basis'].' effort — traditional '.$this->money((float) $ai['prices']['traditional'], $currency).' · half the saving '.$this->money((float) $ai['prices']['shared'], $currency).' · AI '.$this->money((float) $ai['prices']['ai'], $currency);
+            $lines[] = '- **AI share of the building hours:** '.round((float) ($data['effort']['ai']['share'] ?? 0) * 100).'%'
+                .(is_array($ai['measured'] ?? null) ? ', calibrated on '.$ai['measured']['specs'].' delivered stories' : ', the model of the '.$ai['level'].' level')
+                .'; review and coordination ('.$ai['review_hours'].' h) are not shortened';
         }
 
         $tax = is_array($data['tax'] ?? null) ? $data['tax'] : [];
@@ -1263,7 +1329,8 @@ class EconomicsService
         $settings = $this->config->settings();
         $settingHoursPerPoint = EffortEstimate::settingHoursPerPoint((string) ($settings['effort'] ?? 'STANDARD'));
 
-        $rows = $this->specEffortRows();
+        $aiLevel = AiLeverage::level((string) ($profile['ai_level'] ?? 'typical'));
+        $rows = $this->specEffortRows($aiLevel);
 
         $plannedHours = 0.0;
         $plannedPoints = 0;
@@ -1293,8 +1360,22 @@ class EconomicsService
         $unsizedSpecs = 0;
         $deliveredBase = 0.0;
 
+        $aiBase = 0.0;
+        $kindHours = [];
+
         foreach ($rows as $row) {
             ['hours' => $hours, 'from' => $from] = EffortEstimate::specHours($row['plan_hours'], $row['points'], $hoursPerPoint);
+
+            if ($from === 'plan') {
+                $aiBase += $row['ai_plan_hours'];
+
+                foreach ($row['kinds'] as $kind => $kindTotal) {
+                    $kindHours[$kind] = ($kindHours[$kind] ?? 0.0) + $kindTotal;
+                }
+            } else {
+                $aiBase += $hours * AiLeverage::blendedShare($aiLevel);
+                $kindHours['estimated'] = ($kindHours['estimated'] ?? 0.0) + $hours;
+            }
 
             if ($from === 'points') {
                 $unplannedPoints += $row['points'];
@@ -1348,6 +1429,11 @@ class EconomicsService
                 $plannedHours > 0 => 'plan_hours',
                 default => 'story_points',
             };
+        }
+
+        if ($rows === []) {
+            $aiBase = $baseHours * AiLeverage::blendedShare($aiLevel);
+            $kindHours = ['estimated' => $baseHours];
         }
 
         $buffer = self::PM_QA_BUFFER;
@@ -1404,6 +1490,96 @@ class EconomicsService
             'by_epic' => $this->groupEffort($breakdown, 'epic', $scopeMultiplier * $buffer, (float) $profile['hourly_rate']),
             'by_release' => $this->groupEffort($breakdown, 'release', $scopeMultiplier * $buffer, (float) $profile['hourly_rate']),
             'notes' => $this->effortNotes($source, $calibratedHoursPerPoint !== null),
+            'ai' => $this->aiEffort($aiLevel, $baseHours, $aiBase, $kindHours, $scopeMultiplier, $buffer, $adjusted, $profile, $teamSize),
+        ];
+    }
+
+    /**
+     * The same work built with AI. The building hours shrink by kind of task
+     * (`AiLeverage`), or by what the project measured once enough stories
+     * are delivered; review and coordination — the PM/QA buffer — do not.
+     *
+     * @param  array<string, float>  $kindHours  traditional base hours by kind of task
+     * @param  array<string, mixed>  $profile
+     * @return array<string, mixed>
+     */
+    protected function aiEffort(string $level, float $baseHours, float $aiBase, array $kindHours, float $scope, float $buffer, float $traditional, array $profile, float $teamSize): array
+    {
+        $modelShare = $baseHours > 0 ? $aiBase / $baseHours : AiLeverage::blendedShare($level);
+        $measured = $this->measuredAiShare();
+        $weight = $measured !== null ? min(1.0, $measured['specs'] / 10) : 0.0;
+        $share = $measured !== null ? (1 - $weight) * $modelShare + $weight * $measured['share'] : $modelShare;
+
+        $building = $baseHours * $share * $scope;
+        $review = $baseHours * $scope * ($buffer - 1);
+        $hours = $building + $review;
+        $hoursPerDay = max(1.0, (float) $profile['hours_per_day']);
+        $personMonths = $hours / max(1.0, $hoursPerDay * 20);
+        $saved = max(0.0, $traditional - $hours);
+
+        $kinds = [];
+
+        foreach ($kindHours as $kind => $hoursOfKind) {
+            $kindShare = $kind === 'estimated' ? AiLeverage::blendedShare($level) : 1 - AiLeverage::saving($kind, $level);
+            $kinds[] = [
+                'kind' => $kind,
+                'traditional' => round($hoursOfKind * $scope, 1),
+                // The measured share moves every kind the same way.
+                'ai' => round($hoursOfKind * $scope * ($measured !== null && $modelShare > 0 ? $kindShare * $share / $modelShare : $kindShare), 1),
+                'saving_pct' => (int) round((1 - $kindShare) * 100),
+            ];
+        }
+
+        usort($kinds, static fn (array $a, array $b): int => $b['traditional'] <=> $a['traditional']);
+
+        return [
+            'level' => $level,
+            'share' => round($share, 3),
+            'model_share' => round($modelShare, 3),
+            'measured' => $measured,
+            'measured_weight' => round($weight, 2),
+            'building_hours' => round($building, 1),
+            'review_hours' => round($review, 1),
+            'hours' => round($hours, 1),
+            'saved_hours' => round($saved, 1),
+            'saved_pct' => $traditional > 0 ? (int) round($saved / $traditional * 100) : 0,
+            'person_months' => round($personMonths, 1),
+            'calendar_months' => round($personMonths / max(0.25, $teamSize), 1),
+            'tools' => round(max(0.0, (float) ($profile['ai_tools_monthly'] ?? 0)) * $personMonths, 2),
+            'tools_monthly' => round(max(0.0, (float) ($profile['ai_tools_monthly'] ?? 0)), 2),
+            'kinds' => $kinds,
+        ];
+    }
+
+    /**
+     * What delivered stories took with AI: the minutes their sessions logged
+     * against their estimate. Three stories at least, or it is anecdote.
+     *
+     * @return array{specs: int, share: float, logged_hours: float, estimate_hours: float}|null
+     */
+    protected function measuredAiShare(): ?array
+    {
+        $specs = 0;
+        $logged = 0.0;
+        $estimate = 0.0;
+
+        foreach ($this->usage->actuals()['specs'] as $row) {
+            if (($row['logged_minutes'] ?? 0) >= 5 && ($row['estimate_hours'] ?? 0) > 0) {
+                $specs++;
+                $logged += (float) $row['logged_minutes'] / 60;
+                $estimate += (float) $row['estimate_hours'];
+            }
+        }
+
+        if ($specs < 3 || $estimate <= 0) {
+            return null;
+        }
+
+        return [
+            'specs' => $specs,
+            'share' => round(min(1.5, max(0.1, $logged / $estimate)), 3),
+            'logged_hours' => round($logged, 1),
+            'estimate_hours' => round($estimate, 1),
         ];
     }
 
@@ -1434,9 +1610,9 @@ class EconomicsService
     /**
      * One row per backlog item with the estimate signals it carries.
      *
-     * @return list<array{code: string, title: string, status: string, points: int, tasks: int, plan_hours: float, done: bool, epic: string|null, release: string|null}>
+     * @return list<array{code: string, title: string, status: string, points: int, tasks: int, plan_hours: float, ai_plan_hours: float, kinds: array<string, float>, done: bool, epic: string|null, release: string|null}>
      */
-    protected function specEffortRows(): array
+    protected function specEffortRows(string $aiLevel = 'typical'): array
     {
         $rows = [];
         $releases = $this->releaseIndex();
@@ -1448,6 +1624,8 @@ class EconomicsService
 
             $code = (string) ($spec['code'] ?? '');
             $planHours = 0.0;
+            $aiPlanHours = 0.0;
+            $kinds = [];
             $tasks = 0;
 
             if ($code !== '') {
@@ -1459,7 +1637,11 @@ class EconomicsService
                     }
 
                     $tasks++;
-                    $planHours += max(0.0, (float) ($task['estimate_hours'] ?? 0));
+                    $hours = max(0.0, (float) ($task['estimate_hours'] ?? 0));
+                    $kind = AiLeverage::kind($task);
+                    $planHours += $hours;
+                    $aiPlanHours += $hours * AiLeverage::share($task, $aiLevel);
+                    $kinds[$kind] = ($kinds[$kind] ?? 0.0) + $hours;
                 }
             }
 
@@ -1474,6 +1656,8 @@ class EconomicsService
                 'points' => max(0, (int) ($spec['points'] ?? 0)),
                 'tasks' => $tasks,
                 'plan_hours' => round($planHours, 1),
+                'ai_plan_hours' => round($aiPlanHours, 2),
+                'kinds' => $kinds,
                 'done' => $status === 'DONE',
                 'epic' => $this->stringOrNull($epic['title'] ?? null) ?? $this->stringOrNull($epic['code'] ?? null),
                 'release' => $releases[strtoupper($code)] ?? null,
@@ -1777,7 +1961,9 @@ class EconomicsService
         // Overhead follows person-months, not the calendar: putting two people
         // on the project halves the timeline without halving what it costs.
         $personMonths = max(0.25, (float) ($effort['person_months'] ?? $months));
-        $operatingOverhead = ((float) $profile['overhead_monthly']) * $personMonths;
+        // Priced on the AI effort, the AI tools are a running cost of the work.
+        $aiTools = max(0.0, (float) ($effort['ai_tools'] ?? 0));
+        $operatingOverhead = ((float) $profile['overhead_monthly']) * $personMonths + $aiTools;
         $complianceInQuote = ((float) ($regime['compliance_annual'] ?? 0) / 12) * $months;
         $overhead = $operatingOverhead;
         $direct = $labor + $overhead;
@@ -1815,6 +2001,7 @@ class EconomicsService
             'labor' => round($labor, 2),
             'overhead' => round($overhead, 2),
             'overhead_operating' => round($operatingOverhead, 2),
+            'ai_tools' => round($aiTools, 2),
             'overhead_compliance' => round($complianceInQuote, 2),
             'direct' => round($direct, 2),
             'margin' => round($margin, 2),
@@ -1833,6 +2020,109 @@ class EconomicsService
             'maintenance_year' => round($maintenance, 2),
             'maintenance_monthly' => round($maintenance / 12, 2),
             'currency' => (string) ($profile['currency'] ?: ($country['currency'] ?? 'EUR')),
+        ];
+    }
+
+    /**
+     * The effort the quote is priced on. `traditional` is the market effort
+     * of the work, the saving AI brings stays with whoever builds it; `ai`
+     * prices the hours it really takes with AI, plus its tools, the saving
+     * goes to the client; `shared` bills half of the saved hours.
+     *
+     * @param  array<string, mixed>  $effort
+     * @return array<string, mixed>
+     */
+    protected function effortForBasis(array $effort, string $basis): array
+    {
+        if ($basis === 'traditional' || ! is_array($effort['ai'] ?? null)) {
+            return $effort;
+        }
+
+        $ai = $effort['ai'];
+
+        return array_replace($effort, [
+            'billable_hours' => $basis === 'shared' ? $ai['hours'] + $ai['saved_hours'] / 2 : $ai['hours'],
+            'person_months' => $ai['person_months'],
+            'calendar_months' => $ai['calendar_months'],
+            'ai_tools' => $ai['tools'],
+        ]);
+    }
+
+    /**
+     * The two ways of building the same scope, side by side: the hours, the
+     * calendar, the running costs, the price each would justify, and what
+     * the builder keeps of the price on the quote either way.
+     *
+     * @param  array<string, mixed>  $effort
+     * @param  array<string, mixed>  $profile
+     * @param  array<string, mixed>  $quote
+     * @param  array<string, mixed>  $regime
+     * @param  array<string, mixed>  $country
+     * @return array<string, mixed>
+     */
+    protected function aiComparison(array $effort, array $profile, array $quote, array $regime, array $country, string $account): array
+    {
+        $ai = $effort['ai'];
+        $rate = (float) $profile['hourly_rate'];
+        $overheadMonthly = (float) $profile['overhead_monthly'];
+        $marginPct = (float) $profile['margin_target_pct'];
+        $discountPct = min(90.0, max(0.0, (float) ($profile['discount_pct'] ?? 0)));
+        $price = static fn (float $hours, float $personMonths, float $tools): float => round(
+            ($hours * $rate + $overheadMonthly * max(0.25, $personMonths) + $tools) * (1 + $marginPct / 100) * (1 - $discountPct / 100),
+            2
+        );
+
+        $traditional = [
+            'hours' => (float) $effort['billable_hours'],
+            'person_months' => (float) $effort['person_months'],
+            'calendar_months' => (float) $effort['calendar_months'],
+            'running' => round($overheadMonthly * max(0.25, (float) $effort['person_months']), 2),
+            'tools' => 0.0,
+        ];
+        $withAi = [
+            'hours' => (float) $ai['hours'],
+            'person_months' => (float) $ai['person_months'],
+            'calendar_months' => (float) $ai['calendar_months'],
+            'running' => round($overheadMonthly * max(0.25, (float) $ai['person_months']), 2),
+            'tools' => (float) $ai['tools'],
+        ];
+
+        $gross = (float) $quote['gross'];
+
+        // What each way leaves at the price on the quote, and the price it would justify.
+        $settle = function (array $way) use ($gross, $profile, $regime, $country, $account, $price): array {
+            $kept = (float) $this->applyTax($gross, $way['running'] + $way['tools'], $profile, $regime, $country, $account, max(0.25, $way['calendar_months']))['net_to_owner'];
+
+            return $way + [
+                'keep' => round($kept, 2),
+                'keep_per_hour' => $way['hours'] > 0 ? round($kept / $way['hours'], 2) : 0.0,
+                'price' => $price($way['hours'], $way['person_months'], $way['tools']),
+            ];
+        };
+        $traditional = $settle($traditional);
+        $withAi = $settle($withAi);
+
+        $prices = [
+            'traditional' => $traditional['price'],
+            'shared' => $price($withAi['hours'] + (float) $ai['saved_hours'] / 2, $withAi['person_months'], $withAi['tools']),
+            'ai' => $withAi['price'],
+        ];
+
+        return [
+            'basis' => (string) ($quote['pricing_basis'] ?? 'traditional'),
+            'level' => $ai['level'],
+            'traditional' => $traditional,
+            'ai' => $withAi,
+            'saved_hours' => (float) $ai['saved_hours'],
+            'saved_pct' => (int) $ai['saved_pct'],
+            'saved_months' => round(max(0.0, $traditional['calendar_months'] - $withAi['calendar_months']), 1),
+            'prices' => $prices,
+            'client_saving' => round(max(0.0, $prices['traditional'] - $prices['ai']), 2),
+            'kinds' => $ai['kinds'],
+            'review_hours' => (float) $ai['review_hours'],
+            'measured' => $ai['measured'],
+            'measured_weight' => (float) $ai['measured_weight'],
+            'tools_monthly' => (float) $ai['tools_monthly'],
         ];
     }
 
@@ -2842,6 +3132,7 @@ class EconomicsService
             'overridden' => array_keys($overrides),
             'groups' => [
                 'quote' => 'The quote',
+                'ai' => 'AI in the work',
                 'account' => 'Who is selling',
                 'saas' => 'Subscription',
             ],
@@ -2852,6 +3143,17 @@ class EconomicsService
                 $this->control('team_size', 'Team size', 'quote', (float) ($profile['team_size'] ?? 1), $teamOptions, $overrides, fn (float $v): string => $v == 1.0 ? '1 person' : $v.' people', 'How many people work in parallel. It compresses the timeline, not the price: overhead follows person-months.'),
                 $this->control('overhead_monthly', 'Monthly overhead', 'quote', (float) $profile['overhead_monthly'], [0.0, 150.0, 250.0, 500.0, 800.0, 1500.0], $overrides, $money, 'Tools, workspace, accountant share — charged per person-month of the project.'),
                 $this->control('maintenance_annual_pct', 'Maintenance', 'quote', (float) $profile['maintenance_annual_pct'], [0.0, 10.0, 15.0, 20.0, 25.0, $recommendedMaintenance], $overrides, fn (float $v): string => $v.'% / year'.($v === $recommendedMaintenance ? ' · inception' : ''), 'Yearly retainer as a share of the build. The inception answers — delivery target, who runs the server, how it ships, support window — recommend '.$recommendedMaintenance.'%.'),
+                $this->choice('pricing_basis', 'Quote priced on', 'ai', (string) ($profile['pricing_basis'] ?? 'traditional'), [
+                    ['value' => 'traditional', 'label' => 'Traditional effort'],
+                    ['value' => 'shared', 'label' => 'Half the AI saving'],
+                    ['value' => 'ai', 'label' => 'AI effort'],
+                ], $overrides, 'Which hours the client pays. Traditional: the market effort of the work, the AI saving stays with you. AI effort: the hours it really takes, plus the AI tools, the saving goes to the client. Half: you split it.'),
+                $this->choice('ai_level', 'AI use', 'ai', AiLeverage::level((string) ($profile['ai_level'] ?? 'typical')), [
+                    ['value' => 'cautious', 'label' => 'Cautious — about 1/6 fewer hours'],
+                    ['value' => 'typical', 'label' => 'Typical — about 1/3 fewer hours'],
+                    ['value' => 'agentic', 'label' => 'Agentic — about 1/2 fewer hours'],
+                ], $overrides, 'How much of the work an AI agent does. Review and coordination never shrink; the measured stories of this project take over once enough are delivered.'),
+                $this->control('ai_tools_monthly', 'AI tools / month', 'ai', (float) ($profile['ai_tools_monthly'] ?? 100), [0.0, 20.0, 100.0, 200.0, 400.0], $overrides, fn (float $v): string => $v > 0 ? $money($v).' / person' : 'None', 'What the AI subscriptions or API usage cost per person per month (an agent plan is 20–200). Counted for the months of AI work.'),
                 $this->choice('account', 'Account type', 'account', $account, [
                     ['value' => 'FREELANCE', 'label' => 'Freelance / sole trader'],
                     ['value' => 'COMPANY', 'label' => 'Company (SRL, Ltd, GmbH)'],
@@ -2910,6 +3212,9 @@ class EconomicsService
             'team_size' => (float) ($profile['team_size'] ?? 1),
             'overhead_monthly' => (float) $profile['overhead_monthly'],
             'maintenance_annual_pct' => (float) $profile['maintenance_annual_pct'],
+            'pricing_basis' => (string) ($profile['pricing_basis'] ?? 'traditional'),
+            'ai_level' => AiLeverage::level((string) ($profile['ai_level'] ?? 'typical')),
+            'ai_tools_monthly' => (float) ($profile['ai_tools_monthly'] ?? 100),
             'account' => $account,
             'country' => $country,
             'regime' => (string) ($profile['regime'] ?: TaxCatalog::defaultRegime($country, $account === 'NONE' ? 'FREELANCE' : $account)),

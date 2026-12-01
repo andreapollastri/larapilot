@@ -1,0 +1,82 @@
+# Larapilot
+
+> Larapilot is a Laravel package (andreapollastri/larapilot) for spec-driven product work with AI agents through Laravel Boost: a PRD, a backlog of user stories with numbered EARS acceptance criteria, a plan per story, implementation and review by skills (`/larapilot-*`), every artifact as files in `.larapilot/`, and a dashboard at `/larapilot` that shows them. Version 6.0.0.
+
+Every section of the documentation is one page, https://larapilot.web.ap.it/, with an anchor per topic. The README of the repository says the same in Markdown: https://github.com/andreapollastri/larapilot#readme. Every Artisan command prints one JSON envelope (`{"schema":"larapilot/v1","kind":…,"data":…}`), and `php artisan larapilot:context {skill}` gives an agent exactly the files a skill needs.
+
+## Start
+
+- [Quickstart](https://larapilot.web.ap.it/#quickstart): install with Composer, `php artisan larapilot:install`, Boost, the first skill
+- [Laravel 10, PHP 8.1, Boost 1](https://larapilot.web.ap.it/#boost-1): an older stack
+- [Sail and Docker](https://larapilot.web.ap.it/#sail): Artisan inside a container
+- [Which skill](https://larapilot.web.ap.it/#which-skill): the skill to start with, by situation
+- [How it works](https://larapilot.web.ap.it/#how-it-works): the loop inception → spec → plan → implement → review
+- [Concepts](https://larapilot.web.ap.it/#concepts): PRD, backlog, plan, status machine, personas
+
+## What is new
+
+- [What 6.0 adds](https://larapilot.web.ap.it/#v6): shadcn/ui dashboard, passkeys, MCP over HTTP and the MCP servers of every agent, stories with screens, diagrams, EARS criteria, open questions, `larapilot:verify`, Economics with AI or the traditional way, self-update
+- [What 5.2 adds](https://larapilot.web.ap.it/#v5-2) and [5.1](https://larapilot.web.ap.it/#v5-1): versions everywhere, existing codebases, roles
+- [Upgrading](https://larapilot.web.ap.it/#deep-dive-update): `composer update`, `larapilot:update`, `larapilot:self-update`; [major releases](https://larapilot.web.ap.it/#upgrade-major)
+
+## Workflow
+
+- [Workflow and status machine](https://larapilot.web.ap.it/#deep-dive-workflow): TODO → PLANNED → IN PROGRESS → REVIEW → DONE, and the guards between them
+- [The PRD](https://larapilot.web.ap.it/#deep-dive-prd): sections, ids (FR, J, NFR, Q), validation, changes, from PRD to backlog
+- [Skills](https://larapilot.web.ap.it/#deep-dive-skills): every packaged `/larapilot-*` skill
+- [Custom skills](https://larapilot.web.ap.it/#deep-dive-custom-skills): your own slash commands
+- [Workflow hooks](https://larapilot.web.ap.it/#deep-dive-hooks): your commands on the transitions
+- [Git workflow](https://larapilot.web.ap.it/#deep-dive-gitflow): branches and commits per story and task
+- [Artifacts](https://larapilot.web.ap.it/#deep-dive-artifacts): what lands in `.larapilot/`
+- [Developer domain docs](https://larapilot.web.ap.it/#deep-dive-dev-docs): `.larapilot/docs/devs/`, one file per domain
+- [Design systems and mockups](https://larapilot.web.ap.it/#deep-dive-design-systems)
+- [Code quality gate](https://larapilot.web.ap.it/#deep-dive-code-quality): Pint and Larastan, on changed files or all
+
+## Settings
+
+- [Project settings](https://larapilot.web.ap.it/#deep-dive-settings): effort, backlog, git mode, testing, account, and the toggles
+- [Settings from the CLI](https://larapilot.web.ap.it/#deep-dive-settings-cli): `larapilot:settings-set`
+- [Personas](https://larapilot.web.ap.it/#deep-dive-personas): the 30 agents the skills speak as
+
+## Dashboard
+
+- [Dashboard](https://larapilot.web.ap.it/#deep-dive-dashboard): pages, roles, environments
+- [Sign-in, roles, passkeys](https://larapilot.web.ap.it/#deep-dive-dashboard-auth)
+- [Board](https://larapilot.web.ap.it/#deep-dive-dashboard-board), [Spec](https://larapilot.web.ap.it/#deep-dive-dashboard-spec), [Plan](https://larapilot.web.ap.it/#deep-dive-dashboard-plan), [Versions](https://larapilot.web.ap.it/#deep-dive-dashboard-versions), [Roadmap](https://larapilot.web.ap.it/#deep-dive-dashboard-roadmap), [Forecast](https://larapilot.web.ap.it/#deep-dive-dashboard-forecast), [Usage](https://larapilot.web.ap.it/#deep-dive-dashboard-usage)
+- [File manager](https://larapilot.web.ap.it/#deep-dive-dashboard-files), [Database](https://larapilot.web.ap.it/#deep-dive-dashboard-database), [Anonymization](https://larapilot.web.ap.it/#deep-dive-dashboard-anonymization), [Logs](https://larapilot.web.ap.it/#deep-dive-dashboard-logs), [Laravel](https://larapilot.web.ap.it/#deep-dive-dashboard-laravel), [Git](https://larapilot.web.ap.it/#deep-dive-dashboard-git)
+
+## Economics
+
+- [Economics](https://larapilot.web.ap.it/#deep-dive-economics): the pricing tool and the client quote, freelance or company, 38 countries
+- [With AI or the traditional way](https://larapilot.web.ap.it/#deep-dive-economics-ai): traditional effort vs AI effort by kind of task, who gets the saving (`pricing_basis`)
+- [Sold as](https://larapilot.web.ap.it/#deep-dive-economics-models): fixed price, SaaS, e-commerce, licensed package
+- [Lucille's usage ledger](https://larapilot.web.ap.it/#deep-dive-usage): time and tokens per skill and story
+
+## API, CLI, MCP
+
+- [Artisan CLI](https://larapilot.web.ap.it/#deep-dive-cli): every `larapilot:*` command and its envelope
+- [JSON API](https://larapilot.web.ap.it/#deep-dive-api): read endpoints, OpenAPI at `/larapilot/api/openapi.json`; [hardening](https://larapilot.web.ap.it/#deep-dive-api-hardening); [diagnostics](https://larapilot.web.ap.it/#deep-dive-api-diagnostics)
+- MCP: the `larapilot` MCP server (stdio: `php artisan mcp:start larapilot`; HTTP: `POST /larapilot/mcp`) and the MCP servers of the project — see the README, https://github.com/andreapollastri/larapilot#mcp-servers
+
+## Security and operations
+
+- [Security scanners — Aikido or Hackly](https://larapilot.web.ap.it/#deep-dive-aikido)
+- [Production errors — Boogle and others](https://larapilot.web.ap.it/#deep-dive-boogle)
+- [SBOM and vendor audit](https://larapilot.web.ap.it/#deep-dive-sbom); [Checkpoint](https://larapilot.web.ap.it/#deep-dive-checkpoint)
+- [Upgrades — Laravel, PHP, database](https://larapilot.web.ap.it/#deep-dive-upgrades)
+
+## Integrations
+
+- [Integrations](https://larapilot.web.ap.it/#deep-dive-integrations): forges, notifications
+- [Project trackers](https://larapilot.web.ap.it/#deep-dive-tracker): Linear, Asana, Jira, Trello, ClickUp, Monday
+- [Backstage](https://larapilot.web.ap.it/#deep-dive-backstage)
+- [Frontend companion](https://larapilot.web.ap.it/#deep-dive-frontend-companion): a split frontend repository
+
+## Examples
+
+- [A new product](https://larapilot.web.ap.it/#example-new-product), [an existing app](https://larapilot.web.ap.it/#example-adopt), [a package](https://larapilot.web.ap.it/#example-package), [a legacy port](https://larapilot.web.ap.it/#example-legacy-porting), [a feature](https://larapilot.web.ap.it/#example-new-feature), [a bug fix](https://larapilot.web.ap.it/#example-bug-fix), [triage](https://larapilot.web.ap.it/#example-triage), [a PRD revision](https://larapilot.web.ap.it/#example-prd-revision), [a tracker sync](https://larapilot.web.ap.it/#example-tracker-sync), [a custom skill](https://larapilot.web.ap.it/#example-custom-skill)
+
+## Optional
+
+- [Studio](https://studio.web.ap.it): Larapilot for the whole team, self-hosted
+- [Changelog](https://github.com/andreapollastri/larapilot/blob/main/CHANGELOG.md)

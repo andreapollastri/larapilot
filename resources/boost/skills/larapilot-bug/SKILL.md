@@ -169,7 +169,7 @@ When the user chose **Product requirement gap**:
 
 Reuse the existing **Maintenance** epic from `spec-list` when one exists — create it once, never a new epic per fix (**Epic consolidation**, Project Settings).
 
-```yaml
+````yaml
 specs:
   - code: US-XXX
     title: "Fix: {short summary}"
@@ -200,13 +200,26 @@ specs:
       **Steps to Reproduce**
       1. ...
 
+      **How it breaks**
+      ```mermaid
+      sequenceDiagram
+          actor User
+          User->>App: {{the step that fails}}
+          App-->>User: {{what happens now}} ✗ — {{what should}} (AC-1)
+      ```
+
       **Acceptance Criteria**
-      - [ ] Bug fixed — the promise holds again: {{quoted promise, observable}}
-      - [ ] Regression test covers the failure and fails without the fix (Anne)
+      - [ ] **AC-1** — When {{the steps to reproduce}}, the app shall {{the promise, observable}}. `verify: test` `traces: FR-XXX`
+      - [ ] **AC-2** — If {{the input or state that broke it}}, then the app shall {{the correct refusal or result}}. `verify: test`
+
+      **Done when**
+      - [ ] The regression test for AC-1 fails without the fix (Anne)
       - [ ] Root cause named in the fix commit; the domain's developer doc updated when behavior changes
       - [ ] No security regression (Lars/Oliver when security-related)
       - [ ] Factory/seeder updated if schema touched
-```
+````
+
+Criteria are EARS lines numbered **AC-n** — the behavior that holds again, never the process; the process is **Done when**. **How it breaks** is a `` ```mermaid `` sequence of the failing path, the wrong step marked `✗`. A question the report leaves open goes under **Open questions** as `- [ ] **Q-n** — …`, is asked in one AskQuestion round, and is recorded with `php artisan larapilot:spec-answer US-XXX Q-n --answer="…" --skill=larapilot-bug`; `spec-plan` refuses a story with a question open.
 
 Validate → `spec-add` → delete temp file.
 
