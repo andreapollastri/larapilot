@@ -8,7 +8,7 @@ return [
     'og' => ['title' => 'Upgrading Larapilot', 'kicker' => 'Docs · Reference'],
     'body' => function () { ?>
 
-<h2>Within a major</h2>
+<h2 id="within-a-major">Within a major</h2>
 <?= code('composer update andreapollastri/larapilot laravel/boost --with-dependencies
 php artisan larapilot:update
 php artisan larapilot:doctor', 'bash') ?>
@@ -30,6 +30,7 @@ php artisan larapilot:self-update apply          # composer update, then larapil
 php artisan larapilot:self-update apply --force  # the same even when nothing is newer
 php artisan larapilot:self-update auto --on      # every night at 04:MM, from the Laravel scheduler', 'bash') ?>
 <p>The nightly run needs the scheduler, waits while <code>composer.json</code> or <code>composer.lock</code> has uncommitted changes, and never runs in production. A new major is announced, never installed by itself. Admins do the same from the <strong>Updates</strong> page — opened from the version number at the foot of the sidebar, with a dot when a release is ready — which also shows the last run and its log.</p>
+<p>Started from the page, the update runs as it would from your shell: with your home directory, the PHP of the project, and a <code>composer.phar</code> at the root of the project when there is one. When the web server does not find Composer, name it: <code>LARAPILOT_COMPOSER=/full/path/to/composer</code>. On 6.0.0 and 6.0.1 the page stops on <em>The HOME or COMPOSER_HOME environment variable must be set</em> under PHP-FPM: update once from a terminal — the commands of <a href="#within-a-major">Within a major</a> — and the page works from 6.0.2 on.</p>
 <?= shot('updates', 'The Updates page: the installed version, the newest release, check, update, force update, and nightly updates', ['url' => 'fernway.test/larapilot/updates']) ?>
 
 <h2 id="from-an-older-major">From an older major</h2>

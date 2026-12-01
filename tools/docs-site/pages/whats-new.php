@@ -9,6 +9,9 @@ return [
     'og' => ['title' => 'What’s new in Larapilot 6.0', 'kicker' => 'Release'],
     'body' => function () { ?>
 
+<h2 id="6-0-2">6.0.2 — updates from the dashboard</h2>
+<p><strong>Update</strong> on the Updates page stopped on Composer under PHP-FPM, which hands no home directory down to what it starts. The update now runs as it would from your shell — your home, the PHP of the project, a <code>composer.phar</code> at its root when there is one — and says so when Composer is not found. Coming from 6.0.0 or 6.0.1, <a href="/docs/upgrading/#within-a-major">update once from a terminal</a>.</p>
+
 <h2 id="6-0-1">6.0.1 — stories that keep moving</h2>
 <p>The first tagged release with <a href="#stories-that-build-on-stories">one branch per story</a>, and the fixes that make it hold: the next story starts while the last one waits for review, and nothing in git stops it. Coming from 6.0.0, read <a href="/docs/upgrading/#to-6-0-1">To 6.0.1</a>.</p>
 <ul>

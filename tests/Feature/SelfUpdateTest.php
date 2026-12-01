@@ -120,6 +120,67 @@ it('reports a failed composer run and changes nothing else', function (): void {
         ->and((string) file_get_contents(base_path('.larapilot/self-update.log')))->not->toContain('refreshed');
 });
 
+it('gives Composer a home and the PHP of the project when the web server hands down neither', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    fakeLarapilotReleases([installedLarapilot(), '6.0.99']);
+    fakeComposer();
+
+    $script = base_path('.larapilot/tmp-fake-composer.php');
+    file_put_contents($script, "<?php echo 'home='.getenv('HOME').PHP_EOL.'path='.getenv('PATH').PHP_EOL.'quiet='.getenv('COMPOSER_NO_INTERACTION').PHP_EOL;");
+
+    // What a command started from PHP-FPM is given: no HOME, the PATH of a service.
+    $kept = [getenv('HOME'), getenv('PATH'), $_SERVER['HOME'] ?? null, $_SERVER['PATH'] ?? null, $_ENV['HOME'] ?? null, $_ENV['PATH'] ?? null];
+    putenv('HOME');
+    putenv('PATH=/usr/bin:/bin');
+    unset($_SERVER['HOME'], $_ENV['HOME'], $_ENV['PATH']);
+    $_SERVER['PATH'] = '/usr/bin:/bin';
+
+    try {
+        expect(app(SelfUpdateService::class)->apply())->toMatchArray(['status' => 'done']);
+    } finally {
+        putenv($kept[0] === false ? 'HOME' : 'HOME='.$kept[0]);
+        putenv($kept[1] === false ? 'PATH' : 'PATH='.$kept[1]);
+
+        foreach ([['_SERVER', 'HOME', $kept[2]], ['_SERVER', 'PATH', $kept[3]], ['_ENV', 'HOME', $kept[4]], ['_ENV', 'PATH', $kept[5]]] as [$global, $name, $value]) {
+            if ($value === null) {
+                unset($GLOBALS[$global][$name]);
+            } else {
+                $GLOBALS[$global][$name] = $value;
+            }
+        }
+    }
+
+    $log = (string) file_get_contents(base_path('.larapilot/self-update.log'));
+
+    expect($log)->toContain('home='.posix_getpwuid(posix_geteuid())['dir'].PHP_EOL)
+        ->and($log)->toContain('path='.dirname(PHP_BINARY).PATH_SEPARATOR)
+        ->and($log)->toContain('/usr/bin'.PATH_SEPARATOR.'/bin')
+        ->and($log)->toContain('quiet=1');
+})->skip(! function_exists('posix_getpwuid') || ! is_dir((string) (posix_getpwuid(posix_geteuid())['dir'] ?? '')), 'Needs a POSIX user with a home.');
+
+it('finds the Composer of the project, and says when there is none to find', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    fakeLarapilotReleases([installedLarapilot(), '6.0.99']);
+    fakeComposer();
+
+    // A composer.phar at the root of the project is the one to call.
+    config()->set('larapilot.self_update.composer', 'composer');
+    file_put_contents(base_path('composer.phar'), "<?php echo 'phar '.implode(' ', array_slice(\$argv, 1)).PHP_EOL;");
+
+    try {
+        expect(app(SelfUpdateService::class)->apply())->toMatchArray(['status' => 'done'])
+            ->and((string) file_get_contents(base_path('.larapilot/self-update.log')))->toContain('phar update andreapollastri/larapilot');
+    } finally {
+        @unlink(base_path('composer.phar'));
+    }
+
+    // A command the shell does not find is not a failed update: it names the setting.
+    config()->set('larapilot.self_update.composer', 'larapilot-no-such-composer');
+
+    expect(app(SelfUpdateService::class)->apply())->toMatchArray(['status' => 'failed'])
+        ->and(app(SelfUpdateService::class)->state()['message'])->toContain('Composer was not found from here: set LARAPILOT_COMPOSER');
+})->skip(DIRECTORY_SEPARATOR === '\\', 'The shell of Windows answers another code.');
+
 it('runs nightly only when turned on, and never in production', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
     fakeLarapilotReleases([installedLarapilot(), '6.0.99']);

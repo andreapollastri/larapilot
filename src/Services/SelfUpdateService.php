@@ -306,12 +306,14 @@ class SelfUpdateService
 
         $this->log("\n=== ".now()->toIso8601String().' · '.($nightly ? 'nightly' : 'manual').($force ? ' · forced' : '')." · from {$previous}\n");
 
-        $composer = $this->run(
-            trim((string) config('larapilot.self_update.composer', 'composer')).' update '.escapeshellarg(self::PACKAGE).' --with-dependencies --no-interaction --no-progress'
-        );
+        $composer = $this->run($this->composer().' update '.escapeshellarg(self::PACKAGE).' --with-dependencies --no-interaction --no-progress');
 
         if ($composer !== 0) {
-            return $this->finish('failed', 'composer update failed (exit '.$composer.'): see the log. Nothing else changed.', $lockBefore);
+            // 127 is the shell's "command not found": a web server has a
+            // shorter PATH than the shell Composer was installed from.
+            return $this->finish('failed', $composer === 127
+                ? 'Composer was not found from here: set LARAPILOT_COMPOSER to its full path in .env (the path `which composer` prints). Nothing changed.'
+                : 'composer update failed (exit '.$composer.'): see the log. Nothing else changed.', $lockBefore);
         }
 
         $refresh = $this->run(trim((string) config('larapilot.self_update.refresh', '')) ?: escapeshellarg($this->php()).' artisan larapilot:update --no-interaction');
@@ -346,7 +348,7 @@ class SelfUpdateService
             ? 'start /B "" '.$command.' >> '.$log.' 2>&1'
             : 'nohup '.$command.' >> '.$log.' 2>&1 &';
 
-        Process::fromShellCommandline($detached, base_path())->run();
+        Process::fromShellCommandline($detached, base_path(), $this->environment())->run();
     }
 
     protected function php(): string
@@ -354,6 +356,102 @@ class SelfUpdateService
         $found = (new PhpExecutableFinder)->find(false);
 
         return is_string($found) && $found !== '' ? $found : 'php';
+    }
+
+    /**
+     * The Composer to call: the one the project names, a `composer.phar` at
+     * its root, else the `composer` of the PATH.
+     */
+    protected function composer(): string
+    {
+        $named = trim((string) config('larapilot.self_update.composer', ''));
+
+        if ($named !== '' && $named !== 'composer') {
+            return $named;
+        }
+
+        return is_file(base_path('composer.phar')) ? escapeshellarg($this->php()).' composer.phar' : 'composer';
+    }
+
+    /**
+     * What the commands of an update need from the environment, and a web
+     * server does not hand down. PHP-FPM clears it: Composer does not run
+     * without a home, and finds neither itself nor the PHP of the project
+     * on the PATH a service is given.
+     *
+     * @return array<string, string>
+     */
+    protected function environment(): array
+    {
+        $windows = DIRECTORY_SEPARATOR === '\\';
+        $environment = ['COMPOSER_NO_INTERACTION' => '1'];
+        $home = $this->home();
+
+        if ($home !== null) {
+            $environment[$windows ? 'APPDATA' : 'HOME'] = $home;
+        } elseif ($this->inherited('COMPOSER_HOME') === null) {
+            // A user with no home (a service account): Composer still needs
+            // a place for its cache and its configuration.
+            $environment['COMPOSER_HOME'] = sys_get_temp_dir().DIRECTORY_SEPARATOR.'larapilot-composer';
+        }
+
+        if ($windows) {
+            return $environment;
+        }
+
+        // The PHP of the project first — `composer` starts with `env php`,
+        // and another version would resolve other packages — then where
+        // Composer and git usually are.
+        $php = $this->php();
+        $usual = ['/usr/local/bin', '/opt/homebrew/bin', '/usr/bin', '/bin'];
+
+        if ($home !== null) {
+            $usual[] = $home.'/Library/Application Support/Herd/bin';
+        }
+
+        $environment['PATH'] = implode(PATH_SEPARATOR, array_values(array_unique([
+            ...(str_contains($php, '/') ? [dirname($php)] : []),
+            ...array_filter(explode(PATH_SEPARATOR, (string) $this->inherited('PATH'))),
+            ...array_filter($usual, 'is_dir'),
+        ])));
+
+        return $environment;
+    }
+
+    /**
+     * The home of the user this process runs as — from the environment, else
+     * from the system — or null when there is none to write in. On Windows,
+     * the folder Composer keeps its own under (`APPDATA`).
+     */
+    protected function home(): ?string
+    {
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $profile = $this->inherited('USERPROFILE');
+            $home = $this->inherited('APPDATA') ?? ($profile !== null ? $profile.'\\AppData\\Roaming' : null);
+        } else {
+            $home = $this->inherited('HOME');
+
+            if ($home === null && function_exists('posix_getpwuid') && function_exists('posix_geteuid')) {
+                $user = posix_getpwuid(posix_geteuid());
+                $home = is_array($user) ? (string) $user['dir'] : null;
+            }
+        }
+
+        return $home !== null && $home !== '' && is_dir($home) ? $home : null;
+    }
+
+    /**
+     * A variable of the environment this process was given, or null.
+     */
+    protected function inherited(string $name): ?string
+    {
+        foreach ([getenv($name), $_SERVER[$name] ?? null, $_ENV[$name] ?? null] as $value) {
+            if (is_string($value) && $value !== '') {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -409,7 +507,7 @@ class SelfUpdateService
     {
         $this->log('$ '.$command."\n");
 
-        $process = Process::fromShellCommandline($command, base_path(), ['COMPOSER_NO_INTERACTION' => '1'], null, 900);
+        $process = Process::fromShellCommandline($command, base_path(), $this->environment(), null, 900);
         $process->run(function (string $type, string $buffer): void {
             $this->log($buffer);
         });

@@ -1,4 +1,4 @@
-# Larapilot 6.0.1 — the documentation
+# Larapilot 6.0.2 — the documentation
 
 Source: https://larapilot.web.ap.it/
 
@@ -131,6 +131,7 @@ LARAPILOT_MCP_HTTP=falseNo MCP server over HTTP
 LARAPILOT_PASSKEYS=falseNo passkeys
 LARAPILOT_ARTISANThe Artisan of the project in a container: docker compose exec app php artisan
 LARAPILOT_VERIFY_COMMANDThe command that runs a story’s test group; {php}, {group}, {junit} are filled in
+LARAPILOT_COMPOSERThe Composer the updates call, by its full path, when the web server does not find composer
 LARAPILOT_API_TOKENAn API token from the environment
 LARAPILOT_API_OPEN_HOSTSHosts the tokenless API and MCP server also answer under on a developer’s machine — a tunnel, a cloud workspace: *.example.dev,app.ngrok.dev
 LARAPILOT_STORY_BRANCHES=falseGit stays in your hands: spec-start and spec-approve open and merge no branch
@@ -598,7 +599,7 @@ URL: https://larapilot.web.ap.it/
 
 An open-source Laravel package that turns an idea into a PRD, stories with screens and testable criteria, a plan, code your AI agent writes task by task, and tests that prove it.
 
-v6.0.1 Stories you can see and prove, a new dashboard, passkeys, MCP
+v6.0.2 Stories you can see and prove, a new dashboard, passkeys, MCP
  AI writes the code.Larapilot keeps it on spec.
 
  An open-source Laravel package that turns an idea into a PRD, stories you can see, a plan per story, code your agent writes task by task — and the tests that prove it. Every step is a file in your repo, with a dashboard at /larapilot.
@@ -1727,6 +1728,8 @@ php artisan larapilot:self-update auto --on # every night at 04:MM, from the Lar
 
 The nightly run needs the scheduler, waits while composer.json or composer.lock has uncommitted changes, and never runs in production. A new major is announced, never installed by itself. Admins do the same from the Updates page — opened from the version number at the foot of the sidebar, with a dot when a release is ready — which also shows the last run and its log.
 
+Started from the page, the update runs as it would from your shell: with your home directory, the PHP of the project, and a composer.phar at the root of the project when there is one. When the web server does not find Composer, name it: LARAPILOT_COMPOSER=/full/path/to/composer. On 6.0.0 and 6.0.1 the page stops on The HOME or COMPOSER_HOME environment variable must be set under PHP-FPM: update once from a terminal — the commands of Within a major — and the page works from 6.0.2 on.
+
 fernway.test/larapilot/updates
 
 From an older major
@@ -1873,6 +1876,10 @@ Studio: the chat runs the skills; the preview of the branch sits beside it.
 URL: https://larapilot.web.ap.it/docs/whats-new/
 
 Larapilot 6.0: a dashboard on shadcn/ui, passkeys, MCP both ways, stories with screens, diagrams and EARS criteria, larapilot:verify, global search, AI economics, and self-updates.
+
+6.0.2 — updates from the dashboard
+
+Update on the Updates page stopped on Composer under PHP-FPM, which hands no home directory down to what it starts. The update now runs as it would from your shell — your home, the PHP of the project, a composer.phar at its root when there is one — and says so when Composer is not found. Coming from 6.0.0 or 6.0.1, update once from a terminal.
 
 6.0.1 — stories that keep moving
 

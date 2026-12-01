@@ -333,6 +333,10 @@ return [
     // larapilot:self-update: the Composer binary it calls to update the
     // package within the constraint of composer.json (the nightly run is
     // turned on per machine from the Updates page or with `self-update auto --on`).
+    // `composer` is a composer.phar at the root of the project when there is
+    // one, else the Composer of the PATH; name its full path when the web
+    // server does not find it. The update is given a home and the PHP of the
+    // project, which PHP-FPM does not hand down.
     'self_update' => [
         'composer' => env('LARAPILOT_COMPOSER', 'composer'),
         // What refreshes the runtime, skills, and Boost after the package

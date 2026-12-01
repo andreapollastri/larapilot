@@ -331,7 +331,7 @@ php artisan larapilot:self-update apply          # --force reinstalls even when 
 php artisan larapilot:self-update auto --on      # every night, from the Laravel scheduler
 ```
 
-Admins do the same from **Updates** — the version number at the foot of the dashboard’s sidebar.
+Admins do the same from **Updates** — the version number at the foot of the dashboard’s sidebar. When the web server does not find Composer, name it: `LARAPILOT_COMPOSER=/full/path/to/composer`.
 
 **From 5.x to 6.0** — raise the constraint (`composer require andreapollastri/larapilot:^6.0 --dev --with-all-dependencies`), then `larapilot:update`. Nothing in `.larapilot/` is migrated. What changes: the dashboard’s CSS variables carry shadcn’s names; `/larapilot/mcp` is the MCP server over HTTP; `auth.yaml` holds passkeys; story comments are gone; and `spec-plan` / `spec-review` gate the stories written in the 6.0 shape. Details: [Upgrading](https://larapilot.web.ap.it/docs/upgrading/) and the [changelog](CHANGELOG.md).
 
