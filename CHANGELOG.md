@@ -2,6 +2,45 @@
 
 All notable changes to `larapilot` will be documented in this file.
 
+## [6.0.0] - 2026-12-01
+
+The dashboard renewed on shadcn/ui, a new door with passkeys, and MCP both ways: Larapilot over HTTP for agents elsewhere, and the MCP servers of every agent of the project in one place.
+
+### Breaking
+
+- **The dashboard is drawn on shadcn/ui, and its CSS variables carry shadcn's names** — every view uses the tokens of shadcn/ui v4 (style `new-york-v4`, base colour `neutral`) with shadcn's own names and values, in `resources/views/shared/tokens.blade.php`, shared by the dashboard, the door, and the public roadmap. A view or a stylesheet of yours that reads the variables of 5.x reads them under their new name: `--bg` → `--background`, `--surface` → `--card`, `--surface-2` → `--muted`, `--surface-3` → `--accent`, `--border-strong` → `--input`, `--text` and `--text-2` → `--foreground`, `--muted` → `--muted-foreground`, `--accent` → `--primary`, `--accent-strong` → `--accent-foreground`, `--accent-soft` → `--secondary`, `--accent-contrast` → `--primary-foreground`, `--danger-solid` → `--destructive`, `--shadow` → `--shadow-xs`, `--radius` / `--radius-sm` / `--radius-xs` → `--radius-xl` / `--radius-md` / `--radius-sm`, `--sidebar` (the width) → `--sidebar-width`, `--font` / `--mono` → `--font-sans` / `--font-mono`. The status tones (`--ok`, `--warn`, `--danger`, `--violet` and their `-fill`), `--status-*`, and `--heat-*` keep their names, with Tailwind v4 values.
+- **`/larapilot/mcp` is Larapilot's MCP server over HTTP** — a `POST` endpoint behind the door of the JSON API, on by default (`LARAPILOT_MCP_HTTP=false` turns it off). An application route of its own at that address is shadowed.
+- **`auth.yaml` holds passkeys** — `webauthn_id` and `passkeys` under a user. Larapilot 5.x reads the file and drops them at its next write: a downgrade loses the passkeys, nothing else.
+
+### Added
+
+- **A new shell** — shadcn's *sidebar-07*: a sidebar that collapses to its icons (**Ctrl/⌘ B**, remembered per browser), an inset page with a header and a breadcrumb (**Workflow / Board**), the signed-in user at the foot with a menu (**Account**, **Passkeys**, **Sign out**), the theme switch and the version beside it; on a phone the sidebar is a sheet.
+- **A command menu** — **Ctrl/⌘ K**, or **Go to a page…** in the header: every page the role opens, filtered as you type, and the theme and the sidebar, with the keyboard alone.
+- **shadcn components in plain CSS** — Button (default, outline, secondary, ghost, destructive; sm and lg), Card, section cards with the gradient of *dashboard-01*, outline Badge with a status dot, Input / Select / Textarea with the focus ring, Alert with its icon, Table, Progress, Kbd, DropdownMenu; no uppercase labels anywhere. Every page of the dashboard follows, light and dark.
+- **A new door** — the sign-in, the code of the authenticator, its enrolment, and the page of a dashboard with no user yet stand on shadcn's *login-04* split: the form on one side, on the other an abstract drawing of developer experience — branches of work flowing into the pilot, commits riding them, the tools and agents it works with on their orbits, a few glyphs of the trade — in pure SVG and CSS, still under `prefers-reduced-motion`. The environment shows as a badge.
+- **Passkeys** — every user adds passkeys from **Account** (Touch ID, Face ID, Windows Hello, a phone, a security key, a password manager), renames and removes them, and signs in with **Sign in with a passkey**: discoverable, nothing typed. User verification is required on both ceremonies, so a passkey stands for the password and the second factor together — it skips the code of the authenticator, and production takes it as a second factor. The WebAuthn ceremonies are verified by Larapilot itself, with no dependency: CBOR and COSE parsed in `Larapilot\Support\WebAuthn`, ES256, RS256, and Ed25519 (libsodium), challenge one-time in the session for five minutes, origin and relying party checked, the signature counter checked against cloning, attestation `none`. Only public keys are kept. A session opened with a passkey ends when that passkey is removed. `LARAPILOT_PASSKEY_RP_ID`, `LARAPILOT_PASSKEY_ORIGINS`, `LARAPILOT_PASSKEY_RP_NAME`, `LARAPILOT_PASSKEY_TIMEOUT`, and `LARAPILOT_PASSKEYS=false`.
+- **Passkeys for admins** — **Users** shows how many passkeys each user has and **Reset passkeys** removes them all; `larapilot:dashboard-user passkey-reset <name>` does the same from the shell, and `dashboard-user list` counts them. Added, removed, refused, and reset passkeys are lines of `.larapilot/auth-audit.log`.
+- **Larapilot's MCP server over HTTP** — the four tools of `php artisan mcp:start larapilot`, over Streamable HTTP at `/larapilot/mcp`, for agents on other machines: the API token as a bearer token or in `X-Larapilot-Token` wherever one exists, open on a developer's machine while none does and to no page of another site, closed (503) on a shared host until a token is made; the throttle of the API.
+- **The MCP servers page** — `/larapilot/mcp-servers`, in **Workspace**, for admins and developers: Larapilot's own server (the stdio command with the Artisan of the project, the HTTP address, its door, the tools), and every MCP server of the project read from the file of each agent — Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), VS Code (`.vscode/mcp.json`), Gemini CLI (`.gemini/settings.json`), Junie (`.junie/mcp/mcp.json`), Kiro (`.kiro/settings/mcp.json`), OpenCode (`opencode.json`) — as one list: transport, command or address, the agents that have it, whether they differ, whether a local command is found here, the values of `env` and `headers` masked unless they are references. Admins add a server to every agent at once, in the shape each agent reads — from a catalog (Linear, GitHub, Sentry, Notion, Figma, Context7, Playwright), Larapilot itself, or any command or URL — remove one, and **Check** whether a remote one answers (`initialize`, then `tools/list`), with its tools.
+- **`larapilot:mcp-list`** (`--check`, `--catalog`), **`larapilot:mcp-add`** (`--preset=`, `--url=`, `--transport=`, `--command=`, repeatable `--arg`, `--env-var`, `--header`, `--agent`), **`larapilot:mcp-remove`** (`--agent=`). A file that is not valid JSON is never rewritten; every other key of a file, and every empty `{}`, is kept. `mcp-list` runs through the MCP `RunArtisanTool`, without `--check`.
+- **`mcp` in `larapilot:context`** — the servers the agents have beside Larapilot and Boost, by name and transport (`mcp.servers`: `{"linear": "http"}`), with a line that tells the agent to read the tracker or the error tracker through them when their tools are loaded. Absent when there is none, so no skill pays a token for it.
+
+### Changed
+
+- **The Account page** — the profile, the authenticator, the passkeys with this session's one marked and the synced ones tagged, the password; how this session signed in.
+- **The protected page** (a dashboard with no user, an API with no token) stands on the layout of the door.
+
+### Security
+
+- A passkey sign-in is throttled per address (`LARAPILOT_DASHBOARD_AUTH_MAX_ATTEMPTS`), and every refusal is audited with its reason. A passkey of another relying party, origin, or user handle, a replayed challenge, an unverified user, a forged signature, and a counter that goes backwards are refused.
+- The check of a remote MCP server is an admin's, throttled, with a short timeout and no redirect, and never resolves a `${…}` reference: the server's environment is not the developer's.
+- Changing the MCP servers of the project is an admin's on the dashboard: a server is a command that runs on every developer's machine. Every change is audited.
+
+### Docs
+
+- README: the design system and the shell, the door, **Passkeys** under Dashboard sign-in & roles, **MCP servers** (Larapilot over HTTP, the files of each agent, the commands, the catalog, secrets), the CLI table.
+- Site / package version **v6.0.0**. The site says the same, with **What 6.0 adds**.
+
 ## [5.3.0] - 2026-11-19
 
 ### Added

@@ -198,7 +198,7 @@ use Laravel\Mcp\Facades\Mcp;
 
 class LarapilotServiceProvider extends ServiceProvider
 {
-    public const VERSION = '5.2.1';
+    public const VERSION = '6.0.0';
 
     public function register(): void
     {

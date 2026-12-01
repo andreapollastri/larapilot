@@ -2079,7 +2079,7 @@
     <div class="hero-plane" aria-hidden="true"></div>
     <div class="hero-content">
       <div class="hero-copy">
-      <div class="hero-brand">larapilot<span>.</span><a class="hero-version" href="#v5" title="Version 5 vs version 4">v5.2.1</a></div>
+      <div class="hero-brand">larapilot<span>.</span><a class="hero-version" href="#v6" title="What 6.0 adds">v6.0.0</a></div>
       <h1>From product idea to reviewed Laravel code.</h1>
       <p>
         Spec-driven workflow for Laravel — integrated with
@@ -3480,6 +3480,31 @@
           </table>
         </div>
         <p>Events, phases, and the rules: <a href="#deep-dive-hooks">Workflow hooks</a>.</p>
+
+        <h3 id="v6">What 6.0 adds</h3>
+        <p>6.0.0 (2026-12-01) renews the whole dashboard on <strong>shadcn/ui</strong>, opens the door with
+          <strong>passkeys</strong>, and makes Larapilot speak <strong>MCP</strong> both ways. Nothing in
+          <code>.larapilot/</code> changes; the views and their CSS variables do.</p>
+        <ul>
+          <li><strong>A dashboard on shadcn/ui</strong> — every screen drawn with shadcn's tokens and components
+            (new-york-v4, neutral), in plain CSS with nothing remote: the <em>sidebar-07</em> shell that folds to
+            its icons (<kbd>Ctrl/⌘ B</kbd>), an inset page with a breadcrumb, a command menu (<kbd>Ctrl/⌘ K</kbd>)
+            for every page of your role, section cards, outline badges, light and dark</li>
+          <li><strong>A new door</strong> — the sign-in on one side, an abstract drawing of developer experience on
+            the other: branches of work flowing into the pilot, the tools it works with on their orbits</li>
+          <li><strong>Passkeys</strong> — Touch ID, Face ID, Windows Hello, a phone, or a security key, added from
+            <strong>Account</strong>; the sign-in asks for nothing typed, and the verified passkey stands for the
+            password and the authenticator together, production included. WebAuthn verified by Larapilot itself,
+            with no dependency (ES256, RS256, Ed25519); an admin removes a lost one from <strong>Users</strong> or
+            with <code>dashboard-user passkey-reset</code>. <a href="#deep-dive-dashboard-auth">Sign-in</a></li>
+          <li><strong>Larapilot over HTTP</strong> — the <code>larapilot</code> MCP server at
+            <code>/larapilot/mcp</code> (Streamable HTTP) for agents on other machines, behind the API token</li>
+          <li><strong>The MCP servers of the project</strong> — one page and three commands
+            (<code>mcp-list</code>, <code>mcp-add</code>, <code>mcp-remove</code>) for the servers of Claude Code,
+            Cursor, VS Code, Gemini CLI, Junie, Kiro, and OpenCode: one list, a server added to every agent at
+            once, a catalog (Linear, GitHub, Sentry, Notion, Figma, Context7, Playwright), a check of the remote
+            ones, and <code>larapilot:context</code> telling the skills which servers they can reach</li>
+        </ul>
 
         <h3 id="v5-2">What 5.2 adds</h3>
         <p>5.2.0 (2026-10-12) makes Larapilot fit an app that is already there, on the stack it runs on: Laravel 10,
@@ -5784,7 +5809,7 @@ GO — Slack notified.</code></pre>
             <div class="code-block-header">Terminal — in your Laravel project</div>
             <pre><code>composer show andreapollastri/larapilot --latest | grep -E '^(versions|latest)'
 <span class="comment"># versions : * 4.1.2</span>
-<span class="comment"># latest   : 5.2.1 released 2026-10-15</span>
+<span class="comment"># latest   : 6.0.0 released 2026-12-01</span>
 
 composer why andreapollastri/larapilot
 <span class="comment"># laravel/laravel dev-main requires andreapollastri/larapilot (^4.0)</span></code></pre>
@@ -13726,7 +13751,7 @@ Http::baseUrl(env('LARAPILOT_BASE_URL').'/larapilot/api')
   </div>
 
   <footer>
-    <p>Larapilot v5.2.1 · Open source · MIT · <a href="https://github.com/andreapollastri/larapilot" target="_blank" rel="noopener">GitHub</a></p>
+    <p>Larapilot v6.0.0 · Open source · MIT · <a href="https://github.com/andreapollastri/larapilot" target="_blank" rel="noopener">GitHub</a></p>
     <p>Made by <a href="https://web.ap.it" target="_blank" rel="noopener">Andrea Pollastri</a></p>
   </footer>
 
