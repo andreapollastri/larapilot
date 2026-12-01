@@ -124,6 +124,7 @@ final class AccessPolicy
             'about' => ['label' => 'About', 'roles' => $builders, 'routes' => ['larapilot.dashboard.about']],
             'settings' => ['label' => 'Settings', 'roles' => $builders, 'routes' => ['larapilot.dashboard.settings']],
             'skills' => ['label' => 'Skills', 'roles' => $builders, 'routes' => ['larapilot.dashboard.skills', 'larapilot.dashboard.skills.*', 'larapilot.dashboard.skill', 'larapilot.dashboard.skill.*']],
+            'mcp' => ['label' => 'MCP servers', 'roles' => $builders, 'routes' => ['larapilot.dashboard.mcp', 'larapilot.dashboard.mcp.*']],
             'files' => ['label' => 'File manager', 'roles' => $admin, 'routes' => ['larapilot.dashboard.files', 'larapilot.dashboard.files.*']],
             'database' => ['label' => 'Database', 'roles' => $builders, 'routes' => ['larapilot.dashboard.database', 'larapilot.dashboard.database.*']],
             'anonymization' => ['label' => 'Anonymization', 'roles' => $admin, 'routes' => ['larapilot.dashboard.anonymization', 'larapilot.dashboard.anonymization.*']],

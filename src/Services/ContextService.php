@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larapilot\Services;
 
 use Larapilot\LarapilotServiceProvider;
+use Larapilot\Services\Mcp\McpServerService;
 use Larapilot\Support\AtomicFile;
 use Larapilot\Support\ContextManifest;
 use Larapilot\Support\FileLock;
@@ -47,6 +48,7 @@ class ContextService
         protected PrdService $prd,
         protected CustomSkillService $customSkills,
         protected VersionService $versions,
+        protected McpServerService $mcp,
     ) {}
 
     public function cachePath(): string
@@ -428,6 +430,24 @@ class ContextService
         // on, how far each open version is, and what no version claims.
         if ($settings['release_mode'] === 'YES') {
             $data['release'] = $this->versions->brief();
+        }
+
+        // The MCP servers the agents of the project have beside Larapilot and
+        // Boost — a tracker, an error tracker, a design tool — by name and
+        // transport, so a skill can reach for them. Absent when there is none.
+        $servers = [];
+
+        foreach ($this->mcp->summary()['servers'] as $server) {
+            if (! in_array($server['kind'], ['larapilot', 'boost'], true)) {
+                $servers[$server['name']] = $server['transport'];
+            }
+        }
+
+        if ($servers !== []) {
+            $data['mcp'] = [
+                'servers' => $servers,
+                'use' => 'When their tools are loaded in this conversation, read what they hold (an issue, an error, a design) through them rather than ask for a paste; Larapilot commands still write the workflow.',
+            ];
         }
 
         foreach ($definition['slices'] ?? [] as $slice) {

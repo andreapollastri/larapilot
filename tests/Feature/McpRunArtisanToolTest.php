@@ -176,5 +176,7 @@ it('leaves out every option that writes, and nothing else', function (): void {
         'larapilot:upgrade-check' => ['--report'],
         'larapilot:sbom' => ['--write'],
         'larapilot:vendor-audit' => ['--report'],
+        // It reaches out to the remote servers: run by hand.
+        'larapilot:mcp-list' => ['--check'],
     ]);
 });

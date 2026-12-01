@@ -15,6 +15,7 @@ use Larapilot\Http\Controllers\FileManagerController;
 use Larapilot\Http\Controllers\ForecastController;
 use Larapilot\Http\Controllers\LaravelViewerController;
 use Larapilot\Http\Controllers\LogViewerController;
+use Larapilot\Http\Controllers\McpController;
 use Larapilot\Http\Controllers\PasskeyController;
 use Larapilot\Http\Controllers\RoadmapController;
 use Larapilot\Http\Controllers\StackController;
@@ -148,6 +149,21 @@ class DashboardRouteRegistrar
 
                 Route::get('/git', [DashboardController::class, 'git'])
                     ->name('larapilot.dashboard.git');
+
+                Route::get('/mcp-servers', [McpController::class, 'index'])
+                    ->name('larapilot.dashboard.mcp');
+
+                Route::post('/mcp-servers', [McpController::class, 'store'])
+                    ->name('larapilot.dashboard.mcp.store');
+
+                Route::post('/mcp-servers/{server}/delete', [McpController::class, 'destroy'])
+                    ->where('server', '[A-Za-z0-9][A-Za-z0-9_.-]*')
+                    ->name('larapilot.dashboard.mcp.delete');
+
+                Route::post('/mcp-servers/{server}/check', [McpController::class, 'check'])
+                    ->where('server', '[A-Za-z0-9][A-Za-z0-9_.-]*')
+                    ->middleware('throttle:20,1')
+                    ->name('larapilot.dashboard.mcp.check');
 
                 Route::get('/plan', [DashboardController::class, 'plan'])
                     ->name('larapilot.dashboard.plan');

@@ -53,6 +53,9 @@ use Larapilot\Console\Commands\HookListCommand;
 use Larapilot\Console\Commands\HookRunCommand;
 use Larapilot\Console\Commands\InstallCommand;
 use Larapilot\Console\Commands\LogsCommand;
+use Larapilot\Console\Commands\McpAddCommand;
+use Larapilot\Console\Commands\McpListCommand;
+use Larapilot\Console\Commands\McpRemoveCommand;
 use Larapilot\Console\Commands\MetricsCommand;
 use Larapilot\Console\Commands\MockupChooseStyleCommand;
 use Larapilot\Console\Commands\NotifyCommand;
@@ -330,6 +333,9 @@ class LarapilotServiceProvider extends ServiceProvider
                 VendorAuditCommand::class,
                 VendorLinkCommand::class,
                 StackCommand::class,
+                McpListCommand::class,
+                McpAddCommand::class,
+                McpRemoveCommand::class,
                 UpgradeCheckCommand::class,
                 ErrorsStatusCommand::class,
                 ErrorsListCommand::class,

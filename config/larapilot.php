@@ -599,6 +599,18 @@ return [
         ],
     ],
 
+    // MCP. Larapilot's own server (`larapilot`) runs over stdio for the agents
+    // of this machine — `php artisan mcp:start larapilot` — and, with `http` on,
+    // over Streamable HTTP at /larapilot/mcp for agents elsewhere (a teammate,
+    // Studio, a CI runner): behind the API token, like the JSON API, and open
+    // on a developer's machine while no token exists. The MCP servers page of
+    // the dashboard (and larapilot:mcp-list / mcp-add / mcp-remove) manages the
+    // servers every agent of the project reads: .mcp.json, .cursor/mcp.json,
+    // .vscode/mcp.json, .gemini/settings.json, .junie/mcp/mcp.json, …
+    'mcp' => [
+        'http' => env('LARAPILOT_MCP_HTTP', true),
+    ],
+
     // File manager on the dashboard (/larapilot/files): browse, upload, rename,
     // and delete the material folders the skills read — brand, client-materials,
     // design-systems, legacy, skills — and the project itself, read only, with
