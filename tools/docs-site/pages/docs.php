@@ -34,7 +34,7 @@ return [
     ['/docs/use-cases/', 'Use cases', 'A new product for a client, an app in production, a bug from Sentry, an upgrade, a team on one server.'],
     ['/docs/economics/', 'Economics & forecasts', 'Quotes, tax regimes, AI or the traditional way, forecasts, and the time and tokens each story took.'],
     ['/docs/configuration/', 'Configuration', 'Every project setting, and the switches that live in <code>.env</code>.'],
-    ['/docs/whats-new/', 'What’s new in 6.0', 'A new dashboard, passkeys, MCP both ways, stories you can see and prove, global search.'],
+    ['/docs/whats-new/', 'What’s new in 6.1', 'An agent chat on the dashboard, sign-in from the page, coloured update logs, and everything in 6.0.'],
 ]) ?>
 
 <?= callout('<p><strong>Prefer to read it all at once?</strong> The whole documentation is one plain-text file for you or your agent: <a href="/llms-full.txt">llms-full.txt</a>. The index of it is <a href="/llms.txt">llms.txt</a>.</p>', 'tip') ?>

@@ -2,12 +2,16 @@
 
 return [
     'path' => '/docs/whats-new/',
-    'title' => 'What’s new in 6.0',
-    'nav' => 'What’s new in 6.0',
-    'description' => 'Larapilot 6.0: a dashboard on shadcn/ui, passkeys, MCP both ways, stories with screens, diagrams and EARS criteria, larapilot:verify, global search, AI economics, and self-updates.',
-    'lead' => 'The dashboard renewed, a new door with passkeys, MCP both ways, and stories you can see and prove. Here is what changed, and why.',
-    'og' => ['title' => 'What’s new in Larapilot 6.0', 'kicker' => 'Release'],
+    'title' => 'What’s new in 6.1',
+    'nav' => 'What’s new in 6.1',
+    'description' => 'Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.',
+    'lead' => 'Start Larapilot skills from a chat on the dashboard, sign the command line in to your plan without opening a terminal, and read an update as the terminal it is.',
+    'og' => ['title' => 'What’s new in Larapilot 6.1', 'kicker' => 'Release'],
     'body' => function () { ?>
+
+<h2 id="6-1-0">6.1.0 — an agent on the dashboard</h2>
+<p>For admins on your own machine: a chat with <strong>Claude Code</strong>, <strong>Cursor</strong>, or <strong>Codex</strong> installed there — every reply as it is typed, reasoning, commands with their output in colour, edits, searches, to-do lists, and the time, cost, and tokens of each turn. Start a skill with <kbd>/</kbd>, answer questions and — with Claude Code — permission requests on the page, and let the turn go on with the tab closed: the agent runs in a process of its own.</p>
+<p><strong>Sign in here</strong> on <em>Agents &amp; accounts</em> runs the sign-in of the command line (<code>claude auth login</code>, <code>cursor-agent login</code>, <code>codex login</code>) and shows its terminal on the page: open the link, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — nothing of what you type is kept. The <strong>Updates</strong> page shows the last run the same way: colours as colours, not raw escape codes. <a href="/docs/dashboard/#agent">Read more</a>.</p>
 
 <h2 id="6-0-2">6.0.2 — updates from the dashboard</h2>
 <p><strong>Update</strong> on the Updates page stopped on Composer under PHP-FPM, which hands no home directory down to what it starts. The update now runs as it would from your shell — your home, the PHP of the project, a <code>composer.phar</code> at its root when there is one — and says so when Composer is not found. Coming from 6.0.0 or 6.0.1, <a href="/docs/upgrading/#within-a-major">update once from a terminal</a>.</p>

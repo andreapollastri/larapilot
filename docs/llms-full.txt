@@ -1,4 +1,4 @@
-# Larapilot 6.0.2 — the documentation
+# Larapilot 6.1.0 — the documentation
 
 Source: https://larapilot.web.ap.it/
 
@@ -405,7 +405,7 @@ Where to go next
 Use casesA new product for a client, an app in production, a bug from Sentry, an upgrade, a team on one server.
 Economics & forecastsQuotes, tax regimes, AI or the traditional way, forecasts, and the time and tokens each story took.
 ConfigurationEvery project setting, and the switches that live in .env.
-What’s new in 6.0A new dashboard, passkeys, MCP both ways, stories you can see and prove, global search.
+What’s new in 6.1An agent chat on the dashboard, sign-in from the page, coloured update logs, and everything in 6.0.
 
  Prefer to read it all at once? The whole documentation is one plain-text file for you or your agent: llms-full.txt. The index of it is llms.txt.
 
@@ -623,7 +623,7 @@ URL: https://larapilot.web.ap.it/
 
 An open-source Laravel package that turns an idea into a PRD, stories with screens and testable criteria, a plan, code your AI agent writes task by task, and tests that prove it.
 
-v6.0.2 Stories you can see and prove, a new dashboard, passkeys, MCP
+v6.1.0 Agent chat on the dashboard, sign-in from the page, coloured updates
  AI writes the code.Larapilot keeps it on spec.
 
  An open-source Laravel package that turns an idea into a PRD, stories you can see, a plan per story, code your agent writes task by task — and the tests that prove it. Every step is a file in your repo, with a dashboard at /larapilot.
@@ -1895,11 +1895,17 @@ Studio: the chat runs the skills; the preview of the branch sits beside it.
 
 ---
 
-# What’s new in 6.0
+# What’s new in 6.1
 
 URL: https://larapilot.web.ap.it/docs/whats-new/
 
-Larapilot 6.0: a dashboard on shadcn/ui, passkeys, MCP both ways, stories with screens, diagrams and EARS criteria, larapilot:verify, global search, AI economics, and self-updates.
+Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.
+
+6.1.0 — an agent on the dashboard
+
+For admins on your own machine: a chat with Claude Code, Cursor, or Codex installed there — every reply as it is typed, reasoning, commands with their output in colour, edits, searches, to-do lists, and the time, cost, and tokens of each turn. Start a skill with /, answer questions and — with Claude Code — permission requests on the page, and let the turn go on with the tab closed: the agent runs in a process of its own.
+
+Sign in here on Agents & accounts runs the sign-in of the command line (claude auth login, cursor-agent login, codex login) and shows its terminal on the page: open the link, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — nothing of what you type is kept. The Updates page shows the last run the same way: colours as colours, not raw escape codes. Read more.
 
 6.0.2 — updates from the dashboard
 

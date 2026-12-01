@@ -1,6 +1,6 @@
 # Larapilot
 
-> Larapilot is an open-source Laravel package (andreapollastri/larapilot, MIT) for spec-driven development with AI agents through Laravel Boost: an idea becomes a PRD, stories with wireframes, diagrams and numbered EARS acceptance criteria, a technical plan per story, code an agent writes task by task, tests that prove every criterion, and a release — every artifact a file in `.larapilot/`, with a dashboard the app serves at `/larapilot`. Version 6.0.2.
+> Larapilot is an open-source Laravel package (andreapollastri/larapilot, MIT) for spec-driven development with AI agents through Laravel Boost: an idea becomes a PRD, stories with wireframes, diagrams and numbered EARS acceptance criteria, a technical plan per story, code an agent writes task by task, tests that prove every criterion, and a release — every artifact a file in `.larapilot/`, with a dashboard the app serves at `/larapilot`. Version 6.1.0.
 
 Every Artisan command answers one JSON envelope (`{"schema":"larapilot/v1","kind":…,"data":…}`); `php artisan larapilot:context {skill}` gives an agent the files a skill needs; the `larapilot` MCP server (stdio: `php artisan mcp:start larapilot`; HTTP: `POST /larapilot/mcp`) reads the backlog, a spec, the search, and diagnostics. The whole documentation as one text file: https://larapilot.web.ap.it/llms-full.txt
 
@@ -34,7 +34,7 @@ Every Artisan command answers one JSON envelope (`{"schema":"larapilot/v1","kind
 
 - [Configuration](https://larapilot.web.ap.it/docs/configuration/): Every Larapilot project setting — effort, backlog, git mode, testing, account, versions, sprints, hooks, scanners — how to change them, and the switches that live in .env.
 - [Upgrading](https://larapilot.web.ap.it/docs/upgrading/): Keep Larapilot current: composer update and larapilot:update, nightly self-updates from the Updates page, moving from 5.x to 6.0, and the skills that upgrade Laravel, PHP, and the database.
-- [What’s new in 6.0](https://larapilot.web.ap.it/docs/whats-new/): Larapilot 6.0: a dashboard on shadcn/ui, passkeys, MCP both ways, stories with screens, diagrams and EARS criteria, larapilot:verify, global search, AI economics, and self-updates.
+- [What’s new in 6.1](https://larapilot.web.ap.it/docs/whats-new/): Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.
 
 ## Elsewhere
 

@@ -4,6 +4,8 @@ All notable changes to `larapilot` will be documented in this file.
 
 ## [Unreleased]
 
+## [6.1.0] - 2026-12-01
+
 An agent in the dashboard, and an update you can read: a chat with Claude Code, Cursor, or Codex that starts the work of Larapilot from the page, and the log of an update shown as the terminal it is.
 
 ### Added
@@ -23,6 +25,7 @@ An agent in the dashboard, and an update you can read: a chat with Claude Code, 
 ### Docs
 
 - The dashboard: *Agent*, and the terminal of *Updates*; Configuration: the `LARAPILOT_AGENT…` variables; Sign-in, roles & passkeys: the Agent is an admin’s. The same in the README.
+- Site / package version **v6.1.0**.
 
 ## [6.0.2] - 2026-12-01
 

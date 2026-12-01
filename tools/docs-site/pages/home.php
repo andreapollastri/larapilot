@@ -23,7 +23,7 @@ return [
 
 <section class="hero">
   <div class="wrap hero-in">
-    <a class="pill" href="/docs/whats-new/"><b>v<?= e(VERSION) ?></b> Stories you can see and prove, a new dashboard, passkeys, MCP <?= icon('arrow', '') ?></a>
+    <a class="pill" href="/docs/whats-new/"><b>v<?= e(VERSION) ?></b> Agent chat on the dashboard, sign-in from the page, coloured updates <?= icon('arrow', '') ?></a>
     <h1>AI writes the code.<span class="line2"><span class="mark draw">Larapilot keeps it on spec.</span></span></h1>
     <p class="lede">An open-source Laravel package that turns an idea into a <strong>PRD</strong>, <strong>stories you can see</strong>, a <strong>plan</strong> per story, code your agent writes <strong>task by task</strong> — and the <strong>tests that prove it</strong>. Every step is a file in your repo, with a dashboard at <code>/larapilot</code>.</p>
     <div class="hero-cta">

@@ -18,7 +18,7 @@
   <a href="https://larapilot.web.ap.it/docs/getting-started/">Getting started</a> ·
   <a href="https://larapilot.web.ap.it/docs/how-it-works/">How it works</a> ·
   <a href="https://larapilot.web.ap.it/docs/use-cases/">Use cases</a> ·
-  <a href="https://larapilot.web.ap.it/docs/whats-new/">What’s new in 6.0</a>
+  <a href="https://larapilot.web.ap.it/docs/whats-new/">What’s new in 6.1</a>
 </p>
 
 An open-source Laravel package that turns an idea into a **PRD**, **stories you can see**, a **plan** per story, code your AI agent writes **task by task** — and the **tests that prove it**. Every step is a file in your repository, and your app serves a dashboard at `/larapilot` for everyone who does not open an editor. It works through [Laravel Boost](https://laravel.com/ai/boost), with the agent you already use: Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, OpenCode.
