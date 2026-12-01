@@ -13,6 +13,6 @@
   "devDependencies": {
     "playwright": "^1.49.0",
     "roughjs": "^4.6.6",
-    "sharp": "^0.33.5"
+    "sharp": "^0.35.6"
   }
 }
