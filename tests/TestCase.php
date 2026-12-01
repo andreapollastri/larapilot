@@ -67,6 +67,12 @@ abstract class TestCase extends OrchestraTestCase
             $this->deleteDirectory(base_path('.ai'));
         }
 
+        // Boost 1 copies packaged skills into agent folders during install; leave
+        // none of that for the next test.
+        if (is_dir(base_path('.claude'))) {
+            $this->deleteDirectory(base_path('.claude'));
+        }
+
         if (is_dir(base_path('_project_docs'))) {
             $this->deleteDirectory(base_path('_project_docs'));
         }
