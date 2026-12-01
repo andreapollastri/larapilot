@@ -18,6 +18,7 @@
         ],
         'Workspace' => [
             ['route' => 'larapilot.dashboard.about', 'active' => ['larapilot.dashboard.about'], 'label' => 'About', 'icon' => 'about'],
+            ['route' => 'larapilot.dashboard.updates', 'active' => ['larapilot.dashboard.updates'], 'label' => 'Updates', 'icon' => 'refresh', 'area' => 'updates'],
             ['route' => 'larapilot.dashboard.settings', 'active' => ['larapilot.dashboard.settings'], 'label' => 'Settings', 'icon' => 'settings'],
             ['route' => 'larapilot.dashboard.skills', 'active' => ['larapilot.dashboard.skill*'], 'label' => 'Skills', 'icon' => 'skills'],
             ['route' => 'larapilot.dashboard.mcp', 'active' => ['larapilot.dashboard.mcp*'], 'label' => 'MCP servers', 'icon' => 'mcp', 'area' => 'mcp'],

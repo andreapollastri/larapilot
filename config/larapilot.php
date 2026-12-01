@@ -334,6 +334,16 @@ return [
     // {group} is the story code (its Pest group), {junit} the report to write.
     // spec-review asks for a passing verification once a story numbers its
     // acceptance criteria (AC-1, AC-2 …), unless settings.testing is MINIMAL.
+    // larapilot:self-update: the Composer binary it calls to update the
+    // package within the constraint of composer.json (the nightly run is
+    // turned on per machine from the Updates page or with `self-update auto --on`).
+    'self_update' => [
+        'composer' => env('LARAPILOT_COMPOSER', 'composer'),
+        // What refreshes the runtime, skills, and Boost after the package
+        // moved; empty means `php artisan larapilot:update`, in a new process.
+        'refresh' => null,
+    ],
+
     'verify' => [
         'command' => env('LARAPILOT_VERIFY_COMMAND', 'vendor/bin/pest --group={group} --log-junit={junit}'),
         'gate' => env('LARAPILOT_VERIFY_GATE', true),

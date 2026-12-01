@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larapilot;
 
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Support\Facades\RateLimiter;
@@ -87,6 +88,7 @@ use Larapilot\Console\Commands\SecurityRegisterCommand;
 use Larapilot\Console\Commands\SecurityReposCommand;
 use Larapilot\Console\Commands\SecurityScanCommand;
 use Larapilot\Console\Commands\SecurityStatusCommand;
+use Larapilot\Console\Commands\SelfUpdateCommand;
 use Larapilot\Console\Commands\SettingsSetCommand;
 use Larapilot\Console\Commands\SpecAddCommand;
 use Larapilot\Console\Commands\SpecAnswerCommand;
@@ -183,6 +185,7 @@ use Larapilot\Services\ReleaseFlowService;
 use Larapilot\Services\ReleaseService;
 use Larapilot\Services\RoadmapService;
 use Larapilot\Services\SecurityService;
+use Larapilot\Services\SelfUpdateService;
 use Larapilot\Services\SkillLibraryService;
 use Larapilot\Services\SpecService;
 use Larapilot\Services\SprintService;
@@ -285,12 +288,18 @@ class LarapilotServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The nightly self-update, when this machine turned it on.
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $this->app->make(SelfUpdateService::class)->schedule($schedule);
+        });
+
         // Commands and publishing stay available even when larapilot is
         // disabled, so larapilot:doctor can diagnose a disabled install.
         if ($this->app->runningInConsole()) {
             $this->commands([
                 InstallCommand::class,
                 UpdateCommand::class,
+                SelfUpdateCommand::class,
                 DoctorCommand::class,
                 DiagnosticsCommand::class,
                 LogsCommand::class,

@@ -145,6 +145,7 @@ final class AccessPolicy
             'account' => ['label' => 'Account', 'roles' => $everyone, 'routes' => ['larapilot.dashboard.account', 'larapilot.dashboard.account.*']],
             'users' => ['label' => 'Users', 'roles' => $admin, 'routes' => ['larapilot.dashboard.users', 'larapilot.dashboard.users.*']],
             'api-token' => ['label' => 'API token', 'roles' => $admin, 'routes' => ['larapilot.dashboard.api-token', 'larapilot.dashboard.api-token.*']],
+            'updates' => ['label' => 'Updates', 'roles' => $admin, 'routes' => ['larapilot.dashboard.updates', 'larapilot.dashboard.updates.*']],
         ];
     }
 

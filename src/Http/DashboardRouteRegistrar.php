@@ -19,6 +19,7 @@ use Larapilot\Http\Controllers\McpController;
 use Larapilot\Http\Controllers\PasskeyController;
 use Larapilot\Http\Controllers\RoadmapController;
 use Larapilot\Http\Controllers\StackController;
+use Larapilot\Http\Controllers\UpdatesController;
 use Larapilot\Http\Controllers\UsersController;
 use Larapilot\Http\Controllers\VersionsController;
 use Larapilot\Http\Middleware\AddLarapilotSecurityHeaders;
@@ -253,6 +254,20 @@ class DashboardRouteRegistrar
 
                 Route::get('/about', [StackController::class, 'about'])
                     ->name('larapilot.dashboard.about');
+
+                Route::get('/updates', [UpdatesController::class, 'index'])
+                    ->name('larapilot.dashboard.updates');
+
+                Route::post('/updates/check', [UpdatesController::class, 'check'])
+                    ->middleware('throttle:12,1')
+                    ->name('larapilot.dashboard.updates.check');
+
+                Route::post('/updates/start', [UpdatesController::class, 'start'])
+                    ->middleware('throttle:6,1')
+                    ->name('larapilot.dashboard.updates.start');
+
+                Route::post('/updates/auto', [UpdatesController::class, 'automatic'])
+                    ->name('larapilot.dashboard.updates.auto');
 
                 Route::get('/errors', [DashboardController::class, 'errors'])
                     ->name('larapilot.dashboard.errors');
