@@ -9,10 +9,10 @@
         grid-template-columns: minmax(0, 1fr);
         gap: 1px;
         border: 1px solid var(--border);
-        border-radius: var(--radius);
+        border-radius: var(--radius-xl);
         background: var(--border);
         overflow: hidden;
-        box-shadow: var(--shadow);
+        box-shadow: var(--shadow-xs);
     }
 
     @media (min-width: 640px) {
@@ -24,15 +24,13 @@
         flex-direction: column;
         gap: 6px;
         padding: 16px 18px;
-        background: var(--surface);
+        background: var(--card);
     }
 
     .inception-item .label {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .inception-item .value {
@@ -44,7 +42,7 @@
 
     .path-note {
         margin: 16px 0 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.8rem;
     }
 </style>

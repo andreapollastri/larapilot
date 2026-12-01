@@ -24,7 +24,7 @@
         padding: 0 14px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        background: var(--surface);
+        background: var(--card);
         font-size: 0.82rem;
         font-weight: 600;
         white-space: nowrap;
@@ -46,25 +46,25 @@
 
     .plan-page .metric-value { font-size: 1.4rem; }
     .metric-value.is-date { font-size: 1.08rem; letter-spacing: -0.01em; }
-    .metric-unit { color: var(--muted); font-size: 0.85rem; font-weight: 600; letter-spacing: 0; }
+    .metric-unit { color: var(--muted-foreground); font-size: 0.85rem; font-weight: 600; letter-spacing: 0; }
 
     .alerts { display: grid; gap: 8px; }
 
     .alert {
         padding: 12px 16px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-md);
         font-size: 0.86rem;
         line-height: 1.45;
         --tone: var(--warn-fill);
         border-color: color-mix(in srgb, var(--tone) 45%, var(--border));
-        background: color-mix(in srgb, var(--tone) 9%, var(--surface));
+        background: color-mix(in srgb, var(--tone) 9%, var(--card));
     }
 
     .alert strong { font-weight: 600; }
     .alert.critical { --tone: var(--danger-fill); }
     .alert.warning { --tone: var(--warn-fill); }
-    .alert .when { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .alert .when { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 
     .milestones {
         display: flex;
@@ -81,12 +81,12 @@
         max-width: 260px;
         padding: 14px 16px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: var(--surface);
+        border-radius: var(--radius-md);
+        background: var(--card);
     }
 
     .milestone-card .date {
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.74rem;
         font-weight: 600;
         font-variant-numeric: tabular-nums;
@@ -102,20 +102,18 @@
     .milestone-card .state {
         display: inline-block;
         margin-top: 8px;
-        font-size: 0.68rem;
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
     }
 
     .milestone-card.on_track .state { color: var(--ok); }
     .milestone-card.at_risk .state { color: var(--warn); }
     .milestone-card.delayed .state { color: var(--danger); }
-    .milestone-card.done .state { color: var(--muted); }
+    .milestone-card.done .state { color: var(--muted-foreground); }
 
     .milestone-card .note {
         margin: 6px 0 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
         line-height: 1.4;
     }
@@ -147,20 +145,20 @@
         align-items: center;
         gap: 8px;
         min-height: 36px;
-        color: var(--text);
+        color: var(--foreground);
         font-size: 0.86rem;
         font-weight: 500;
         cursor: pointer;
     }
 
-    .plan-tools .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+    .plan-tools .check input { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; }
 
     .plan-count {
         margin-left: auto;
         min-height: 36px;
         display: inline-flex;
         align-items: center;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
         font-variant-numeric: tabular-nums;
     }
@@ -169,10 +167,10 @@
         --label: 320px;
         overflow-x: auto;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-md);
         background:
-            linear-gradient(var(--surface), var(--surface)) 0 0 / var(--label) 100% no-repeat,
-            var(--surface-2);
+            linear-gradient(var(--card), var(--card)) 0 0 / var(--label) 100% no-repeat,
+            var(--muted);
         scrollbar-width: thin;
     }
 
@@ -200,7 +198,7 @@
         position: sticky;
         top: 0;
         z-index: 3;
-        background: var(--surface);
+        background: var(--card);
         border-bottom: 1px solid var(--border);
     }
 
@@ -213,16 +211,14 @@
         gap: 8px;
         min-height: var(--row);
         padding: 6px 12px;
-        background: var(--surface);
+        background: var(--card);
         border-right: 1px solid var(--border);
     }
 
     .gantt-head .label-col {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .scale {
@@ -237,7 +233,7 @@
         display: flex;
         align-items: flex-end;
         padding: 0 6px 6px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.7rem;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
@@ -276,18 +272,16 @@
         padding: 0 5px;
         line-height: 1.3;
         border-radius: 4px;
-        background: var(--surface);
+        background: var(--card);
         color: var(--danger);
-        font-size: 0.64rem;
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
     }
 
     .gantt-row { border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); }
     .gantt-row:last-child { border-bottom: 0; }
-    .gantt-row.is-epic { background: color-mix(in srgb, var(--accent) 5%, transparent); }
-    .gantt-row.is-epic .label-col { background: color-mix(in srgb, var(--accent) 5%, var(--surface)); font-weight: 600; }
+    .gantt-row.is-epic { background: color-mix(in srgb, var(--primary) 5%, transparent); }
+    .gantt-row.is-epic .label-col { background: color-mix(in srgb, var(--primary) 5%, var(--card)); font-weight: 600; }
     .gantt-row.is-spec .label-col { padding-left: 28px; }
     .gantt-row.is-task .label-col { padding-left: 46px; }
 
@@ -298,11 +292,9 @@
     .chart.is-sequence .gantt-row.is-task .label-col { padding-left: 30px; }
 
     .gantt-row.is-lane .label-col {
-        color: var(--muted);
-        font-size: 0.72rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
     }
 
     @media (max-width: 640px) {
@@ -315,16 +307,16 @@
         width: 24px;
         height: 24px;
         padding: 0;
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--input);
         border-radius: 7px;
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         cursor: pointer;
         font-size: 0.7rem;
         line-height: 1;
     }
 
-    .fold:hover { border-color: var(--accent); color: var(--accent); }
+    .fold:hover { border-color: var(--primary); color: var(--primary); }
 
     .name {
         min-width: 0;
@@ -346,7 +338,7 @@
         -webkit-line-clamp: 2;
         overflow: hidden;
         overflow-wrap: anywhere;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.7rem;
         font-weight: 450;
         line-height: 1.35;
@@ -392,8 +384,8 @@
         top: calc(50% - 8px);
         height: 16px;
         border-radius: 5px;
-        background: color-mix(in srgb, var(--accent) 20%, transparent);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+        background: color-mix(in srgb, var(--primary) 20%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 55%, transparent);
         min-width: 10px;
     }
 
@@ -427,7 +419,7 @@
         margin-left: -5px;
         transform: translateY(-50%) rotate(45deg);
         background: var(--warn-fill);
-        border: 2px solid var(--surface);
+        border: 2px solid var(--card);
         z-index: 2;
     }
 
@@ -439,7 +431,7 @@
         margin-left: -6px;
         transform: translateY(-50%) rotate(45deg);
         background: var(--status-planned);
-        border: 2px solid var(--surface);
+        border: 2px solid var(--card);
         z-index: 2;
         padding: 0;
         cursor: default;
@@ -469,9 +461,9 @@
         width: max-content;
         max-width: min(280px, calc(100vw - 16px));
         padding: 9px 11px;
-        border-radius: var(--radius-xs);
-        background: var(--text);
-        color: var(--bg);
+        border-radius: var(--radius-sm);
+        background: var(--foreground);
+        color: var(--background);
         font-size: 0.75rem;
         line-height: 1.4;
         font-weight: 450;
@@ -486,7 +478,7 @@
     .forecast-note {
         margin: 12px 0 0;
         max-width: 96ch;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
         line-height: 1.5;
     }
@@ -496,7 +488,7 @@
         flex-wrap: wrap;
         gap: 8px 16px;
         margin-top: 14px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.75rem;
     }
 
@@ -517,8 +509,8 @@
     .legend i.risk { background: color-mix(in srgb, var(--risk) 85%, transparent); }
 
     .legend i.epic {
-        background: color-mix(in srgb, var(--accent) 20%, transparent);
-        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+        background: color-mix(in srgb, var(--primary) 20%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 55%, transparent);
     }
 
     .legend i.parallel { box-shadow: inset 0 0 0 1.5px var(--sky-fill); background: transparent; }
@@ -540,14 +532,14 @@
     .epic-card { padding: 18px 20px; }
 
     .epic-card .kicker {
-        color: var(--accent);
-        font-family: var(--mono);
+        color: var(--primary);
+        font-family: var(--font-mono);
         font-size: 0.72rem;
         font-weight: 600;
     }
 
     .epic-card h3 { margin: 4px 0 6px; font-size: 1rem; }
-    .epic-card p { margin: 0; color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+    .epic-card p { margin: 0; color: var(--muted-foreground); font-size: 0.84rem; line-height: 1.5; }
 
     .epic-card dl {
         display: grid;
@@ -559,11 +551,11 @@
         font-size: 0.82rem;
     }
 
-    .epic-card dt { color: var(--muted); }
+    .epic-card dt { color: var(--muted-foreground); }
     .epic-card dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
     .epic-card .slip { color: var(--warn); font-weight: 600; }
     .epic-card .chips { margin-top: 12px; }
-    .epic-card .chip { padding: 2px 9px; font-family: var(--mono); font-size: 0.7rem; }
+    .epic-card .chip { padding: 2px 9px; font-family: var(--font-mono); font-size: 0.7rem; }
 
     .notes { padding: 18px 20px; }
     .notes h3 { margin: 0 0 12px; font-size: 1rem; }
@@ -583,11 +575,11 @@
     }
 
     .notes li:last-child { border-bottom: 0; padding-bottom: 0; }
-    .notes time, .notes .tag { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .notes time, .notes .tag { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 
     .empty-plan { padding: 44px 24px; text-align: center; }
     .empty-plan h3 { margin: 0 0 8px; }
-    .empty-plan p { margin: 0 auto; max-width: 62ch; color: var(--muted); }
+    .empty-plan p { margin: 0 auto; max-width: 62ch; color: var(--muted-foreground); }
 
     @media (max-width: 720px) {
         .plan-count { margin-left: 0; }
@@ -609,13 +601,13 @@
 
     .band-head h3 { margin: 0; font-size: 1rem; }
 
-    .band-sub { color: var(--muted); font-size: 0.82rem; }
+    .band-sub { color: var(--muted-foreground); font-size: 0.82rem; }
 
     .band-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 
     .band-list a { font-weight: 600; }
 
-    .band-list .meta { color: var(--muted); font-size: 0.78rem; }
+    .band-list .meta { color: var(--muted-foreground); font-size: 0.78rem; }
 </style>
 @endpush
 

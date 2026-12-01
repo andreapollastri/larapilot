@@ -13,7 +13,7 @@
 
 @push('styles')
 <style>
-    .pdf-reader { display: flex; flex-direction: column; background: var(--surface); }
+    .pdf-reader { display: flex; flex-direction: column; background: var(--card); }
 
     .pdf-bar {
         display: flex;
@@ -23,11 +23,11 @@
         flex-wrap: wrap;
         padding: 8px 12px;
         border-bottom: 1px solid var(--border);
-        background: var(--surface-2);
+        background: var(--muted);
     }
 
     .pdf-group { display: inline-flex; align-items: center; gap: 2px; }
-    .pdf-divider { width: 1px; height: 20px; background: var(--border-strong); }
+    .pdf-divider { width: 1px; height: 20px; background: var(--input); }
 
     .pdf-btn {
         display: inline-grid;
@@ -36,9 +36,9 @@
         height: 34px;
         padding: 0 8px;
         border: 1px solid transparent;
-        border-radius: var(--radius-xs);
+        border-radius: var(--radius-sm);
         background: transparent;
-        color: var(--text-2);
+        color: var(--foreground);
         font: inherit;
         font-size: 0.8rem;
         font-weight: 600;
@@ -48,9 +48,9 @@
     }
 
     .pdf-btn .icon { width: 17px; height: 17px; }
-    .pdf-btn:hover { background: var(--surface-3); color: var(--text); text-decoration: none; }
-    .pdf-btn.is-active { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: var(--accent-soft); color: var(--accent-strong); }
-    .pdf-btn:disabled { opacity: 0.4; cursor: default; background: transparent; color: var(--muted); }
+    .pdf-btn:hover { background: var(--accent); color: var(--foreground); text-decoration: none; }
+    .pdf-btn.is-active { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); background: var(--secondary); color: var(--accent-foreground); }
+    .pdf-btn:disabled { opacity: 0.4; cursor: default; background: transparent; color: var(--muted-foreground); }
     .pdf-btn.pdf-zoom-label { min-width: 58px; }
 
     .pdf-page-info {
@@ -58,7 +58,7 @@
         align-items: center;
         gap: 6px;
         padding: 0 4px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
         font-variant-numeric: tabular-nums;
     }
@@ -67,10 +67,10 @@
         width: 3.2em;
         height: 30px;
         padding: 0 4px;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-xs);
-        background: var(--surface);
-        color: var(--text);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+        color: var(--foreground);
         font: inherit;
         font-size: 0.82rem;
         font-weight: 600;
@@ -79,18 +79,18 @@
 
     .pdf-page-input:focus {
         outline: none;
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
     }
 
-    .pdf-state { padding: 56px 20px; text-align: center; color: var(--muted); }
+    .pdf-state { padding: 56px 20px; text-align: center; color: var(--muted-foreground); }
     .pdf-state p { margin: 0 0 14px; }
     .pdf-state[hidden] { display: none; }
 
     .pdf-viewer {
         max-height: clamp(420px, 82vh, 1200px);
         overflow: auto;
-        background: var(--surface-3);
+        background: var(--accent);
         scrollbar-width: thin;
         overscroll-behavior: contain;
     }

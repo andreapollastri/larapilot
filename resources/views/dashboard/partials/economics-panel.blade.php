@@ -1214,7 +1214,7 @@
                                     <tr>
                                         <td><strong>{{ $row['code'] ?? '' }}</strong> — {{ $row['title'] ?? '' }}
                                             @if (! empty($row['epic']) || ! empty($row['release']))
-                                                <small style="display:block;color:var(--muted)">{{ trim(($row['epic'] ?? '').(! empty($row['epic']) && ! empty($row['release']) ? ' · ' : '').($row['release'] ?? '')) }}</small>
+                                                <small style="display:block;color:var(--muted-foreground)">{{ trim(($row['epic'] ?? '').(! empty($row['epic']) && ! empty($row['release']) ? ' · ' : '').($row['release'] ?? '')) }}</small>
                                             @endif
                                         </td>
                                         <td>{{ $row['status'] ?? '' }}</td>

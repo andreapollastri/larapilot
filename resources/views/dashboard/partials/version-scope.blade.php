@@ -24,15 +24,15 @@
 @once
     <style>
         .version-scope { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 16px; }
-        .version-scope-label { font-size: 0.72rem; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+        .version-scope-label { font-size: 0.75rem; font-weight: 650;color: var(--muted-foreground); }
         .version-scope .chips { gap: 6px; }
         .version-scope a.chip { text-decoration: none; }
-        .version-scope a.chip:hover { border-color: var(--border-strong); color: var(--text); }
-        .version-scope a.chip.current:hover { color: var(--accent-strong); }
-        .version-scope .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--border-strong); flex-shrink: 0; }
+        .version-scope a.chip:hover { border-color: var(--input); color: var(--foreground); }
+        .version-scope a.chip.current:hover { color: var(--accent-foreground); }
+        .version-scope .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--input); flex-shrink: 0; }
         .version-scope .dot.shipped { background: var(--ok-fill); }
-        .version-scope .dot.in_progress { background: var(--accent); }
-        .version-scope .dot.none { background: transparent; border: 1px dashed var(--muted); }
+        .version-scope .dot.in_progress { background: var(--primary); }
+        .version-scope .dot.none { background: transparent; border: 1px dashed var(--muted-foreground); }
         .version-scope .pct { font-variant-numeric: tabular-nums; opacity: 0.8; font-size: 0.72rem; }
         .version-scope-open { font-size: 0.8rem; }
     </style>

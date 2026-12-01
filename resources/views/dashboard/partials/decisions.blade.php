@@ -77,11 +77,9 @@
 
         .decisions-panel:not(.card) .decisions-header h3 {
             margin: 0 0 6px;
-            color: var(--muted);
-            font-size: 0.72rem;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
             font-weight: 650;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
         }
 
         .decisions-header {
@@ -100,7 +98,7 @@
 
         .decisions-sub {
             margin: 0;
-            color: var(--muted);
+            color: var(--muted-foreground);
             font-size: 0.85rem;
         }
 
@@ -108,8 +106,8 @@
             padding: 4px 11px;
             border: 1px solid var(--border);
             border-radius: 999px;
-            background: var(--surface-2);
-            color: var(--muted);
+            background: var(--muted);
+            color: var(--muted-foreground);
             font-size: 0.78rem;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
@@ -144,12 +142,12 @@
         }
 
         .decisions-group-title a {
-            color: var(--text);
+            color: var(--foreground);
             text-decoration: none;
         }
 
         .decisions-group-title a:hover {
-            color: var(--accent);
+            color: var(--primary);
             text-decoration: underline;
         }
 
@@ -157,7 +155,7 @@
             padding: 1px 8px;
             border: 1px solid var(--border);
             border-radius: 999px;
-            color: var(--muted);
+            color: var(--muted-foreground);
             font-size: 0.72rem;
             font-weight: 600;
             font-variant-numeric: tabular-nums;
@@ -171,8 +169,8 @@
 
         .decision-entry {
             border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            background: var(--surface-2);
+            border-radius: var(--radius-md);
+            background: var(--muted);
             overflow: hidden;
             transition: border-color 0.14s ease;
         }
@@ -181,8 +179,8 @@
         .decision-entry--superseded .decision-entry-value { text-decoration: line-through; }
 
         .decision-entry[open] {
-            border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-            background: var(--surface);
+            border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+            background: var(--card);
         }
 
         .decision-entry-summary {
@@ -216,13 +214,13 @@
             width: 17px;
             height: 17px;
             margin-top: 2px;
-            color: var(--muted);
+            color: var(--muted-foreground);
             transition: transform 0.15s ease, color 0.15s ease;
         }
 
         .decision-entry[open] .decision-entry-chevron {
             transform: rotate(90deg);
-            color: var(--accent);
+            color: var(--primary);
         }
 
         .decision-entry-headline { min-width: 0; }
@@ -230,7 +228,7 @@
 
         .decision-entry-value {
             margin-top: 2px;
-            color: var(--text-2);
+            color: var(--foreground);
             font-size: 0.86rem;
             overflow-wrap: anywhere;
         }
@@ -247,19 +245,17 @@
             padding: 2px 9px;
             border: 1px solid var(--border);
             border-radius: 999px;
-            color: var(--muted);
-            font-size: 0.68rem;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
             font-weight: 600;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
             white-space: nowrap;
             text-decoration: none;
         }
 
         .decision-badge--spec {
-            border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-            background: var(--accent-soft);
-            color: var(--accent-strong);
+            border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+            background: var(--secondary);
+            color: var(--accent-foreground);
         }
 
         .decision-badge--superseded,
@@ -296,11 +292,9 @@
 
         .decision-detail-label {
             padding-top: 2px;
-            color: var(--muted);
-            font-size: 0.7rem;
+            color: var(--muted-foreground);
+            font-size: 0.75rem;
             font-weight: 650;
-            letter-spacing: 0.07em;
-            text-transform: uppercase;
         }
 
         .decision-detail-value {

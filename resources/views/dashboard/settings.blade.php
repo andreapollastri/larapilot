@@ -25,24 +25,22 @@
         padding: 5px 12px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         font-size: 0.8rem;
         font-weight: 550;
         text-decoration: none;
     }
 
-    .settings-jump a:hover { border-color: var(--accent); color: var(--accent); }
+    .settings-jump a:hover { border-color: var(--primary); color: var(--primary); }
 
     .settings-group { margin-bottom: 26px; scroll-margin-top: 80px; }
 
     .settings-group > h3 {
         margin: 0 0 10px;
-        color: var(--muted);
-        font-size: 0.72rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
     }
 
     .settings-list { overflow: hidden; }
@@ -81,15 +79,15 @@
     .setting-key {
         padding: 2px 7px;
         border-radius: 5px;
-        background: var(--surface-3);
-        color: var(--muted);
+        background: var(--accent);
+        color: var(--muted-foreground);
         font-size: 0.72rem;
         font-weight: 600;
     }
 
     .setting-desc {
         margin: 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.86rem;
         line-height: 1.55;
         max-width: 70ch;
@@ -111,8 +109,8 @@
         align-items: start;
         padding: 9px 12px;
         border: 1px solid transparent;
-        border-radius: var(--radius-sm);
-        color: var(--muted);
+        border-radius: var(--radius-md);
+        color: var(--muted-foreground);
         font-size: 0.83rem;
         line-height: 1.45;
     }
@@ -122,31 +120,31 @@
         width: 14px;
         height: 14px;
         margin-top: 3px;
-        border: 1.5px solid var(--border-strong);
+        border: 1.5px solid var(--input);
         border-radius: 999px;
     }
 
     .option-guide .option-id {
         display: block;
-        color: var(--text-2);
-        font-family: var(--mono);
+        color: var(--foreground);
+        font-family: var(--font-mono);
         font-size: 0.74rem;
         font-weight: 600;
         letter-spacing: 0.02em;
     }
 
     .option-guide li.is-current {
-        border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-        background: var(--accent-soft);
-        color: var(--text-2);
+        border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+        background: var(--secondary);
+        color: var(--foreground);
     }
 
     .option-guide li.is-current::before {
-        border-color: var(--accent);
-        background: radial-gradient(circle, var(--accent) 0 4px, transparent 4.5px);
+        border-color: var(--primary);
+        background: radial-gradient(circle, var(--primary) 0 4px, transparent 4.5px);
     }
 
-    .option-guide li.is-current .option-id { color: var(--accent-strong); }
+    .option-guide li.is-current .option-id { color: var(--accent-foreground); }
 
     .hook-events {
         grid-column: 1 / -1;
@@ -157,8 +155,8 @@
     .hook-event {
         padding: 10px 12px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: var(--surface);
+        border-radius: var(--radius-md);
+        background: var(--card);
     }
 
     .hook-event-head {
@@ -167,11 +165,11 @@
         align-items: baseline;
         gap: 4px 10px;
         margin-bottom: 6px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
     }
 
-    .hook-event-head code { color: var(--text-2); font-weight: 600; }
+    .hook-event-head code { color: var(--foreground); font-weight: 600; }
 
     .hook-event ul {
         list-style: none;
@@ -187,11 +185,10 @@
     .hook-phase {
         display: inline-block;
         min-width: 3.4rem;
-        color: var(--muted);
-        font-family: var(--mono);
-        font-size: 0.72rem;
+        color: var(--muted-foreground);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
         font-weight: 600;
-        text-transform: uppercase;
     }
 
     .hook-findings { margin: 0; padding-left: 18px; color: var(--danger); font-size: 0.83rem; }
@@ -199,19 +196,17 @@
     .option-current {
         display: inline-block;
         margin-left: 6px;
-        color: var(--accent);
-        font-family: var(--font);
-        font-size: 0.66rem;
+        color: var(--primary);
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
     }
 
     .settings-none {
         margin: 0;
         padding: 28px 18px;
         text-align: center;
-        color: var(--muted);
+        color: var(--muted-foreground);
     }
 </style>
 @endpush

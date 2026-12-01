@@ -1,0 +1,2 @@
+{{-- The Larapilot mark: a navigation arrow — the pilot — on a 24px grid. Inherits the text colour. --}}
+<svg class="{{ $class ?? 'logo' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2.5 7.5 18.5-7.5-4.2L4.5 21z" fill="currentColor" fill-opacity=".18"/><path d="M12 2.5v14.3"/></svg>

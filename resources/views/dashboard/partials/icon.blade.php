@@ -203,6 +203,44 @@
     @case('about')
         <path d="m12 3 8.5 4.5L12 12 3.5 7.5z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16.5 8.5 4.5 8.5-4.5"/>
         @break
+    @case('panel-left')
+        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>
+        @break
+    @case('chevrons-up-down')
+        <path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
+        @break
+    @case('command')
+        <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>
+        @break
+    @case('passkey')
+    @case('fingerprint')
+        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+        @break
+    @case('mcp')
+    @case('plug')
+        <path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8z"/>
+        @break
+    @case('terminal')
+        <path d="m5 8 4 4-4 4"/><path d="M12 17h7"/><rect x="2" y="3" width="20" height="18" rx="2" stroke-opacity=".0"/>
+        @break
+    @case('server')
+        <rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/>
+        @break
+    @case('sparkles')
+        <path d="M9.94 14.06 8 20l-1.94-5.94L0 12l6.06-1.94L8 4l1.94 6.06L16 12z" transform="translate(3 0) scale(.9)"/><path d="M19 3v4M17 5h4"/>
+        @break
+    @case('circle-check')
+        <circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>
+        @break
+    @case('circle-alert')
+        <circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/>
+        @break
+    @case('more')
+        <circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
+        @break
+    @case('arrow-right')
+        <path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>
+        @break
     @default
         <circle cx="12" cy="12" r="9"/>
 @endswitch

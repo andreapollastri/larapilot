@@ -17,12 +17,12 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.86rem;
         font-weight: 500;
     }
 
-    .back-link:hover { color: var(--accent); text-decoration: none; }
+    .back-link:hover { color: var(--primary); text-decoration: none; }
     .back-link .icon { width: 16px; height: 16px; }
 
     .spec-header {
@@ -37,8 +37,8 @@
     .spec-header > :first-child { min-width: 0; flex: 1 1 320px; }
 
     .spec-code {
-        color: var(--muted);
-        font-family: var(--mono);
+        color: var(--muted-foreground);
+        font-family: var(--font-mono);
         font-size: 0.8rem;
         font-weight: 600;
     }
@@ -52,7 +52,7 @@
 
     .spec-header p {
         margin: 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.9rem;
     }
 
@@ -64,11 +64,9 @@
 
     .spec-grid .panel h3 {
         margin: 0 0 14px;
-        color: var(--muted);
-        font-size: 0.72rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
     }
 
     .spec-badges {
@@ -90,7 +88,7 @@
 
     .merge-commit-block a,
     .merge-commit-block code {
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         font-weight: 600;
     }
 
@@ -100,10 +98,8 @@
         align-items: center;
         padding: 3px 10px;
         border-radius: 999px;
-        font-size: 0.7rem;
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
@@ -128,21 +124,21 @@
     .task-accordion,
     .feedback-accordion {
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: var(--surface-2);
+        border-radius: var(--radius-md);
+        background: var(--muted);
         overflow: hidden;
         transition: border-color 0.14s ease;
     }
 
     .feedback-accordion--blocking {
         border-color: color-mix(in srgb, var(--warn-fill) 45%, var(--border));
-        background: color-mix(in srgb, var(--warn-fill) 7%, var(--surface));
+        background: color-mix(in srgb, var(--warn-fill) 7%, var(--card));
     }
 
     .task-accordion[open],
     .feedback-accordion[open] {
-        border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-        background: var(--surface);
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+        background: var(--card);
     }
 
     .task-accordion-summary,
@@ -179,14 +175,14 @@
         width: 17px;
         height: 17px;
         margin-top: 2px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         transition: transform 0.15s ease, color 0.15s ease;
     }
 
     .task-accordion[open] .task-accordion-chevron,
     .feedback-accordion[open] .feedback-accordion-chevron {
         transform: rotate(90deg);
-        color: var(--accent);
+        color: var(--primary);
     }
 
     .task-accordion-summary strong,
@@ -206,25 +202,21 @@
 
     .task-type {
         margin-top: 2px;
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
     }
 
     .task-body { padding: 14px 0 0; }
 
     .task-status-done,
     .task-status-todo {
-        font-size: 0.7rem;
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
     }
 
     .task-status-done { color: var(--ok); }
-    .task-status-todo { color: var(--muted); }
+    .task-status-todo { color: var(--muted-foreground); }
 
     .task-commit {
         display: flex;
@@ -238,14 +230,14 @@
     .task-commit code {
         padding: 0;
         background: transparent;
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         font-size: 0.75rem;
         font-weight: 600;
     }
 
     .task-commit-subject {
         max-width: 240px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.72rem;
         text-align: right;
         white-space: nowrap;
@@ -255,7 +247,7 @@
 
     .mockup-preview {
         border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
+        border-radius: var(--radius-md);
         overflow: hidden;
     }
 
@@ -280,9 +272,9 @@
         gap: 6px;
         min-height: 32px;
         padding: 0 13px;
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--input);
         border-radius: 999px;
-        color: var(--text);
+        color: var(--foreground);
         font-size: 0.82rem;
         font-weight: 550;
         text-decoration: none;
@@ -290,41 +282,41 @@
     }
 
     a.mockup-screen-link:hover {
-        border-color: var(--accent);
-        color: var(--accent);
+        border-color: var(--primary);
+        color: var(--primary);
         text-decoration: none;
     }
 
     .mockup-screen-meta {
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.72rem;
         font-weight: 500;
     }
 
-    a.mockup-screen-link:hover .mockup-screen-meta { color: var(--accent); }
+    a.mockup-screen-link:hover .mockup-screen-meta { color: var(--primary); }
 
     .mockup-path {
         margin: 12px 0 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
     }
 
     .spec-empty {
         margin: 0;
         padding: 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         text-align: left;
         font-size: 0.9rem;
     }
 
     /* ---- feedback ---- */
     .feedback-accordion-headline { min-width: 0; }
-    .feedback-when { color: var(--muted); font-weight: 500; }
+    .feedback-when { color: var(--muted-foreground); font-weight: 500; }
 
     .feedback-accordion-preview {
         margin-top: 3px;
         max-width: 100%;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.82rem;
         white-space: nowrap;
         overflow: hidden;
@@ -343,11 +335,9 @@
     }
 
     .feedback-status {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
     }
 
     .feedback-rework-badge {
@@ -355,10 +345,8 @@
         border-radius: 999px;
         background: color-mix(in srgb, var(--warn-fill) 17%, transparent);
         color: var(--warn);
-        font-size: 0.66rem;
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
@@ -383,16 +371,16 @@
 
     .md-editor {
         display: grid;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-sm);
-        background: var(--surface);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-md);
+        background: var(--card);
         overflow: hidden;
         transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
     .md-editor:focus-within {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
     }
 
     .md-toolbar {
@@ -401,7 +389,7 @@
         gap: 2px;
         padding: 5px 8px;
         border-bottom: 1px solid var(--border);
-        background: var(--surface-2);
+        background: var(--muted);
         flex-wrap: wrap;
     }
 
@@ -409,9 +397,9 @@
         width: 34px;
         height: 32px;
         border: 0;
-        border-radius: var(--radius-xs);
+        border-radius: var(--radius-sm);
         background: transparent;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-family: inherit;
         font-size: 0.82rem;
         font-weight: 650;
@@ -420,8 +408,8 @@
 
     .md-toolbar button:hover,
     .md-toolbar button.is-active {
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        background: var(--secondary);
+        color: var(--accent-foreground);
     }
 
     .md-toolbar-divider {
@@ -438,7 +426,7 @@
         border: 0;
         border-radius: 0;
         background: transparent;
-        color: var(--text);
+        color: var(--foreground);
         font: inherit;
         font-weight: 400;
         resize: vertical;
@@ -488,13 +476,13 @@
         height: 16px;
         margin: 0;
         flex-shrink: 0;
-        accent-color: var(--accent);
+        accent-color: var(--primary);
     }
 
     .feedback-form-log {
         margin: 0;
         padding-left: 24px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
         overflow-wrap: anywhere;
     }
@@ -510,7 +498,7 @@
 
     .feedback-closed {
         margin: 14px 0 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.88rem;
     }
 
@@ -873,7 +861,7 @@
         function renderPreview() {
             var text = textarea.value;
             preview.innerHTML = text.trim() === ''
-                ? '<p style="color: var(--muted); margin: 0;">Preview will appear here…</p>'
+                ? '<p style="color: var(--muted-foreground); margin: 0;">Preview will appear here…</p>'
                 : window.larapilotMarkdownPreview(text);
         }
 

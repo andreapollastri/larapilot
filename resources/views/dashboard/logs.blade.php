@@ -11,12 +11,12 @@
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.84rem;
         cursor: pointer;
     }
 
-    .log-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+    .log-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
 
     .log-file { margin: -8px 0 20px; }
     .log-file .chip { max-width: 100%; min-width: 0; }
@@ -42,11 +42,9 @@
         align-items: center;
         justify-content: space-between;
         padding: 14px 16px;
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         cursor: pointer;
         list-style: none;
         user-select: none;
@@ -77,18 +75,18 @@
         gap: 1px 8px;
         align-items: center;
         padding: 7px 8px;
-        border-radius: var(--radius-xs);
-        color: var(--text-2);
+        border-radius: var(--radius-sm);
+        color: var(--foreground);
         font-size: 0.86rem;
         text-decoration: none;
     }
 
-    .log-side-list a:hover { background: var(--surface-3); text-decoration: none; }
-    .log-side-list a .icon { width: 15px; height: 15px; color: var(--muted); }
+    .log-side-list a:hover { background: var(--accent); text-decoration: none; }
+    .log-side-list a .icon { width: 15px; height: 15px; color: var(--muted-foreground); }
     .log-side-list a > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .log-side-list a small { grid-column: 2; color: var(--muted); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
-    .log-side-list a[aria-current] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
-    .log-side-list a[aria-current] .icon { color: var(--accent); }
+    .log-side-list a small { grid-column: 2; color: var(--muted-foreground); font-size: 0.74rem; font-variant-numeric: tabular-nums; }
+    .log-side-list a[aria-current] { background: var(--secondary); color: var(--accent-foreground); font-weight: 600; }
+    .log-side-list a[aria-current] .icon { color: var(--primary); }
     .log-side-list a[aria-current] small { color: inherit; font-weight: 400; opacity: 0.8; }
 
     /* ---- what to read ---- */
@@ -119,24 +117,24 @@
         padding: 0 13px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         font-size: 0.84rem;
         font-weight: 550;
         text-decoration: none;
     }
 
-    .log-tabs a .icon { width: 15px; height: 15px; color: var(--muted); }
-    .log-tabs a:hover { border-color: var(--border-strong); color: var(--text); }
+    .log-tabs a .icon { width: 15px; height: 15px; color: var(--muted-foreground); }
+    .log-tabs a:hover { border-color: var(--input); color: var(--foreground); }
 
     .log-tabs a[aria-current] {
-        border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+        background: var(--secondary);
+        color: var(--accent-foreground);
         font-weight: 600;
     }
 
-    .log-tabs a[aria-current] .icon { color: var(--accent); }
+    .log-tabs a[aria-current] .icon { color: var(--primary); }
 
     /* ---- levels ---- */
     .log-tone { --tone: var(--status-todo); }
@@ -153,31 +151,31 @@
         padding: 4px 11px 4px 9px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         font-size: 0.8rem;
         text-decoration: none;
     }
 
     .log-tally a::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: var(--tone); }
     .log-tally a.is-all::before { display: none; }
-    .log-tally a:hover { border-color: var(--border-strong); color: var(--text); }
+    .log-tally a:hover { border-color: var(--input); color: var(--foreground); }
     .log-tally a b { font-weight: 650; font-variant-numeric: tabular-nums; }
 
     .log-tally a[aria-current] {
         border-color: color-mix(in srgb, var(--tone) 55%, var(--border));
-        background: color-mix(in srgb, var(--tone) 13%, var(--surface));
-        color: var(--text);
+        background: color-mix(in srgb, var(--tone) 13%, var(--card));
+        color: var(--foreground);
         font-weight: 600;
     }
 
     .log-tally a.is-all[aria-current] {
-        border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+        background: var(--secondary);
+        color: var(--accent-foreground);
     }
 
-    .log-note { margin: 0 0 14px; color: var(--muted); font-size: 0.82rem; }
+    .log-note { margin: 0 0 14px; color: var(--muted-foreground); font-size: 0.82rem; }
 
     .log-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 
@@ -187,10 +185,10 @@
         gap: 8px;
         max-width: 100%;
         padding: 4px 6px 4px 12px;
-        border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+        border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
         border-radius: 999px;
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        background: var(--secondary);
+        color: var(--accent-foreground);
         font-size: 0.8rem;
     }
 
@@ -206,7 +204,7 @@
         color: inherit;
     }
 
-    .log-filtered a:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    .log-filtered a:hover { background: color-mix(in srgb, var(--primary) 18%, transparent); }
     .log-filtered a .icon { width: 14px; height: 14px; }
 
     /* ---- the entries ---- */
@@ -226,8 +224,8 @@
     }
 
     .log-entry > summary::-webkit-details-marker { display: none; }
-    .log-entry > summary:hover { background: var(--surface-2); }
-    .log-entry[open] > summary { background: var(--surface-2); }
+    .log-entry > summary:hover { background: var(--muted); }
+    .log-entry[open] > summary { background: var(--muted); }
 
     .log-level {
         display: inline-flex;
@@ -235,22 +233,20 @@
         padding: 2px 8px;
         border-radius: 999px;
         background: color-mix(in srgb, var(--tone) 15%, transparent);
-        color: color-mix(in srgb, var(--tone) 54%, var(--text));
-        font-size: 0.64rem;
+        color: color-mix(in srgb, var(--tone) 54%, var(--foreground));
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
-    .log-when { color: var(--muted); font-family: var(--mono); font-size: 0.74rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .log-when { color: var(--muted-foreground); font-family: var(--font-mono); font-size: 0.74rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
     .log-count {
         justify-self: end;
         padding: 1px 8px;
         border-radius: 999px;
-        background: var(--surface-3);
-        color: var(--text-2);
+        background: var(--accent);
+        color: var(--foreground);
         font-size: 0.74rem;
         font-weight: 650;
         font-variant-numeric: tabular-nums;
@@ -260,7 +256,7 @@
     .log-line {
         grid-column: 1 / -1;
         min-width: 0;
-        color: var(--text);
+        color: var(--foreground);
         font-size: 0.86rem;
         line-height: 1.5;
         overflow-wrap: anywhere;
@@ -284,7 +280,7 @@
         .log-count { grid-column: 4; grid-row: 1; }
     }
 
-    .log-detail { display: grid; gap: 14px; padding: 4px 14px 16px 16px; background: var(--surface-2); min-width: 0; }
+    .log-detail { display: grid; gap: 14px; padding: 4px 14px 16px 16px; background: var(--muted); min-width: 0; }
 
     .log-meta {
         display: flex;
@@ -293,27 +289,25 @@
         margin: 0;
         padding: 0;
         list-style: none;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
         font-variant-numeric: tabular-nums;
     }
 
     .log-detail h4 {
         margin: 0 0 6px;
-        color: var(--muted);
-        font-size: 0.68rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .log-thrown { margin: 0; min-width: 0; }
-    .log-thrown dt { color: var(--text); font-family: var(--mono); font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
-    .log-thrown dd { margin: 3px 0 0; color: var(--text-2); font-size: 0.86rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .log-thrown dt { color: var(--foreground); font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
+    .log-thrown dd { margin: 3px 0 0; color: var(--foreground); font-size: 0.86rem; white-space: pre-wrap; overflow-wrap: anywhere; }
     .log-thrown dd + dt { margin-top: 12px; }
-    .log-thrown small { display: block; margin-top: 3px; color: var(--muted); font-family: var(--mono); font-size: 0.74rem; overflow-wrap: anywhere; }
+    .log-thrown small { display: block; margin-top: 3px; color: var(--muted-foreground); font-family: var(--font-mono); font-size: 0.74rem; overflow-wrap: anywhere; }
 
-    .log-frames { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-xs); background: var(--surface); overflow: hidden; }
+    .log-frames { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); overflow: hidden; }
 
     /* each row sits a pixel over the one above: the first one shown never draws a line under the frame of the list */
     .log-frames li {
@@ -323,17 +317,17 @@
         margin-top: -1px;
         padding: 6px 10px;
         border-top: 1px solid var(--border);
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         font-size: 0.74rem;
         line-height: 1.5;
     }
 
-    .log-frames li > span:first-child { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+    .log-frames li > span:first-child { color: var(--muted-foreground); font-variant-numeric: tabular-nums; text-align: right; }
     .log-frames li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-    .log-frames li small { display: block; color: var(--muted); font-size: inherit; }
-    .log-frames .is-app { background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
-    .log-frames .is-app > span:last-child { color: var(--text); font-weight: 600; }
-    .log-frames .is-vendor > span:last-child { color: var(--muted); }
+    .log-frames li small { display: block; color: var(--muted-foreground); font-size: inherit; }
+    .log-frames .is-app { background: color-mix(in srgb, var(--primary) 7%, var(--card)); }
+    .log-frames .is-app > span:last-child { color: var(--foreground); font-weight: 600; }
+    .log-frames .is-vendor > span:last-child { color: var(--muted-foreground); }
     .log-frames.is-folded .is-vendor { display: none; }
 
     .log-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -342,8 +336,8 @@
         margin: 0;
         padding: 10px 12px;
         border: 1px solid var(--border);
-        border-radius: var(--radius-xs);
-        background: var(--surface);
+        border-radius: var(--radius-sm);
+        background: var(--card);
         font-size: 0.76rem;
         line-height: 1.55;
         white-space: pre-wrap;
@@ -353,7 +347,7 @@
         scrollbar-width: thin;
     }
 
-    .log-raw > summary { color: var(--accent); font-size: 0.82rem; cursor: pointer; }
+    .log-raw > summary { color: var(--primary); font-size: 0.82rem; cursor: pointer; }
     .log-raw[open] > summary { margin-bottom: 8px; }
 
     .log-pager {
@@ -364,8 +358,8 @@
         gap: 10px 16px;
         padding: 10px 16px;
         border-top: 1px solid var(--border);
-        background: var(--surface-2);
-        color: var(--muted);
+        background: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.8rem;
         font-variant-numeric: tabular-nums;
     }

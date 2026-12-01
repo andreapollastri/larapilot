@@ -25,11 +25,9 @@
 
     .db-mig-head {
         border-bottom: 1px solid var(--border);
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .db-mig-head span:nth-child(2), .db-mig-head span:nth-child(3) { display: none; }
@@ -38,19 +36,19 @@
     .db-mig-row.is-pending { background: color-mix(in srgb, var(--status-progress) 6%, transparent); }
 
     .db-mig-name { min-width: 0; }
-    .db-mig-name strong { display: block; color: var(--text); font-weight: 550; overflow-wrap: anywhere; }
+    .db-mig-name strong { display: block; color: var(--foreground); font-weight: 550; overflow-wrap: anywhere; }
 
     .db-mig-name code {
         display: block;
         padding: 0;
         background: transparent;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.74rem;
         overflow-wrap: anywhere;
     }
 
     .db-mig-name .db-tag { display: inline-block; margin-top: 4px; text-transform: none; letter-spacing: 0; }
-    .db-mig-date, .db-mig-batch { color: var(--muted); font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .db-mig-date, .db-mig-batch { color: var(--muted-foreground); font-size: 0.82rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .db-mig-date { grid-column: 1; }
     .db-mig-batch { grid-column: 2; grid-row: 2; text-align: right; }
     .db-mig-state { grid-column: 2; grid-row: 1; justify-self: end; }

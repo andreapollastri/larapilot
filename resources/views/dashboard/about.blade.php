@@ -7,7 +7,7 @@
     .about-page { display: flex; flex-direction: column; gap: 20px; }
     .about-page .page-head { margin-bottom: 0; }
 
-    .flash--info { --tone: var(--accent); color: var(--accent-strong); }
+    .flash--info { --tone: var(--primary); color: var(--accent-foreground); }
 
     .support-grid {
         display: grid;
@@ -31,7 +31,7 @@
         overflow-wrap: anywhere;
     }
 
-    .support-note { margin: 0; color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
+    .support-note { margin: 0; color: var(--muted-foreground); font-size: 0.8rem; line-height: 1.45; }
 
     /* A state is a word beside a colour, never the colour alone. */
     .state-chip {
@@ -42,7 +42,7 @@
         padding: 3px 10px 3px 9px;
         border-radius: 999px;
         background: color-mix(in srgb, var(--tone) 16%, transparent);
-        color: color-mix(in srgb, var(--tone) 55%, var(--text));
+        color: color-mix(in srgb, var(--tone) 55%, var(--foreground));
         font-size: 0.72rem;
         font-weight: 650;
         white-space: nowrap;
@@ -54,7 +54,7 @@
     .state-chip.is-eol { --tone: var(--danger-fill); }
     .state-chip.is-ending { --tone: var(--warn-fill); }
 
-    .lifecycle { position: relative; height: 8px; margin: 6px 0 2px; border-radius: 999px; background: var(--surface-3); }
+    .lifecycle { position: relative; height: 8px; margin: 6px 0 2px; border-radius: 999px; background: var(--accent); }
     .lifecycle span { position: absolute; top: 0; bottom: 0; }
     .lifecycle .seg-active { background: color-mix(in srgb, var(--ok-fill) 75%, transparent); border-radius: 999px 0 0 999px; }
     .lifecycle .seg-security { background: color-mix(in srgb, var(--warn-fill) 75%, transparent); border-radius: 0 999px 999px 0; }
@@ -66,10 +66,10 @@
         width: 2px;
         margin-left: -1px;
         border-radius: 2px;
-        background: var(--text);
+        background: var(--foreground);
     }
 
-    .lifecycle-dates { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; color: var(--muted); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+    .lifecycle-dates { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; color: var(--muted-foreground); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
     .lifecycle-dates span { white-space: nowrap; }
 
     .about-grid {
@@ -88,7 +88,7 @@
     .facts { margin: 0; font-size: 0.88rem; }
     .facts div { display: grid; grid-template-columns: minmax(110px, 34%) minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); }
     .facts div:first-child { border-top: 0; padding-top: 0; }
-    .facts dt { color: var(--muted); }
+    .facts dt { color: var(--muted-foreground); }
     .facts dd { margin: 0; overflow-wrap: anywhere; }
 
     .ext-grid { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -100,19 +100,19 @@
         padding: 3px 9px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         font-size: 0.74rem;
-        color: var(--text-2);
+        color: var(--foreground);
     }
 
-    .ext.is-missing { color: var(--muted); border-style: dashed; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+    .ext.is-missing { color: var(--muted-foreground); border-style: dashed; text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted-foreground) 60%, transparent); }
     .ext .icon { width: 13px; height: 13px; color: var(--ok); }
 
     .stack-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     .stack-table th, .stack-table td { padding: 8px 10px; border-top: 1px solid var(--border); text-align: left; vertical-align: top; }
-    .stack-table thead th { border-top: 0; color: var(--muted); font-size: 0.7rem; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+    .stack-table thead th { border-top: 0; color: var(--muted-foreground); font-size: 0.75rem; font-weight: 650;white-space: nowrap; }
     .stack-table td code { white-space: nowrap; }
-    .stack-table .muted { color: var(--muted); }
+    .stack-table .muted { color: var(--muted-foreground); }
 
     .next-steps { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; line-height: 1.55; }
     .next-steps code { white-space: normal; overflow-wrap: anywhere; }

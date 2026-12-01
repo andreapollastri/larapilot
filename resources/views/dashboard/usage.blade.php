@@ -30,7 +30,7 @@
     }
 
     .bar-row .bar-track { grid-column: 1 / -1; grid-row: 2; }
-    .bar-row > :last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .bar-row > :last-child { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 
     @media (min-width: 640px) {
         .bar-row { grid-template-columns: 150px minmax(0, 1fr) 70px; }
@@ -68,11 +68,9 @@
     }
 
     .entries th {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
         white-space: nowrap;
     }
 
@@ -83,10 +81,10 @@
         white-space: nowrap;
     }
 
-    .entries td:first-child { color: var(--text-2); }
+    .entries td:first-child { color: var(--foreground); }
     .entries td:last-child { white-space: nowrap; }
 
-    .entries tbody tr:hover { background: var(--surface-2); }
+    .entries tbody tr:hover { background: var(--muted); }
 
     .pager {
         display: flex;
@@ -94,7 +92,7 @@
         align-items: center;
         gap: 12px;
         margin-top: 14px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.8rem;
         font-variant-numeric: tabular-nums;
     }
@@ -104,7 +102,7 @@
     .reason-list {
         margin: 0;
         padding-left: 18px;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.85rem;
         line-height: 1.55;
     }
@@ -142,23 +140,21 @@
     }
 
     .actuals th {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .actuals th:first-child,
     .actuals td:first-child { min-width: 180px; text-align: left; white-space: normal; }
 
-    .actuals tbody tr:hover { background: var(--surface-2); }
-    .actuals .spec-title { display: block; margin-top: 2px; color: var(--text-2); }
+    .actuals tbody tr:hover { background: var(--muted); }
+    .actuals .spec-title { display: block; margin-top: 2px; color: var(--foreground); }
     .actuals .chips { margin-top: 6px; }
     .actuals .chip { padding: 1px 8px; font-size: 0.7rem; }
     .actuals .bar-track { width: 96px; height: 4px; margin: 7px 0 0 auto; }
     .actuals .bar-fill.is-over { background: var(--warn-fill); }
-    .actuals .is-blank { color: var(--muted); }
+    .actuals .is-blank { color: var(--muted-foreground); }
     .usage-panel .actuals-note { margin: 14px 0 0; }
 </style>
 @endpush

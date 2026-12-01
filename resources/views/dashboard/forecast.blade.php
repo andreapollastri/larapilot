@@ -19,19 +19,19 @@
         height: 6px;
         margin-top: 10px;
         border-radius: 999px;
-        background: var(--surface-3);
+        background: var(--accent);
         overflow: hidden;
     }
 
     .metric .sp-bar > span { display: block; height: 100%; }
     .metric .sp-bar .is-done { background: var(--ok-fill); }
-    .metric .sp-bar .is-wip { background: var(--accent); }
+    .metric .sp-bar .is-wip { background: var(--primary); }
 
     .metric .metric-aside {
         margin-top: 8px;
         padding-top: 8px;
         border-top: 1px solid var(--border);
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.78rem;
         line-height: 1.4;
     }
@@ -56,14 +56,12 @@
     }
 
     .compare th:first-child,
-    .compare td:first-child { text-align: left; color: var(--text-2); white-space: normal; }
+    .compare td:first-child { text-align: left; color: var(--foreground); white-space: normal; }
 
     .compare thead th {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .compare thead th small {
@@ -76,14 +74,14 @@
     }
 
     .compare tbody tr:last-child td { border-bottom: 0; }
-    .compare td.is-lead { color: var(--accent-strong); font-weight: 650; }
-    .compare tbody tr:hover { background: var(--surface-2); }
+    .compare td.is-lead { color: var(--accent-foreground); font-weight: 650; }
+    .compare tbody tr:hover { background: var(--muted); }
 
     .assumptions {
         margin: 14px 0 0;
         padding: 14px 0 0 18px;
         border-top: 1px solid var(--border);
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.85rem;
         line-height: 1.55;
     }
@@ -109,20 +107,18 @@
     }
 
     .epics th {
-        color: var(--muted);
-        font-size: 0.7rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .epics th:first-child,
     .epics td:first-child { min-width: 180px; text-align: left; white-space: normal; }
 
-    .epics tbody tr:hover { background: var(--surface-2); }
-    .epics .epic-title { display: block; margin-top: 2px; color: var(--text-2); }
-    .epics .is-blank { color: var(--muted); }
-    .epics tfoot td { color: var(--text); font-weight: 650; border-bottom: 0; }
+    .epics tbody tr:hover { background: var(--muted); }
+    .epics .epic-title { display: block; margin-top: 2px; color: var(--foreground); }
+    .epics .is-blank { color: var(--muted-foreground); }
+    .epics tfoot td { color: var(--foreground); font-weight: 650; border-bottom: 0; }
     .forecast-panel .epics-note { margin: 14px 0 0; }
 </style>
 @endpush

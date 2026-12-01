@@ -19,7 +19,7 @@
 
     .skills-group { display: flex; flex-direction: column; gap: 14px; }
     .skills-group > header h3 { margin: 0 0 4px; font-size: 1.08rem; }
-    .skills-group > header p { margin: 0; color: var(--muted); font-size: 0.86rem; max-width: 80ch; }
+    .skills-group > header p { margin: 0; color: var(--muted-foreground); font-size: 0.86rem; max-width: 80ch; }
 
     .skills-find { max-width: 420px; }
 
@@ -35,8 +35,8 @@
     }
 
     .skill-card:hover {
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-        box-shadow: 0 8px 22px color-mix(in srgb, var(--text) 9%, transparent);
+        border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+        box-shadow: 0 8px 22px color-mix(in srgb, var(--foreground) 9%, transparent);
         text-decoration: none;
         transform: translateY(-1px);
     }
@@ -47,8 +47,8 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        color: var(--accent);
-        font-family: var(--font);
+        color: var(--primary);
+        font-family: var(--font-sans);
         font-weight: 600;
         white-space: nowrap;
     }
@@ -63,7 +63,7 @@
         overflow: hidden;
     }
 
-    .skills-none { padding: 28px 20px; text-align: center; color: var(--muted); }
+    .skills-none { padding: 28px 20px; text-align: center; color: var(--muted-foreground); }
     .skills-none[hidden] { display: none; }
 
     .skill-card-head {
@@ -82,14 +82,14 @@
     .skill-card .trigger {
         padding: 0;
         background: transparent;
-        color: var(--accent);
+        color: var(--primary);
         font-size: 0.82rem;
         font-weight: 600;
     }
 
     .skill-card .about {
         margin: 0;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.875rem;
         line-height: 1.55;
     }
@@ -103,12 +103,12 @@
         margin-top: auto;
         padding-top: 12px;
         border-top: 1px solid var(--border);
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.75rem;
     }
 
     .skill-card .path {
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         overflow-wrap: anywhere;
     }
 
@@ -118,14 +118,12 @@
         gap: 6px;
         padding: 3px 10px;
         border-radius: 999px;
-        font-size: 0.68rem;
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
         white-space: nowrap;
         --tone: var(--status-todo);
         background: color-mix(in srgb, var(--tone) 15%, transparent);
-        color: color-mix(in srgb, var(--tone) 54%, var(--text));
+        color: color-mix(in srgb, var(--tone) 54%, var(--foreground));
     }
 
     .skill-chip::before {
@@ -139,7 +137,7 @@
     .skill-chip.registered { --tone: var(--status-done); }
     .skill-chip.pending { --tone: var(--status-progress); }
     .skill-chip.package { --tone: var(--violet); }
-    .skill-chip.boost { --tone: var(--accent); }
+    .skill-chip.boost { --tone: var(--primary); }
     .skill-chip.hand { --tone: var(--status-progress); }
 
     /* who has the skill, under what it does */
@@ -148,18 +146,18 @@
         align-items: center;
         gap: 7px;
         margin: 0;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.78rem;
         line-height: 1.4;
     }
 
-    .dot { flex: none; width: 7px; height: 7px; border-radius: 999px; background: var(--border-strong); }
+    .dot { flex: none; width: 7px; height: 7px; border-radius: 999px; background: var(--input); }
     .dot.on { background: var(--ok-fill); }
     .dot.warn { background: var(--warn-fill); }
 
     /* what the project is set up with, before the skills */
     .skills-setup { padding: 16px 20px; }
-    .skills-setup h3 { margin: 0 0 10px; font-size: 0.7rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .skills-setup h3 { margin: 0 0 10px; font-size: 0.75rem; font-weight: 650;color: var(--muted-foreground); }
     .skills-setup ul { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
 
     .skills-setup li {
@@ -169,13 +167,13 @@
         padding: 6px 12px;
         border: 1px solid var(--border);
         border-radius: 999px;
-        background: var(--surface-2);
+        background: var(--muted);
         font-size: 0.82rem;
     }
 
     .skills-setup li b { font-weight: 600; }
-    .skills-setup li code { padding: 0; background: transparent; color: var(--muted); font-size: 0.76rem; }
-    .skills-setup li small { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .skills-setup li code { padding: 0; background: transparent; color: var(--muted-foreground); font-size: 0.76rem; }
+    .skills-setup li small { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
     .skills-setup .hint { margin: 10px 0 0; }
 
     /* what Boost ships and the project does not use: a list, not cards */
@@ -186,7 +184,7 @@
         align-items: center;
         gap: 8px;
         padding: 14px 18px;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.88rem;
         font-weight: 550;
         cursor: pointer;
@@ -210,11 +208,11 @@
     }
 
     .skills-more li[hidden] { display: none; }
-    .skills-more li a { font-family: var(--mono); font-size: 0.84rem; }
-    .skills-more li small { color: var(--muted); }
+    .skills-more li a { font-family: var(--font-mono); font-size: 0.84rem; }
+    .skills-more li small { color: var(--muted-foreground); }
 
     /* a file the agents are told from */
-    .guide-card .file { font-family: var(--mono); font-size: 0.95rem; overflow-wrap: anywhere; }
+    .guide-card .file { font-family: var(--font-mono); font-size: 0.95rem; overflow-wrap: anywhere; }
     .guide-card .parts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 </style>
 @endpush

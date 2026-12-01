@@ -13,17 +13,17 @@
         gap: 12px;
         padding: 16px 18px;
         border: 1px solid color-mix(in srgb, var(--tone) 40%, var(--border));
-        border-radius: var(--radius);
-        background: color-mix(in srgb, var(--tone) 9%, var(--surface));
+        border-radius: var(--radius-xl);
+        background: color-mix(in srgb, var(--tone) 9%, var(--card));
         --tone: var(--warn-fill);
     }
 
     .verdict.is-pass { --tone: var(--ok-fill); }
     .verdict.is-fail { --tone: var(--danger-fill); }
-    .verdict.is-calm { --tone: var(--accent); }
-    .verdict .icon { flex: none; width: 22px; height: 22px; margin-top: 1px; color: color-mix(in srgb, var(--tone) 62%, var(--text)); }
+    .verdict.is-calm { --tone: var(--primary); }
+    .verdict .icon { flex: none; width: 22px; height: 22px; margin-top: 1px; color: color-mix(in srgb, var(--tone) 62%, var(--foreground)); }
     .verdict strong { display: block; font-size: 1.02rem; font-weight: 650; }
-    .verdict p { margin: 3px 0 0; color: var(--text-2); font-size: 0.9rem; line-height: 1.5; max-width: 84ch; }
+    .verdict p { margin: 3px 0 0; color: var(--foreground); font-size: 0.9rem; line-height: 1.5; max-width: 84ch; }
 
     .metric-value { font-variant-numeric: tabular-nums; }
 
@@ -41,7 +41,7 @@
         padding: 0;
         margin: 0;
         list-style: none;
-        border-bottom: 1px solid var(--border-strong);
+        border-bottom: 1px solid var(--input);
     }
 
     .days-plot li {
@@ -61,9 +61,9 @@
         background: var(--bar);
     }
 
-    .days-plot li.is-empty .bar { height: 2px; border-radius: 0; background: var(--border-strong); }
+    .days-plot li.is-empty .bar { height: 2px; border-radius: 0; background: var(--input); }
     .days-plot li:is(:hover, :focus-visible) .bar { background: var(--bar-strong); }
-    .days-plot li:is(:hover, :focus-visible)::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--text) 5%, transparent); border-radius: 4px 4px 0 0; }
+    .days-plot li:is(:hover, :focus-visible)::before { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--foreground) 5%, transparent); border-radius: 4px 4px 0 0; }
 
     .days-plot .tip {
         position: absolute;
@@ -72,11 +72,11 @@
         z-index: 2;
         display: none;
         padding: 6px 10px;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--radius-xs);
-        background: var(--surface);
-        box-shadow: 0 6px 18px color-mix(in srgb, var(--text) 14%, transparent);
-        color: var(--text);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-sm);
+        background: var(--card);
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--foreground) 14%, transparent);
+        color: var(--foreground);
         font-size: 0.78rem;
         line-height: 1.35;
         white-space: nowrap;
@@ -93,7 +93,7 @@
         display: flex;
         justify-content: space-between;
         margin-top: 6px;
-        color: var(--muted);
+        color: var(--muted-foreground);
         font-size: 0.74rem;
         font-variant-numeric: tabular-nums;
     }
@@ -107,7 +107,7 @@
     :root[data-theme="dark"] .days { --bar: #3987e5; --bar-strong: #6aa6ee; }
 
     .days details { margin-top: 12px; font-size: 0.84rem; }
-    .days details summary { color: var(--muted); cursor: pointer; }
+    .days details summary { color: var(--muted-foreground); cursor: pointer; }
     .days details table { margin-top: 8px; width: auto; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
     .days details :is(th, td) { padding: 4px 18px 4px 0; text-align: left; border: 0; }
     .days details td:last-child, .days details th:last-child { text-align: right; padding-right: 0; }
@@ -129,23 +129,23 @@
         gap: 6px;
         min-height: 36px;
         padding: 0 13px;
-        border: 1px solid var(--border-strong);
+        border: 1px solid var(--input);
         border-radius: 999px;
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         font: inherit;
         font-size: 0.82rem;
         font-weight: 600;
         cursor: pointer;
     }
 
-    .toggle b { color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-    .toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .toggle b { color: var(--muted-foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .toggle:hover { border-color: var(--primary); color: var(--primary); }
 
     .toggle[aria-pressed="true"] {
-        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-        background: var(--accent-soft);
-        color: var(--accent-strong);
+        border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+        background: var(--secondary);
+        color: var(--accent-foreground);
     }
 
     .findings { padding: 0; overflow: hidden; }
@@ -164,8 +164,8 @@
     }
 
     .finding > summary::-webkit-details-marker { display: none; }
-    .finding > summary:hover { background: var(--surface-2); }
-    .finding[open] > summary { background: var(--surface-2); }
+    .finding > summary:hover { background: var(--muted); }
+    .finding[open] > summary { background: var(--muted); }
 
     /* how many times: the first thing to know about an error */
     .times {
@@ -176,19 +176,19 @@
         flex: none;
         min-width: 64px;
         padding: 4px 10px;
-        border-radius: var(--radius-xs);
-        background: var(--surface-3);
-        color: var(--text);
+        border-radius: var(--radius-sm);
+        background: var(--accent);
+        color: var(--foreground);
         font-size: 0.95rem;
         font-weight: 650;
         font-variant-numeric: tabular-nums;
     }
 
-    .times small { color: var(--muted); font-size: 0.68rem; font-weight: 600; }
+    .times small { color: var(--muted-foreground); font-size: 0.68rem; font-weight: 600; }
 
     .finding-title { min-width: 0; }
     .finding-title strong { display: block; font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; }
-    .finding-title small { display: block; margin-top: 2px; color: var(--muted); font-size: 0.78rem; line-height: 1.4; overflow-wrap: anywhere; }
+    .finding-title small { display: block; margin-top: 2px; color: var(--muted-foreground); font-size: 0.78rem; line-height: 1.4; overflow-wrap: anywhere; }
     .finding-title code { padding: 0; background: transparent; font-size: 0.76rem; }
 
     .state {
@@ -198,16 +198,16 @@
         padding: 3px 10px;
         border-radius: 999px;
         border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--text-2);
+        background: var(--card);
+        color: var(--foreground);
         font-size: 0.72rem;
         font-weight: 600;
         white-space: nowrap;
     }
 
     .state.is-new { border-color: color-mix(in srgb, var(--warn-fill) 55%, var(--border)); color: var(--warn); }
-    .state.is-in_backlog { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); color: var(--accent-strong); }
-    .state.is-ignored { color: var(--muted); }
+    .state.is-in_backlog { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); color: var(--accent-foreground); }
+    .state.is-ignored { color: var(--muted-foreground); }
     .state.is-returned { border-color: color-mix(in srgb, var(--danger-fill) 55%, var(--border)); color: var(--danger); }
 
     @media (max-width: 639px) {
@@ -221,7 +221,7 @@
         grid-template-columns: minmax(0, 1fr);
         gap: 16px 28px;
         padding: 4px 18px 20px;
-        background: var(--surface-2);
+        background: var(--muted);
     }
 
     @media (min-width: 900px) {
@@ -230,30 +230,28 @@
 
     .finding-body h4 {
         margin: 0 0 4px;
-        color: var(--muted);
-        font-size: 0.68rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
         font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
     }
 
     .finding-body p { margin: 0 0 14px; font-size: 0.9rem; line-height: 1.6; overflow-wrap: anywhere; }
     .finding-body p:last-child { margin-bottom: 0; }
-    .finding-body .said { font-family: var(--mono); font-size: 0.82rem; }
+    .finding-body .said { font-family: var(--font-mono); font-size: 0.82rem; }
     .finding-facts { margin: 0; font-size: 0.86rem; }
     .finding-facts div { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); }
     .finding-facts div:first-child { border-top: 0; padding-top: 0; }
-    .finding-facts dt { color: var(--muted); }
+    .finding-facts dt { color: var(--muted-foreground); }
     .finding-facts dd { margin: 0; overflow-wrap: anywhere; }
     .finding-facts code { padding: 0; background: transparent; font-size: 0.8rem; }
 
-    .none { padding: 30px 20px; text-align: center; color: var(--muted); }
+    .none { padding: 30px 20px; text-align: center; color: var(--muted-foreground); }
     .none[hidden] { display: none; }
 
     .closed-list { margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
     .closed-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
     .closed-list li:first-child { border-top: 0; }
-    .closed-list small { color: var(--muted); }
+    .closed-list small { color: var(--muted-foreground); }
 </style>
 @endpush
 
@@ -303,8 +301,8 @@
                     <p class="sub">Boogle records the exceptions the running application throws, and whether it answers. Larapilot reads those errors and brings each bug into the workflow.</p>
                     <p class="sub">Use <a href="https://boogle.web.ap.it/">Boogle</a> for this project: send the exceptions with <code>andreapollastri/boogle-client</code>, put the address and token in <code>.env</code>, then turn the link on with <code>php artisan larapilot:settings-set --boogle=YES</code>.</p>
                     <details class="errors-providers" style="margin-top: 4px">
-                        <summary class="sub" style="cursor: pointer; color: var(--muted); list-style: none">Other trackers you can use instead</summary>
-                        <ul class="sub" style="margin: 8px 0 0; padding-left: 1.2rem; color: var(--text-2); line-height: 1.55; max-width: 84ch">
+                        <summary class="sub" style="cursor: pointer; color: var(--muted-foreground); list-style: none">Other trackers you can use instead</summary>
+                        <ul class="sub" style="margin: 8px 0 0; padding-left: 1.2rem; color: var(--foreground); line-height: 1.55; max-width: 84ch">
                             <li><strong>Sentry</strong> — <code>sentry/sentry-laravel</code> · <code>--errors-provider=sentry</code></li>
                             <li><strong>Bugsnag</strong> — <code>bugsnag/bugsnag-laravel</code> · <code>--errors-provider=bugsnag</code></li>
                             <li><strong><a href="https://flareapp.io/" target="_blank" rel="noopener">Flare</a></strong> — by Spatie · <code>--errors-provider=flare</code></li>
@@ -347,7 +345,7 @@
             @if (! empty($status['hints']))
                 <section class="card panel">
                     <h3 style="margin: 0 0 8px; font-size: 1rem">What to check</h3>
-                    <ul class="notes" style="margin: 0; padding-left: 1.1rem; color: var(--text-2); font-size: 0.9rem; line-height: 1.6">
+                    <ul class="notes" style="margin: 0; padding-left: 1.1rem; color: var(--foreground); font-size: 0.9rem; line-height: 1.6">
                         @foreach ($status['hints'] as $line)
                             <li>{{ $line }}</li>
                         @endforeach

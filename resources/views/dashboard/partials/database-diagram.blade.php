@@ -13,19 +13,19 @@
         border-bottom: 1px solid var(--border);
     }
 
-    .db-erd-modes { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-3); }
+    .db-erd-modes { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--accent); }
 
     .db-erd-modes a {
         padding: 4px 12px;
         border-radius: 999px;
-        color: var(--text-2);
+        color: var(--foreground);
         font-size: 0.8rem;
         font-weight: 550;
         text-decoration: none;
     }
 
-    .db-erd-modes a:hover { color: var(--text); }
-    .db-erd-modes a[aria-current] { background: var(--surface); color: var(--accent-strong); box-shadow: var(--shadow); }
+    .db-erd-modes a:hover { color: var(--foreground); }
+    .db-erd-modes a[aria-current] { background: var(--card); color: var(--accent-foreground); box-shadow: var(--shadow-xs); }
 
     .db-erd-actions { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
     .db-erd-zoom { display: inline-flex; align-items: center; gap: 6px; }
@@ -35,7 +35,7 @@
     .db-erd-wrap {
         overflow: auto;
         max-height: 76vh;
-        background: var(--surface-2);
+        background: var(--muted);
         cursor: grab;
     }
 
@@ -49,35 +49,35 @@
         -webkit-user-select: none;
     }
 
-    .db-erd text { fill: var(--text-2); font-family: var(--mono); font-size: 12px; }
-    .db-erd-box { fill: var(--surface); stroke: var(--border-strong); }
-    .db-erd-head { fill: var(--surface-3); stroke: var(--border-strong); }
-    .db-erd .db-erd-title { fill: var(--text); font-weight: 700; }
-    .db-erd a:hover .db-erd-title, .db-erd a:focus-visible .db-erd-title { fill: var(--accent); text-decoration: underline; }
-    .db-erd .db-erd-kind, .db-erd .db-erd-type, .db-erd .db-erd-more, .db-erd .db-erd-label { fill: var(--muted); }
+    .db-erd text { fill: var(--foreground); font-family: var(--font-mono); font-size: 12px; }
+    .db-erd-box { fill: var(--card); stroke: var(--input); }
+    .db-erd-head { fill: var(--accent); stroke: var(--input); }
+    .db-erd .db-erd-title { fill: var(--foreground); font-weight: 700; }
+    .db-erd a:hover .db-erd-title, .db-erd a:focus-visible .db-erd-title { fill: var(--primary); text-decoration: underline; }
+    .db-erd .db-erd-kind, .db-erd .db-erd-type, .db-erd .db-erd-more, .db-erd .db-erd-label { fill: var(--muted-foreground); }
     .db-erd .db-erd-kind, .db-erd .db-erd-mark { font-size: 9.5px; font-weight: 700; letter-spacing: 0.04em; }
-    .db-erd .db-erd-mark { fill: var(--muted); }
-    .db-erd .is-pk { fill: var(--text); font-weight: 700; }
-    .db-erd .is-fk, .db-erd .db-erd-mark.is-fk { fill: var(--accent); }
-    .db-erd .db-erd-label { font-family: var(--font); font-size: 11px; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
+    .db-erd .db-erd-mark { fill: var(--muted-foreground); }
+    .db-erd .is-pk { fill: var(--foreground); font-weight: 700; }
+    .db-erd .is-fk, .db-erd .db-erd-mark.is-fk { fill: var(--primary); }
+    .db-erd .db-erd-label { font-family: var(--font-sans); font-size: 11px; font-weight: 650;}
     .db-erd .is-view .db-erd-box, .db-erd .is-view .db-erd-head { stroke-dasharray: 5 4; }
 
     .db-erd-node { cursor: pointer; }
     .db-erd-node, .db-erd-edge, .db-erd-dot { transition: opacity 0.12s; }
-    .db-erd-edge { fill: none; stroke: var(--muted); stroke-width: 1.4; }
-    .db-erd-dot { fill: var(--surface); stroke: var(--muted); stroke-width: 1.4; }
-    .db-erd-arrow { fill: var(--muted); }
-    .db-erd-arrow.is-on { fill: var(--accent); }
+    .db-erd-edge { fill: none; stroke: var(--muted-foreground); stroke-width: 1.4; }
+    .db-erd-dot { fill: var(--card); stroke: var(--muted-foreground); stroke-width: 1.4; }
+    .db-erd-arrow { fill: var(--muted-foreground); }
+    .db-erd-arrow.is-on { fill: var(--primary); }
 
     /* One table picked: it, its lines, and the tables at their other end stay lit. */
     .db-erd.is-focus .db-erd-node:not(.is-on) { opacity: 0.3; }
     .db-erd.is-focus .db-erd-edge:not(.is-on), .db-erd.is-focus .db-erd-dot:not(.is-on) { opacity: 0.12; }
-    .db-erd-edge.is-on { stroke: var(--accent); stroke-width: 2; marker-end: url(#db-erd-arrow-on); }
-    .db-erd-dot.is-on { stroke: var(--accent); }
-    .db-erd-node.is-on .db-erd-box, .db-erd-node.is-on .db-erd-head { stroke: var(--accent); }
+    .db-erd-edge.is-on { stroke: var(--primary); stroke-width: 2; marker-end: url(#db-erd-arrow-on); }
+    .db-erd-dot.is-on { stroke: var(--primary); }
+    .db-erd-node.is-on .db-erd-box, .db-erd-node.is-on .db-erd-head { stroke: var(--primary); }
 
     .db-erd-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-    .db-erd-foot b { color: var(--text-2); font-family: var(--mono); font-size: 0.72rem; }
+    .db-erd-foot b { color: var(--foreground); font-family: var(--font-mono); font-size: 0.72rem; }
 
     @media print {
         .db-erd-wrap { max-height: none; overflow: visible; }
