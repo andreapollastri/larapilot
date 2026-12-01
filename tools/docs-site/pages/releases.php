@@ -42,10 +42,11 @@ php artisan larapilot:roadmap-show   # what the public sees', 'bash') ?>
 <h2 id="git">Git</h2>
 <p>Git follows <code>git_mode</code>:</p>
 <?= table(['Mode', 'What it does'], [
-    ['<code>GITFLOW</code> (default)', 'One <code>feature/US-XXX-*</code> branch per story from <code>develop</code> — or from <code>release/x.y.z</code> with versions on — and one atomic Conventional Commit per plan task. Nothing is pushed'],
-    ['<code>GITFLOW_PUSH</code>', 'The same, and pushes and pull requests through the forge you connected (GitHub, GitLab, Bitbucket, Azure DevOps)'],
+    ['<code>GITFLOW</code> (default)', '<code>spec-start</code> opens one <code>feature/US-XXX-*</code> branch per story from <code>develop</code> — or from <code>release/x.y.z</code> with versions on — one atomic Conventional Commit per plan task, and <code>spec-approve</code> merges it back. Nothing is pushed'],
+    ['<code>GITFLOW_PUSH</code>', 'The same, and pushes and pull requests through the forge you connected (GitHub, GitLab, Bitbucket, Azure DevOps); the merge of the pull request lands the story'],
     ['<code>NO_GITFLOW</code>', 'Commits on the branch you are on'],
 ]) ?>
+<p><strong>A story builds on the stories it is blocked by.</strong> It starts only when each of them is implemented — <code>spec-next</code> skips it until then, the board says <em>Waits for US-005</em> — and when one is still waiting for its review, <code>spec-start</code> merges its branch into the new one: the starter kit, the table, the service it needs are there from the first task, without waiting for a merge and without being installed twice. <code>larapilot:spec-branch US-006</code> does it again after a detour; <code>--land</code> merges an approved story by hand. <code>release-ship</code> refuses a version with a done story that never reached its branch.</p>
 <?= code('feat(US-006): PromoteWaitlist job on cancellation (TASK-02)
 test(US-006): promotion and confirm window (TASK-05)', 'text', 'git log') ?>
 <p>Every <code>task-done</code> records the commit of its task; every <code>spec-approve</code> the merge. The Git page of the dashboard draws the history as a graph, each commit on the branch it was made on.</p>

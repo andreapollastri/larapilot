@@ -35,6 +35,7 @@ php artisan larapilot:doctor', 'bash') ?>
   <li><strong><code>auth.yaml</code> holds passkeys</strong> — a downgrade to 5.x drops them, nothing else.</li>
   <li><strong>Story comments are gone</strong> — what changes the scope goes into the story; <code>spec-comment</code> and the <code>comments</code> setting are removed.</li>
   <li><strong><code>spec-plan</code> refuses a story with an open question</strong>, and <strong><code>spec-review</code> one whose numbered criteria are not verified</strong> — both take <code>--force</code>; stories written before 6.0 are not gated.</li>
+  <li><strong><code>spec-start</code> moves git, <code>spec-approve</code> merges</strong> — under a Gitflow <code>git_mode</code> the story goes on its <code>feature/US-XXX-*</code> branch at start and back into its base at approval (<code>GITFLOW</code>); a story whose blockers are not implemented does not start. Plans have no TASK-00: tick an older one with <code>task-done</code>. <code>--no-branch</code>, <code>--no-land</code>, or <code>LARAPILOT_STORY_BRANCHES=false</code> keep git in your hands.</li>
   <li><strong>Forecast’s AI side</strong> reads the model Economics prices with, not a flat speed-up.</li>
 </ul>
 <p>The full list is in the <a href="<?= REPO ?>/blob/main/CHANGELOG.md">changelog</a>.</p>

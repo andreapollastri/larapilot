@@ -155,7 +155,7 @@ it('compiles the packs for the settings of the project', function (): void {
     $templates = compiledPack($data, 'task-templates.md');
 
     // Defaults: GITFLOW, NORMAL, STANDARD — and none of the other values.
-    expect($git)->toContain('`git_mode` is **`GITFLOW`**', 'TASK-00 bootstrap', 'A missing remote push or PR is **not** a reject reason.')
+    expect($git)->toContain('`git_mode` is **`GITFLOW`**', '**Story branch**', 'A missing remote push or PR is **not** a reject reason.')
         ->not->toContain('`git_mode` is **`GITFLOW_PUSH`**', '`git_mode` is **`NO_GITFLOW`**', '<!--', 'Effort gate — `ECO` docs deferral')
         ->and($settings)->toContain('- **`STANDARD`** — Normal Larapilot behavior', '- **`NORMAL`** — Standard feature/unit/policy/API/queue tests', 'the `usage_log` command')
         ->not->toContain('- **`ECO`** —', '- **`MAX`** —', '- **`BEST`** —', '- **`GRANULAR`** —', '<!--', 'Defaults when unset')
@@ -183,10 +183,10 @@ it('compiles the packs for the settings of the project', function (): void {
         ->and($changed['runtime']['loaded'])->toContain('core-cli.md', 'dev-docs.md');
 
     expect(compiledPack($changed, 'delivery-2.md'))->toContain('`git_mode` is **`NO_GITFLOW`**', '**Remote forge:**')
-        ->not->toContain('TASK-00 bootstrap', '| `develop`')
+        ->not->toContain('**Story branch**', '| `develop`')
         ->and(compiledPack($changed, 'delivery-1.md'))->toContain('- **`BEST`** — Full bar', 'Viewport matrix')
         ->and(compiledPack($changed, 'task-templates.md'))->toContain('### `BEST`')
-        ->not->toContain('TASK-00 — Git bootstrap', '### `MINIMAL` / `NORMAL`')
+        ->not->toContain('The story branch — no TASK-00', '### `MINIMAL` / `NORMAL`')
         ->and(compiledPack($changed, 'core-settings-2.md'))->toContain('### Security findings (`settings.security`', '- **`github`** — `gh` CLI', 'Only the user waives')
         ->not->toContain('### Notifications', '- **`gitlab`**', 'security-status', 'Dashboard sign-in');
 });

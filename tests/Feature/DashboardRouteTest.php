@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Artisan;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\DecisionService;
 use Larapilot\Services\PrdService;
@@ -346,6 +347,51 @@ it('links mockups to spec detail when HTML exists', function (): void {
         ->assertSee('/mockups/US-001', false)
         ->assertSee('/mockups/US-001/dark.html', false)
         ->assertSee('.larapilot/mockups/US-001/', false);
+});
+
+it('leads a story with its TL;DR, on the page and in spec-list', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    addSpec(['body' => "**TL;DR**\nA member joins a full class's waitlist and is booked when a spot frees up.\n\n".validSpecBody()]);
+
+    $html = (string) $this->get('/larapilot/specs/US-001')->assertOk()->getContent();
+
+    // Once, at the top: not again inside the body.
+    expect($html)->toContain('<span class="spec-tldr-label">TL;DR</span> A member joins a full class')
+        ->and(substr_count($html, 'is booked when a spot frees up'))->toBe(1);
+
+    expect(Artisan::call('larapilot:spec-list', ['--tldr' => true]))->toBe(0)
+        ->and(Artisan::output())->toContain('"tldr":"A member joins a full class');
+});
+
+it('says on the board which stories a story waits for', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    addSpec(['code' => 'US-001', 'title' => 'Install the kit', 'status' => 'TODO']);
+    addSpec(['code' => 'US-002', 'title' => 'Browse contacts', 'status' => 'PLANNED', 'body' => "**Blocked by:** US-001\n\n".validSpecBody()]);
+
+    $this->get('/larapilot')->assertOk()->assertSee('Waits for US-001');
+
+    app(SpecService::class)->setStatus('US-001', 'REVIEW');
+
+    $this->get('/larapilot')->assertOk()->assertDontSee('Waits for US-001');
+});
+
+it('opens the screens of a story inside its frame, with a way out to a tab', function (): void {
+    $this->artisan('larapilot:install')->assertSuccessful();
+    addSpec();
+    addMockup('US-001', [
+        'index.html' => '<html><body>Login mockup</body></html>',
+        'dark.html' => '<html><body>Dark login</body></html>',
+    ]);
+
+    $html = (string) $this->get('/larapilot/specs/US-001')->assertOk()->getContent();
+
+    // A screen is a tab of the frame, not a link to another page.
+    expect($html)->toMatch('#data-mockup-src="[^"]*/mockups/US-001/dark\\.html"#')
+        ->toContain('data-mockup-frame')
+        ->toContain('data-mockup-open')
+        ->toContain('Open externally')
+        ->toContain('data-width="390"')
+        ->not->toContain('class="mockup-screen-link" href=');
 });
 
 it('keeps the merge link outside the spec card and offers board filters', function (): void {

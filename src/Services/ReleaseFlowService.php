@@ -391,7 +391,7 @@ class ReleaseFlowService
     /**
      * @param  array<string, mixed>  $release
      */
-    protected function releaseBranchName(array $release): string
+    public function releaseBranchName(array $release): string
     {
         $branch = trim((string) ($release['branch'] ?? ''));
 
@@ -404,7 +404,7 @@ class ReleaseFlowService
         return $branch;
     }
 
-    protected function featureBranchName(string $spec, ?string $slug): string
+    public function featureBranchName(string $spec, ?string $slug): string
     {
         $spec = strtoupper(trim($spec));
 
@@ -440,7 +440,7 @@ class ReleaseFlowService
     /**
      * @return array{ok: bool, created?: bool, from?: string, error?: string}
      */
-    protected function ensureDevelop(): array
+    public function ensureDevelop(): array
     {
         if ($this->git->localBranchExists('develop')) {
             return ['ok' => true, 'created' => false];
@@ -499,7 +499,7 @@ class ReleaseFlowService
     /**
      * @return array{ok: bool, error?: string}
      */
-    protected function mergeInto(string $target, string $source): array
+    public function mergeInto(string $target, string $source): array
     {
         $checkout = $this->git->run('checkout', $target);
 

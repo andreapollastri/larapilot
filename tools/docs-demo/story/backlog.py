@@ -401,6 +401,56 @@ ARCH = {
     classDef new fill:#fde047,stroke:#0a0a0a""",
 }
 
+# The three passes of a story: the TL;DR leads its page, the summary gives the context, the rest is the detail.
+TLDR = {
+    "US-001": "Every pull request of Fernway is checked by Pint, Larastan, and Pest before anyone reviews it.",
+    "US-002": "A studio owner signs up, names the studio, and gets a public page for it in two minutes.",
+    "US-003": "An owner invites instructors by email; each one signs in and sees only their own classes.",
+    "US-004": "A member sees the week of the studio, each class with its instructor and the spots left.",
+    "US-005": "A member books a class with one credit in two taps, and a full class never takes one more.",
+    "US-006": "A member joins the waitlist of a full class and is booked, and told, the moment a spot frees up.",
+    "US-007": "The studio decides how late a member may cancel, and a late cancellation costs the credit.",
+    "US-008": "An instructor checks members in at the door from a phone, even with a poor connection.",
+    "US-009": "A member buys a pack of classes or a monthly membership, and booking spends it.",
+    "US-010": "A member pays a pack by card on Stripe Checkout, and the credits arrive once, whatever Stripe retries.",
+    "US-011": "Every payment gets a receipt the member can download; VAT shows when the studio is registered.",
+    "US-012": "A member gets an email the moment a booking is confirmed, with the class and how to cancel.",
+    "US-013": "A member is reminded two hours before the class, once, and not for a class already cancelled.",
+    "US-014": "A member who opts in gets the reminder by SMS instead of email.",
+    "US-015": "The owner sees attendance and revenue by week and by class type at a glance.",
+    "US-016": "The accountant downloads the payments of a month as a CSV that opens cleanly in Excel.",
+}
+
+SUMMARY = {
+    "US-006": "Evening classes fill in minutes, and members refresh the page hoping for a cancellation. With a waitlist they queue once: a cancelled booking goes to the first in line in a queued job, and a promotion inside the late window asks for a confirmation instead of spending a credit by surprise. The studio sees every move in its activity log. Paid packs and the late-cancellation fee itself are other stories.",
+    "US-010": "Studios sell packs today by bank transfer and a spreadsheet. Here a member pays on Stripe Checkout in the studio's currency, and the credits arrive from the webhook, not from the redirect — so a closed tab or a retried event never gives credits twice, or none. Refunds and invoices come later.",
+    "US-005": "Booking is the core of Fernway: a member taps a class and the place is theirs, held by a row lock so a full class is never overbooked, even with fifty members tapping at once. Cancelling early gives the credit back; the late window is US-007.",
+}
+
+DETAIL = {
+    "US-006": [
+        "**Scope**",
+        "- In: join and leave the waitlist, the position shown, promotion on cancellation, the confirm window, the email",
+        "- Out: the late-cancellation fee (US-007), paying for a promoted spot (US-009)",
+        "",
+        "**Business rules**",
+        "1. **BR-1** — One waitlist per class, first in, first promoted.",
+        "2. **BR-2** — A promotion inside the late-cancellation window waits 30 minutes for the member to confirm, then goes to the next.",
+        "",
+        "**Data**",
+        "| Entity | Fields / states it touches | Notes |",
+        "| --- | --- | --- |",
+        "| WaitlistEntry | position, promoted_at · waiting → promoted / left | new |",
+        "| Booking | status · cancelled → frees a spot | read |",
+        "",
+    ],
+}
+
+NOTES = {
+    "US-006": ["**Notes for the plan**", "- `BookClass` and `CancelBooking` come from US-005 (its branch is merged into this one while it waits for review): reuse them, do not rewrite them.", ""],
+    "US-010": ["**Notes for the plan**", "- The credits and the packs come from US-009: the webhook adds to them, it does not create a new ledger.", ""],
+}
+
 QUESTIONS = {
     "US-011": [("Do studios below the VAT threshold need receipts at all?", "blocks AC-2 — Priya")],
     "US-014": [("Which SMS provider: Twilio or Vonage?", "blocks AC-2 — Priya")],
@@ -428,6 +478,13 @@ def body(s, status):
         f"**Release:** {s['release']}",
         f"**Traces to:** {s['traces']}",
         "",
+        "**TL;DR**",
+        TLDR.get(code, s["demo"]),
+        "",
+    ]
+    if code in SUMMARY:
+        lines += ["**Summary**", SUMMARY[code], ""]
+    lines += [
         "**User Story**",
         f"As {s['persona']},",
         f"I want {s['want']},",
@@ -437,13 +494,15 @@ def body(s, status):
         "After implementing this spec, " + (s["demo"][0].lower() + s["demo"][1:] if s["demo"].split(" ")[0] in ("A", "An", "The") else s["demo"]),
         "",
     ]
+    lines += DETAIL.get(code, [])
     if code in SCREENS:
         lines += ["**Screens**", "```text", SCREENS[code], "```", ""]
     if code in HOW:
         lines += ["**How it works**", "```mermaid", HOW[code], "```", ""]
     if code in ARCH:
         lines += ["**Architecture**", "```mermaid", ARCH[code], "```", ""]
-    lines += ["**Acceptance Criteria**", *criteria_lines(s)]
+    lines += ["**Acceptance Criteria**", *criteria_lines(s), ""]
+    lines += NOTES.get(code, [])
     if code in QUESTIONS:
         lines += ["", "**Open questions**"]
         lines += [f"- [ ] **Q-{n}** — {q} ({why})" for n, (q, why) in enumerate(QUESTIONS[code], start=1)]

@@ -76,7 +76,7 @@ Sarah runs the commands in `release.md`. She does not type `git checkout -b`, `g
 
 - `release-add` / `release-set` to `in_progress` cuts `release/x.y.z` without switching
 - `release-cut` checks that branch out
-- `release-feature` is TASK-00 for an assigned spec (PR base is `release/x.y.z`)
+- A story's branch is opened by `spec-start` (from `release/x.y.z` when it targets the version); `release-feature` does the same by hand
 - `release-sync` when `develop` has moved
 - `release-ship` is the ship ceremony
 - `--push` only for `GITFLOW_PUSH` or an explicit user request

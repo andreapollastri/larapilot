@@ -7,6 +7,7 @@ namespace Larapilot\Console\Commands;
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\ReleaseFlowService;
 use Larapilot\Services\ReleaseService;
+use Larapilot\Services\StoryBranchService;
 use Larapilot\Services\VersionService;
 
 class ReleaseShipCommand extends ReleaseBranchCommand
@@ -20,7 +21,7 @@ class ReleaseShipCommand extends ReleaseBranchCommand
 
     protected $description = 'Merge the release branch into main, tag it, and back-merge into develop';
 
-    public function handle(ConfigService $config, ReleaseFlowService $flow, VersionService $versions, ReleaseService $releases): int
+    public function handle(ConfigService $config, ReleaseFlowService $flow, VersionService $versions, ReleaseService $releases, StoryBranchService $branches): int
     {
         if (($blocked = $this->guardReleaseMode($config)) !== null) {
             return $blocked;
@@ -74,6 +75,26 @@ class ReleaseShipCommand extends ReleaseBranchCommand
                     'Name a planned or in-progress version, or --defer-to=backlog.'
                 );
             }
+        }
+
+        // What was approved is in the release branch: a done story still on its
+        // own branch would ship as a promise, not as code.
+        try {
+            $release = $releases->find($version);
+        } catch (\InvalidArgumentException $exception) {
+            return $this->invalidRelease($exception);
+        }
+
+        $unlanded = $release !== null ? $branches->unlanded((string) $release['version'], $flow->releaseBranchName($release)) : [];
+
+        if ($unlanded !== [] && ! $this->option('force')) {
+            return $this->failure(
+                'E_PRECONDITION',
+                'Done but not merged into the release branch: '.implode(', ', array_map(static fn (array $row): string => $row['spec'].' ('.$row['branch'].')', $unlanded)).'.',
+                $this->exitForCode('E_PRECONDITION'),
+                'Merge each with larapilot:spec-branch US-XXX --land (or its pull request), then ship.',
+                ['unlanded' => $unlanded]
+            );
         }
 
         $hookContext = ['release' => trim($version), 'push' => (bool) $this->option('push')];

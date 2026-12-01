@@ -266,7 +266,7 @@ A story on a phone
 
 A story
 
-A story opens on its body — the screens drawn, the Mermaid diagrams rendered — then its plan and tasks (each task an anchor, so the search can open it), its mockups, its decisions, the open questions that hold the plan, and the Verification table of larapilot:verify. Download spec saves all of it as one Markdown file.
+A story opens on its TL;DR, then its body — the screens drawn, the Mermaid diagrams sketched — and its mockups in a frame of their own (desktop, tablet, phone; Open externally for a tab), then its plan and tasks (each task an anchor, so the search can open it), its mockups, its decisions, the open questions that hold the plan, and the Verification table of larapilot:verify. Download spec saves all of it as one Markdown file.
 
 fernway.test/larapilot/specs/US-006
 
@@ -513,13 +513,13 @@ Your first story
 
 Open your agent in the project and say what you want to build. Every skill asks before it decides, writes through Artisan, and tells you what it wrote.
 
- Discover. /larapilot-inception "class bookings for independent gyms" — a conversation about the goal, the users, the risks, existing solutions, and the business model, then the PRD in .larapilot/docs/PRD.md.
+ Discover. /larapilot-inception "class bookings for independent gyms" — five short rounds: a setup card, the goal, the stack and the way it runs as proposals you accept or change, then a readback. The team proposes what it can infer and asks only what you alone know; the PRD lands in .larapilot/docs/PRD.md, opening on its TL;DR.
 
- Specify. /larapilot-spec — the backlog: stories in MoSCoW order, each with its screens, diagrams, numbered criteria, and open questions.
+ Specify. /larapilot-spec — the backlog: stories in MoSCoW order, each opening on a TL;DR and a summary, then its rules, screens, diagrams, numbered criteria, and open questions.
 
  Plan. /larapilot-plan US-001 — tasks with hours and dependencies. The plan waits until the questions of the story are answered.
 
- Build. /larapilot-implement US-001 — a branch, one commit per task, tests named after the criterion they prove.
+ Build. /larapilot-implement US-001 — a branch that already holds what the story builds on, one commit per task, tests named after the criterion they prove.
 
  Prove and review. php artisan larapilot:verify US-001 maps every test to its criterion; /larapilot-review US-001 is your gate — approve it to DONE, or send it back with feedback.
 
@@ -925,11 +925,11 @@ The status of a story
 
  TODO → PLANNED — spec-plan validates the plan, and refuses a story whose open questions are not answered.
 
- PLANNED → IN PROGRESS — spec-start opens the branch of the story.
+ PLANNED → IN PROGRESS — spec-start opens the branch of the story, with the work of the stories it is blocked by already in it; it refuses a story whose blockers are not implemented yet.
 
  IN PROGRESS → REVIEW — spec-review needs every task done and every numbered criterion proven.
 
- REVIEW → DONE — spec-approve, after you said yes. With auto_approve on, implement approves for you; it is off by default.
+ REVIEW → DONE — spec-approve, after you said yes; under GITFLOW it merges the story into its base. With auto_approve on, implement approves for you; it is off by default.
 
  REVIEW → TODO — spec-request-changes sends it back with your findings attached; it is planned again before the next start.
 
@@ -1259,9 +1259,11 @@ Git
 Git follows git_mode:
 
 ModeWhat it does
-GITFLOW (default)One feature/US-XXX-* branch per story from develop — or from release/x.y.z with versions on — and one atomic Conventional Commit per plan task. Nothing is pushed
-GITFLOW_PUSHThe same, and pushes and pull requests through the forge you connected (GitHub, GitLab, Bitbucket, Azure DevOps)
+GITFLOW (default)spec-start opens one feature/US-XXX-* branch per story from develop — or from release/x.y.z with versions on — one atomic Conventional Commit per plan task, and spec-approve merges it back. Nothing is pushed
+GITFLOW_PUSHThe same, and pushes and pull requests through the forge you connected (GitHub, GitLab, Bitbucket, Azure DevOps); the merge of the pull request lands the story
 NO_GITFLOWCommits on the branch you are on
+
+A story builds on the stories it is blocked by. It starts only when each of them is implemented — spec-next skips it until then, the board says Waits for US-005 — and when one is still waiting for its review, spec-start merges its branch into the new one: the starter kit, the table, the service it needs are there from the first task, without waiting for a merge and without being installed twice. larapilot:spec-branch US-006 does it again after a detour; --land merges an approved story by hand. release-ship refuses a version with a done story that never reached its branch.
 
 git log
 feat(US-006): PromoteWaitlist job on cancellation (TASK-02)
@@ -1501,6 +1503,16 @@ The anatomy of a story
 **Blocked by:** US-005
 **Traces to:** J-002 · FR-006 (Must)
 
+**TL;DR**
+A member joins the waitlist of a full class and is booked, and told,
+the moment a spot frees up.
+
+**Summary**
+Evening classes fill in minutes and members refresh the page hoping for
+a cancellation. With a waitlist they queue once; a cancelled booking goes
+to the first in line, who has two hours to confirm. Paid packs and the
+late-cancellation fee are not part of it.
+
 **User Story**
 As a member,
 I want to join the waitlist of a full class and be moved in automatically,
@@ -1509,6 +1521,10 @@ so that I do not have to refresh the page hoping for a spot.
 **Demonstrates**
 After implementing this spec, the 18:30 class is full; Aisha joins at
 position 3; two members cancel; Aisha is booked and told by email.
+
+**Business rules**
+1. **BR-1** — One waitlist per class, first in, first promoted.
+2. **BR-2** — A promoted member has 2 hours to confirm, then the next one is.
 
 **Screens**
 ```text
@@ -1535,9 +1551,15 @@ sequenceDiagram
 **Open questions**
 - [ ] **Q-1** — Does a promoted member pay a late-cancellation fee? (blocks AC-3 — Priya)
 
+Three passes: TL;DR, summary, detail
+
+A story is read by a client, a PM, a developer, and an agent — so it is written in three passes. The TL;DR says it in ten seconds and leads the story’s page on the dashboard; the Summary gives the context in a minute, in plain language; then the detail: Scope (in and out), Business rules numbered BR-n and cited by the criteria, the Data it touches, the screens and the diagrams, the Edge cases, the criteria, and the Notes for the plan — what another story already brings, so nobody installs it twice. A section with nothing to say is left out. larapilot:spec-list --tldr gives an agent the whole backlog in one line a story.
+
 Screens
 
-Every story with a screen gets one functional wireframe per screen in a ```text block: boxes drawn with ┌─┐│└┘, inputs as [ … ], buttons as [ Label ], links as →, and the criterion a state proves marked ← AC-n. It shows what is on the screen and what can be done there, not the look — that is the mockup’s job, and when /larapilot-design made one, the story links it instead.
+Every story with a screen gets one functional wireframe per screen in a ```text block: boxes drawn with ┌─┐│└┘, inputs as [ … ], buttons as [ Label ], links as →, and the criterion a state proves marked ← AC-n. It shows what is on the screen and what can be done there, not the look — that is the mockup’s job, and when /larapilot-design made one, the story links it instead. On the dashboard every screen of the story opens inside the story, in a frame you can switch to tablet or phone width, with Open externally for a tab of its own.
+
+fernway.test/larapilot/specs/US-006#mockups
 
 How it works and Architecture
 
@@ -1672,6 +1694,8 @@ Nothing in .larapilot/ is migrated: the PRD, the backlog, the plans, the decisio
 
  spec-plan refuses a story with an open question, and spec-review one whose numbered criteria are not verified — both take --force; stories written before 6.0 are not gated.
 
+ spec-start moves git, spec-approve merges — under a Gitflow git_mode the story goes on its feature/US-XXX-* branch at start and back into its base at approval (GITFLOW); a story whose blockers are not implemented does not start. Plans have no TASK-00: tick an older one with task-done. --no-branch, --no-land, or LARAPILOT_STORY_BRANCHES=false keep git in your hands.
+
  Forecast’s AI side reads the model Economics prices with, not a flat speed-up.
 
 The full list is in the changelog.
@@ -1800,6 +1824,10 @@ Stories gained Screens as functional wireframes, How it works and Architecture a
 
 fernway.test/larapilot/specs/US-006#verification
 
+Stories that build on stories
+
+A story opens on a TL;DR and a summary, then the detail — scope, business rules, data, edge cases, notes for the plan — and its mockups open in a frame on its own page. spec-start puts it on its branch with the work of the stories it is blocked by already in it, so a story never stops because the starter kit of the one before is still waiting for review; spec-approve merges it back. Plans lost their git bootstrap task, and the inception asks in five short rounds what it used to ask in twenty. Read more.
+
 A dashboard on shadcn/ui
 
 Every screen drawn with the tokens and components of shadcn/ui, in plain CSS with nothing remote: the sidebar-07 shell that folds to its icons, a header with the breadcrumb and the signed-in user, a robot for a logo, section cards, outline badges, light and dark. Read more.
@@ -1828,7 +1856,7 @@ larapilot:self-update and the Updates page, from the version at the foot of the 
 
 Breaking changes
 
-CSS variables renamed to shadcn’s, /larapilot/mcp taken, passkeys in auth.yaml, story comments removed, the plan and review gates of 6.0 stories — see From an older major.
+CSS variables renamed to shadcn’s, /larapilot/mcp taken, passkeys in auth.yaml, story comments removed, the plan and review gates of 6.0 stories, git moved by spec-start and spec-approve — see From an older major.
 
 Earlier versions
 

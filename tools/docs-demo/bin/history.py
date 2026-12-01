@@ -70,6 +70,8 @@ def env_for(at, who):
         "DEMO_NOW": at,
         "GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": email, "GIT_AUTHOR_DATE": at,
         "GIT_COMMITTER_NAME": name, "GIT_COMMITTER_EMAIL": email, "GIT_COMMITTER_DATE": at,
+        # This script draws the branches and the merges of the history itself.
+        "LARAPILOT_STORY_BRANCHES": "false",
     })
     return env
 

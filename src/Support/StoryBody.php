@@ -214,6 +214,29 @@ final class StoryBody
     }
 
     /**
+     * @return list<string>
+     */
+    public static function tldrNames(): array
+    {
+        return ['TL;DR', 'TLDR', 'In breve', 'En resumen', 'En bref', 'Kurz gesagt'];
+    }
+
+    /**
+     * The story in a sentence or two — its **TL;DR** — on one line, or null.
+     */
+    public static function tldr(string $body, int $limit = 280): ?string
+    {
+        $section = self::section($body, self::tldrNames());
+        $text = trim((string) preg_replace('/\s+/u', ' ', (string) $section));
+
+        if ($text === '') {
+            return null;
+        }
+
+        return mb_strlen($text) > $limit ? rtrim(mb_substr($text, 0, $limit - 1)).'…' : $text;
+    }
+
+    /**
      * Whether the story shows something besides prose: a functional screen,
      * a diagram, a mockup, or an image.
      */
@@ -258,6 +281,40 @@ final class StoryBody
         }
 
         return $inside ? implode("\n", $lines) : null;
+    }
+
+    /**
+     * The body without the first section that matches one of the names.
+     *
+     * @param  list<string>  $names
+     */
+    public static function without(string $body, array $names): string
+    {
+        $inside = false;
+        $done = false;
+        $fenced = false;
+        $kept = [];
+
+        foreach (preg_split('/\R/', $body) ?: [] as $line) {
+            if (preg_match('/^\s*(```|~~~)/', $line) === 1) {
+                $fenced = ! $fenced;
+            } elseif (! $fenced && self::isMarker($line)) {
+                if ($inside) {
+                    $inside = false;
+                    $done = true;
+                } elseif (! $done && self::markerMatches($line, $names)) {
+                    $inside = true;
+
+                    continue;
+                }
+            }
+
+            if (! $inside) {
+                $kept[] = $line;
+            }
+        }
+
+        return implode("\n", $kept);
     }
 
     /**

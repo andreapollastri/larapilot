@@ -189,6 +189,12 @@ specs:
       **Promise broken:** {{FR done-means, criterion, or NFR target — quoted}}
       **Logged:** {{class at where ×count — or nothing logged}}
 
+      **TL;DR**
+      {{What breaks, for whom, since when — and what proves it fixed.}}
+
+      **Summary**
+      {{One paragraph: the impact (who, how often, what it costs), the suspected cause, what the fix changes and what it leaves alone.}}
+
       **User Story**
       As a [persona],
       I want [correct behavior restored],

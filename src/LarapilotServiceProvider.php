@@ -94,6 +94,7 @@ use Larapilot\Console\Commands\SettingsSetCommand;
 use Larapilot\Console\Commands\SpecAddCommand;
 use Larapilot\Console\Commands\SpecAnswerCommand;
 use Larapilot\Console\Commands\SpecApproveCommand;
+use Larapilot\Console\Commands\SpecBranchCommand;
 use Larapilot\Console\Commands\SpecDeleteCommand;
 use Larapilot\Console\Commands\SpecListCommand;
 use Larapilot\Console\Commands\SpecNextCommand;
@@ -365,6 +366,7 @@ class LarapilotServiceProvider extends ServiceProvider
                 SpecNextCommand::class,
                 SpecPlanCommand::class,
                 SpecStartCommand::class,
+                SpecBranchCommand::class,
                 SpecReviewCommand::class,
                 SpecRequestChangesCommand::class,
                 TaskDoneCommand::class,

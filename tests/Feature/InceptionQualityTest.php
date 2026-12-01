@@ -12,6 +12,9 @@ function richPrd(): string
     return <<<'MD'
 # Product
 
+## TL;DR
+Freelancers send an invoice in a minute and see who has not paid.
+
 ## Elevator Pitch
 Invoicing for freelancers.
 
@@ -66,7 +69,7 @@ it('warns about missing recommended prd sections without failing validation', fu
 
     expect($result['ok'])->toBeTrue()
         ->and(array_unique($codes))->toBe(['PRD_RECOMMENDED_SECTION'])
-        ->and($paths)->toBe(['User Journeys', 'Domain Model', 'Non-Functional Requirements', 'Risks & Assumptions'])
+        ->and($paths)->toBe(['TL;DR', 'User Journeys', 'Domain Model', 'Non-Functional Requirements', 'Risks & Assumptions'])
         ->and(array_unique(array_column($result['findings'], 'severity')))->toBe(['warning']);
 });
 
@@ -80,6 +83,9 @@ it('reports no findings on a prd with every inception section', function (): voi
 it('recognizes localized recommended sections', function (): void {
     $italian = <<<'MD'
 # Prodotto
+
+## In breve
+Il freelance emette una fattura in un minuto.
 
 ## Sintesi
 Fatture.
@@ -154,7 +160,7 @@ it('keeps validate-prd successful when only warnings are present', function (): 
     $envelope = json_decode(Artisan::output(), true);
 
     expect($envelope['data']['ok'])->toBeTrue()
-        ->and($envelope['data']['findings'])->toHaveCount(4)
+        ->and($envelope['data']['findings'])->toHaveCount(5)
         ->and($envelope['data']['findings'][0]['code'])->toBe('PRD_RECOMMENDED_SECTION');
 });
 

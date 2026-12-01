@@ -89,7 +89,7 @@ class RunArtisanTool extends Tool
         'larapilot:context' => ['skill', '--session', '--fresh', '--with'],
         'larapilot:config-show' => ['--only'],
         'larapilot:search' => ['query', '--in', '--limit'],
-        'larapilot:spec-list' => ['--status', '--release', '--full'],
+        'larapilot:spec-list' => ['--status', '--release', '--tldr', '--full'],
         'larapilot:spec-show' => ['code', '--task', '--fields'],
         'larapilot:spec-next' => ['--status', '--release', '--task', '--fields'],
         'larapilot:release-list' => ['--status'],

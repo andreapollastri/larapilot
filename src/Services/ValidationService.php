@@ -54,7 +54,7 @@ class ValidationService
                         'warning',
                         $name,
                         "PRD has no {$name} section.",
-                        'A fresh inception writes it (Domain Model & User Journeys, Requirement Quality in runtime-discovery.md); older PRDs stay valid without it.'
+                        'A fresh inception writes it (the PRD template of larapilot-inception; Domain Model & User Journeys, Requirement Quality in runtime-discovery.md); older PRDs stay valid without it.'
                     );
                 }
             }
@@ -244,6 +244,16 @@ class ValidationService
                 $path,
                 'Not in EARS form: '.implode(', ', array_column($prose, 'key')).'.',
                 'Write each criterion as a requirement the app meets: "When <trigger>, the app shall <response>", "If <unwanted case>, then the app shall …", "While <state>, …", or "The app shall …" (in the artifact language: deve, debe, doit).'
+            );
+        }
+
+        if (StoryBody::tldr($body) === null) {
+            $findings[] = $this->finding(
+                'SPEC_NO_TLDR',
+                'warning',
+                $path,
+                'The story has no **TL;DR**.',
+                'Open with **TL;DR** (one or two sentences: who gets what, and how we know it works) and **Summary** (one paragraph of context) before the detail.'
             );
         }
 

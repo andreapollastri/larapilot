@@ -284,6 +284,17 @@
         font-weight: 650;
     }
 
+    .spec-waiting {
+        display: inline-flex;
+        margin: 9px 0 0 4px;
+        padding: 2px 8px;
+        border: 1px dashed var(--border);
+        border-radius: 999px;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+
     .spec-indicators {
         display: flex;
         align-items: center;

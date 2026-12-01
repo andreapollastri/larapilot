@@ -30,7 +30,7 @@ return [
 </div>
 
 <h2 id="a-story">A story</h2>
-<p>A story opens on its body — the screens drawn, the Mermaid diagrams rendered — then its plan and tasks (each task an anchor, so the search can open it), its mockups, its decisions, the open questions that hold the plan, and the <strong>Verification</strong> table of <code>larapilot:verify</code>. <strong>Download spec</strong> saves all of it as one Markdown file.</p>
+<p>A story opens on its <strong>TL;DR</strong>, then its body — the screens drawn, the Mermaid diagrams sketched — and its mockups in a frame of their own (desktop, tablet, phone; <strong>Open externally</strong> for a tab), then its plan and tasks (each task an anchor, so the search can open it), its mockups, its decisions, the open questions that hold the plan, and the <strong>Verification</strong> table of <code>larapilot:verify</code>. <strong>Download spec</strong> saves all of it as one Markdown file.</p>
 <?= shot('spec', 'The story US-006 on the dashboard: its metadata, user story, and screens', ['url' => 'fernway.test/larapilot/specs/US-006']) ?>
 
 <h2 id="plan">Plan</h2>

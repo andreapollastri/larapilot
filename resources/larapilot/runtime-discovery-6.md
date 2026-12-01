@@ -2,7 +2,7 @@
 
 Before the first functional requirement, the team checks whether the product — or its core — already exists as open source, as a maintained package, or as a product worth buying instead of building. The goal challenge asks "what do they do instead?"; this round verifies the answer against the world instead of trusting it. It runs in **`larapilot-inception`** right after the goal challenge and **before** scope. It is advisory: the team says what it found once, clearly, and the user decides.
 
-**Consent first.** A search query can expose a confidential idea ("CRM for notaries in Veneto"). Before the first web call, **Sebastian** states in one line the queries he intends to run and asks via **AskQuestion**: `Search now` | `Search with generic terms only` | `Skip — I know the alternatives` | `Skip — confidential`. When `settings.prior_art` is `NO`, the round is skipped without asking and the PRD records `**Prior Art:** Not checked`.
+**Consent first.** A search query can expose a confidential idea ("CRM for notaries in Veneto"). Consent is a question of the setup card, before the first web call: `Search with generic terms` *(Recommended)* | `Search now` | `Skip — I know the alternatives` | `Skip — confidential`, with the queries Sebastian intends to run in one line. When `settings.prior_art` is `NO`, nothing is asked and the PRD records `**Prior Art:** Not checked`. The verdict is asked only when a candidate covers the core of the product; otherwise **Build anyway** is proposed, with the reason, in the readback.
 
 **Where to look** — editor web tools (**WebSearch**, **WebFetch**, or equivalent), never Boost `Search Docs`:
 

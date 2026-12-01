@@ -36,10 +36,10 @@ return [
 <h2 id="your-first-story">Your first story</h2>
 <p>Open your agent in the project and say what you want to build. Every skill asks before it decides, writes through Artisan, and tells you what it wrote.</p>
 <ol>
-  <li><strong>Discover.</strong> <code>/larapilot-inception "class bookings for independent gyms"</code> — a conversation about the goal, the users, the risks, existing solutions, and the business model, then the PRD in <code>.larapilot/docs/PRD.md</code>.</li>
-  <li><strong>Specify.</strong> <code>/larapilot-spec</code> — the backlog: stories in MoSCoW order, each with its screens, diagrams, numbered criteria, and open questions.</li>
+  <li><strong>Discover.</strong> <code>/larapilot-inception "class bookings for independent gyms"</code> — five short rounds: a setup card, the goal, the stack and the way it runs as proposals you accept or change, then a readback. The team proposes what it can infer and asks only what you alone know; the PRD lands in <code>.larapilot/docs/PRD.md</code>, opening on its TL;DR.</li>
+  <li><strong>Specify.</strong> <code>/larapilot-spec</code> — the backlog: stories in MoSCoW order, each opening on a TL;DR and a summary, then its rules, screens, diagrams, numbered criteria, and open questions.</li>
   <li><strong>Plan.</strong> <code>/larapilot-plan US-001</code> — tasks with hours and dependencies. The plan waits until the questions of the story are answered.</li>
-  <li><strong>Build.</strong> <code>/larapilot-implement US-001</code> — a branch, one commit per task, tests named after the criterion they prove.</li>
+  <li><strong>Build.</strong> <code>/larapilot-implement US-001</code> — a branch that already holds what the story builds on, one commit per task, tests named after the criterion they prove.</li>
   <li><strong>Prove and review.</strong> <code>php artisan larapilot:verify US-001</code> maps every test to its criterion; <code>/larapilot-review US-001</code> is your gate — approve it to <strong>DONE</strong>, or send it back with feedback.</li>
 </ol>
 <?= code('/larapilot-inception "class bookings for independent gyms"

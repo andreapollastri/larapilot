@@ -47,6 +47,7 @@ When the handoff says you are the autopilot spec worker, read `spec-worker.md` (
 From `data.workdir` (codebase) and `data.project_root` (artifacts):
 
 - The promise — `prd-show --ids=` for the FRs, journeys, and NFRs the spec traces to; `data.project` for delivery target, topology, panel, and local dev; `prd-show --section="Technical Architecture"` for the other recorded choices. When `data.project.frontend_topology` is **`API + external frontend`**, use `data.frontend` and run `larapilot:frontend-scan` (once per spec) — `targets.needs_project` stops the plan until the user names the projects (`/larapilot-frontend-companion`); then follow **Frontend Companion** (`frontend.md`) and the playbook the scan lists
+- **The story's own detail** — **Business rules** (`BR-n`), **Data**, **Edge cases**, and **Notes for the plan** become tasks and test cases; every criterion and rule maps to a task. **Blocked by**: what those stories install or create is already there on the story branch (`spec-start` merges them in while they wait for review) — plan to **use** it, never a task that installs it again, and note it in the plan body
 - **Client materials** (`paths.client_materials`) — mandatory when populated; cite in task notes
 - **Legacy** (`paths.legacy`) + **`{paths.research}/legacy-parity.md`** — when rewrite/port; map tasks to parity rows
 - **Reference products** (`paths.research/reference-products/`) — when the spec traces to deepsearch findings
@@ -84,16 +85,6 @@ Temp file: `.larapilot/tmp-payload-{code}-plan.json`
     "plan_body": "## Technical Solution\n...\n\n## Git & Branching\n- Mode: {from settings.git_mode}\n- Branch/PR/push rules per Git Workflow\n\n## Test Data Strategy\n- Factories + seeders for every entity\n- Demo volumes: ...\n\n## Test Strategy\n- Bar: {from settings.testing} — no Playwright/E2E unless BEST\n...",
     "tasks": [
         {
-            "id": "TASK-00",
-            "title": "Bootstrap feature branch and internal PR",
-            "body": "## Description\n...\n\n## Git Deliverables\n- Commit: chore(US-XXX): TASK-00 bootstrap feature branch\n...",
-            "type": "Impl",
-            "status": "TODO",
-            "assignee": "Alex",
-            "estimate_hours": 1,
-            "dependencies": []
-        },
-        {
             "id": "TASK-01",
             "title": "...",
             "body": "## Description\n...\n\n## Files Involved\n- app/Models/...\n\n## Test Data\n- [ ] Factory + seeder updated\n\n## Domain Docs\n- [ ] {paths.dev_docs}/{domain}.md updated\n\n## Git Deliverables\n- Commit: feat(US-XXX): TASK-01 ...\n\n## Completion Criteria\n- [ ] ...",
@@ -101,7 +92,7 @@ Temp file: `.larapilot/tmp-payload-{code}-plan.json`
             "status": "TODO",
             "assignee": "Alex",
             "estimate_hours": 4,
-            "dependencies": ["TASK-00"]
+            "dependencies": []
         },
         {
             "id": "TASK-02",
@@ -111,7 +102,7 @@ Temp file: `.larapilot/tmp-payload-{code}-plan.json`
             "status": "TODO",
             "assignee": "Joe",
             "estimate_hours": 3,
-            "dependencies": ["TASK-00"]
+            "dependencies": []
         }
     ]
 }
@@ -123,7 +114,7 @@ Validate, then `spec-plan`. Delete the temp file after the CLI exits. An autopil
 
 ## Task body templates
 
-Use `task-templates.md` — do not invent ad-hoc task shapes. It holds the templates the settings of this project call for: **TASK-00** (first task under a Gitflow mode, never under `NO_GITFLOW`; `larapilot:release-feature` when the spec carries `**Release:** x.y.z`), **Entity task** (migration + factory + seeder in the same task), **Non-entity Impl**, **Test task** (Anne, at the `settings.testing` bar), **Fix / enhancement** (rework), and the external-frontend task when a frontend repo is linked.
+Use `task-templates.md` — do not invent ad-hoc task shapes. It holds the templates the settings of this project call for — **no git bootstrap task**: `spec-start` opens the story branch — **Entity task** (migration + factory + seeder in the same task), **Non-entity Impl**, **Test task** (Anne, at the `settings.testing` bar), **Fix / enhancement** (rework), and the external-frontend task when a frontend repo is linked.
 
 Every **Impl** and **Fix** task body MUST include:
 

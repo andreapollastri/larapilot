@@ -122,7 +122,7 @@ When a security, privacy, or accessibility target goes down, **Lars** or **Viole
 
 ### 6. Apply
 
-1. Minimal edit to the PRD — touched sections only
+1. Minimal edit to the PRD — touched sections only; when the revision changes what the product is, for whom, or what ships first, the **TL;DR**, the **Elevator Pitch**, and **At a glance** change with it
 2. One row in **`## PRD Revision History`** per revision (create the section when missing):
 
 ```markdown

@@ -6,6 +6,7 @@ namespace Larapilot\Console\Commands;
 
 use Larapilot\Services\ConfigService;
 use Larapilot\Services\SpecService;
+use Larapilot\Services\StoryBranchService;
 use Larapilot\Services\VersionService;
 use Larapilot\Support\LarapilotCommand;
 
@@ -19,7 +20,7 @@ class SpecNextCommand extends LarapilotCommand
 
     protected $description = 'Auto-select the first eligible spec: the version the work is on first, then by priority and code';
 
-    public function handle(SpecService $specs, ConfigService $config, VersionService $versions): int
+    public function handle(SpecService $specs, ConfigService $config, VersionService $versions, StoryBranchService $branches): int
     {
         $status = $this->option('status') ?? $config->status('todo');
         $asked = trim((string) ($this->option('release') ?? ''));
@@ -51,6 +52,23 @@ class SpecNextCommand extends LarapilotCommand
             $ranks = $versions->ranks(null, $current['version'] ?? null);
         }
 
+        // A planned story waits for the stories it is blocked by: the work it
+        // builds on is implemented first, so it never starts on a base without it.
+        $waiting = [];
+
+        if (strtoupper($status) === strtoupper($config->status('planned'))) {
+            $only ??= array_map(static fn (array $spec): string => (string) ($spec['code'] ?? ''), $specs->allSpecs());
+
+            foreach ($specs->list($status)['items'] as $spec) {
+                $blockers = $branches->waitingOn($spec);
+
+                if ($blockers !== []) {
+                    $waiting[] = ['spec' => (string) ($spec['code'] ?? ''), 'blocked_by' => $blockers];
+                    $only = array_values(array_diff($only, [(string) ($spec['code'] ?? '')]));
+                }
+            }
+        }
+
         $data = $specs->next($status, $ranks, $only);
 
         if ($data === null) {
@@ -58,7 +76,10 @@ class SpecNextCommand extends LarapilotCommand
                 'E_PRECONDITION',
                 $asked !== '' ? "No eligible specs found for status {$status} in version {$asked}." : "No eligible specs found for status {$status}.",
                 $this->exitForCode('E_PRECONDITION'),
-                'Create specs with larapilot-spec or add items via larapilot:spec-add.'
+                $waiting !== []
+                    ? 'Every planned story waits for a blocker to be implemented: plan and implement those first.'
+                    : 'Create specs with larapilot-spec or add items via larapilot:spec-add.',
+                $waiting !== [] ? ['waiting' => $waiting] : null
             );
         }
 
@@ -78,6 +99,10 @@ class SpecNextCommand extends LarapilotCommand
                 'version' => $versions->assignments()[(string) ($data['spec']['code'] ?? '')] ?? null,
                 'current' => $current['version'] ?? null,
             ];
+        }
+
+        if ($waiting !== []) {
+            $sliced['waiting'] = $waiting;
         }
 
         return $this->success('spec_detail', $sliced);

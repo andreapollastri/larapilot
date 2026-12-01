@@ -99,14 +99,20 @@ When extending an existing backlog, new specs must stay consistent with the PRD 
 
 ## Spec Template
 
-A story is read by a client, a PM, a developer, and an agent. Write it so each of them **sees** it before reading it: the screen the user meets, the path a request takes, the part of the system it changes. Prose that only restates the title is not a story.
+A story is read by a client, a PM, a developer, and an agent — in three passes. **TL;DR**: the story in ten seconds. **Summary**: the context in one minute. **The detail**: everything a developer needs to build it without asking, a tester to prove it, and a client to recognise it — rules, data, screens, flow, edge cases, criteria. Write each pass for its reader; never restate the title, never pad. Detailed means precise (names, numbers, states, messages), not long.
 
 ````markdown
 #### US-XXX: [Title — the outcome, in the user's words]
 
 **Epic:** EP-XXX | **Priority:** HIGH | **Points:** N | **Status:** TODO
-**Blocked by:** -
+**Blocked by:** US-YYY | -
 **Traces to:** J-XXX · FR-XXX (Must) · NFR-XXX
+
+**TL;DR**
+[One or two sentences: who can do what after this story, and the one thing that proves it works.]
+
+**Summary**
+[One paragraph, 3–6 sentences: why now (the journey, the pain, what users do today instead), what changes for the user, what it changes in the product, and where it stops. Plain language — a client reads it.]
 
 **User Story**
 As [persona],
@@ -115,6 +121,19 @@ so that [benefit].
 
 **Demonstrates**
 After implementing this spec, [observable verification — what someone does and sees].
+
+**Scope**
+- In: [what this story delivers, one line each]
+- Out: [what a reader could assume and is not here — and which story or phase has it]
+
+**Business rules**
+1. **BR-1** — [a rule the product enforces: a limit, a permission, a calculation, a state change — with its numbers]
+2. **BR-2** — […]
+
+**Data**
+| Entity | Fields / states it touches | Notes |
+| --- | --- | --- |
+| [Entity from the Domain Model] | [field (type, rule) · state → state] | [new / changed / read only] |
 
 **Screens**
 The screens the story touches, as functional wireframes: what is on them and what can be done, not the look.
@@ -143,17 +162,25 @@ sequenceDiagram
     end
 ```
 
+**Edge cases**
+- [empty, too long, duplicated, concurrent, offline, no permission, a deleted parent — each with what the app does; each becomes a criterion]
+
 **Acceptance Criteria**
 - [ ] **AC-1** — When a guest submits a registered email and its password, the app shall sign them in and open the dashboard. `verify: test` `traces: FR-003`
 - [ ] **AC-2** — If the password is wrong, then the app shall refuse the sign-in, say so, and keep the email in the form. `verify: test`
-- [ ] **AC-3** — While an account is locked, the app shall refuse every sign-in to it and show when it unlocks. `verify: test`
+- [ ] **AC-3** — While an account is locked, the app shall refuse every sign-in to it and show when it unlocks. `verify: test` `traces: BR-2`
 - [ ] **AC-4** — The sign-in page shall answer in under 300 ms at p95 with 50 concurrent users. `verify: benchmark` `traces: NFR-002`
+
+**Notes for the plan**
+- [what another story already brings (the starter kit of US-YYY — reuse it, do not reinstall), a package or API to use, a constraint the code must respect]
 
 **Open questions**
 - [ ] **Q-1** — Does a locked account get an email? (blocks AC-3 — PM)
 ````
 
-**Make it seen (Tom + Marika).** Every story that has a screen gets **Screens**: one `` ```text `` wireframe per screen, boxes drawn with `┌─┐│└┘`, inputs as `[ … ]`, buttons as `[ Label ]`, links as `→`, the criterion a state proves marked `← AC-n`. When `/larapilot-design` made a mockup, link it instead of redrawing it. Every story with more than one actor or step gets **How it works**: a `` ```mermaid `` `sequenceDiagram` (who calls whom), `flowchart` (decisions and states), or `stateDiagram-v2` (a lifecycle). A story that adds or changes a part of the system — a queue, a third-party API, a new table — gets **Architecture**: a `` ```mermaid `` `flowchart LR` of the parts and the data between them, the new parts marked `:::new` (`App:::new`, with `classDef new fill:#fde047,stroke:#0a0a0a` as the last line). **Draw for a whiteboard, not a spec sheet:** the dashboard sketches every diagram by hand, like larapilot.web.ap.it — rough strokes, handwriting, a yellow marker on what is new — so give each one idea and only what this story changes: 4–10 nodes, labels of 1–4 plain words (a route or a class name at most), flowcharts left to right, the rule that matters as a `Note over …` in a sequence, no other colours, `style` lines, or theme config. A diagram that needs a legend or more than 10 nodes is two diagrams.
+**The three passes (Mark + Marika).** **TL;DR** and **Summary** come first in every story and carry no jargon: a client reads them and nothing else. **Scope**, **Business rules** (numbered `BR-n`, cited by the criteria with `traces: BR-n`), **Data** (the entities and states of the Domain Model, never new synonyms), **Edge cases**, and **Notes for the plan** carry the precision; leave out a section that would be empty rather than fill it. **Blocked by** names every story whose work this one builds on — the story that installs the starter kit, the one that creates an entity this one reads: it orders the work, and `spec-start` brings that work onto this story's branch. Say it again in **Notes for the plan** so nobody installs it twice.
+
+**Make it seen (Tom + Marika).** Every story that has a screen gets **Screens**: one `` ```text `` wireframe per screen, boxes drawn with `┌─┐│└┘`, inputs as `[ … ]`, buttons as `[ Label ]`, links as `→`, the criterion a state proves marked `← AC-n`. When `/larapilot-design` made a mockup, link it instead of redrawing it — the dashboard opens the link in the story's own frame. Every story with more than one actor or step gets **How it works**: a `` ```mermaid `` `sequenceDiagram` (who calls whom), `flowchart` (decisions and states), or `stateDiagram-v2` (a lifecycle). A story that adds or changes a part of the system — a queue, a third-party API, a new table — gets **Architecture**: a `` ```mermaid `` `flowchart LR` of the parts and the data between them, the new parts marked `:::new` (`App:::new`, with `classDef new fill:#fde047,stroke:#0a0a0a` as the last line). **Draw for a whiteboard, not a spec sheet:** the dashboard sketches every diagram by hand, like larapilot.web.ap.it — rough strokes, handwriting, a yellow marker on what is new — so give each one idea and only what this story changes: 4–10 nodes, labels of 1–4 plain words (a route or a class name at most), flowcharts left to right, the rule that matters as a `Note over …` in a sequence, no other colours, `style` lines, or theme config. A diagram that needs a legend or more than 10 nodes is two diagrams.
 
 **Acceptance criteria are EARS requirements (Tom).** One line each, numbered **AC-1**, **AC-2** … in order and never renumbered once the story is planned (a dropped criterion leaves its number unused):
 
@@ -169,7 +196,7 @@ In the artifact language the verb follows it: *il sistema deve*, *la app debe*, 
 
 **Open questions block the plan (Tom + Mark).** A question you cannot answer from the PRD, the client materials, or the code goes under **Open questions** as `- [ ] **Q-n** — question (what it blocks — who answers)`; a PRD question keeps its id (`Q-003`). Never guess the answer into a criterion. Ask every open question of the batch **in one AskQuestion round** before you finish, and record each answer with `php artisan larapilot:spec-answer US-XXX Q-n --answer="…" --skill=larapilot-spec` (it ticks the question and journals the decision). `larapilot:spec-plan` refuses a story with a question still open.
 
-`validate-spec` warns about criteria without an id, not in EARS form, a story with no picture, and open questions — fix them before `spec-add`, unless the user asks otherwise.
+`validate-spec` warns about criteria without an id, not in EARS form, a story with no **TL;DR** or no picture, and open questions — fix them before `spec-add`, unless the user asks otherwise.
 
 ## Payload Shape
 

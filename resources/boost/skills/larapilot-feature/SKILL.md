@@ -182,6 +182,12 @@ specs:
       **Traces to:** J-XXX · FR-XXX (MoSCoW: Should) · NFR-XXX
       **Prior art:** built-in | package {{vendor/name}} | custom — {{reason}}
 
+      **TL;DR**
+      [One or two sentences: who can do what after it, and what proves it works.]
+
+      **Summary**
+      [One paragraph: why now, what changes for the user and in the product, where it stops.]
+
       **User Story**
       As [persona],
       I want [capability],
@@ -206,6 +212,8 @@ specs:
           User->>App: [action]
           App-->>User: [result] (AC-1)
       ```
+
+      **Scope** · **Business rules** (`BR-n`) · **Data** · **Edge cases** · **Notes for the plan** — as in the spec template, when they have something to say
 
       **Acceptance Criteria**
       - [ ] **AC-1** — When [trigger], the app shall [response]. `verify: test` `traces: FR-XXX`

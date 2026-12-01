@@ -2,109 +2,27 @@
 
 Copy these structures into `larapilot-plan` task bodies. Every **Impl** and **Fix** task MUST include **## Git Deliverables** when `settings.git_mode` is `GITFLOW` or `GITFLOW_PUSH`; every task that touches Eloquent models MUST include **## Test Data** (factory + seeder); every task that changes a domain's behavior MUST include **## Domain Docs** (`.larapilot/runtime-dev-docs.md`) — at every effort level, `ECO` included. Anne's test tasks omit Git/Test Data unless they add seed-only fixtures.
 
-The templates below are the ones the settings of the project call for: the Git lines follow `settings.git_mode`, the test task follows `settings.testing`. Under `effort: ECO` write fewer and shorter tasks and defer docs except OpenAPI and the domain docs; under `effort: MAX` add verification and docs tasks and a deeper Test Strategy. Canonical Git and TASK-00 prose: **Git Workflow** in `runtime-delivery.md`.
+The templates below are the ones the settings of the project call for: the Git lines follow `settings.git_mode`, the test task follows `settings.testing`. Under `effort: ECO` write fewer and shorter tasks and defer docs except OpenAPI and the domain docs; under `effort: MAX` add verification and docs tasks and a deeper Test Strategy. Canonical Git prose: **Git Workflow** in `runtime-delivery.md`.
 
 Replace `{US-XXX}`, `{TASK-NN}`, `{Model}`, and placeholders with real values.
 
 ---
 
 <!-- when: git_mode!=NO_GITFLOW -->
-## TASK-00 — Git bootstrap (first task — Gitflow modes only)
+## The story branch — no TASK-00
 
-Use when the spec has no open `feature/US-XXX-*` branch yet.
+A plan has **no git bootstrap task**: `larapilot:spec-start` puts the story on `feature/US-XXX-slug` — from its release branch when it targets a version, else from `develop` — with the branches of the stories it is **Blocked by** merged in while they wait for review, and `spec-approve` merges it back. The first task of a plan is real work. An older plan's TASK-00 is done by `spec-start`: tick it with `task-done`.
 
 <!-- when: git_mode=GITFLOW -->
 ### `GITFLOW` (no automatic push)
 
-```markdown
-## Description
-Bootstrap Gitflow for this spec: create the feature branch from `develop` and prepare the internal PR description toward `develop`. Do **not** push unless the user asks.
-
-## Files Involved
-- (git only — no application files)
-
-## Steps
-1. `git checkout develop && git pull` (pull only if already tracking; otherwise local develop)
-2. `git checkout -b feature/US-XXX-short-desc`
-3. Draft internal PR title/body toward `develop` (keep local until push is requested)
-4. Optional empty commit for branch anchor: `chore(US-XXX): TASK-00 bootstrap feature branch`
-
-## Completion Criteria
-- [ ] Branch `feature/US-XXX-*` exists locally
-- [ ] PR title/body drafted for `develop` (remote open optional — only if user requested push)
-
-## Git Deliverables
-- Commit: `chore(US-XXX): TASK-00 bootstrap feature branch` (empty commit allowed)
-- Push: **skip** (`git_mode: GITFLOW`)
-- PR: prepare locally — open/update remote only if user requests
-```
+Every task commits on the story branch. No push, no remote PR unless the user asks; the PR title and body toward the base (`data.git.pr_base` of `spec-start`) are drafted at handoff.
 <!-- end -->
 <!-- when: git_mode=GITFLOW_PUSH -->
 ### `GITFLOW_PUSH`
 
-```markdown
-## Description
-Bootstrap Gitflow for this spec: create the feature branch from `develop`, push it, and open the internal PR toward `develop`.
-
-## Files Involved
-- (git only — no application files)
-
-## Steps
-1. `git checkout develop && git pull`
-2. `git checkout -b feature/US-XXX-short-desc`
-3. Push branch: `git push -u origin feature/US-XXX-short-desc`
-4. Open internal PR to `develop` — title: `US-XXX: {spec title}`; body: link plan + list planned tasks
-
-## Completion Criteria
-- [ ] Branch `feature/US-XXX-*` exists and tracks `origin`
-- [ ] Internal PR open toward `develop` (draft OK)
-
-## Git Deliverables
-- Commit: `chore(US-XXX): TASK-00 bootstrap feature branch` (empty commit allowed if branch/PR only)
-- Push: `origin feature/US-XXX-short-desc`
-- PR: open or update — reference `US-XXX` + `TASK-00`
-```
+Every task commits on the story branch and pushes it; the first push opens the PR toward `data.git.pr_base` of `spec-start` (`US-XXX: {title}`, the plan linked, the tasks listed), the next ones update it.
 <!-- end -->
-<!-- end -->
-
----
-
-<!-- when: release_mode=YES and git_mode!=NO_GITFLOW -->
-## TASK-00 — Release branch variant (release_mode + Gitflow)
-
-Use when **`settings.release_mode` is `YES`**, `git_mode` is `GITFLOW` or `GITFLOW_PUSH`, and the spec body carries **`Release: x.y.z`** (assigned to an `in_progress` release — `release-feature` opens the release branch if it is still `planned`). Branch **from** `release/x.y.z`, merge **into** `release/x.y.z` — **not** `develop`. One Artisan command; do not run the git steps by hand.
-
-Replace `{RELEASE}` with the semver (e.g. `1.2.0`).
-
-### `GITFLOW` (no automatic push)
-
-```markdown
-## Description
-Bootstrap Gitflow for this spec on release `{RELEASE}`: create `feature/US-XXX-*` from `release/{RELEASE}` and prepare the internal PR description toward `release/{RELEASE}`. Do **not** push unless the user asks.
-
-## Files Involved
-- (git only — no application files)
-
-## Steps
-1. `php artisan larapilot:release-feature --semver={RELEASE} --spec=US-XXX --slug=short-desc`
-2. Read `branch`, `base`, and `checked_out` from the JSON. Stop if `checked_out` is false and surface `reason`.
-3. Draft internal PR title/body toward `base` (`release/{RELEASE}`)
-
-## Completion Criteria
-- [ ] `release-feature` returned `ok: true` and `checked_out: true`
-- [ ] PR title/body drafted toward `release/{RELEASE}` (not `develop`)
-
-## Git Deliverables
-- Commit: `chore(US-XXX): TASK-00 bootstrap feature branch for release/{RELEASE}` (only if the command did not already leave you on the new branch with a commit — an empty commit is optional)
-- Push: **skip** (`git_mode: GITFLOW`)
-- PR: prepare locally toward `release/{RELEASE}` — open remote only if user requests
-```
-
-### `GITFLOW_PUSH`
-
-Same as above, but pass `--push` on `release-feature` and open/update the PR toward **`release/{RELEASE}`** (`base` from the command).
-
-When the spec has **no** `Release:` line, use the standard **TASK-00 — Git bootstrap** templates toward `develop`.
 <!-- end -->
 
 ---
@@ -336,10 +254,9 @@ Add to every `plan_body` (adjust Git lines to `git_mode`):
 ```markdown
 ## Git & Branching
 - Mode: {NO_GITFLOW | GITFLOW | GITFLOW_PUSH from settings}
-- Branch: `feature/US-XXX-short-desc` from `develop` _(omit if NO_GITFLOW)_
-- TASK-00: bootstrap _(omit if NO_GITFLOW)_
+- Branch: `feature/US-XXX-short-desc`, opened by `spec-start` from the release branch or `develop` _(omit if NO_GITFLOW)_
 - Per task: one Conventional Commit; push/PR remote **only** when `GITFLOW_PUSH`
-- Merge after human `larapilot-review` approval
+- Merge: `spec-approve` after human `larapilot-review` approval (`GITFLOW`), the PR (`GITFLOW_PUSH`)
 
 ## Test Data Strategy
 - Alex maintains factories + seeders for every entity touched

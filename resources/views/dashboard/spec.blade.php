@@ -212,16 +212,92 @@
         text-overflow: ellipsis;
     }
 
-    .mockup-preview {
+    .spec-tldr {
+        margin: 0 0 16px;
+        padding: 12px 16px;
+        border: 1px solid var(--border);
+        border-left: 4px solid #facc15;
+        border-radius: var(--radius-md);
+        background: color-mix(in oklab, #fde047 12%, var(--card));
+        font-size: 0.98rem;
+        line-height: 1.55;
+        text-wrap: pretty;
+    }
+
+    .spec-tldr-label {
+        display: inline-block;
+        margin-right: 6px;
+        padding: 1px 7px;
+        border-radius: 4px;
+        background: #fde047;
+        color: #0a0a0a;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        vertical-align: 1px;
+    }
+
+    .mockup-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .mockup-head h3 { margin: 0; }
+    .mockup-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .mockup-widths {
+        display: inline-flex;
+        padding: 2px;
         border: 1px solid var(--border);
         border-radius: var(--radius-md);
+        background: var(--muted);
+    }
+
+    .mockup-width {
+        min-height: 28px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: calc(var(--radius-md) - 2px);
+        background: transparent;
+        color: var(--muted-foreground);
+        font: inherit;
+        font-size: 0.78rem;
+        font-weight: 550;
+        cursor: pointer;
+    }
+
+    .mockup-width.is-active { background: var(--background); color: var(--foreground); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+
+    .mockup-preview {
+        margin-top: 12px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--muted);
+        overflow: auto;
+    }
+
+    .mockup-stage {
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto;
         overflow: hidden;
+        resize: vertical;
+        height: min(78vh, 900px);
+        min-height: 420px;
+        border: 1px solid var(--border);
+        border-radius: calc(var(--radius-md) - 2px);
+        background: #fff;
+        transition: max-width 0.2s ease;
     }
 
     .mockup-preview iframe {
         display: block;
         width: 100%;
-        min-height: 440px;
+        height: 100%;
         border: 0;
         background: #fff;
     }
@@ -248,11 +324,17 @@
         transition: border-color 0.15s ease, color 0.15s ease;
     }
 
+    button.mockup-screen-link { background: transparent; font: inherit; font-size: 0.82rem; font-weight: 550; cursor: pointer; }
+
+    button.mockup-screen-link:hover,
     a.mockup-screen-link:hover {
         border-color: var(--primary);
         color: var(--primary);
         text-decoration: none;
     }
+
+    .mockup-screen-link.is-active { border-color: var(--foreground); background: var(--foreground); color: var(--background); }
+    .mockup-screen-link.is-active .mockup-screen-meta { color: color-mix(in oklab, var(--background) 70%, transparent); }
 
     .mockup-screen-meta {
         color: var(--muted-foreground);
@@ -260,7 +342,8 @@
         font-weight: 500;
     }
 
-    a.mockup-screen-link:hover .mockup-screen-meta { color: var(--primary); }
+    a.mockup-screen-link:hover .mockup-screen-meta,
+    button.mockup-screen-link:not(.is-active):hover .mockup-screen-meta { color: var(--primary); }
 
     .mockup-path {
         margin: 12px 0 0;
@@ -375,6 +458,10 @@
             </div>
         </header>
 
+        @if (! empty($tldr))
+            <p class="spec-tldr"><span class="spec-tldr-label">TL;DR</span> {{ $tldr }}</p>
+        @endif
+
         @if (! empty($open_questions))
             <div class="spec-questions" role="note">
                 <strong>{{ count($open_questions) }} open {{ count($open_questions) === 1 ? 'question' : 'questions' }} — the story is planned once {{ count($open_questions) === 1 ? 'it is' : 'they are' }} answered.</strong>
@@ -437,33 +524,51 @@
             @endif
 
             @if (! empty($mockups))
-                <section class="card panel" id="mockups">
-                    <h3>Mockups</h3>
-                    @if (! empty($mockups['entry_url']))
-                        <div class="mockup-preview">
-                            <iframe
-                                src="{{ $mockups['entry_url'] }}"
-                                title="Mockup preview for {{ $spec['code'] }}"
-                                loading="lazy"
-                            ></iframe>
-                        </div>
-                    @endif
-                    @if (! empty($mockups['screens']))
-                        <div class="mockup-screens">
-                            @foreach ($mockups['screens'] as $screen)
+                @php
+                    $mockupScreens = array_values(array_filter($mockups['screens'] ?? [], 'is_array'));
+                    $mockupStart = $mockups['entry_url'] ?? null;
+                    $mockupStart = is_string($mockupStart) && $mockupStart !== '' ? $mockupStart : null;
+
+                    foreach ($mockupScreens as $screen) {
+                        if ($mockupStart === null && ! empty($screen['url'])) {
+                            $mockupStart = (string) $screen['url'];
+                        }
+                    }
+                @endphp
+                <section class="card panel mockup-viewer" id="mockups" data-mockup-viewer>
+                    <div class="mockup-head">
+                        <h3>Mockups</h3>
+                        @if ($mockupStart !== null)
+                            <div class="mockup-tools">
+                                <div class="mockup-widths" role="group" aria-label="Preview width">
+                                    <button type="button" class="mockup-width is-active" data-width="" aria-pressed="true" title="Full width">Desktop</button>
+                                    <button type="button" class="mockup-width" data-width="820" aria-pressed="false" title="820 px">Tablet</button>
+                                    <button type="button" class="mockup-width" data-width="390" aria-pressed="false" title="390 px">Mobile</button>
+                                </div>
+                                <a class="btn ghost small" data-mockup-open href="{{ $mockupStart }}" target="_blank" rel="noopener noreferrer" title="Open this screen in a new tab">
+                                    Open externally
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                    @if ($mockupScreens !== [])
+                        <div class="mockup-screens" role="tablist" aria-label="Screens">
+                            @foreach ($mockupScreens as $screen)
                                 @php
                                     $screenWhere = trim(implode(' · ', array_filter([
                                         (string) ($screen['flow'] ?? ''),
                                         (string) ($screen['style'] ?? ''),
                                     ], static fn (string $part): bool => $part !== '')));
+                                    $screenUrl = (string) ($screen['url'] ?? '');
                                 @endphp
-                                @if (! empty($screen['url']))
-                                    <a class="mockup-screen-link" href="{{ $screen['url'] }}" target="_blank" rel="noopener noreferrer" title="{{ $screen['file'] ?? '' }}">
+                                @if ($screenUrl !== '')
+                                    <button type="button" role="tab" class="mockup-screen-link {{ $screenUrl === $mockupStart ? 'is-active' : '' }}" aria-selected="{{ $screenUrl === $mockupStart ? 'true' : 'false' }}" data-mockup-src="{{ $screenUrl }}" title="{{ $screen['file'] ?? '' }}">
                                         {{ $screen['label'] ?? $screen['file'] }}
                                         @if ($screenWhere !== '')
                                             <span class="mockup-screen-meta">{{ $screenWhere }}</span>
                                         @endif
-                                    </a>
+                                    </button>
                                 @else
                                     <span class="mockup-screen-link" title="{{ $screen['file'] ?? '' }}">
                                         {{ $screen['label'] ?? $screen['file'] }}
@@ -473,6 +578,19 @@
                                     </span>
                                 @endif
                             @endforeach
+                        </div>
+                    @endif
+                    @if ($mockupStart !== null)
+                        <div class="mockup-preview">
+                            <div class="mockup-stage">
+                                <iframe
+                                    src="{{ $mockupStart }}"
+                                    name="mockup-{{ $spec['code'] }}"
+                                    title="Mockup of {{ $spec['code'] }}"
+                                    loading="lazy"
+                                    data-mockup-frame
+                                ></iframe>
+                            </div>
                         </div>
                     @endif
                     <p class="mockup-path">
@@ -556,6 +674,86 @@
 
 @push('scripts')
 <script>
+    // The mockups open inside the story: the screens, and every link of the
+    // story to one of them, load in the frame; "Open externally" follows it.
+    (function () {
+        var viewer = document.querySelector('[data-mockup-viewer]');
+        var frame = viewer && viewer.querySelector('[data-mockup-frame]');
+
+        if (! frame) {
+            return;
+        }
+
+        var open = viewer.querySelector('[data-mockup-open]');
+        var stage = frame.parentNode;
+        var tabs = Array.prototype.slice.call(viewer.querySelectorAll('[data-mockup-src]'));
+        var sources = tabs.map(function (tab) { return new URL(tab.getAttribute('data-mockup-src'), location.href).href; });
+
+        function mark(url) {
+            tabs.forEach(function (tab, index) {
+                var on = sources[index] === url;
+                tab.classList.toggle('is-active', on);
+                tab.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+
+            if (open) {
+                open.href = url;
+            }
+        }
+
+        function show(url, scroll) {
+            frame.src = url;
+            mark(new URL(url, location.href).href);
+
+            if (scroll) {
+                viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () { show(tab.getAttribute('data-mockup-src'), false); });
+        });
+
+        // A link inside a screen moves the frame: the toolbar follows it.
+        frame.addEventListener('load', function () {
+            try {
+                mark(frame.contentWindow.location.href.split('#')[0]);
+            } catch (error) {
+                // another origin: keep the last known screen
+            }
+        });
+
+        viewer.querySelectorAll('.mockup-width').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var width = button.getAttribute('data-width');
+                stage.style.maxWidth = width ? width + 'px' : '';
+                viewer.querySelectorAll('.mockup-width').forEach(function (other) {
+                    other.classList.toggle('is-active', other === button);
+                    other.setAttribute('aria-pressed', other === button ? 'true' : 'false');
+                });
+            });
+        });
+
+        document.querySelectorAll('.spec-grid .markdown a[href]').forEach(function (link) {
+            var url = new URL(link.getAttribute('href'), location.href);
+            var isMockup = sources.indexOf(url.href.split('#')[0]) !== -1
+                || (url.origin === location.origin && /\/mockups\/.+\.html?$/i.test(url.pathname));
+
+            if (! isMockup) {
+                return;
+            }
+
+            link.addEventListener('click', function (event) {
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.button === 1) {
+                    return;
+                }
+
+                event.preventDefault();
+                show(url.href, true);
+            });
+        });
+    })();
+
     document.querySelectorAll('[data-exclusive-accordion]').forEach(function (accordion) {
         var selector = accordion.classList.contains('decisions-timeline')
             ? '.decision-entry'
