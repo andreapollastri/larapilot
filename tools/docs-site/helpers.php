@@ -8,7 +8,7 @@ function nav_sections(): array
     return [
         'Start' => ['/docs/', '/docs/getting-started/', '/docs/how-it-works/', '/docs/use-cases/'],
         'Build' => ['/docs/stories/', '/docs/skills/', '/docs/releases/', '/docs/customize/'],
-        'See' => ['/docs/dashboard/', '/docs/access/', '/docs/economics/'],
+        'See' => ['/docs/dashboard/', '/docs/agent/', '/docs/access/', '/docs/economics/'],
         'Connect' => ['/docs/mcp-cli-api/', '/docs/integrations/', '/docs/security/'],
         'Reference' => ['/docs/configuration/', '/docs/upgrading/', '/docs/whats-new/'],
     ];
@@ -192,6 +192,21 @@ function shot(string $name, string $alt, array $o = []): string
     return '<figure class="shot'.(isset($o['class']) ? ' '.e($o['class']) : '').'">'.$frame.(isset($o['caption']) ? '<figcaption>'.$o['caption'].'</figcaption>' : '').'</figure>';
 }
 
+/** A video of docs/video/, framed like a screenshot: it plays while it is on screen, with a pause button. */
+function video(string $name, string $label, array $o = []): string
+{
+    $url = $o['url'] ?? 'fernway.test/larapilot';
+    $frame = '<div class="frame" data-video>'.($url === false ? '' : '<div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>'.e($url).'</span></div>')
+        .'<video autoplay muted loop playsinline preload="metadata" poster="'.media('/video/'.$name.'-poster.webp').'" width="1920" height="1200" aria-label="'.e($label).'">'
+        .'<source src="'.media('/video/'.$name.'.mp4').'" type="video/mp4"></video>'
+        .'<button type="button" class="video-toggle" aria-label="Pause the demo">'.icon('pause', 'pause').icon('play', 'play').'<span class="label">Pause</span></button></div>';
+    if ($o['bare'] ?? false) {
+        return $frame;
+    }
+
+    return '<figure class="shot'.(isset($o['class']) ? ' '.e($o['class']) : '').'">'.$frame.(isset($o['caption']) ? '<figcaption>'.$o['caption'].'</figcaption>' : '').'</figure>';
+}
+
 /** A hand-drawn diagram, inline so it takes the colours of the theme and draws itself. */
 function diagram(string $name, ?string $caption = null, string $class = ''): string
 {
@@ -250,7 +265,8 @@ function anchor_headings(string $html, bool $links = true): array
         }
         $seen[$slug] = true;
         if (! str_contains($attrs, 'data-notoc')) {
-            $toc[] = ['level' => (int) $m[1], 'id' => $slug, 'text' => trim(strip_tags($m[3]))];
+            // The words of the heading: an entity in it (&amp;) is written again by whoever prints them.
+            $toc[] = ['level' => (int) $m[1], 'id' => $slug, 'text' => html_entity_decode(trim(strip_tags($m[3])), ENT_QUOTES | ENT_HTML5, 'UTF-8')];
         }
 
         return '<h'.$m[1].$attrs.'>'.$m[3].($links ? '<a class="anchor" href="#'.$slug.'" aria-label="Link to this section">#</a>' : '').'</h'.$m[1].'>';

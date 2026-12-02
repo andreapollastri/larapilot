@@ -24,7 +24,7 @@ return [
 
 <h2>Three layers, one job each</h2>
 <?= table(['Layer', 'Job'], [
-    ['<strong>Skills</strong> — <code>/larapilot-*</code>, published by Laravel Boost', 'Drive the conversation in your editor: ask, propose, write through the CLI, report'],
+    ['<strong>Skills</strong> — <code>/larapilot-*</code>, published by Laravel Boost', 'Drive the conversation — in your editor, or in <a href="/docs/agent/">the chat of the dashboard</a>: ask, propose, write through the CLI, report'],
     ['<strong>Artisan commands</strong> — <code>php artisan larapilot:*</code>', 'Persist the state and enforce the workflow. Skills never write a workflow file by hand'],
     ['<strong>The MCP server</strong> — <code>larapilot</code>', 'Let any agent read the backlog, a spec, the search, and diagnostics mid-conversation'],
 ]) ?>

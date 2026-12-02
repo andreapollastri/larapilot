@@ -1,11 +1,15 @@
 # Fernway — the demo behind the dashboard screenshots
 
-Every picture in `docs/img/dashboard/` and the demo video in `docs/video/` are taken on **Fernway**, a fictional
+Every picture in `docs/img/dashboard/` and the videos in `docs/video/` are taken on **Fernway**, a fictional
 class-booking app for independent gyms, built here from nothing and replayed through the **real**
 `php vendor/bin/testbench larapilot:*` commands of this repository. Nothing on a picture is drawn by hand:
 the backlog, the plans, the releases, the git history, the logs, the mail, the queue, and the dumps are what
 the package and the app wrote. Rebuild it whenever the dashboard changes, and the docs and the README keep
 pictures that agree with each other and with their captions.
+
+One thing is scripted, and says so wherever it shows: **the agent of the Agent page** is a stand-in
+(`bin/fernway-agent`), so its pictures and its video need no account and come out the same twice — see
+[The agent](#the-agent).
 
 This folder is left out of the Composer archive (`.gitattributes`) and out of Netlify (it is not in `docs/`).
 
@@ -40,6 +44,32 @@ This folder is left out of the Composer archive (`.gitattributes`) and out of Ne
   `COMPANY` account (UK limited company, £49 a month, AI at the typical level, the saving shared), Hackly as the
   security scanner; Linear, Sentry, Context7, and Larapilot itself as MCP servers of Claude Code, Cursor, and
   VS Code; two passkeys for Maya; nightly self-updates on, with last night's run.
+- **The agent** — on Sam's machine: Claude Code signed in as `sam@fernway.example` on a Max plan, Cursor
+  installed and not signed in, Codex not installed. One turn: `/larapilot-plan US-015`.
+
+### The agent
+
+The Agent page (`/larapilot/agent`) drives the command line installed on the machine. Fernway's is
+`bin/fernway-agent`: it speaks the headless protocol of Claude Code — stream-json on stdin and stdout, a
+permission and a question as control requests — and knows one turn by heart, the plan of US-015.
+
+- **What is real** — the page, its runner (`larapilot:agent-run`), the cards, the rule of *Always allow*; and
+  the commands of the turn, which are Larapilot's own, run on Fernway: `spec-show`, `spec-answer` with the
+  option picked on the page, `validate-plan`, `spec-plan`. Their output is what they printed, and the story
+  really ends PLANNED.
+- **What is written in the script** — the words of the agent, the options of its question, the plan it writes,
+  and the cost and the tokens the turn reports. No model is asked anything. The video says so on its last
+  frame, and the docs under it.
+- **The state** — the turn changes the backlog (2 TODO, 3 PLANNED), so `bin/agent.sh` keeps a copy of
+  `.larapilot/` at the end of the build and `bin/agent-reset.sh` puts it back: `agent.mjs` and
+  `video.mjs --scene=agent` call it before and after (`--keep` leaves the turn there, to look at).
+- **Artisan** — the page starts its runner as `php artisan larapilot:agent-run`, and an agent types
+  `php artisan larapilot:…`; Fernway's Artisan is testbench with the prepend file. `bin/agent.sh` writes an
+  `artisan` that is exactly `bin/tb`, marked skip-worktree so the history of the app does not see it.
+- **A real agent instead** — remove the `LARAPILOT_AGENT_*_BIN` lines `bin/agent.sh` wrote in
+  `fernway/.env`, and the page finds the `claude`, `cursor-agent`, or `codex` of your machine: with that
+  `artisan` they work on Fernway like on any project. The pictures then show your account — look before
+  you publish.
 
 ### Dates
 
@@ -59,16 +89,23 @@ the `updated_at` of `choices.yaml`, the mtime of the log and of the workspace fi
 
 Needs: `composer install` in the repository, PHP 8.3+, Python 3 (standard library only — no PyYAML: payloads are
 JSON, which is valid YAML), Node 22+ (global `WebSocket`), Google Chrome, git, rsync, ffmpeg and Playwright for the
-video, network once for the OSV.dev check of the SBOM (skipped offline). About three minutes.
+videos and the Agent page, network once for the OSV.dev check of the SBOM (skipped offline). About three minutes
+to build, five to shoot.
 
 ```bash
 python3 tools/docs-demo/bin/lock.py                            # fernway/composer.lock, from the repository's vendor/
 tools/docs-demo/bin/build.sh "$TMPDIR/fernway-demo"            # never inside the repository
 tools/docs-demo/bin/serve-all.sh "$TMPDIR/fernway-demo"        # 8841 local · 8842 staging · 8843 Hackly stub
 node tools/docs-demo/shots.mjs tools/docs-demo/shots.json /tmp/shots --login=maya:fernway-demo-maya
+node tools/docs-demo/agent.mjs /tmp/shots --demo="$TMPDIR/fernway-demo"          # the Agent page: agent*.webp
 node tools/docs-demo/video.mjs /tmp/video --fonts=tools/docs-site/assets/fonts   # demo.mp4 and its poster
+node tools/docs-demo/video.mjs /tmp/video --scene=agent --demo="$TMPDIR/fernway-demo" --fonts=tools/docs-site/assets/fonts   # agent.mp4
 tools/docs-demo/bin/stop.sh "$TMPDIR/fernway-demo"
 ```
+
+`agent.mjs` and `video.mjs` find Playwright in `tools/docs-site/node_modules` when it is passed
+(`--playwright="$PWD/tools/docs-site/node_modules/playwright"`), and Chrome with `--chrome=`. Run them after
+`shots.mjs`: the turn of the agent leaves Fernway as it found it, but not while it runs.
 
 Then `tools/docs-site/media.mjs --shots=/tmp/shots --video=/tmp/video` puts them in `docs/` and the site build
 uses them (see `tools/docs-site/README.md`). On a machine with no network, pass `--mermaid=` the path of a local
@@ -84,14 +121,27 @@ the HTTP status of the page, sideways scroll, console errors, and failed request
 | `bin/setup-app.sh <dir>` | The app from the testbench skeleton in `<dir>/fernway`, the working path in `<dir>/work` (`testbench.yaml`, `prepend.php`, a `vendor` symlink), `.env` with SQLite |
 | `bin/tb <dir> <command>` | `php vendor/bin/testbench …` on that app, with the prepend file |
 | `bin/history.py <dir>` | Five weeks of work: settings, PRD, choices, decisions, specs, releases, milestones, sprints, economics, plans, task commits, verifications, reviews, merges, the ship of 0.1.0, an answered question, usage ledger, roadmap wording |
-| `bin/agents.sh <dir>` | `boost:install` (Cursor here) and the package's skills in `.claude/skills` and `.cursor/skills` — 30 and 35 |
+| `bin/agents.sh <dir>` | `boost:install` for Cursor — whether or not Cursor is on the machine — and the package's skills in `.claude/skills` and `.cursor/skills` — 30 and 35 |
 | `bin/seed.sh <dir>` | Migrations in seven batches, the rows (`php/SeedCommand.php`), the traffic, the retime, the anonymization map |
 | `bin/finish.sh <dir>` | Dashboard users and the authenticator of two of them, the API token, the OSV.dev check, Hackly's address, file times |
+| `bin/agent.sh <dir>` | The Agent page: an `artisan` that works where an agent stands, the stand-in command lines in `work/agents/`, their paths in `.env`, and the copy of `.larapilot/` a turn starts from |
+| `bin/agent-reset.sh <dir>` | Fernway as the turn of the agent found it (`--save`: keep it as it is now) |
+| `bin/fernway-agent` | The stand-in: Claude Code's headless protocol and the turn that plans US-015; Cursor, not signed in. `work/agents/pace` is how fast it types |
+| `agent.mjs` | Playwright through one turn of the Agent page, a picture at each stop — the empty chat, the skills of a slash, the permission, the question, the file, the end, Agents & accounts, dark, a phone, and the Board and the story afterwards — in the format of `shots.mjs` |
 | `shots.mjs` + `shots.json` | Headless Chrome over CDP: 1440×900 at 1.5 (2160×1350 WebP), 1440×1000 for Plan and Spec, 390×844 at 2 for phones, dark by emulated media. Chrome asks for `fernway.test` / `staging.fernway.test` and the kit answers from the local servers with that Host, so the links Laravel draws read `fernway.test`. Staging jobs sign in once through the form |
 | `php/hackly-stub.php` | A Hackly instance for the Security page: the API shapes of `HacklyClient` and `tests/Feature/HacklyTest.php`, Fernway's findings, no CVE ids |
-| `video.mjs` | The demo video: Chrome's screencast at twice the pixels, a cursor and captions drawn into the page, ffmpeg to H.264 1920×1200 |
+| `video.mjs` | The videos: Chrome's screencast at twice the pixels, a cursor and captions drawn into the page, ffmpeg to H.264 1920×1200. `--scene=tour` (the default) is a minute through the dashboard, `demo.mp4`; `--scene=agent` is the turn of the Agent page from the slash to the Board, `agent.mp4` |
 | `bin/lock.py` | `fernway/composer.lock` from the repository's `vendor/` |
 | `bin/smtp-sink.py` | A mail sink on 127.0.0.1:2525 for the traffic, where Laravel Herd's mail is not there |
+
+### On a runner
+
+A machine that cannot run the kit — no Composer packages, no Chrome — leaves it to GitHub:
+`.github/workflows/docs-media.yml` (**docs-media**, started by hand from the Actions tab; *only*: `all`, `shots`,
+`agent`, or `video`) builds Fernway on `ubuntu-latest`, with Geist installed so the pictures are drawn as on a Mac
+that has it, runs the commands above, and leaves what they made on the `docs-media-output` branch: `shots/`,
+`video/`, and `log/` — the report of `shots.mjs`, the build, the servers, and what the chat kept of the agent's
+turn. One commit, replaced at every run; delete the branch when the pictures are in `docs/`.
 
 `php/` holds the kit-only provider (`FernwayDemo\…`): the story clock for log lines, the demo sign-in of the
 traffic (`X-Demo-Member`), a Stripe that answers 401 — none of it is in the app's git history or on its pages.
@@ -125,3 +175,17 @@ traffic (`X-Demo-Member`), a Stripe that answers 401 — none of it is in the ap
 - PHP before 8.4 does not apply `auto_prepend_file` to the router of the built-in server, and leaves the
   environment out of `$_SERVER`: `serve.sh` writes a router (`work/router.php`) that hands `APP_ENV` and
   `MAIL_MAILER` to Laravel and loads the prepend file itself.
+- Boost sets up the agents installed on the machine and the ones the project has a folder for — and under
+  testbench it looks for that folder in the **working path** (`work/`), not in the app. With no agent on the
+  machine `boost:install -n` ends well and writes nothing: `agents.sh` makes `work/.cursor` first.
+- `php artisan` in Fernway is the skeleton's Artisan: it does not know the package. Whatever starts Artisan
+  by that name — the runner of the Agent page, an agent — needs the `artisan` of `bin/agent.sh`.
+- The chat adds `/.larapilot/agent/` to `.gitignore` the first time it writes there: `agent-reset.sh` checks
+  the file out again, or the Git page shows a change nobody made.
+- An `<option>` is never visible to Playwright: wait for the picks of the Agent page with `state: 'attached'`.
+- Chrome on Linux records and captures the surface, not the emulated page: a screencast at `deviceScaleFactor: 2`
+  comes out 1280×800 unless the browser is started with `--force-device-scale-factor=2` (`video.mjs` does, and
+  prints the size of its frames), and `Page.captureScreenshot` through Playwright comes out at 1 — `agent.mjs`
+  takes Playwright's own screenshot instead.
+- A step of GitHub Actions runs `bash -e` unless the shell is named: without `shell: bash` there is no
+  `pipefail`, and a build that fails behind `| tee` passes.

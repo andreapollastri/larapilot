@@ -1,0 +1,164 @@
+name: docs-media
+
+# The screenshots and the videos of the docs site, shot on Fernway (tools/docs-demo) by a runner: for
+# when the machine at hand cannot run the kit. Started by hand, from the Actions tab. Nothing here
+# publishes the site — the raw pictures and the videos land on the `docs-media-output` branch (one
+# commit, replaced at every run), and `tools/docs-site/media.mjs` + `php build.php` put them in docs/
+# from there, as after a local shoot. See tools/docs-demo/README.md, "On a runner".
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "What to shoot: all, shots (the dashboard), agent (the Agent page: pictures and video), video (the tour), or videos (both videos)"
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs-media
+  cancel-in-progress: true
+
+# `bash` by name: with -o pipefail, so a build that fails behind `| tee` fails the step.
+defaults:
+  run:
+    shell: bash
+
+env:
+  COMPOSER_NO_INTERACTION: 1
+  COMPOSER_NO_AUDIT: 1
+  COMPOSER_PROCESS_TIMEOUT: 0
+  CHROME: /usr/bin/google-chrome
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    name: Fernway, pictures, videos
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: dom, curl, libxml, mbstring, zip, pdo_sqlite, sqlite3, pcntl, posix, sodium, intl
+          coverage: none
+          tools: composer:v2
+
+      - name: What to shoot
+        run: |
+          # Fernway is built outside the repository, and so is what the run hands over.
+          echo "DEMO=$RUNNER_TEMP/fernway-demo" >> "$GITHUB_ENV"
+          echo "OUT=$RUNNER_TEMP/docs-media-out" >> "$GITHUB_ENV"
+          OUT="$RUNNER_TEMP/docs-media-out"
+          only="${{ github.event.inputs.only }}"
+          echo "ONLY=${only:-all}" >> "$GITHUB_ENV"
+          mkdir -p "$OUT/log" "$OUT/shots" "$OUT/video"
+          echo "only=${only:-all} sha=$GITHUB_SHA" | tee "$OUT/log/run.txt"
+
+      - name: System tools and fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rsync sqlite3 lsof ffmpeg python3-venv >/dev/null
+          # The dashboard asks for Geist first: the pictures are drawn with it, whatever the machine has.
+          python3 -m venv "$RUNNER_TEMP/fonts-venv"
+          "$RUNNER_TEMP/fonts-venv/bin/pip" install -q fonttools brotli
+          mkdir -p ~/.fonts
+          "$RUNNER_TEMP/fonts-venv/bin/python" - <<'PY'
+          from pathlib import Path
+          from fontTools.ttLib import woff2
+          for name in ("Geist", "GeistMono"):
+              src = Path("tools/docs-site/assets/fonts") / f"{name}.woff2"
+              with open(src, "rb") as i, open(Path.home() / ".fonts" / f"{name}.ttf", "wb") as o:
+                  woff2.decompress(i, o)
+          PY
+          fc-cache -f
+          fc-list | grep -i geist
+          # The names the kit and the app resolve on a Mac with Herd or Valet.
+          echo "127.0.0.1 fernway.test staging.fernway.test hackly.fernway.test" | sudo tee -a /etc/hosts >/dev/null
+          {
+            php -v | head -1; composer --version; node -v; python3 -V; "$CHROME" --version; ffmpeg -version | head -1; git --version
+          } | tee -a "$OUT/log/run.txt"
+
+      - name: Node 22 or newer
+        run: |
+          if [ "$(node -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
+            source "$NVM_DIR/nvm.sh" && nvm install 22 >/dev/null && dirname "$(nvm which 22)" >> "$GITHUB_PATH"
+          fi
+
+      - name: Composer cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/composer/files
+          key: composer-${{ runner.os }}-docs-media-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ runner.os }}-docs-media-
+
+      - name: Install dependencies
+        run: |
+          composer update --prefer-dist --no-progress --no-scripts 2>&1 | tail -5
+          (cd tools/docs-site && npm install --no-audit --no-fund 2>&1 | tail -3)
+
+      - name: Build Fernway
+        run: |
+          python3 tools/docs-demo/bin/lock.py
+          tools/docs-demo/bin/build.sh "$DEMO" 2>&1 | tee "$OUT/log/build.txt"
+
+      - name: Serve
+        run: |
+          tools/docs-demo/bin/serve-all.sh "$DEMO" 2>&1 | tee "$OUT/log/serve.txt"
+          # Artisan where an agent stands: what the Agent page starts its runner with.
+          (cd "$DEMO/fernway" && php artisan larapilot:spec-show US-015 | head -c 1500) > "$OUT/log/artisan.txt" 2>&1 || true
+
+      - name: Screenshots
+        if: env.ONLY == 'all' || env.ONLY == 'shots'
+        run: |
+          node tools/docs-demo/shots.mjs tools/docs-demo/shots.json "$OUT/shots" --chrome="$CHROME" \
+            --login=maya:fernway-demo-maya > "$OUT/log/shots.json" 2> "$OUT/log/shots.txt" || { cat "$OUT/log/shots.txt"; exit 1; }
+          ls "$OUT/shots" | wc -l
+
+      - name: The Agent page, one turn of it
+        if: (env.ONLY == 'all' || env.ONLY == 'agent') && !cancelled()
+        run: |
+          node tools/docs-demo/agent.mjs "$OUT/shots" --demo="$DEMO" --chrome="$CHROME" --keep \
+            --playwright="$PWD/tools/docs-site/node_modules/playwright" > "$OUT/log/agent.json" 2> "$OUT/log/agent.txt" || failed=1
+          cat "$OUT/log/agent.txt"
+          # What the chat kept of the turn, for whoever reads a failure; then Fernway as it was.
+          mkdir -p "$OUT/log/agent" && cp -R "$DEMO/fernway/.larapilot/agent/." "$OUT/log/agent/" 2>/dev/null || true
+          tools/docs-demo/bin/agent-reset.sh "$DEMO"
+          [ -z "${failed:-}" ]
+
+      # A runner draws in software: at 1.5 the frames are the size of the video, and it keeps up.
+      - name: Video — the tour
+        if: (env.ONLY == 'all' || env.ONLY == 'video' || env.ONLY == 'videos') && !cancelled()
+        run: |
+          node tools/docs-demo/video.mjs "$OUT/video" --chrome="$CHROME" --fonts=tools/docs-site/assets/fonts --scale=1.5 \
+            --playwright="$PWD/tools/docs-site/node_modules/playwright" 2>&1 | tee "$OUT/log/video.txt"
+          rm -rf "$OUT/video/frames"
+
+      - name: Video — the agent
+        if: (env.ONLY == 'all' || env.ONLY == 'agent' || env.ONLY == 'videos') && !cancelled()
+        run: |
+          node tools/docs-demo/video.mjs "$OUT/video" --scene=agent --demo="$DEMO" --chrome="$CHROME" --fonts=tools/docs-site/assets/fonts --scale=1.5 \
+            --playwright="$PWD/tools/docs-site/node_modules/playwright" 2>&1 | tee "$OUT/log/video-agent.txt"
+          rm -rf "$OUT/video/frames"
+
+      - name: Stop
+        if: always()
+        run: |
+          tools/docs-demo/bin/stop.sh "$DEMO" || true
+          cp "$DEMO"/serve-*.log "$OUT/log/" 2>/dev/null || true
+          tail -n 200 "$DEMO/fernway/storage/logs/laravel.log" > "$OUT/log/laravel-tail.txt" 2>/dev/null || true
+
+      - name: Hand over (docs-media-output)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$OUT"
+          echo "status=${{ job.status }}" >> log/run.txt
+          git init -q -b docs-media-output
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Docs media of $GITHUB_SHA (${ONLY:-all})"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" docs-media-output
