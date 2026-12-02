@@ -262,6 +262,7 @@ kbd {
 
 .tour-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 28px; }
 .tour-tabs button { height: 38px; padding: 0 15px; border-radius: 99px; border: 1px solid var(--line-2); background: var(--card); color: var(--muted); font: 600 .9rem/1 var(--sans); cursor: pointer; }
+.demo-tabs { margin-bottom: 18px; }
 .tour-tabs button:hover { color: var(--ink); }
 .tour-tabs button[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .tour-panel[hidden] { display: none; }

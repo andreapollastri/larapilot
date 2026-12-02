@@ -38,12 +38,21 @@ return [
 
   <div class="wrap">
     <div class="showcase" id="demo">
-      <div class="frame" data-video>
-        <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot</span></div>
-        <video autoplay muted loop playsinline preload="metadata" poster="<?= media('/video/demo-poster.webp') ?>" width="1920" height="1200" aria-label="A one-minute tour of the Larapilot dashboard: the board, the search, a story with its screens, diagrams and criteria, the plan with and without AI, the economics, and the MCP servers.">
-          <source src="<?= media('/video/demo.mp4') ?>" type="video/mp4">
-        </video>
-        <button type="button" class="video-toggle" aria-label="Pause the demo"><?= icon('pause', 'pause').icon('play', 'play') ?><span class="label">Pause</span></button>
+      <div class="tour-tabs demo-tabs" role="tablist" aria-label="The demo" data-tabs>
+        <button type="button" role="tab" id="tab-demo-workflow" aria-controls="panel-demo-workflow" aria-selected="true" tabindex="0">The workflow</button>
+        <button type="button" role="tab" id="tab-demo-agent" aria-controls="panel-demo-agent" aria-selected="false" tabindex="-1">Talk to the agent</button>
+      </div>
+      <div role="tabpanel" id="panel-demo-workflow" aria-labelledby="tab-demo-workflow">
+        <div class="frame" data-video>
+          <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot</span></div>
+          <video autoplay muted loop playsinline preload="metadata" poster="<?= media('/video/demo-poster.webp') ?>" width="1920" height="1200" aria-label="A one-minute tour of the Larapilot dashboard: the board, the search, a story with its screens, diagrams and criteria, the plan with and without AI, the economics, and the MCP servers.">
+            <source src="<?= media('/video/demo.mp4') ?>" type="video/mp4">
+          </video>
+          <button type="button" class="video-toggle" aria-label="Pause the demo"><?= icon('pause', 'pause').icon('play', 'play') ?><span class="label">Pause</span></button>
+        </div>
+      </div>
+      <div role="tabpanel" id="panel-demo-agent" aria-labelledby="tab-demo-agent" hidden>
+        <?= video('agent', 'The Agent page of the dashboard on Fernway: a slash starts /larapilot-plan US-015, the agent asks before its first command, asks the open question of the story as a card, shows the file it writes before it is written, saves the plan, and the Board shows the story as planned.', ['bare' => true, 'url' => 'fernway.test/larapilot/agent']) ?>
       </div>
       <div class="annot annot-l" aria-hidden="true">your backlog, in your repo<?= scribble(2) ?></div>
       <div class="annot annot-r" aria-hidden="true"><?= scribble(3) ?>⌘K finds everything</div>

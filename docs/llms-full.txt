@@ -915,6 +915,8 @@ v6.1.0 Agent chat on the dashboard, sign-in from the page, coloured updates
 
  fernway.test/larapilot
 
+ fernway.test/larapilot/agent
+
  your backlog, in your repo
 
  ⌘K finds everything
