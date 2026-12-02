@@ -166,6 +166,12 @@
   "path": "/larapilot/updates"
  },
  {
+  "name": "updates-run",
+  "path": "/larapilot/updates",
+  "eval": "(() => { const el = document.querySelector('[data-term]'); if (!el) return false; window.scrollTo(0, el.getBoundingClientRect().top + scrollY - 300); return true; })()",
+  "waitAfterEval": 500
+ },
+ {
   "name": "about",
   "path": "/larapilot/about"
  },

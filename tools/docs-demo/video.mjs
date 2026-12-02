@@ -1,25 +1,41 @@
-// The demo video of the docs site: a minute through the Fernway dashboard, recorded frame by frame
-// from Chrome's screencast at twice the pixels, then encoded with ffmpeg.
+// The videos of the docs site, recorded frame by frame from Chrome's screencast at twice the pixels,
+// then encoded with ffmpeg.
 //
-//   node video.mjs <out-dir> [--local=http://127.0.0.1:8841] [--chrome=/path/to/chrome] [--mermaid=/path/to/mermaid.min.js] [--handwriting=/path/to/caveat-600.woff2]
-//                  [--fonts=/dir/with/Geist.woff2] [--playwright=/path/to/node_modules/playwright]
+//   node video.mjs <out-dir> [--scene=tour|agent] [--demo=<target-dir>] [--local=http://127.0.0.1:8841] [--chrome=/path/to/chrome]
+//                  [--mermaid=/path/to/mermaid.min.js] [--handwriting=/path/to/caveat-600.woff2]
+//                  [--fonts=/dir/with/Geist.woff2] [--playwright=/path/to/node_modules/playwright] [--scale=2] [--keep]
 //
-// Writes <out-dir>/demo.mp4 (H.264, 1920×1200) and <out-dir>/demo-poster.jpg. Needs Playwright and ffmpeg.
-// The captions and the cursor are drawn into the page while it records: nothing is edited afterwards.
+//   tour   a minute through the Fernway dashboard                  → demo.mp4, demo-poster.jpg
+//   agent  the Agent page at work: one turn that plans a story     → agent.mp4, agent-poster.jpg
+//
+// H.264, 1920×1200. Needs Playwright and ffmpeg. The captions and the cursor are drawn into the page
+// while it records: nothing is edited afterwards. `--scale` is how many pixels the page is drawn with:
+// 2 (2560×1600 frames, the default) on a machine with a GPU; 1.5 is the size of the video itself, and
+// what a machine that draws in software — a CI runner — keeps up with.
+//
+// The agent of the second scene is the stand-in of the kit (bin/fernway-agent, see its head): what it
+// runs are Larapilot's own commands, so the turn really plans US-015 on Fernway. It needs `--demo`, the
+// folder bin/build.sh built: bin/agent-reset.sh puts Fernway back before and after (`--keep`: not after).
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
-import { resolve, join } from 'node:path';
+import { resolve, join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const opts = Object.fromEntries(args.filter(a => a.startsWith('--')).map(a => { const i = a.indexOf('='); return i < 0 ? [a.slice(2), 'true'] : [a.slice(2, i), a.slice(i + 1)]; }));
 const [outDir] = args.filter(a => !a.startsWith('--'));
-if (!outDir) { console.error('usage: node video.mjs <out-dir>'); process.exit(2); }
+const scene = opts.scene ?? 'tour';
+if (!outDir || !['tour', 'agent'].includes(scene) || (scene === 'agent' && !opts.demo)) { console.error('usage: node video.mjs <out-dir> [--scene=tour|agent] [--demo=<target-dir>]'); process.exit(2); }
+const name = scene === 'tour' ? 'demo' : 'agent';
+const kit = dirname(fileURLToPath(import.meta.url));
+const reset = () => execFileSync(join(kit, 'bin', 'agent-reset.sh'), [resolve(opts.demo)], { stdio: 'inherit' });
 const require = createRequire(import.meta.url);
 const { chromium } = require(opts.playwright ?? 'playwright');
 const local = new URL(opts.local ?? 'http://127.0.0.1:8841');
 const base = 'http://fernway.test';
-const W = 1280, H = 800, SCALE = 2;
+const W = 1280, H = 800, SCALE = Number(opts.scale ?? 2);
+if (!(SCALE >= 1 && SCALE <= 3)) { console.error('--scale is between 1 and 3'); process.exit(2); }
 const frames = resolve(outDir, 'frames');
 rmSync(frames, { recursive: true, force: true });
 mkdirSync(frames, { recursive: true });
@@ -32,7 +48,9 @@ const geist = font('Geist');
 
 const browser = await chromium.launch({
   executablePath: opts.chrome,
-  args: [`--host-resolver-rules=MAP fernway.test ${local.hostname}:${local.port}`, '--hide-scrollbars', '--force-color-profile=srgb'],
+  // The scale is forced on the browser too: where the screencast follows the surface and not the page
+  // (Chrome on Linux), an emulated scale alone records 1280×800 and the video is that, stretched.
+  args: [`--host-resolver-rules=MAP fernway.test ${local.hostname}:${local.port}`, '--hide-scrollbars', '--force-color-profile=srgb', `--force-device-scale-factor=${SCALE}`],
 });
 const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SCALE, colorScheme: 'light', reducedMotion: 'no-preference' });
 if (opts.mermaid) {
@@ -65,6 +83,7 @@ await context.addInitScript(({ geist }) => {
       #demo-end h1 { font-size: 60px; line-height: 1.08; letter-spacing: -0.045em; margin: 18px 0 16px; font-weight: 700; }
       #demo-end p { font-size: 22px; color: #525252; margin: 0 0 28px; }
       #demo-end code { display: inline-block; padding: 14px 22px; border-radius: 14px; background: #0a0a0a; color: #fafafa; font: 500 20px/1 ui-monospace, 'Geist Mono', monospace; }
+      #demo-end small { display: block; margin-top: 26px; font-size: 14px; color: #8a8a8a; }
       #demo-end .mark { background: linear-gradient(transparent 55%, #fde047 55%, #fde047 92%, transparent 92%); padding: 0 6px; }`;
     document.documentElement.appendChild(style);
     const overlay = document.createElement('div');
@@ -104,20 +123,33 @@ const scrollTo = async (expression, offset = 80, wait = 1400) => {
 const go = async (path) => { await page.goto(base + path, { waitUntil: 'networkidle' }); await sleep(300); };
 const strong = (text) => `[...document.querySelectorAll('.markdown strong, h2, h3')].find(e => /${text}/.test(e.textContent))`;
 
-// Record: every frame Chrome paints, with its time.
+// Record: every frame Chrome paints, with its time — written as it comes, so a long scene is not held in memory.
 const cdp = await context.newCDPSession(page);
 const shots = [];
 cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
-  shots.push({ t: metadata.timestamp, data });
+  const file = join(frames, `f${String(shots.length).padStart(5, '0')}.jpg`);
+  shots.push({ t: metadata.timestamp, file });
+  writeFileSync(file, Buffer.from(data, 'base64'));
   await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
 });
+
+if (scene === 'agent') {
+  reset();
+  writeFileSync(join(resolve(opts.demo), 'work', 'agents', 'pace'), '1\n');
+}
 
 await go('/larapilot');
 await page.mouse.move(980, 300);
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: W * SCALE, maxHeight: H * SCALE, everyNthFrame: 1 });
 const started = Date.now() / 1000;
+// The frame the poster is taken from, in seconds from the start.
+let poster = 1.2;
 await sleep(600);
 
+// A scene that stops half way leaves its last frame and what the page read, not half a video.
+let failure = null;
+try {
+if (scene === 'tour') {
 // 1 — the board
 await caption('1', 'Your backlog, as files in your repo — drawn at /larapilot');
 await moveTo('.board .spec-card >> nth=5', 40); await sleep(700);
@@ -170,36 +202,110 @@ await click('[data-theme-toggle]');
 await sleep(2200);
 await click('[data-theme-toggle]');
 await sleep(600);
+} else {
+// The Agent page at work: the agent of this machine plans US-015 from the dashboard.
+const card = '[data-ask]:not([hidden])';
+const story = '.board .spec-card:has-text("US-015")';
+const storyCard = `[...document.querySelectorAll('.board .spec-card')].find(e => /US-015/.test(e.textContent))`;
+
+// 1 — a story that waits
+await caption('1', 'US-015 is still to do — its plan is one skill away');
+await scrollTo(storyCard, 330, 1100);
+await moveTo(story, 36); await sleep(1700);
+
+// 2 — the agent, in the dashboard
+await caption('2', 'Workspace → Agent: the coding agent of this machine');
+await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), click('.sidebar a:has-text("Agent")')]);
+await page.waitForSelector('[data-pick="agent"] option', { state: 'attached' });
+await sleep(500);
+await moveTo('.ag-starters .ag-starter >> nth=3', 30); await sleep(1500);
+
+// 3 — a slash starts a skill
+await caption('3', 'A slash starts a skill: here, the plan of a story');
+await click('[data-input]');
+await page.keyboard.type('/larapilot-pl', { delay: 95 });
+await sleep(1200);
+await page.keyboard.press('Enter'); await sleep(350);
+await page.keyboard.type('US-015', { delay: 110 });
+await sleep(500);
+await page.keyboard.press('Enter');
+
+// 4 — it asks before it acts
+await page.waitForSelector(`${card}.is-permission .ag-code`, { timeout: 45000 });
+await caption('4', 'It asks before it acts: allow once, always, or deny');
+await sleep(1500);
+await click(`${card} button:has-text("Always allow")`);
+
+// 5 — the open question of the story
+await page.waitForSelector(`${card}.is-question .ag-opt`, { timeout: 45000 });
+await caption('5', 'The story has an open question: the agent asks it here');
+await sleep(1600);
+await click(`${card} .ag-opt >> nth=0`); await sleep(800);
+poster = Date.now() / 1000 - started;
+await click(`${card} button:has-text("Send answer")`);
+
+// 6 — a file, before it is written
+await page.waitForSelector(`${card}.is-permission .ag-diff`, { timeout: 45000 });
+await caption('6', 'A file it writes is shown before it is written');
+await sleep(1800);
+await click(`${card} button.btn.small:not(.outline):has-text("Allow")`);
+
+// 7 — the work, as it happens
+await caption('7', 'Commands, to-dos, and replies as they happen');
+await page.waitForSelector('.ag-result', { timeout: 90000 });
+if (await page.locator('.ag-result.is-ok').count() === 0) throw new Error('The turn did not end well: ' + (await page.locator('[data-items]').innerText()).slice(-1500));
+await sleep(700);
+await caption('8', 'Done — with the time, the cost, and the tokens of the turn');
+await moveTo('.ag-result', 30); await sleep(2600);
+
+// 8 — the Board follows
+await caption('9', 'And the Board follows: US-015 is planned');
+await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), click('.sidebar a:has-text("Board")')]);
+await sleep(500);
+await scrollTo(storyCard, 330, 1300);
+await moveTo(story, 36); await sleep(2800);
+}
+} catch (error) {
+  failure = error;
+  await page.screenshot({ path: resolve(outDir, `_failed-${scene}.png`) }).catch(() => {});
+  writeFileSync(resolve(outDir, `_failed-${scene}.txt`), `${error.stack ?? error}\n\n--- the page read\n${(await page.evaluate(() => document.body.innerText).catch(() => '')).slice(0, 6000)}\n`);
+}
 
 // The end card.
-await page.evaluate(() => {
+const robot = `<svg width="76" height="76" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#171717"/><circle cx="16" cy="4.9" r="1.6" fill="#fafafa"/><path d="M16 6.5v3" stroke="#fafafa" stroke-width="1.6" stroke-linecap="round"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2" fill="#fafafa"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2" fill="#fafafa"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6" fill="#fafafa"/><circle cx="12.7" cy="15.6" r="2" fill="#171717"/><circle cx="19.3" cy="15.6" r="2" fill="#171717"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85" fill="#171717"/></svg>`;
+const ending = scene === 'tour'
+  ? `<h1>AI writes the code.<br><span class="mark">Larapilot keeps it on spec.</span></h1><p>Spec-driven AI development for Laravel — open source, MIT.</p>
+    <code>composer require andreapollastri/larapilot --dev</code>`
+  : `<h1>Start the work from the page.<br><span class="mark">The agent asks you first.</span></h1><p>Claude Code, Cursor, or Codex — the one on your machine, on your own plan.</p>
+    <code>/larapilot/agent</code><small>Recorded on Fernway, the demo app of the docs. The agent is a scripted stand-in; the commands it runs are real.</small>`;
+await page.evaluate((html) => {
   const end = document.createElement('div');
   end.id = 'demo-end';
-  end.innerHTML = `<div><svg width="76" height="76" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#171717"/><circle cx="16" cy="4.9" r="1.6" fill="#fafafa"/><path d="M16 6.5v3" stroke="#fafafa" stroke-width="1.6" stroke-linecap="round"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2" fill="#fafafa"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2" fill="#fafafa"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6" fill="#fafafa"/><circle cx="12.7" cy="15.6" r="2" fill="#171717"/><circle cx="19.3" cy="15.6" r="2" fill="#171717"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85" fill="#171717"/></svg>
-    <h1>AI writes the code.<br><span class="mark">Larapilot keeps it on spec.</span></h1><p>Spec-driven AI development for Laravel — open source, MIT.</p>
-    <code>composer require andreapollastri/larapilot --dev</code></div>`;
+  end.innerHTML = `<div>${html}</div>`;
   document.documentElement.appendChild(end);
   document.getElementById('demo-caption').classList.remove('on');
+  document.getElementById('demo-cursor').style.opacity = '0';
   requestAnimationFrame(() => requestAnimationFrame(() => end.classList.add('on')));
-});
+}, robot + ending);
 await sleep(3600);
 await cdp.send('Page.stopScreencast');
 const ended = Date.now() / 1000;
 await browser.close();
+if (scene === 'agent' && !opts.keep) reset();
+if (failure) { console.error(String(failure)); process.exit(1); }
 
 // Frames → a concat list with the time each one stayed on screen → H.264.
 const list = [];
 shots.sort((a, b) => a.t - b.t);
 shots.forEach((s, i) => {
-  const file = join(frames, `f${String(i).padStart(5, '0')}.jpg`);
-  writeFileSync(file, Buffer.from(s.data, 'base64'));
   const next = i + 1 < shots.length ? shots[i + 1].t : s.t + Math.max(0.5, ended - started - (s.t - shots[0].t));
-  list.push(`file '${file}'`, `duration ${Math.max(0.001, next - s.t).toFixed(4)}`);
+  list.push(`file '${s.file}'`, `duration ${Math.max(0.001, next - s.t).toFixed(4)}`);
 });
-list.push(`file '${join(frames, `f${String(shots.length - 1).padStart(5, '0')}.jpg`)}'`);
+list.push(`file '${shots[shots.length - 1].file}'`);
 writeFileSync(join(frames, 'list.txt'), list.join('\n') + '\n');
-const mp4 = resolve(outDir, 'demo.mp4');
+const mp4 = resolve(outDir, `${name}.mp4`);
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(frames, 'list.txt'), '-vf', 'fps=30,scale=1920:1200:flags=lanczos,format=yuv420p',
   '-c:v', 'libx264', '-preset', 'veryfast', '-crf', String(opts.crf ?? 24), '-movflags', '+faststart', '-an', mp4], { stdio: 'inherit' });
-execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', mp4, '-ss', '1.2', '-frames:v', '1', '-q:v', '3', resolve(outDir, 'demo-poster.jpg')], { stdio: 'inherit' });
-console.log(`${shots.length} frames, ${(ended - started).toFixed(1)} s → ${mp4}`);
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', poster.toFixed(2), '-i', mp4, '-frames:v', '1', '-q:v', '3', resolve(outDir, `${name}-poster.jpg`)], { stdio: 'inherit' });
+const size = shots.length ? JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'json', shots[0].file]).toString()).streams[0] : null;
+console.log(`${shots.length} frames${size ? ` of ${size.width}×${size.height}` : ''}, ${(ended - started).toFixed(1)} s → ${mp4}`);

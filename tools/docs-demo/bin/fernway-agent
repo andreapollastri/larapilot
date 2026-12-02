@@ -1,0 +1,400 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+/*
+ * The agent of the Fernway demo: a stand-in for the command lines the Agent page drives, so the
+ * pictures and the video of that page can be taken again on any machine, with no account.
+ *
+ *   fernway-agent claude …   Claude Code, signed in as Sam on a Max plan: the headless protocol of
+ *                            `claude -p` — stream-json on stdin and stdout, a permission and a
+ *                            question as control requests — and one turn it knows by heart
+ *   fernway-agent cursor …   Cursor, installed and not signed in: what Agents & accounts shows then
+ *
+ * What is real and what is not. The page, the runner (`larapilot:agent-run`), the cards, and the
+ * permissions are the package's. The commands of the turn are Larapilot's own, run on Fernway: the
+ * story is read, its question answered, its plan validated and saved, and their output is what they
+ * printed. The words of the agent, the choice it offers, the plan it writes, and the cost and the
+ * tokens it reports are written here: no model is asked anything.
+ *
+ * The turn: `/larapilot-plan US-015` — the story has an open question, so the plan waits for the
+ * person. Any other message gets one line saying what this is.
+ *
+ *   DEMO_AGENT_PACE   how fast it types and thinks: 1 as recorded, 0 at once (default 1)
+ */
+
+$arguments = array_slice($argv, 1);
+$persona = in_array($arguments[0] ?? '', ['claude', 'cursor'], true) ? array_shift($arguments) : 'claude';
+$pace = is_numeric(getenv('DEMO_AGENT_PACE')) ? max(0.0, (float) getenv('DEMO_AGENT_PACE')) : 1.0;
+
+// ---------------------------------------------------------------- what Agents & accounts asks
+
+if ($persona === 'cursor') {
+    if (($arguments[0] ?? null) === 'status') {
+        echo "Not logged in\n";
+    }
+
+    // No version, no models, no chat: installed, and waiting for its sign-in.
+    exit(1);
+}
+
+if (in_array('--version', $arguments, true)) {
+    // What `claude --version` printed when the kit was written.
+    echo "2.1.334 (Claude Code)\n";
+    exit(0);
+}
+
+if (($arguments[0] ?? null) === 'auth') {
+    echo json_encode(['loggedIn' => true, 'authMethod' => 'claude.ai', 'email' => 'sam@fernway.example', 'subscriptionType' => 'max'])."\n";
+    exit(0);
+}
+
+if (! in_array('-p', $arguments, true)) {
+    fwrite(STDERR, "The Fernway stand-in only speaks the headless protocol (claude -p).\n");
+    exit(2);
+}
+
+// ---------------------------------------------------------------- the protocol
+
+$option = static function (string $name) use ($arguments): ?string {
+    $at = array_search($name, $arguments, true);
+
+    return $at === false ? null : ($arguments[$at + 1] ?? null);
+};
+
+$uuid = static function (): string {
+    $hex = bin2hex(random_bytes(16));
+
+    return sprintf('%s-%s-4%s-a%s-%s', substr($hex, 0, 8), substr($hex, 8, 4), substr($hex, 13, 3), substr($hex, 17, 3), substr($hex, 20, 12));
+};
+
+$session = $option('--resume') ?? $uuid();
+// What the chat was set to: Ask first asks before a command and before a file, Accept edits before a command only.
+$mode = $option('--permission-mode') ?? 'default';
+$asksCommands = in_array($mode, ['default', 'acceptEdits'], true);
+$asksEdits = $mode === 'default';
+// "Always allow" on the first command: a rule of the chat, handed back on `--allowedTools` to a later process.
+$rule = 'Bash(php artisan larapilot:*)';
+$trusted = in_array($rule, $arguments, true);
+$steps = 0;
+$started = microtime(true);
+
+$say = static function (array $line): void {
+    echo json_encode($line, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE)."\n";
+    flush();
+};
+
+$pause = static function (float $seconds) use ($pace): void {
+    if ($seconds * $pace > 0) {
+        usleep((int) ($seconds * $pace * 1_000_000));
+    }
+};
+
+// A reply, typed a few characters at a time, then told whole.
+$text = static function (string $text) use ($say, $pause, $session, &$steps): void {
+    $steps++;
+
+    foreach (mb_str_split($text, 5) as $piece) {
+        $say(['type' => 'stream_event', 'session_id' => $session, 'parent_tool_use_id' => null, 'event' => ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'text_delta', 'text' => $piece]]]);
+        $pause(0.022);
+    }
+
+    $say(['type' => 'assistant', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => ['role' => 'assistant', 'content' => [['type' => 'text', 'text' => $text]]]]);
+    $pause(0.35);
+};
+
+$call = static function (string $id, string $name, array $input) use ($say, $session, &$steps): void {
+    $steps++;
+    $say(['type' => 'assistant', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => ['role' => 'assistant', 'content' => [['type' => 'tool_use', 'id' => $id, 'name' => $name, 'input' => $input === [] ? new stdClass : $input]]]]);
+};
+
+$result = static function (string $id, string $output, bool $error = false) use ($say, $session): void {
+    $say(['type' => 'user', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => ['role' => 'user', 'content' => [['type' => 'tool_result', 'tool_use_id' => $id, 'content' => $output, 'is_error' => $error]]]]);
+};
+
+// Ask whoever drives this process — a permission, a question — and wait for what they say.
+$ask = static function (string $id, string $name, array $input, array $suggestions = []) use ($say): array {
+    $say(['type' => 'control_request', 'request_id' => 'req_'.$id, 'request' => [
+        'subtype' => 'can_use_tool',
+        'tool_name' => $name,
+        'input' => $input === [] ? new stdClass : $input,
+        'tool_use_id' => $id,
+        'permission_suggestions' => $suggestions,
+    ]]);
+
+    while (($line = fgets(STDIN)) !== false) {
+        $answer = json_decode($line, true);
+
+        if (is_array($answer) && ($answer['type'] ?? null) === 'control_response' && ($answer['response']['request_id'] ?? null) === 'req_'.$id) {
+            return is_array($answer['response']['response'] ?? null) ? $answer['response']['response'] : [];
+        }
+    }
+
+    exit(0);
+};
+
+// A command of the project, run where the agent stands: what it printed, and how it ended.
+$run = static function (string $command): array {
+    $process = proc_open($command.' 2>&1', [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w']], $pipes, getcwd() ?: null);
+
+    if (! is_resource($process)) {
+        return ["The command could not be started: {$command}", 127];
+    }
+
+    $output = (string) stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+
+    return [rtrim($output), proc_close($process)];
+};
+
+// A shell command as Claude Code runs one: its call, the permission when the chat must give it, its real output.
+$bash = static function (string $id, string $command, string $description) use ($call, $result, $ask, $run, $pause, $asksCommands, $rule, &$trusted): bool {
+    $call($id, 'Bash', ['command' => $command, 'description' => $description]);
+
+    if ($asksCommands && ! $trusted) {
+        // The rule Claude Code offers with the request: every Larapilot command, and nothing wider.
+        $answer = $ask($id, 'Bash', ['command' => $command, 'description' => $description], [
+            ['type' => 'addRules', 'rules' => [['toolName' => 'Bash', 'ruleContent' => substr($rule, 5, -1)]], 'behavior' => 'allow', 'destination' => 'session'],
+        ]);
+
+        if (($answer['behavior'] ?? null) !== 'allow') {
+            $result($id, 'The person declined this command'.(($answer['message'] ?? '') !== '' ? ': '.$answer['message'] : '.'), true);
+
+            return false;
+        }
+
+        // "Always allow" comes back as a permission update; "Allow" is for this command alone.
+        $trusted = isset($answer['updatedPermissions']);
+    }
+
+    $pause(0.25);
+    [$output, $exit] = $run($command);
+    $result($id, $output !== '' ? $output : '(no output)', $exit !== 0);
+    $pause(0.3);
+
+    return $exit === 0;
+};
+
+$todos = static function (string $id, array $list) use ($call, $result, $pause): void {
+    $call($id, 'TodoWrite', ['todos' => array_map(
+        static fn (array $todo): array => ['content' => $todo[0], 'status' => $todo[1], 'activeForm' => $todo[0]],
+        $list
+    )]);
+    $result($id, 'Todos have been modified successfully.');
+    $pause(0.45);
+};
+
+$done = static function (bool $ok, string $said, array $usage) use ($say, $session, &$steps, &$started): void {
+    $say([
+        'type' => 'result',
+        'subtype' => $ok ? 'success' : 'error_during_execution',
+        'is_error' => ! $ok,
+        'result' => $said,
+        'session_id' => $session,
+        'duration_ms' => (int) round((microtime(true) - $started) * 1000),
+        'num_turns' => $steps,
+    ] + $usage);
+};
+
+// ---------------------------------------------------------------- the plan of US-015
+
+$question = 'Is revenue shown with or without VAT?';
+$payload = '.larapilot/tmp-payload-US-015-plan.json';
+
+$task = static function (int $n, string $title, string $type, string $who, float $hours, string $description, array $files, string $commit, array $criteria): array {
+    return [
+        'id' => sprintf('TASK-%02d', $n),
+        'title' => $title,
+        'type' => $type,
+        'status' => 'TODO',
+        'assignee' => $who,
+        'estimate_hours' => $hours,
+        'dependencies' => $n === 1 ? [] : [sprintf('TASK-%02d', $n - 1)],
+        'body' => "## Description\n{$description}\n\n## Files Involved\n".implode("\n", array_map(static fn (string $file): string => '- '.$file, $files))
+            ."\n\n## Git Deliverables\n- Commit: {$commit}\n\n## Completion Criteria\n".implode("\n", array_map(static fn (string $line): string => '- [ ] '.$line, $criteria)),
+    ];
+};
+
+$plan = static function (string $answer) use ($task): array {
+    $net = stripos($answer, 'included') === false && stripos($answer, 'with vat') === false;
+    $figure = $net ? 'net of VAT and of Stripe fees' : 'VAT included, net of Stripe fees';
+
+    return [
+        'plan_body' => "## Technical Solution\nOwner dashboard: attendance by class type, day, and hour, and revenue by plan for the month the owner picks, beside the month before.\n\n"
+            ."- Two read-only queries behind `App\\Reports\\MonthlyAttendance` and `App\\Reports\\MonthlyRevenue`: grouped in SQL, never in PHP, so a studio with 2,000 bookings a month answers inside the 800 ms of AC-4.\n"
+            ."- Revenue is shown {$figure} (Q-1, answered at planning): the figure the accountant reconciles.\n"
+            ."- One Blade screen for the owner, behind the `owner` gate of US-002; the month travels in the query string.\n\n"
+            ."## Git & Branching\n- Mode: GITFLOW, release mode on\n- `feature/US-015-*` from `release/0.3.0`; pull request into it\n\n"
+            ."## Test Data Strategy\n- Factories for bookings, check-ins, payments, and memberships\n- The benchmark seeds one studio with 2,000 bookings in the month\n\n"
+            ."## Test Strategy\n- Bar: NORMAL — a Pest feature test per criterion, and the benchmark of AC-4 as evidence",
+        'tasks' => [
+            $task(1, 'Attendance by class type, day, and hour', 'Impl', 'Luca Moretti', 3, 'The attendance of a month, grouped by class type, weekday, and hour, from bookings and check-ins (AC-1).',
+                ['app/Reports/MonthlyAttendance.php', 'database/migrations/2026_10_13_090000_add_report_indexes.php'], 'feat(US-015): attendance by class type, day and hour',
+                ['Grouped in SQL', 'Pint and Larastan clean']),
+            $task(2, 'Revenue by plan', 'Impl', 'Luca Moretti', 3, "The revenue of a month by plan, {$figure} (AC-2, Q-1).",
+                ['app/Reports/MonthlyRevenue.php', 'app/Models/Payment.php'], 'feat(US-015): revenue by plan',
+                ['Fees and VAT read from the payment, never computed again', 'Pint and Larastan clean']),
+            $task(3, 'Owner dashboard screen with a month picker', 'Impl', 'Sam Okafor', 3.5, 'The screen of the owner: the two reports as tables and bars, and the month in the query string (AC-1, AC-2).',
+                ['app/Http/Controllers/OwnerDashboardController.php', 'resources/views/owner/dashboard.blade.php', 'routes/web.php'], 'feat(US-015): owner dashboard screen',
+                ['Owners only', 'Readable on a phone']),
+            $task(4, 'Comparison with the previous month', 'Impl', 'Sam Okafor', 2, 'Every figure beside the one of the month before, with the difference (AC-3).',
+                ['app/Reports/MonthComparison.php', 'resources/views/owner/dashboard.blade.php'], 'feat(US-015): comparison with the previous month',
+                ['A first month compares with nothing, and says so']),
+            $task(5, 'Tests and the 800 ms benchmark', 'Test', 'Luca Moretti', 2, 'A Pest feature test per criterion, and the benchmark of AC-4 on 2,000 bookings as an evidence file.',
+                ['tests/Feature/OwnerDashboardTest.php', '.larapilot/docs/test-results/US-015/AC-4.md'], 'test(US-015): owner dashboard and its benchmark',
+                ['Pest green', 'AC-4 under 800 ms, with the numbers in the evidence']),
+        ],
+    ];
+};
+
+$planStory = static function () use ($text, $bash, $ask, $todos, $call, $result, $pause, $done, $plan, $question, $payload, $asksEdits): void {
+    $text('Planning **US-015 — Owner dashboard: attendance and revenue**. I read the story first: its criteria, and what it still leaves open.');
+
+    $list = [
+        ['Read the story and its criteria', 'in_progress'],
+        ['Settle what the story leaves open', 'pending'],
+        ['Write the plan and its tasks', 'pending'],
+        ['Validate the plan and save it', 'pending'],
+    ];
+    $todos('toolu_todo_1', $list);
+
+    // In Ask first the first command asks: with "Always allow", the Larapilot commands after it run on their own.
+    $read = $bash('toolu_show', 'php artisan larapilot:spec-show US-015', 'Read the story US-015');
+
+    if (! $read) {
+        $text('I did not read the story, so there is no plan to write. Tell me how you would rather go on.');
+        $done(true, 'Stopped before reading the story.', []);
+
+        return;
+    }
+
+    $list[0][1] = 'completed';
+    $list[1][1] = 'in_progress';
+    $todos('toolu_todo_2', $list);
+
+    $text("The story is **TODO** in v0.3.0 and traces to J-004 and FR-009. Four criteria, one of them a benchmark: the dashboard answers in under 800 ms.\n\nIt has **one open question**, and it blocks AC-2 — `spec-plan` refuses a story with a question left open, so it is yours before I write a task:");
+
+    $answer = $ask('toolu_question', 'AskUserQuestion', ['questions' => [[
+        'header' => 'Revenue',
+        'question' => $question,
+        'multiSelect' => false,
+        'options' => [
+            ['label' => 'Net of VAT', 'description' => 'What the studio keeps: the figure the accountant reconciles.'],
+            ['label' => 'VAT included', 'description' => 'What the members paid, as on their receipts.'],
+            ['label' => 'Both, with a switch', 'description' => 'Net by default, gross on request — one more control on the screen.'],
+        ],
+    ]]]);
+
+    $chosen = trim((string) (($answer['updatedInput']['answers'] ?? [])[$question] ?? ''));
+
+    if (($answer['behavior'] ?? null) !== 'allow' || $chosen === '') {
+        $text('Then the question stays open, and so does the plan: `spec-plan` waits for it. Answer it here whenever you know, or on the story with `larapilot:spec-answer US-015 Q-1`.');
+        $done(true, 'The open question was not answered.', []);
+
+        return;
+    }
+
+    $pause(0.3);
+
+    if (! $bash('toolu_answer', 'php artisan larapilot:spec-answer US-015 Q-1 --answer='.escapeshellarg($chosen).' --skill=larapilot-plan', 'Record the answer on the story')) {
+        $text('The answer could not be recorded on the story: the output above says why. Nothing else was changed.');
+        $done(false, 'spec-answer failed', []);
+
+        return;
+    }
+
+    $list[1][1] = 'completed';
+    $list[2][1] = 'in_progress';
+    $todos('toolu_todo_3', $list);
+
+    // "Net of VAT" reads on in a sentence; "VAT included" keeps its capitals.
+    $said = preg_match('/^[A-Z][a-z]/', $chosen) === 1 ? lcfirst($chosen) : $chosen;
+    $text("Recorded on the story. With revenue **{$said}**, the work is five tasks: two reports grouped in SQL, the screen of the owner, the comparison with the month before, and the tests with the benchmark of AC-4.");
+
+    // The payload is a file of the project: in Ask first, writing it is asked too.
+    $written = json_encode($plan($chosen), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)."\n";
+    $call('toolu_write', 'Write', ['file_path' => $payload, 'content' => $written]);
+    $allowed = $asksEdits ? $ask('toolu_write', 'Write', ['file_path' => $payload, 'content' => $written]) : ['behavior' => 'allow'];
+
+    if (($allowed['behavior'] ?? null) !== 'allow') {
+        $result('toolu_write', 'The person declined this file'.(($allowed['message'] ?? '') !== '' ? ': '.$allowed['message'] : '.'), true);
+        $text('The plan is not written, and the story is still TODO. Tell me what to change in it.');
+        $done(true, 'The plan was not written.', []);
+
+        return;
+    }
+
+    @mkdir(dirname($payload), 0775, true);
+    file_put_contents($payload, $written);
+    $result('toolu_write', 'File created successfully at: '.$payload);
+    $pause(0.3);
+
+    $list[2][1] = 'completed';
+    $list[3][1] = 'in_progress';
+    $todos('toolu_todo_4', $list);
+
+    $saved = $bash('toolu_validate', 'php artisan larapilot:validate-plan US-015 --file='.$payload, 'Validate the plan payload')
+        && $bash('toolu_plan', 'php artisan larapilot:spec-plan US-015 --file='.$payload, 'Save the plan: the story moves to PLANNED');
+
+    @unlink($payload);
+
+    if (! $saved) {
+        $text('The plan did not pass: the output above names what is missing. The story is still TODO, and nothing else was changed.');
+        $done(false, 'The plan was not saved.', []);
+
+        return;
+    }
+
+    $list[3][1] = 'completed';
+    $todos('toolu_todo_5', $list);
+
+    $text("**US-015 is PLANNED** — 5 tasks, 13.5 hours.\n\n"
+        ."| Task | What | Who | Hours |\n| --- | --- | --- | --- |\n"
+        ."| TASK-01 | Attendance by class type, day, and hour | Luca | 3 |\n"
+        ."| TASK-02 | Revenue by plan | Luca | 3 |\n"
+        ."| TASK-03 | Owner dashboard screen with a month picker | Sam | 3.5 |\n"
+        ."| TASK-04 | Comparison with the previous month | Sam | 2 |\n"
+        ."| TASK-05 | Tests and the 800 ms benchmark | Luca | 2 |\n\n"
+        ."The plan is on the story, and the Board shows it under **Planned**. Next: `/larapilot-implement US-015` — or read the plan first, and tell me what to change.");
+
+    // What a turn of this size reports: written here, not measured (see the head of this file).
+    $done(true, 'US-015 is PLANNED: 5 tasks, 13.5 hours.', [
+        'total_cost_usd' => 0.4127,
+        'usage' => ['input_tokens' => 2140, 'cache_read_input_tokens' => 58300, 'cache_creation_input_tokens' => 6420, 'output_tokens' => 3180],
+    ]);
+};
+
+// ---------------------------------------------------------------- the turns
+
+while (($line = fgets(STDIN)) !== false) {
+    $message = json_decode($line, true);
+
+    if (! is_array($message) || ($message['type'] ?? null) !== 'user') {
+        continue;
+    }
+
+    $prompt = trim((string) ($message['message']['content'][0]['text'] ?? ''));
+    $steps = 0;
+    $started = microtime(true);
+
+    $say([
+        'type' => 'system',
+        'subtype' => 'init',
+        'session_id' => $session,
+        'model' => $option('--model'),
+        'permissionMode' => $option('--permission-mode') ?? 'default',
+        'apiKeySource' => 'none',
+        'cwd' => getcwd(),
+    ]);
+    $pause(0.9);
+
+    if (preg_match('/^\/larapilot-plan\s+US-015\b/i', $prompt) === 1) {
+        $planStory();
+
+        continue;
+    }
+
+    $text('This is the stand-in agent of the Fernway demo (`tools/docs-demo/bin/fernway-agent`): it knows one turn, `/larapilot-plan US-015`, and asks no model anything. Install Claude Code, Cursor, or Codex to talk to a real one.');
+    $done(true, 'Stand-in.', []);
+}

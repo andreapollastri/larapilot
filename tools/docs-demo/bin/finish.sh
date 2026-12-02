@@ -59,7 +59,8 @@ state = {"auto": True, "status": "done", "current": version, "latest": version, 
 open(f"{folder}/self-update.json", "w").write(json.dumps(state, indent=4) + "\n")
 log = [f"[{iso(night)}] nightly update: andreapollastri/larapilot ^6.0, installed 5.3.0, newest {version}",
        f"[{iso(night)}] $ composer update andreapollastri/larapilot --with-dependencies",
-       f"  - Upgrading andreapollastri/larapilot (v5.3.0 => v{version})",
+       # As Composer writes it to a terminal: the package in green, the versions in yellow.
+       f"  - Upgrading \x1b[32mandreapollastri/larapilot\x1b[39m (\x1b[33mv5.3.0\x1b[39m => \x1b[33mv{version}\x1b[39m)",
        f"[{iso(night + timedelta(seconds=71))}] $ php artisan larapilot:update",
        "  runtime refreshed, 29 skills published, boost:update done",
        f"[{iso(night + timedelta(seconds=98))}] done: 5.3.0 → {version}"]
