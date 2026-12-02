@@ -74,6 +74,276 @@ Safety rails
 
 ---
 
+# The agent on the dashboard
+
+URL: https://larapilot.web.ap.it/docs/agent/
+
+The Agent page of the Larapilot dashboard: a chat with Claude Code, Cursor, or Codex on your own plan — skills from a slash, questions and permissions answered on the page, sign-in without a terminal, and how it runs underneath.
+
+fernway.test/larapilot/agent
+
+One turn on Fernway, the demo app of these docs: /larapilot-plan US-015, from the slash to the Board. The agent of the recording is a scripted stand-in for Claude Code, so it can be shot again on any machine; the commands it runs, and what they print, are Larapilot’s own.
+
+What it is
+
+The Agent page is a window on the command line you already have: claude, cursor-agent, or codex, run in the root of the project. Larapilot installs none of them, holds no account of its own, and speaks to no model — it starts the command line, hands it your message, and draws what it answers. The agent is the one you would open in a terminal, with the same skills, the same guidelines, and the same files in .larapilot/.
+
+ What it is for — starting the work of Larapilot without a terminal: an inception with the product owner beside you, a plan from the page of the story, a review while the Board is open in the next tab.
+
+ What it is not — a hosted agent. It is served on a developer’s machine, to admins, and never in production (where it is served). A team on one server, each person in a workspace of their own, is Studio.
+
+Before you start
+
+Three things, once per machine:
+
+ The dashboard, on your machine. With APP_ENV=local the page is at /larapilot/agent — Workspace → Agent in the sidebar.
+
+ A command line. Install the agent you use; the page finds it where its installer put it.
+
+ An account. Sign the command line in to your plan — from the page, or in a terminal — or give the page an API key (Agents & accounts).
+
+One of the three
+# Claude Code — on Claude Pro, Max, Team, or Enterprise
+curl -fsSL https://claude.ai/install.sh | bash
+claude auth login
+
+# Cursor — on your Cursor plan
+curl https://cursor.com/install -fsS | bash
+cursor-agent login
+
+# Codex — on ChatGPT Plus, Pro, Business, or Enterprise
+npm install -g @openai/codex
+codex login
+
+The sign-in can wait: Sign in here runs the same command from the page. And each agent can run on an API key instead of a plan — Anthropic’s, Cursor’s, or OpenAI’s — given to the page, not written in .env.
+
+The skills come from the project, not from the page: php artisan boost:install (or larapilot:update) publishes them, and the slash lists what it finds — see Getting started.
+
+ “Not installed”, and it is? A web server has a shorter PATH than your terminal. The page looks in the places the installers use — ~/.local/bin, ~/.claude/local, the global folders of npm, pnpm, bun, Volta, nvm, and fnm, Herd, Homebrew, /usr/local/bin — and when the command is somewhere else, .env names it: LARAPILOT_AGENT_CLAUDE_BIN, LARAPILOT_AGENT_CURSOR_BIN, or LARAPILOT_AGENT_CODEX_BIN, with the path which claude prints.
+
+A first turn
+
+The pictures below are the turn of the video, stop by stop: on Fernway, the plan of US-015 — a story that still has an open question.
+
+The empty chat
+
+A new chat offers the skills a project starts from — an inception, the backlog, a plan, an implementation, a review, autopilot, triage, design, ship — each one a slash command put in the message for you to complete. Only the skills the project has are offered.
+
+fernway.test/larapilot/agent
+
+Under the message, four choices say how the chat runs: the agent, its model (Other model… takes any alias or id the command line knows), the mode — how much it may do by itself — and, where the agent has one, the reasoning effort. They can change between turns, and a new chat starts the way the last one was set.
+
+A slash starts a skill
+
+/ at the start of a message lists the skills: Larapilot’s, and the custom ones of the project, marked project. Type to narrow the list, move with the arrows, take one with Enter or Tab, then write what it should work on — a story code, an idea in quotes, nothing at all. Enter sends; Shift Enter is a new line.
+
+fernway.test/larapilot/agent
+
+Claude Code runs a skill by its name. Cursor and Codex — or any agent whose folder never received that skill — are told where its file is and to follow it from the first step, which is what the slash means. A slash that names no skill of the project (/compact, /review) goes to the agent as you wrote it.
+
+It asks before it acts
+
+With Claude Code in Ask first, a command or an edit waits for you. Allow lets this one through, Always allow adds a rule to the chat so the same kind of command stops asking, and Deny sends it back — with a note, when you write one, saying what to do instead.
+
+fernway.test/larapilot/agent
+
+Its questions are cards
+
+US-015 has an open question, and a plan waits for those. The agent asks it where you are: pick an option — the number keys do it too — or write an answer of your own, and Send answer. Here the answer is then recorded on the story with larapilot:spec-answer, by the agent, for everyone who reads the story after you.
+
+fernway.test/larapilot/agent
+
+A file, before it is written
+
+An edit asks with its diff: what it takes away, what it puts in its place, and where. This one is the payload of the plan — the tasks, their hours, their order — before larapilot:validate-plan and larapilot:spec-plan read it.
+
+fernway.test/larapilot/agent
+
+The end of a turn
+
+The to-do list is ticked, every command shows how it ended, and the last line tells what the turn took: the time, the steps, the cost, and the tokens, when the agent reports them. The story is PLANNED — written by the same Artisan commands as from a terminal, so the Board, the Plan, and the story page show it at the next load.
+
+fernway.test/larapilot/agent
+
+fernway.test/larapilot
+
+The Board after the turn: US-015 under Planned, its five tasks to do.
+
+What you see while it works
+
+fernway.test/larapilot/agent
+
+The turn from its first line: what was asked, what was answered, and every command in between.
+
+ Replies — as they are typed, as Markdown: tables, code, lists.
+
+ Reasoning — folded under Reasoning, when the model shares it.
+
+ Commands — a card each, with what the agent said it is for; open it for the output, in the colours of a terminal. A command that failed is marked, and so is one you denied.
+
+ Edits — the file and its diff. Searches, pages fetched from the web, and the tools of an MCP server (server · tool) are cards too; what a subagent does is nested under the task it was given.
+
+ The to-do list — one per turn, kept where the agent last touched it.
+
+ The result — Done · 18s · 14 steps · $0.41 · 66.9k in · 3.2k out, or why the turn did not finish.
+
+fernway.test/larapilot/agent
+
+A command of the turn, opened on what it printed.
+While a turn runs you can write the next message — it is queued, and sent when the turn ends — stop the turn with the button, or stop it and send at once with Ctrl/⌘ Enter. The header says Working or Waiting for you, and the title of the tab gains a dot when an answer is yours to give.
+
+The page can be closed. The agent runs in a process of its own: the turn goes on, and the chat is there when you come back — listed on the left with the others, each with the agent it runs on and whether it is working or waiting. A chat is kept on the machine until you delete it.
+
+On a phone
+
+In dark mode
+
+Questions and permissions
+
+How much an agent may do
+
+The mode of a chat is the agent’s own — Claude Code’s permission mode, Cursor’s mode, Codex’s sandbox — under one name. It applies from the next turn.
+
+AgentModeWhat it does
+Claude CodeAsk first — the defaultAsks on the page before it edits a file or runs a command
+Accept editsEdits files without asking; still asks before most commands
+PlanReads and plans, changes nothing — then asks you to approve the plan
+AutoClaude Code decides what is safe to run by itself, on the plans and models that offer it
+Bypass permissionsRuns everything without asking. Only on a machine you can afford to break; refused when the agent runs as root
+CursorAgent — the defaultEdits files and runs commands on this machine without asking
+Plan, AskPlans, or answers about the code; change nothing
+CodexWorkspace — the defaultEdits the files of the project and runs commands inside Codex’s sandbox, without asking
+Read onlyReads and answers; changes nothing
+Full accessNo sandbox: any command, with the network. Only on a machine you can afford to break
+
+ Cursor and Codex cannot ask a page. Their command lines have no way to stop and wait for an Allow, so they run in the mode you pick. To read what one would do before it does it, start the chat in Plan, Ask, or Read only, then change the mode for the next turn.
+
+Permissions, with Claude Code
+
+ Allow — this command, this edit, once.
+
+ Always allow — a rule of this chat, in Claude Code’s own syntax: the one it suggests with the request, or one read from a plain command — php artisan migrate …, npm run build …, vendor/bin/pest …. A line with shell syntax in it — a pipe, &&, a redirect — gets no rule: nothing narrow enough says what it is, so it asks every time. A tool of an MCP server is allowed as that tool, and nothing wider.
+
+ The rules of a chat — counted in its header. Open the list and remove one, and the agent asks again. A rule never leaves its chat, and Plan still changes nothing.
+
+ Deny — with what to do instead, if you write it: the agent reads the note and goes on from there.
+
+ A plan — in Plan mode the agent ends with its plan, rendered, and waits: Approve the plan moves the chat to Ask first to carry it out; Keep planning sends it back with your note.
+
+Questions, with every agent
+
+One question at a time, each with its options and room for your own words; several questions go Next and Back. Skip tells the agent to go on with what it thinks best and to say what it assumed. Claude Code asks through its question tool and waits for the answer. Cursor and Codex have no such tool when they run headless, so Larapilot tells them, once per session, how to end a reply with a question the chat can draw — and your answer goes back as the next message.
+
+Agents & accounts
+
+Agents & accounts, at the foot of the list of chats, shows what this machine has of each command line — whether it is installed, its version, the account it is signed in to — and takes the two decisions that are yours: what the agent runs on, and its sign-in. A dot on the button says the agent of the chat is missing one of the two.
+
+fernway.test/larapilot/agent
+
+One command line signed in, one waiting for its sign-in. An agent that is not installed shows the command that installs it.
+
+A plan, or an API key
+
+ The plan the command line is signed in to — the default. The agent runs as it does in your terminal, on your subscription. An API key left in the environment of the web server is taken away from the agent first: it would be billed instead of the plan, without a word.
+
+ An API key — per agent, billed to the key. It is kept encrypted with APP_KEY in .larapilot/agent/settings.json, readable by the user of the web server alone and out of Git; the page shows its last four characters and never the key again. Forget the key removes it. If APP_KEY changes, the key cannot be read any more, and is asked again.
+
+The token of a Claude plan (claude setup-token) is not an API key, and is refused: Larapilot keeps no token of a plan. A plan is signed in to by its command line, which keeps its own credentials.
+
+Signing in from the page
+
+Sign in here runs the sign-in of the command line itself — claude auth login, cursor-agent login, codex login — on a terminal of its own, and shows its screen on the page. Open the page it gives, come back, type or paste what it asks for, and the agent is on your plan.
+
+ Larapilot is that terminal and no more. The exchange is between the command line and its vendor. What you type goes to the command and is kept nowhere, a pasted code is drawn as dots, and the credentials land where the command line keeps them — as when you run it by hand.
+
+ The link is the vendor’s. The page offers to open it only when it points where that sign-in happens: Anthropic for Claude Code, Cursor for Cursor, OpenAI for Codex.
+
+ A sign-in nobody reads is stopped — after three minutes without the page open on it, and after fifteen in any case.
+
+ Codex takes its sign-in back on localhost: approve it in a browser on the machine the agent is on.
+
+ Windows gives a page no terminal to hand the command: sign in from a terminal there. The command is shown, with a button that copies it.
+
+How it runs
+
+ The page and the agent never talk to each other. A request writes what you asked — a message, an answer, a stop — in the inbox of the chat, wakes the runner when none is there, and answers at once. The runner is php artisan larapilot:agent-run, started in the background: it takes the inbox in order, drives the command line, and appends everything said and done to one file. The page reads that file from where it left off, three times a second while a turn runs.
+
+ In the root of the project, as the user of the web server — the files it writes and the commands it runs are that user’s.
+
+ With the environment of a developer’s shell: a home, so the command line finds its own sign-in, and a PATH with the PHP of the project first, so php artisan is the PHP the application runs on.
+
+ With nothing of .env. Laravel puts those variables in the environment of a request; the agent is started without them, and a command it runs reads .env from the file, as in a terminal — so the test suite uses the database of phpunit.xml, not yours.
+
+ Claude Code stays up between turns: the next message is one more line on its input. A process that waits longer than LARAPILOT_AGENT_IDLE_MINUTES (10) is let go, and the chat goes on from its session at the next message. Cursor and Codex start once per turn, and resume their session each time.
+
+ A chat belongs to its agent’s session. Change the agent of a chat and the new one starts from your next message, without what the other was told.
+
+Everything is under .larapilot/agent/, which Larapilot adds to .gitignore the first time it writes there: chats and accounts are a machine’s, never a commit’s.
+
+FileWhat it holds
+settings.jsonThe agent a new chat starts with, and for each agent the account, the model, the mode, and the effort last used. An API key is in here, encrypted
+conversations/{id}/meta.jsonA chat: its agent and how it is set, the session to resume, its rules, whether a turn runs, what the agent is waiting to be told
+conversations/{id}/events.ndjsonEverything said and done, one JSON line each, only ever appended
+conversations/{id}/inbox/What the page asked of the runner and it has not taken yet
+conversations/{id}/runner.logWhat the runner said of itself: where to look when a turn never started
+login/{agent}/A sign-in while it lasts: its screen, and the keys on their way to the command — nothing after it ends
+
+Where it is served
+
+An agent runs commands and edits files, on the plan or the key of whoever set it up. So the page is narrower than the rest of the dashboard:
+
+WhereThe Agent page
+Your machine — APP_ENV=localThere, with nothing to set
+A shared host — staging, QA, a previewNot there, unless LARAPILOT_AGENT=true: then behind the sign-in of the dashboard, for admins
+Anywhere, with LARAPILOT_AGENT=falseNot there
+ProductionNever, whatever the setting
+
+ Admins only. On a dashboard with users, a developer, a PM, or a client never sees the page (Sign-in, roles & passkeys).
+
+ The machine, by its own name. Where the dashboard is open with no sign-in, the page answers a request that names the machine — an IP address, localhost, a .test, .localhost, .local, .internal, or .home.arpa domain, the host of APP_URL, or one listed in LARAPILOT_API_OPEN_HOSTS — and refuses a domain that merely points at 127.0.0.1, which a page of another site could use to reach it.
+
+ In the audit log — who started an agent, which one, and in which mode; who started a sign-in; a change of account. Never a key, and never what was said or typed.
+
+Settings
+
+All in .env, all optional:
+
+VariableWhat it does
+LARAPILOT_AGENTEmpty: the page is on a developer’s machine only. true: wherever the dashboard asks for a sign-in. false: nowhere. Never in production
+LARAPILOT_AGENT_DEFAULTThe agent a first chat starts with: claude (the default), cursor, or codex. After that, a new chat starts with the agent last used
+LARAPILOT_AGENT_CLAUDE_BIN
+LARAPILOT_AGENT_CURSOR_BIN
+LARAPILOT_AGENT_CODEX_BINThe full path of a command line the web server does not find by itself
+LARAPILOT_AGENT_IDLE_MINUTESMinutes a Claude Code process waits for the next message before it is let go (10)
+LARAPILOT_API_OPEN_HOSTSMore names the open dashboard answers the Agent page under, comma-separated; *.example.dev for every subdomain. Shared with the open API
+
+When something is wrong
+
+What a command line says when it gives up is meant for a terminal. The chat turns the cases it knows into a sentence you can act on:
+
+The chat saysWhat to do
+… is not installed on this machine, or the web server does not find itInstall it — the command is on Agents & accounts — or name its path in .env (before you start)
+… is not signed in, or its credentials are no longer validSign in here, the same command in a terminal, or an API key; then send the message again
+The usage limit of … has been reachedWait for it to reset, or pick another agent for the next turn
+The account behind this API key has run out of creditTop it up, or switch the agent to the plan its command line is signed in to
+The model chosen is not available on this accountPick another model and send again
+The earlier session of this conversation is no longer on this machineSend the message again: the chat starts from there
+The agent of this chat is no longer running: its runner stopped, or could not startSend again. If it repeats, the last lines of runner.log are in the message: most often php artisan does not run as the user of the web server
+“Bypass permissions” cannot be used while the agent runs as rootPick another mode — or do not run the web server as root
+The agent answers this machine by its own name onlyOpen the dashboard on localhost, a .test domain, or the host of APP_URL
+Only an admin talks to the agentSign in as an admin: the page runs commands and edits the project
+A 404 at /larapilot/agentThe page is not served here: not a developer’s machine and no LARAPILOT_AGENT=true, or production
+
+The page, or your editor?
+
+Both, as it suits the moment: they are the same agent on the same files. In your editor the agent sees what you have open, and the diff is where you review it. On the page nothing needs a terminal, the questions are cards anyone at the screen can answer, and the Board is one click away. A story planned from the page is implemented from the editor without a word of handover — the plan is in .larapilot/, where the next skill reads it.
+
+SkillsWhat each /larapilot-* skill does, and which one to start with.
+The dashboardEvery other page: the Board, a story, the Plan, the tools for the app.
+Sign-in, roles & passkeysWho gets into the dashboard, and what each role sees.
+
+---
+
 # Configuration
 
 URL: https://larapilot.web.ap.it/docs/configuration/
@@ -132,9 +402,9 @@ LARAPILOT_PASSKEYS=falseNo passkeys
 LARAPILOT_ARTISANThe Artisan of the project in a container: docker compose exec app php artisan
 LARAPILOT_VERIFY_COMMANDThe command that runs a story’s test group; {php}, {group}, {junit} are filled in
 LARAPILOT_COMPOSERThe Composer the updates call, by its full path, when the web server does not find composer
-LARAPILOT_AGENTThe agent chat of the dashboard. Empty: on a developer’s machine only. true: wherever the dashboard asks for a sign-in. false: nowhere. Never in production
+LARAPILOT_AGENTThe agent chat of the dashboard (where it is served). Empty: on a developer’s machine only. true: wherever the dashboard asks for a sign-in. false: nowhere. Never in production
 LARAPILOT_AGENT_DEFAULTThe agent a first chat starts with: claude (the default), cursor, or codex
-LARAPILOT_AGENT_CLAUDE_BIN, …_CURSOR_BIN, …_CODEX_BINThe full path of a command line the web server does not find by itself — what which claude prints
+LARAPILOT_AGENT_CLAUDE_BIN, …_CURSOR_BIN, …_CODEX_BINThe full path of a command line the web server does not find by itself — what which claude prints (where it looks first)
 LARAPILOT_AGENT_IDLE_MINUTESMinutes a Claude Code process waits for the next message before it is let go (10); the chat then goes on from its session
 LARAPILOT_API_TOKENAn API token from the environment
 LARAPILOT_API_OPEN_HOSTSHosts the tokenless API and MCP server also answer under on a developer’s machine — a tunnel, a cloud workspace: *.example.dev,app.ngrok.dev
@@ -239,7 +509,7 @@ php artisan larapilot:hook-run task.done --phase=before --spec=US-001 --task=TAS
 
 URL: https://larapilot.web.ap.it/docs/dashboard/
 
-The Larapilot dashboard at /larapilot: board, global search, stories, plan, versions, roadmap, design, MCP servers, and read-only tools for the app — database, logs, mail, queue, dumps, Git.
+The Larapilot dashboard at /larapilot: board, global search, stories, plan, versions, roadmap, design, MCP servers, the agent chat, and read-only tools for the app — database, logs, mail, queue, dumps, Git.
 
 The dashboard is built on shadcn/ui tokens in plain CSS — no build step, no web font, nothing remote — in light and dark, on a phone too. A sidebar that folds to its icons (Ctrl/⌘ B), a breadcrumb, the signed-in user top right, and the installed version at its foot. Who gets in follows APP_ENV: open on your machine, a sign-in on every shared host, hidden in production — see Sign-in, roles & passkeys.
 
@@ -305,23 +575,19 @@ fernway.test/larapilot/mcp-servers
 
 Agent
 
-For admins, on your own machine: a chat with the coding agent installed there — Claude Code (claude), Cursor (cursor-agent), or Codex (codex, ChatGPT) — run in the root of the project, to start the work of Larapilot without a terminal. Larapilot installs none of them: install the command line, and Agents & accounts shows what the page found of it — where it is, its version, and the account it is signed in to.
+For admins, on your own machine: a chat with the coding agent installed there — Claude Code, Cursor, or Codex — on your own plan or API key, to start the work of Larapilot without a terminal. / lists the skills, every command, edit, and to-do shows as it happens, and a question or a permission request of the agent is a card you answer on the page.
 
- The account — the plan the command line is signed in to (Claude Pro or Max, your Cursor plan, ChatGPT Plus or Pro), or an API key of your own, per agent. A key is kept encrypted with APP_KEY in .larapilot/agent/, out of Git, and is never shown again; nothing of .env is handed to the agent.
+fernway.test/larapilot/agent
 
- Signing in — Sign in here runs the sign-in of the command line itself (claude auth login, cursor-agent login, codex login) and shows its terminal on the page: open the page it gives, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — what you type goes to the command and is kept nowhere, a pasted code is drawn as dots, and the credentials stay where the command line keeps them. The same command in a terminal of the machine does the same; on Windows, where the page has no terminal to give it, that is the way. Codex takes its sign-in back on localhost: approve it in a browser on the machine the agent is on.
+The agent plans a story, and asks its open question where you are.
 
- The skills — / in a message lists them (/larapilot-inception, /larapilot-plan US-001…), and an empty chat offers the ones a project starts from.
+ Agents & accounts — what the machine has of each command line, the plan or the API key each runs on, and Sign in here: the sign-in of the command line itself, on a terminal the page shows.
 
- What the agent does — its replies as they are typed, its reasoning, and every command, edit, search, and to-do list, with the output in the colours of a terminal; then the time, the cost, and the tokens of the turn, when the agent tells them.
+ How much it may do — per chat: Ask first, Accept edits, Plan, and the other modes of each agent. Cursor and Codex cannot ask a page: they run in the mode you pick.
 
- Questions and permissions — a question of the agent is a card: pick an option, or write your own. With Claude Code in Ask first, an edit or a command waits for Allow, Always allow (a rule of the chat, which you can take back), or Deny with a note; a plan waits to be approved.
+ With the page closed — the agent runs in a process of its own, and the chat is there when you come back.
 
- How it runs — per chat: the agent, the model, the reasoning effort, and how much it may do by itself. Cursor in Agent and Codex in Workspace edit files and run commands without asking — their command lines cannot ask a page; Plan, Ask, and Read only change nothing.
-
- While it works — write the next message and it is sent when the turn ends, stop the turn, or stop it and send at once (Ctrl/⌘ Enter). The turn goes on with the page closed; the chats are kept on the machine and go on from the session of the agent.
-
-An agent runs commands and edits files as the user of the web server. The page is there on a developer’s machine only (APP_ENV=local), and answers a request that names that machine — not a domain pointed at 127.0.0.1. LARAPILOT_AGENT=true serves it where the dashboard asks for a sign-in, false nowhere; production never has it. See Configuration.
+The page is served on a developer’s machine only (APP_ENV=local), and never in production. Everything about it — a first turn in pictures, the modes, the accounts, how it runs, what to do when a turn does not start — is on The agent on the dashboard.
 
 Insights
 
@@ -373,6 +639,10 @@ Workspace
 
  Users, API token — for admins, on Sign-in, roles & passkeys and the API.
 
+fernway.test/larapilot/updates
+
+Updates: the last run, as the terminal it is.
+
 ---
 
 # Documentation
@@ -386,7 +656,7 @@ How it worksThe loop, the three layers, the status of a story, the team of perso
 Stories you can see and proveThe PRD, stories with screens and diagrams, EARS criteria, open questions, and larapilot:verify.
 SkillsEvery /larapilot-* skill: which one to start with, and what each one does.
 The dashboardBoard, plan, versions, roadmap, design, and the pages for your app: database, logs, mail, queue, Git.
-MCP, CLI & APIThe larapilot MCP server, the Artisan commands and their JSON envelope, and the read-only API.
+The agent on the dashboardA chat with Claude Code, Cursor, or Codex on your own plan: skills from a slash, questions and permissions answered on the page.
 
 The idea in one minute
 
@@ -398,10 +668,11 @@ An AI agent writes code faster than anyone. It does not, by itself, ask who the 
 
  Files in .larapilot/ — the PRD, the backlog, the plans, the decisions, the proof — committed with your code and reviewed in pull requests.
 
- A dashboard at /larapilot draws all of it for the people who do not open an editor: your PM, your client, you on a Friday afternoon.
+ A dashboard at /larapilot draws all of it for the people who do not open an editor: your PM, your client, you on a Friday afternoon. On your own machine it also has a chat with your agent, so a skill can start from the page.
 
 Where to go next
 
+MCP, CLI & APIThe larapilot MCP server, the Artisan commands and their JSON envelope, and the read-only API.
 Use casesA new product for a client, an app in production, a bug from Sentry, an upgrade, a team on one server.
 Economics & forecastsQuotes, tax regimes, AI or the traditional way, forecasts, and the time and tokens each story took.
 ConfigurationEvery project setting, and the switches that live in .env.
@@ -570,6 +841,14 @@ fernway.test/larapilot
 
 The Board of Fernway, the demo app these docs are written on.
 More: The dashboard · Sign-in, roles & passkeys.
+
+Start a skill from the page
+
+On your machine the dashboard has a chat with the agent installed there — Workspace → Agent. It is the same Claude Code, Cursor, or Codex as in your terminal, on your own plan: type /, pick larapilot-plan, name the story, and answer on the page what the agent asks.
+
+fernway.test/larapilot/agent
+
+A slash lists the skills of the project. The agent on the dashboard has the whole turn.
 
 Which skill to start with
 
@@ -780,6 +1059,15 @@ php artisan larapilot:verify US-006 --junit=junit.xml # or reads the report of y
 
  Every page of the dashboard
 
+ New in 6.1 — The agent
+ Start the work from the page
+
+ On your machine the dashboard has a chat with the agent you already use — Claude Code, Cursor, or Codex, on your own plan. A slash starts a skill, its questions are cards on the page, and Claude Code asks you there before it runs a command or writes a file.
+
+ fernway.test/larapilot/agent
+
+ The agent on the dashboard
+
  04 — Economics
  Price the work with AI — honestly
 
@@ -944,7 +1232,7 @@ Ship/larapilot-ship · /larapilot-releaseThe security gate, release notes, the d
 Three layers, one job each
 
 LayerJob
-Skills — /larapilot-*, published by Laravel BoostDrive the conversation in your editor: ask, propose, write through the CLI, report
+Skills — /larapilot-*, published by Laravel BoostDrive the conversation — in your editor, or in the chat of the dashboard: ask, propose, write through the CLI, report
 Artisan commands — php artisan larapilot:*Persist the state and enforce the workflow. Skills never write a workflow file by hand
 The MCP server — larapilotLet any agent read the backlog, a spec, the search, and diagnostics mid-conversation
 
@@ -1452,6 +1740,8 @@ URL: https://larapilot.web.ap.it/docs/skills/
 
 Every /larapilot-* skill of Larapilot: inception, adopt, spec, feature, bug, triage, design, plan, implement, review, autopilot, ship, release, and the skills for security, errors, upgrades, trackers, and economics.
 
+A skill is typed where you talk to your agent: in Claude Code, Cursor, or any editor Boost set up — or, on your own machine, in the Agent page of the dashboard, where / lists every skill of the project and what the agent asks is answered on the page.
+
 Which skill to start with
 
 WhenStart with
@@ -1905,7 +2195,12 @@ Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Code
 
 For admins on your own machine: a chat with Claude Code, Cursor, or Codex installed there — every reply as it is typed, reasoning, commands with their output in colour, edits, searches, to-do lists, and the time, cost, and tokens of each turn. Start a skill with /, answer questions and — with Claude Code — permission requests on the page, and let the turn go on with the tab closed: the agent runs in a process of its own.
 
-Sign in here on Agents & accounts runs the sign-in of the command line (claude auth login, cursor-agent login, codex login) and shows its terminal on the page: open the link, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — nothing of what you type is kept. The Updates page shows the last run the same way: colours as colours, not raw escape codes. Read more.
+fernway.test/larapilot/agent
+
+A story planned from the dashboard, in a minute. The agent on the dashboard walks through it.
+Sign in here on Agents & accounts runs the sign-in of the command line (claude auth login, cursor-agent login, codex login) and shows its terminal on the page: open the link, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — nothing of what you type is kept. Read more.
+
+The Updates page shows the last run the same way: colours as colours, not raw escape codes, and its lines followed as they are written while an update runs. Read more.
 
 6.0.2 — updates from the dashboard
 

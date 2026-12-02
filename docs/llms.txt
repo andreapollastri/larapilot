@@ -20,7 +20,8 @@ Every Artisan command answers one JSON envelope (`{"schema":"larapilot/v1","kind
 
 ## See
 
-- [The dashboard](https://larapilot.web.ap.it/docs/dashboard/): The Larapilot dashboard at /larapilot: board, global search, stories, plan, versions, roadmap, design, MCP servers, and read-only tools for the app — database, logs, mail, queue, dumps, Git.
+- [The dashboard](https://larapilot.web.ap.it/docs/dashboard/): The Larapilot dashboard at /larapilot: board, global search, stories, plan, versions, roadmap, design, MCP servers, the agent chat, and read-only tools for the app — database, logs, mail, queue, dumps, Git.
+- [The agent on the dashboard](https://larapilot.web.ap.it/docs/agent/): The Agent page of the Larapilot dashboard: a chat with Claude Code, Cursor, or Codex on your own plan — skills from a slash, questions and permissions answered on the page, sign-in without a terminal, and how it runs underneath.
 - [Sign-in, roles & passkeys](https://larapilot.web.ap.it/docs/access/): Who gets into the Larapilot dashboard: open on your machine, a sign-in on shared hosts with passwords, an authenticator, or passkeys, four roles, and production hidden unless you force it.
 - [Economics & forecasts](https://larapilot.web.ap.it/docs/economics/): Price a Laravel project with Larapilot: hours from the plans, tax regimes of 38 countries, the client quote, AI or the traditional way and who keeps the saving, forecasts, and the time and tokens each story took.
 
