@@ -23,7 +23,7 @@
 
 An open-source Laravel package that turns an idea into a **PRD**, **stories you can see**, a **plan** per story, code your AI agent writes **task by task** — and the **tests that prove it**. Every step is a file in your repository, and your app serves a dashboard at `/larapilot` for everyone who does not open an editor. It works through [Laravel Boost](https://laravel.com/ai/boost), with the agent you already use: Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, OpenCode.
 
-[![A one-minute tour of the Larapilot dashboard on Fernway, the demo app of the documentation](https://larapilot.web.ap.it/video/demo-poster.jpg?v=20160c9d83)](https://larapilot.web.ap.it/#demo)
+[![A one-minute tour of the Larapilot dashboard on Fernway, the demo app of the documentation](https://larapilot.web.ap.it/video/demo-poster.jpg?v=36144e3d80)](https://larapilot.web.ap.it/#demo)
 
 **The agent proposes. You approve what ships.**
 
@@ -160,18 +160,20 @@ Your app serves it at `/larapilot` — built on shadcn/ui in plain CSS, nothing 
 
 | Board | A story | Plan |
 | --- | --- | --- |
-| [![The Board of Fernway, the demo app](https://larapilot.web.ap.it/img/dashboard/board-1080.webp?v=13ffbbae53)](https://larapilot.web.ap.it/docs/dashboard/#board) | [![A story with its sequence and architecture diagrams](https://larapilot.web.ap.it/img/dashboard/spec-diagrams-1080.webp?v=a9b36aba03)](https://larapilot.web.ap.it/docs/stories/) | [![The Plan with AI estimates](https://larapilot.web.ap.it/img/dashboard/plan-ai-1080.webp?v=be40bc2f9a)](https://larapilot.web.ap.it/docs/dashboard/#plan) |
+| [![The Board of Fernway, the demo app](https://larapilot.web.ap.it/img/dashboard/board-1080.webp?v=aa2f289279)](https://larapilot.web.ap.it/docs/dashboard/#board) | [![A story with its sequence and architecture diagrams](https://larapilot.web.ap.it/img/dashboard/spec-diagrams-1080.webp?v=45db777c6c)](https://larapilot.web.ap.it/docs/stories/) | [![The Plan with AI estimates](https://larapilot.web.ap.it/img/dashboard/plan-ai-1080.webp?v=14a419dce7)](https://larapilot.web.ap.it/docs/dashboard/#plan) |
 | **⌘K search** | **Economics** | **Sign-in** |
-| [![The search of the dashboard](https://larapilot.web.ap.it/img/dashboard/search-1080.webp?v=42e5ebc6e1)](https://larapilot.web.ap.it/docs/dashboard/#search) | [![Economics: the same scope with AI and the traditional way](https://larapilot.web.ap.it/img/dashboard/economics-1080.webp?v=375a34e7c8)](https://larapilot.web.ap.it/docs/economics/) | [![The sign-in page with passkeys](https://larapilot.web.ap.it/img/dashboard/login-1080.webp?v=5b50fbde69)](https://larapilot.web.ap.it/docs/access/) |
+| [![The search of the dashboard](https://larapilot.web.ap.it/img/dashboard/search-1080.webp?v=e0b5b7162d)](https://larapilot.web.ap.it/docs/dashboard/#search) | [![Economics: the same scope with AI and the traditional way](https://larapilot.web.ap.it/img/dashboard/economics-1080.webp?v=bc02cdedc9)](https://larapilot.web.ap.it/docs/economics/) | [![The sign-in page with passkeys](https://larapilot.web.ap.it/img/dashboard/login-1080.webp?v=f1d2b5be95)](https://larapilot.web.ap.it/docs/access/) |
 
 - **Workflow** — Board (by status, version, or sprint), PRD, Inception, Plan (a dependency-aware Gantt, the traditional way or with AI), Versions, Roadmap (with a secret public link for your client), Design (the mockups as a site you browse).
 - **Search** — **Search Larapilot…** in the header (⌘K, `/`) finds stories, tasks, PRD sections, decisions, versions, documents, mockups, skills, and settings, and opens each on its place. Also `larapilot:search` and the MCP `SearchTool`.
 - **Insights** — Forecast, Usage, Economics, Security, SBOM, Errors.
 - **Your app** — Database (rows, structure, a diagram, migrations, anonymized dumps), Logs (entries, repeats, secrets redacted), Laravel (drivers, schedule, queue, every mail, every dump), Git, File manager, MCP servers, About.
-- **Agent** — on your machine (admins): a chat with the coding agent installed there — Claude Code, Cursor, or Codex (ChatGPT) — on the plan its CLI is signed in to (the sign-in of the CLI runs on the page, and Larapilot keeps nothing of it) or on an API key of your own. Start a skill with `/`, answer the agent’s questions and permission requests on the page, and watch every command and edit as it happens.
+- **Agent** — on your machine (admins): a chat with the coding agent installed there — Claude Code, Cursor, or Codex (ChatGPT) — on the plan its CLI is signed in to (the sign-in of the CLI runs on the page, and Larapilot keeps nothing of it) or on an API key of your own. Start a skill with `/`, answer the agent’s questions and permission requests on the page, and watch every command and edit as it happens. [A turn, in pictures and on video](https://larapilot.web.ap.it/docs/agent/).
 - **Updates** — from the version number at the foot of the sidebar (admins): check, update, force, nightly, and the last run as a terminal with its colours.
 
-📖 [The dashboard](https://larapilot.web.ap.it/docs/dashboard/) · [Sign-in, roles & passkeys](https://larapilot.web.ap.it/docs/access/)
+[![The Agent page of the dashboard: an agent plans a story and asks its open question as a card](https://larapilot.web.ap.it/video/agent-poster.jpg?v=54e9d8c688)](https://larapilot.web.ap.it/docs/agent/)
+
+📖 [The dashboard](https://larapilot.web.ap.it/docs/dashboard/) · [The agent on the dashboard](https://larapilot.web.ap.it/docs/agent/) · [Sign-in, roles & passkeys](https://larapilot.web.ap.it/docs/access/)
 
 ---
 

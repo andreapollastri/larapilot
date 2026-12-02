@@ -171,6 +171,16 @@ return [
       </div>
     <?php endforeach ?>
     <p style="text-align:center;margin-top:28px"><a class="more" href="/docs/dashboard/">Every page of the dashboard <?= icon('arrow') ?></a></p>
+
+    <div class="section-head reveal" id="agent" style="margin-top:104px">
+      <span class="eyebrow">New in 6.1 — The agent</span>
+      <h2>Start the work from the page</h2>
+      <p>On your machine the dashboard has a chat with the agent you already use — Claude Code, Cursor, or Codex, on your own plan. A slash starts a skill, its questions are cards on the page, and Claude Code asks you there before it runs a command or writes a file.</p>
+    </div>
+    <div class="showcase reveal" style="margin-top:0">
+      <?= video('agent', 'The Agent page of the dashboard on Fernway: a slash starts /larapilot-plan US-015, the agent asks before its first command, asks the open question of the story as a card, shows the file it writes before it is written, saves the plan, and the Board shows the story as planned.', ['bare' => true, 'url' => 'fernway.test/larapilot/agent']) ?>
+    </div>
+    <p style="text-align:center;margin-top:28px"><a class="more" href="/docs/agent/">The agent on the dashboard <?= icon('arrow') ?></a></p>
   </div>
 </section>
 

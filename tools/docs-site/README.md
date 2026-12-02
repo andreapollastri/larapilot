@@ -7,11 +7,11 @@ build, and commit both. This folder is left out of the Composer archive (`/tools
 | --- | --- |
 | `pages/*.php` | One file per page: its address, title, description, social card, and body (HTML with the helpers below) |
 | `partials/layout.php` | The shell of every page: head and SEO (canonical, Open Graph, Twitter, JSON-LD), header, docs sidebar and table of contents, footer, search |
-| `helpers.php` | `code()`, `shot()`, `diagram()`, `callout()`, `table()`, `cards()`, `install()`, `icon()`, `robot()`, and the order of the docs (`nav_sections()`) |
+| `helpers.php` | `code()`, `shot()`, `video()`, `diagram()`, `callout()`, `table()`, `cards()`, `install()`, `icon()`, `robot()`, and the order of the docs (`nav_sections()`) |
 | `assets/` | `site.css`, `site.js`, `legacy.js` (the anchors of the one-page site before 6.0 and where they live now), and the fonts — Geist, Geist Mono, Caveat (OFL, subset to Latin) |
 | `diagrams.mjs` → `diagrams/*.svg` | The hand-drawn diagrams, in rough.js strokes with fixed seeds; inlined in the pages so they take the colours of the theme and draw themselves when they scroll in |
 | `diagrams.mjs --caveat=…` → `resources/views/shared/door-art.blade.php` | The drawing beside the dashboard's sign-in, in the same strokes, with the handwriting it uses embedded as a Caveat subset — pass the path of `Caveat[wght].ttf` (Google Fonts, OFL); needs Python with `fonttools` and `brotli` |
-| `media.mjs` | The screenshots and the video into `docs/img/dashboard/` and `docs/video/`, a 1080-wide copy of each screenshot, and every icon from the robot |
+| `media.mjs` | The screenshots and the videos (`demo`, the tour; `agent`, the Agent page at work) into `docs/img/dashboard/` and `docs/video/`, a 1080-wide copy of each screenshot, and every icon from the robot |
 | `og.mjs` | One 1200×630 social card per page (`docs/og/`), and the diagrams as transparent WebP for the README (`docs/img/diagrams/`) |
 
 ## Build
@@ -30,8 +30,18 @@ node og.mjs --chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chro
 `php -S 127.0.0.1:8090 -t docs` (or any static server), then open every page you changed in light and dark,
 on a laptop and on a phone.
 
-The screenshots and the video come from **Fernway**, the demo app of `tools/docs-demo/` — see its README:
-`bin/build.sh`, then `shots.mjs` for the pictures and `video.mjs` for the demo.
+The screenshots and the videos come from **Fernway**, the demo app of `tools/docs-demo/` — see its README:
+`bin/build.sh`, then `shots.mjs` and `agent.mjs` for the pictures and `video.mjs` for the two videos.
+
+On a machine that cannot run the kit, the **docs-media** workflow (`.github/workflows/docs-media.yml`, started
+by hand from the Actions tab) builds Fernway on a runner and leaves the raw pictures and videos on the
+`docs-media-output` branch — one commit, replaced at every run. Fetch it, look at every picture, and go on from
+`media.mjs`:
+
+```bash
+git fetch origin docs-media-output && git worktree add /tmp/docs-media FETCH_HEAD
+node media.mjs --shots=/tmp/docs-media/shots --video=/tmp/docs-media/video && php build.php
+```
 
 ## Writing a page
 
@@ -49,6 +59,7 @@ return [
 <p>Text, with <code>code</code>.</p>
 <?= code('php artisan larapilot:doctor --human', 'bash') ?>
 <?= shot('board', 'What the picture shows, for a screen reader', ['url' => 'fernway.test/larapilot']) ?>
+<?= video('agent', 'What the video shows, for a screen reader', ['url' => 'fernway.test/larapilot/agent', 'caption' => 'A line under it.']) ?>
 <?= diagram('loop') ?>
 <?php },
 ];
@@ -58,4 +69,5 @@ return [
 - Images and videos of `docs/` are cached for a week under their name, so the pages ask for them with the fingerprint of their content (`media()` in `helpers.php`, `?v=…`), and `build.php` rewrites the picture addresses of the root `README.md` the same way: run the build after `media.mjs`, and commit the README with `docs/`.
 - A link to a section of another page is checked by nothing but you: keep the ids that `legacy.js` and the README point at.
 - Screenshots are `docs/img/dashboard/<name>.webp`; `shot()` reads their size, so the page never jumps.
+- A video is `docs/video/<name>.mp4` with `<name>-poster.webp`; `video()` frames it like a screenshot, and `site.js` plays it while it is on screen, pauses it under reduced motion, and gives it a pause button.
 - `/assets/*` is cached for a year (`netlify.toml`): the CSS and JS carry a hash in their address, so a font that changes must change its file name too.

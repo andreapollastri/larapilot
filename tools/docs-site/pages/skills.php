@@ -10,6 +10,8 @@ return [
     'og' => ['title' => 'The Larapilot skills', 'kicker' => 'Docs · Build'],
     'body' => function () use ($row) { ?>
 
+<p>A skill is typed where you talk to your agent: in Claude Code, Cursor, or any editor Boost set up — or, on your own machine, in <a href="/docs/agent/">the Agent page of the dashboard</a>, where <kbd>/</kbd> lists every skill of the project and what the agent asks is answered on the page.</p>
+
 <h2 id="which-skill-to-start-with">Which skill to start with</h2>
 <?= table(['When', 'Start with'], [
     ['A new product, site, app, Laravel package, a pivot, or a legacy rewrite', '<code>/larapilot-inception "…"</code>'],

@@ -425,6 +425,52 @@ svg('verify', 1120, 380, 'How a story is proven',
     return s;
   });
 
+// ------------------------------------------------------------------ the agent of the dashboard
+
+svg('agent', 1180, 440, 'How the Agent page runs a coding agent',
+  'The page writes what you ask — a message, an answer, a stop — to the inbox of the chat under .larapilot/agent/, and reads what was said and done from its events file. A runner, php artisan larapilot:agent-run, in a process of its own, takes the inbox, drives the command line you installed — Claude Code, Cursor, or Codex — in the root of the project, and writes every event down. A request never runs an agent, so the turn goes on with the page closed.',
+  () => {
+    let s = '';
+    // you, on the page
+    s += doodle.person(96, 112);
+    s += doodle.laptop(96, 214);
+    s += sans(96, 274, 'the page', 22, 'middle', 650);
+    s += mono(96, 300, '/larapilot/agent', 15, 'middle');
+    s += arrow([[158, 188], [212, 180], [262, 188]]);
+    s += arrow([[262, 244], [212, 254], [158, 244]]);
+    s += t(210, 160, 'asks', { size: 27, anchor: 'middle', rotate: -4 });
+    s += t(210, 290, 'reads', { size: 27, anchor: 'middle', rotate: 3 });
+    // the files of a chat
+    s += box(274, 104, 326, 222, { r: 18 });
+    s += doodle.folder(322, 150, 52, 40);
+    s += mono(362, 157, '.larapilot/agent/', 16);
+    s += mono(298, 214, 'inbox/', 16);
+    s += t(446, 216, 'what you ask', { size: 25 });
+    s += mono(298, 254, 'events.ndjson', 16);
+    s += t(446, 256, 'what it did', { size: 25 });
+    s += mono(298, 294, 'meta.json', 16);
+    s += t(446, 296, 'where it is', { size: 25 });
+    s += arrow([[612, 214], [650, 210], [686, 214]], { both: true });
+    // the runner
+    s += box(698, 124, 236, 182, { r: 24, fill: 'm' });
+    s += sans(816, 184, 'the runner', 24, 'middle', 700);
+    s += mono(816, 216, 'larapilot:agent-run', 15, 'middle');
+    s += t(816, 262, 'a process of its own', { size: 26, anchor: 'middle' });
+    s += arrow([[946, 214], [972, 210], [996, 214]], { both: true });
+    // the command lines
+    s += t(1154, 78, 'the command line you installed', { size: 28, anchor: 'end' });
+    ['Claude Code', 'Cursor', 'Codex'].forEach((a, i) => { s += box(1006, 110 + i * 76, 150, 46, { r: 23 }); s += sans(1081, 139 + i * 76, a, 18, 'middle', 600); });
+    s += t(1081, 356, 'on your plan,', { size: 25, anchor: 'middle' });
+    s += t(1081, 384, 'or your API key', { size: 25, anchor: 'middle' });
+    // what follows from it
+    s += marker(292, 372, 292, 24);
+    s += t(438, 380, 'a request never runs an agent', { size: 27, anchor: 'middle' });
+    s += t(816, 352, 'the turn goes on', { size: 26, anchor: 'middle' });
+    s += t(816, 380, 'with the page closed', { size: 26, anchor: 'middle' });
+    s += t(590, 424, 'JSON lines on stdin and stdout · in the root of the project · nothing of .env handed over', { size: 16, cls: 'mono', anchor: 'middle' });
+    return s;
+  });
+
 // ------------------------------------------------------------------ the door of the dashboard
 //
 // The artwork beside the sign-in, drawn like the site: the loop around the pilot, a marker on what you

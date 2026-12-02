@@ -12,6 +12,12 @@
         "path": "/docs/access/"
     },
     {
+        "slug": "agent",
+        "title": "The agent on the dashboard",
+        "kicker": "Docs · See",
+        "path": "/docs/agent/"
+    },
+    {
         "slug": "configuration",
         "title": "Configuration",
         "kicker": "Docs · Reference",

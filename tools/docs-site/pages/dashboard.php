@@ -3,7 +3,7 @@
 return [
     'path' => '/docs/dashboard/',
     'title' => 'The dashboard',
-    'description' => 'The Larapilot dashboard at /larapilot: board, global search, stories, plan, versions, roadmap, design, MCP servers, and read-only tools for the app — database, logs, mail, queue, dumps, Git.',
+    'description' => 'The Larapilot dashboard at /larapilot: board, global search, stories, plan, versions, roadmap, design, MCP servers, the agent chat, and read-only tools for the app — database, logs, mail, queue, dumps, Git.',
     'lead' => 'Your app serves it at <code>/larapilot</code>: everything the skills wrote, drawn for the people who do not open an editor — and a few tools every Laravel developer opens ten times a day.',
     'og' => ['title' => 'The Larapilot dashboard', 'kicker' => 'Docs · See'],
     'body' => function () { ?>
@@ -52,17 +52,14 @@ return [
 <?= shot('mcp-servers', 'The MCP servers page: Larapilot over stdio and HTTP, and the servers of the project', ['url' => 'fernway.test/larapilot/mcp-servers']) ?>
 
 <h2 id="agent">Agent</h2>
-<p>For admins, on your own machine: a chat with the coding agent installed there — <strong>Claude Code</strong> (<code>claude</code>), <strong>Cursor</strong> (<code>cursor-agent</code>), or <strong>Codex</strong> (<code>codex</code>, ChatGPT) — run in the root of the project, to start the work of Larapilot without a terminal. Larapilot installs none of them: install the command line, and <strong>Agents &amp; accounts</strong> shows what the page found of it — where it is, its version, and the account it is signed in to.</p>
+<p>For admins, on your own machine: a chat with the coding agent installed there — <strong>Claude Code</strong>, <strong>Cursor</strong>, or <strong>Codex</strong> — on your own plan or API key, to start the work of Larapilot without a terminal. <kbd>/</kbd> lists the skills, every command, edit, and to-do shows as it happens, and a question or a permission request of the agent is a card you answer on the page.</p>
+<?= shot('agent-question', 'The Agent page in the middle of a turn: the agent read the story, and asks its open question as a card with three options', ['url' => 'fernway.test/larapilot/agent', 'caption' => 'The agent plans a story, and asks its open question where you are.']) ?>
 <ul>
-  <li><strong>The account</strong> — the plan the command line is signed in to (Claude Pro or Max, your Cursor plan, ChatGPT Plus or Pro), or an API key of your own, per agent. A key is kept encrypted with <code>APP_KEY</code> in <code>.larapilot/agent/</code>, out of Git, and is never shown again; nothing of <code>.env</code> is handed to the agent.</li>
-  <li><strong>Signing in</strong> — <strong>Sign in here</strong> runs the sign-in of the command line itself (<code>claude auth login</code>, <code>cursor-agent login</code>, <code>codex login</code>) and shows its terminal on the page: open the page it gives, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — what you type goes to the command and is kept nowhere, a pasted code is drawn as dots, and the credentials stay where the command line keeps them. The same command in a terminal of the machine does the same; on Windows, where the page has no terminal to give it, that is the way. Codex takes its sign-in back on <code>localhost</code>: approve it in a browser on the machine the agent is on.</li>
-  <li><strong>The skills</strong> — <kbd>/</kbd> in a message lists them (<code>/larapilot-inception</code>, <code>/larapilot-plan US-001</code>…), and an empty chat offers the ones a project starts from.</li>
-  <li><strong>What the agent does</strong> — its replies as they are typed, its reasoning, and every command, edit, search, and to-do list, with the output in the colours of a terminal; then the time, the cost, and the tokens of the turn, when the agent tells them.</li>
-  <li><strong>Questions and permissions</strong> — a question of the agent is a card: pick an option, or write your own. With Claude Code in <em>Ask first</em>, an edit or a command waits for <strong>Allow</strong>, <strong>Always allow</strong> (a rule of the chat, which you can take back), or <strong>Deny</strong> with a note; a plan waits to be approved.</li>
-  <li><strong>How it runs</strong> — per chat: the agent, the model, the reasoning effort, and how much it may do by itself. Cursor in <em>Agent</em> and Codex in <em>Workspace</em> edit files and run commands without asking — their command lines cannot ask a page; <em>Plan</em>, <em>Ask</em>, and <em>Read only</em> change nothing.</li>
-  <li><strong>While it works</strong> — write the next message and it is sent when the turn ends, stop the turn, or stop it and send at once (<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd>). The turn goes on with the page closed; the chats are kept on the machine and go on from the session of the agent.</li>
+  <li><strong>Agents &amp; accounts</strong> — what the machine has of each command line, the plan or the API key each runs on, and <strong>Sign in here</strong>: the sign-in of the command line itself, on a terminal the page shows.</li>
+  <li><strong>How much it may do</strong> — per chat: <em>Ask first</em>, <em>Accept edits</em>, <em>Plan</em>, and the other modes of each agent. Cursor and Codex cannot ask a page: they run in the mode you pick.</li>
+  <li><strong>With the page closed</strong> — the agent runs in a process of its own, and the chat is there when you come back.</li>
 </ul>
-<p>An agent runs commands and edits files as the user of the web server. The page is there on a developer’s machine only (<code>APP_ENV=local</code>), and answers a request that names that machine — not a domain pointed at <code>127.0.0.1</code>. <code>LARAPILOT_AGENT=true</code> serves it where the dashboard asks for a sign-in, <code>false</code> nowhere; production never has it. See <a href="/docs/configuration/#the-env-file">Configuration</a>.</p>
+<p>The page is served on a developer’s machine only (<code>APP_ENV=local</code>), and never in production. Everything about it — a first turn in pictures, the modes, the accounts, how it runs, what to do when a turn does not start — is on <a href="/docs/agent/">The agent on the dashboard</a>.</p>
 
 <h2>Insights</h2>
 <p><strong>Forecast</strong>, <strong>Usage</strong>, and <strong>Economics</strong> are on <a href="/docs/economics/">Economics &amp; forecasts</a>; <strong>Security</strong>, <strong>SBOM</strong>, and <strong>Errors</strong> on <a href="/docs/security/">Security &amp; quality</a>.</p>
@@ -101,5 +98,6 @@ return [
   <li><strong>Updates</strong> — for admins, from the version number at the foot of the sidebar: the installed version, the newest release, <strong>Check now</strong>, <strong>Update</strong>, <strong>Force update</strong>, nightly updates, and the last run as a terminal — the colours Composer and Artisan wrote, followed line by line while the update runs (see <a href="/docs/upgrading/">Upgrading</a>).</li>
   <li><strong>Users</strong>, <strong>API token</strong> — for admins, on <a href="/docs/access/">Sign-in, roles &amp; passkeys</a> and <a href="/docs/mcp-cli-api/#the-json-api">the API</a>.</li>
 </ul>
+<?= shot('updates-run', 'The Updates page: the last nightly run shown as a terminal — the commands, Composer’s line with the package in green and the versions in yellow, and the outcome', ['url' => 'fernway.test/larapilot/updates', 'caption' => 'Updates: the last run, as the terminal it is.']) ?>
 <?php },
 ];

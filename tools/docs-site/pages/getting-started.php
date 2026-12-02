@@ -55,6 +55,10 @@ return [
 <?= shot('board', 'The Board of the dashboard: sixteen stories of Fernway from TODO to DONE', ['caption' => 'The Board of Fernway, the demo app these docs are written on.']) ?>
 <p>More: <a href="/docs/dashboard/">The dashboard</a> · <a href="/docs/access/">Sign-in, roles &amp; passkeys</a>.</p>
 
+<h3 id="start-a-skill-from-the-page">Start a skill from the page</h3>
+<p>On your machine the dashboard has a chat with the agent installed there — <em>Workspace → Agent</em>. It is the same Claude Code, Cursor, or Codex as in your terminal, on your own plan: type <kbd>/</kbd>, pick <code>larapilot-plan</code>, name the story, and answer on the page what the agent asks.</p>
+<?= shot('agent-skills', 'The Agent page of the dashboard: a slash in the message lists the Larapilot skills', ['url' => 'fernway.test/larapilot/agent', 'caption' => 'A slash lists the skills of the project. <a href="/docs/agent/">The agent on the dashboard</a> has the whole turn.']) ?>
+
 <h2>Which skill to start with</h2>
 <?= table(['Your project', 'Type'], [
     ['A new idea — an app, a site, or a Laravel package', '<code>/larapilot-inception "your idea"</code>'],

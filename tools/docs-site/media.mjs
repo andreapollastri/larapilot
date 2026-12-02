@@ -3,7 +3,7 @@
 //
 //   node media.mjs --shots=/tmp/shots [--video=/tmp/video] [--sharp=/path/to/node_modules/sharp]
 //
-// The screenshots come from tools/docs-demo (shots.mjs), the video from tools/docs-demo/video.mjs.
+// The screenshots come from tools/docs-demo (shots.mjs and agent.mjs), the videos from tools/docs-demo/video.mjs.
 import { createRequire } from 'node:module';
 import { readdirSync, mkdirSync, copyFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -31,10 +31,14 @@ if (opt.shots) {
 if (opt.video) {
   const out = join(docs, 'video');
   mkdirSync(out, { recursive: true });
-  copyFileSync(join(opt.video, 'demo.mp4'), join(out, 'demo.mp4'));
-  await sharp(join(opt.video, 'demo-poster.jpg')).resize(1920).webp({ quality: 82 }).toFile(join(out, 'demo-poster.webp'));
-  await sharp(join(opt.video, 'demo-poster.jpg')).resize(1280).jpeg({ quality: 82, mozjpeg: true }).toFile(join(out, 'demo-poster.jpg'));
-  console.log('video/demo.mp4, demo-poster.webp, demo-poster.jpg');
+  // The tour of the dashboard and the Agent page at work (video.mjs --scene=agent): each one that was recorded.
+  for (const name of ['demo', 'agent']) {
+    if (!existsSync(join(opt.video, `${name}.mp4`))) continue;
+    copyFileSync(join(opt.video, `${name}.mp4`), join(out, `${name}.mp4`));
+    await sharp(join(opt.video, `${name}-poster.jpg`)).resize(1920).webp({ quality: 82 }).toFile(join(out, `${name}-poster.webp`));
+    await sharp(join(opt.video, `${name}-poster.jpg`)).resize(1280).jpeg({ quality: 82, mozjpeg: true }).toFile(join(out, `${name}-poster.jpg`));
+    console.log(`video/${name}.mp4, ${name}-poster.webp, ${name}-poster.jpg`);
+  }
 }
 
 // The robot, white on ink, as every icon the browsers ask for.
