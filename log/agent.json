@@ -1,0 +1,67 @@
+[
+ {
+  "name": "agent",
+  "at": "http://fernway.test/larapilot/agent",
+  "errors": []
+ },
+ {
+  "name": "agent-skills",
+  "at": "http://fernway.test/larapilot/agent",
+  "errors": []
+ },
+ {
+  "name": "agent-permission",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-question",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-write",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-done",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-chat",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-command",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-accounts",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-dark",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-mobile",
+  "at": "http://fernway.test/larapilot/agent?c=ad412b30d2b0c6cb",
+  "errors": []
+ },
+ {
+  "name": "agent-board",
+  "at": "http://fernway.test/larapilot",
+  "errors": []
+ },
+ {
+  "name": "agent-story",
+  "at": "http://fernway.test/larapilot/specs/US-015",
+  "errors": []
+ }
+]

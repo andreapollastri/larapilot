@@ -1,0 +1,11 @@
+app:  /home/runner/work/_temp/fernway-demo/fernway
+work: /home/runner/work/_temp/fernway-demo/work
+history replayed, dates shifted by 49 days; HEAD: feature/US-008-front-desk-check-in
+71 users, 202 sessions, 2283 bookings, 56 waitlist entries.
+traffic: {"GET 200": 2, "POST 201": 26, "POST 500": 8, "POST 200": 6, "DELETE 200": 7}
+retime: 25 mail records
+retime: 5 dumps records
+seeded: 2308 bookings, 779 log lines
+finished: users maya (admin), luca and sam (dev), priya (pm), erin (ext); passwords fernway-demo-<name>
+agent: php artisan works in /home/runner/work/_temp/fernway-demo/fernway; Claude Code (stand-in, signed in), Cursor (not signed in), Codex (not installed)
+built: /home/runner/work/_temp/fernway-demo — next: bin/serve-all.sh /home/runner/work/_temp/fernway-demo, then node shots.mjs shots.json <out> --login=maya:fernway-demo-maya, node agent.mjs <out>, node video.mjs <out>

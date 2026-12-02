@@ -1,0 +1,13 @@
+shot agent
+shot agent-skills
+shot agent-permission
+shot agent-question
+shot agent-write
+shot agent-done
+shot agent-chat
+shot agent-command
+shot agent-accounts
+shot agent-dark
+shot agent-mobile
+shot agent-board
+shot agent-story

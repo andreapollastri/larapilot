@@ -1,0 +1,9 @@
+only=all sha=d1484b0ecd876e50496ee10b37aa0c029caf557f
+PHP 8.4.28 (cli) (built: Nov 21 2026 08:43:41) (NTS)
+Composer version 2.11.3 2026-11-24 10:14:18
+v24.22.3
+Python 3.14.4
+Google Chrome 158.0.8127.36 
+ffmpeg version 8.0.1-3ubuntu2 Copyright (c) 2000-2025 the FFmpeg developers
+git version 2.56.1
+status=success

@@ -1,0 +1,658 @@
+[Wed Dec  2 00:35:05 2026] PHP 8.4.28 Development Server (http://127.0.0.1:8841) started
+[Wed Dec  2 00:35:13 2026] 127.0.0.1:47856 Accepted
+[Wed Dec 2 00:35:13 2026] 127.0.0.1:47856 [GET] URI: /larapilot
+[Wed Dec  2 00:35:13 2026] 127.0.0.1:47856 Closing
+[Wed Dec  2 00:35:15 2026] 127.0.0.1:47870 Accepted
+[Wed Dec 2 00:35:15 2026] 127.0.0.1:47870 [GET] URI: /larapilot
+[Wed Dec  2 00:35:15 2026] 127.0.0.1:47870 Closing
+[Wed Dec  2 00:35:16 2026] 127.0.0.1:47882 Accepted
+[Wed Dec 2 00:35:16 2026] 127.0.0.1:47882 [GET] URI: /larapilot
+[Wed Dec  2 00:35:16 2026] 127.0.0.1:47882 Closing
+[Wed Dec  2 00:35:16 2026] 127.0.0.1:47890 Accepted
+[Wed Dec 2 00:35:16 2026] 127.0.0.1:47890 [GET] URI: /larapilot
+[Wed Dec  2 00:35:16 2026] 127.0.0.1:47890 Closing
+[Wed Dec  2 00:35:17 2026] 127.0.0.1:47906 Accepted
+[Wed Dec 2 00:35:17 2026] 127.0.0.1:47906 [GET] URI: /larapilot
+[Wed Dec  2 00:35:17 2026] 127.0.0.1:47906 Closing
+[Wed Dec  2 00:35:18 2026] 127.0.0.1:47910 Accepted
+[Wed Dec 2 00:35:18 2026] 127.0.0.1:47910 [GET] URI: /larapilot/search.json
+[Wed Dec  2 00:35:18 2026] 127.0.0.1:47910 Closing
+[Wed Dec  2 00:35:20 2026] 127.0.0.1:47918 Accepted
+[Wed Dec 2 00:35:20 2026] 127.0.0.1:47918 [GET] URI: /larapilot
+[Wed Dec  2 00:35:20 2026] 127.0.0.1:47918 Closing
+[Wed Dec  2 00:35:20 2026] 127.0.0.1:47928 Accepted
+[Wed Dec 2 00:35:20 2026] 127.0.0.1:47928 [GET] URI: /larapilot/search.json
+[Wed Dec  2 00:35:20 2026] 127.0.0.1:47928 Closing
+[Wed Dec  2 00:35:22 2026] 127.0.0.1:33428 Accepted
+[Wed Dec 2 00:35:22 2026] 127.0.0.1:33428 [GET] URI: /larapilot/search
+[Wed Dec  2 00:35:22 2026] 127.0.0.1:33428 Closing
+[Wed Dec  2 00:35:23 2026] 127.0.0.1:33440 Accepted
+[Wed Dec 2 00:35:23 2026] 127.0.0.1:33440 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:35:23 2026] 127.0.0.1:33440 Closing
+[Wed Dec  2 00:35:23 2026] 127.0.0.1:33444 Accepted
+[Wed Dec 2 00:35:23 2026] 127.0.0.1:33444 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:35:23 2026] 127.0.0.1:33444 Closing
+[Wed Dec  2 00:35:24 2026] 127.0.0.1:33450 Accepted
+[Wed Dec 2 00:35:24 2026] 127.0.0.1:33450 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:35:24 2026] 127.0.0.1:33450 Closing
+[Wed Dec  2 00:35:25 2026] 127.0.0.1:33464 Accepted
+[Wed Dec 2 00:35:25 2026] 127.0.0.1:33464 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:35:25 2026] 127.0.0.1:33464 Closing
+[Wed Dec  2 00:35:26 2026] 127.0.0.1:33470 Accepted
+[Wed Dec 2 00:35:26 2026] 127.0.0.1:33470 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:35:26 2026] 127.0.0.1:33470 Closing
+[Wed Dec  2 00:35:26 2026] 127.0.0.1:33474 Accepted
+[Wed Dec 2 00:35:26 2026] 127.0.0.1:33474 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:35:26 2026] 127.0.0.1:33474 Closing
+[Wed Dec  2 00:35:29 2026] 127.0.0.1:33486 Accepted
+[Wed Dec 2 00:35:29 2026] 127.0.0.1:33486 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:35:29 2026] 127.0.0.1:33486 Closing
+[Wed Dec  2 00:35:29 2026] 127.0.0.1:33494 Accepted
+[Wed Dec 2 00:35:29 2026] 127.0.0.1:33494 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:35:29 2026] 127.0.0.1:33494 Closing
+[Wed Dec  2 00:35:32 2026] 127.0.0.1:37166 Accepted
+[Wed Dec 2 00:35:32 2026] 127.0.0.1:37166 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:35:32 2026] 127.0.0.1:37166 Closing
+[Wed Dec  2 00:35:32 2026] 127.0.0.1:37172 Accepted
+[Wed Dec 2 00:35:32 2026] 127.0.0.1:37172 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:35:32 2026] 127.0.0.1:37172 Closing
+[Wed Dec  2 00:35:36 2026] 127.0.0.1:37180 Accepted
+[Wed Dec 2 00:35:36 2026] 127.0.0.1:37180 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:35:36 2026] 127.0.0.1:37180 Closing
+[Wed Dec  2 00:35:36 2026] 127.0.0.1:37182 Accepted
+[Wed Dec 2 00:35:36 2026] 127.0.0.1:37182 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:35:36 2026] 127.0.0.1:37182 Closing
+[Wed Dec  2 00:35:39 2026] 127.0.0.1:37192 Accepted
+[Wed Dec 2 00:35:39 2026] 127.0.0.1:37192 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:35:39 2026] 127.0.0.1:37192 Closing
+[Wed Dec  2 00:35:39 2026] 127.0.0.1:37198 Accepted
+[Wed Dec 2 00:35:39 2026] 127.0.0.1:37198 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:35:39 2026] 127.0.0.1:37198 Closing
+[Wed Dec  2 00:35:42 2026] 127.0.0.1:57802 Accepted
+[Wed Dec 2 00:35:42 2026] 127.0.0.1:57802 [GET] URI: /larapilot/specs/US-010
+[Wed Dec  2 00:35:42 2026] 127.0.0.1:57802 Closing
+[Wed Dec  2 00:35:45 2026] 127.0.0.1:57816 Accepted
+[Wed Dec 2 00:35:45 2026] 127.0.0.1:57816 [GET] URI: /larapilot/specs/US-014
+[Wed Dec  2 00:35:45 2026] 127.0.0.1:57816 Closing
+[Wed Dec  2 00:35:46 2026] 127.0.0.1:57822 Accepted
+[Wed Dec 2 00:35:46 2026] 127.0.0.1:57822 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:35:46 2026] 127.0.0.1:57822 Closing
+[Wed Dec  2 00:35:47 2026] 127.0.0.1:57832 Accepted
+[Wed Dec 2 00:35:47 2026] 127.0.0.1:57832 [GET] URI: /larapilot/plan
+[Wed Dec  2 00:35:47 2026] 127.0.0.1:57832 Closing
+[Wed Dec  2 00:35:48 2026] 127.0.0.1:57840 Accepted
+[Wed Dec 2 00:35:48 2026] 127.0.0.1:57840 [GET] URI: /larapilot/plan
+[Wed Dec  2 00:35:48 2026] 127.0.0.1:57840 Closing
+[Wed Dec  2 00:35:49 2026] 127.0.0.1:57846 Accepted
+[Wed Dec 2 00:35:49 2026] 127.0.0.1:57846 [GET] URI: /larapilot/versions
+[Wed Dec  2 00:35:49 2026] 127.0.0.1:57846 Closing
+[Wed Dec  2 00:35:50 2026] 127.0.0.1:57852 Accepted
+[Wed Dec 2 00:35:50 2026] 127.0.0.1:57852 [GET] URI: /larapilot/roadmap
+[Wed Dec  2 00:35:50 2026] 127.0.0.1:57852 Closing
+[Wed Dec  2 00:35:50 2026] 127.0.0.1:57858 Accepted
+[Wed Dec 2 00:35:50 2026] 127.0.0.1:57858 [GET] URI: /larapilot/roadmap
+[Wed Dec  2 00:35:50 2026] 127.0.0.1:57858 Closing
+[Wed Dec  2 00:35:50 2026] 127.0.0.1:57872 Accepted
+[Wed Dec 2 00:35:50 2026] 127.0.0.1:57872 [GET] URI: /larapilot/roadmap/p/1MFXfpHy5ADfPPff9WQGKX3LQH5viLWQPtk1nu4l
+[Wed Dec  2 00:35:50 2026] 127.0.0.1:57872 Closing
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:57878 Accepted
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:57878 [GET] URI: /favicon.ico
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:57878 Closing
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44488 Accepted
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:44488 [GET] URI: /larapilot/design
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44488 Closing
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44492 Accepted
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:44492 [GET] URI: /mockups/studio-desk
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44492 Closing
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44496 Accepted
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44506 Accepted
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:44496 [GET] URI: /mockups/studio-desk/owner.html
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44496 Closing
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44518 Accepted
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:44506 [GET] URI: /mockups/member-app/packs.html
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44506 Closing
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44522 Accepted
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:44518 [GET] URI: /mockups/member-app/booked.html
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44518 Closing
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44536 Accepted
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:44522 [GET] URI: /mockups/member-app/class.html
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44522 Closing
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44546 Accepted
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:44536 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:35:51 2026] 127.0.0.1:44536 Closing
+[Wed Dec 2 00:35:51 2026] 127.0.0.1:44546 [GET] URI: /mockups/member-app
+[Wed Dec  2 00:35:52 2026] 127.0.0.1:44546 Closing
+[Wed Dec  2 00:35:52 2026] 127.0.0.1:44550 Accepted
+[Wed Dec 2 00:35:52 2026] 127.0.0.1:44550 [GET] URI: /larapilot/prd
+[Wed Dec  2 00:35:52 2026] 127.0.0.1:44550 Closing
+[Wed Dec  2 00:35:53 2026] 127.0.0.1:44562 Accepted
+[Wed Dec 2 00:35:53 2026] 127.0.0.1:44562 [GET] URI: /larapilot/inception
+[Wed Dec  2 00:35:53 2026] 127.0.0.1:44562 Closing
+[Wed Dec  2 00:35:54 2026] 127.0.0.1:44572 Accepted
+[Wed Dec 2 00:35:54 2026] 127.0.0.1:44572 [GET] URI: /larapilot/economics
+[Wed Dec  2 00:35:54 2026] 127.0.0.1:44572 Closing
+[Wed Dec  2 00:35:55 2026] 127.0.0.1:44586 Accepted
+[Wed Dec 2 00:35:55 2026] 127.0.0.1:44586 [GET] URI: /larapilot/economics
+[Wed Dec  2 00:35:55 2026] 127.0.0.1:44586 Closing
+[Wed Dec  2 00:35:56 2026] 127.0.0.1:44590 Accepted
+[Wed Dec 2 00:35:56 2026] 127.0.0.1:44590 [GET] URI: /larapilot/forecast
+[Wed Dec  2 00:35:56 2026] 127.0.0.1:44590 Closing
+[Wed Dec  2 00:35:57 2026] 127.0.0.1:44606 Accepted
+[Wed Dec 2 00:35:57 2026] 127.0.0.1:44606 [GET] URI: /larapilot/usage
+[Wed Dec  2 00:35:57 2026] 127.0.0.1:44606 Closing
+[Wed Dec  2 00:35:58 2026] 127.0.0.1:44618 Accepted
+[Wed Dec 2 00:35:58 2026] 127.0.0.1:44618 [GET] URI: /larapilot/mcp-servers
+[Wed Dec  2 00:35:58 2026] 127.0.0.1:44618 Closing
+[Wed Dec  2 00:35:59 2026] 127.0.0.1:44634 Accepted
+[Wed Dec 2 00:35:59 2026] 127.0.0.1:44634 [GET] URI: /larapilot/updates
+[Wed Dec  2 00:35:59 2026] 127.0.0.1:44634 Closing
+[Wed Dec  2 00:36:00 2026] 127.0.0.1:44640 Accepted
+[Wed Dec 2 00:36:00 2026] 127.0.0.1:44640 [GET] URI: /larapilot/updates
+[Wed Dec  2 00:36:00 2026] 127.0.0.1:44640 Closing
+[Wed Dec  2 00:36:01 2026] 127.0.0.1:41760 Accepted
+[Wed Dec 2 00:36:01 2026] 127.0.0.1:41760 [GET] URI: /larapilot/about
+[Wed Dec  2 00:36:01 2026] 127.0.0.1:41760 Closing
+[Wed Dec  2 00:36:02 2026] 127.0.0.1:41774 Accepted
+[Wed Dec 2 00:36:02 2026] 127.0.0.1:41774 [GET] URI: /larapilot/settings
+[Wed Dec  2 00:36:02 2026] 127.0.0.1:41774 Closing
+[Wed Dec  2 00:36:03 2026] 127.0.0.1:41776 Accepted
+[Wed Dec 2 00:36:03 2026] 127.0.0.1:41776 [GET] URI: /larapilot/skills
+[Wed Dec  2 00:36:03 2026] 127.0.0.1:41776 Closing
+[Wed Dec  2 00:36:04 2026] 127.0.0.1:41784 Accepted
+[Wed Dec 2 00:36:04 2026] 127.0.0.1:41784 [GET] URI: /larapilot/files/design-systems
+[Wed Dec  2 00:36:04 2026] 127.0.0.1:41784 Closing
+[Wed Dec  2 00:36:04 2026] 127.0.0.1:41790 Accepted
+[Wed Dec 2 00:36:04 2026] 127.0.0.1:41790 [GET] URI: /larapilot/database
+[Wed Dec  2 00:36:04 2026] 127.0.0.1:41790 Closing
+[Wed Dec  2 00:36:05 2026] 127.0.0.1:41804 Accepted
+[Wed Dec 2 00:36:05 2026] 127.0.0.1:41804 [GET] URI: /larapilot/database/bookings
+[Wed Dec  2 00:36:05 2026] 127.0.0.1:41804 Closing
+[Wed Dec  2 00:36:06 2026] 127.0.0.1:41814 Accepted
+[Wed Dec 2 00:36:06 2026] 127.0.0.1:41814 [GET] URI: /larapilot/database
+[Wed Dec  2 00:36:06 2026] 127.0.0.1:41814 Closing
+[Wed Dec  2 00:36:07 2026] 127.0.0.1:41822 Accepted
+[Wed Dec 2 00:36:07 2026] 127.0.0.1:41822 [GET] URI: /larapilot/logs
+[Wed Dec  2 00:36:07 2026] 127.0.0.1:41822 Closing
+[Wed Dec  2 00:36:09 2026] 127.0.0.1:41828 Accepted
+[Wed Dec 2 00:36:09 2026] 127.0.0.1:41828 [GET] URI: /larapilot/logs
+[Wed Dec  2 00:36:09 2026] 127.0.0.1:41828 Closing
+[Wed Dec  2 00:36:09 2026] 127.0.0.1:41844 Accepted
+[Wed Dec 2 00:36:09 2026] 127.0.0.1:41844 [GET] URI: /larapilot/laravel
+[Wed Dec  2 00:36:10 2026] 127.0.0.1:41844 Closing
+[Wed Dec  2 00:36:11 2026] 127.0.0.1:41858 Accepted
+[Wed Dec 2 00:36:11 2026] 127.0.0.1:41858 [GET] URI: /larapilot/laravel/schedule
+[Wed Dec  2 00:36:11 2026] 127.0.0.1:41858 Closing
+[Wed Dec  2 00:36:11 2026] 127.0.0.1:49780 Accepted
+[Wed Dec 2 00:36:11 2026] 127.0.0.1:49780 [GET] URI: /larapilot/laravel/queue
+[Wed Dec  2 00:36:11 2026] 127.0.0.1:49780 Closing
+[Wed Dec  2 00:36:12 2026] 127.0.0.1:49786 Accepted
+[Wed Dec 2 00:36:12 2026] 127.0.0.1:49786 [GET] URI: /larapilot/laravel/mail
+[Wed Dec  2 00:36:12 2026] 127.0.0.1:49786 Closing
+[Wed Dec  2 00:36:12 2026] 127.0.0.1:49792 Accepted
+[Wed Dec 2 00:36:12 2026] 127.0.0.1:49792 [GET] URI: /larapilot/laravel/mail/202611270812000000001dbbc6
+[Wed Dec  2 00:36:12 2026] 127.0.0.1:49792 Closing
+[Wed Dec  2 00:36:13 2026] 127.0.0.1:49794 Accepted
+[Wed Dec 2 00:36:13 2026] 127.0.0.1:49794 [GET] URI: /larapilot/laravel/dumps
+[Wed Dec  2 00:36:13 2026] 127.0.0.1:49794 Closing
+[Wed Dec  2 00:36:14 2026] 127.0.0.1:49808 Accepted
+[Wed Dec 2 00:36:14 2026] 127.0.0.1:49808 [GET] URI: /larapilot/git
+[Wed Dec  2 00:36:14 2026] 127.0.0.1:49808 Closing
+[Wed Dec  2 00:36:16 2026] 127.0.0.1:49816 Accepted
+[Wed Dec 2 00:36:16 2026] 127.0.0.1:49816 [GET] URI: /larapilot/security
+[Wed Dec  2 00:36:16 2026] 127.0.0.1:49816 Closing
+[Wed Dec  2 00:36:17 2026] 127.0.0.1:49824 Accepted
+[Wed Dec 2 00:36:17 2026] 127.0.0.1:49824 [GET] URI: /larapilot/sbom
+[Wed Dec  2 00:36:17 2026] 127.0.0.1:49824 Closing
+[Wed Dec  2 00:36:17 2026] 127.0.0.1:49838 Accepted
+[Wed Dec 2 00:36:17 2026] 127.0.0.1:49838 [GET] URI: /larapilot/errors
+[Wed Dec  2 00:36:18 2026] 127.0.0.1:49838 Closing
+[Wed Dec  2 00:36:18 2026] 127.0.0.1:49840 Accepted
+[Wed Dec 2 00:36:18 2026] 127.0.0.1:49840 [GET] URI: /larapilot/docs
+[Wed Dec  2 00:36:18 2026] 127.0.0.1:49840 Closing
+[Wed Dec  2 00:36:19 2026] 127.0.0.1:49842 Accepted
+[Wed Dec 2 00:36:19 2026] 127.0.0.1:49842 [GET] URI: /larapilot/anonymization
+[Wed Dec  2 00:36:19 2026] 127.0.0.1:49842 Closing
+[Wed Dec  2 00:36:21 2026] 127.0.0.1:51662 Accepted
+[Wed Dec 2 00:36:21 2026] 127.0.0.1:51662 [GET] URI: /larapilot/api-token
+[Wed Dec  2 00:36:21 2026] 127.0.0.1:51662 Closing
+[Wed Dec  2 00:36:28 2026] 127.0.0.1:51670 Accepted
+[Wed Dec 2 00:36:28 2026] 127.0.0.1:51670 [GET] URI: /larapilot/agent
+[Wed Dec  2 00:36:28 2026] 127.0.0.1:51670 Closing
+[Wed Dec  2 00:36:28 2026] 127.0.0.1:51684 Accepted
+[Wed Dec 2 00:36:28 2026] 127.0.0.1:51684 [GET] URI: /larapilot/agent/status
+[Wed Dec  2 00:36:28 2026] 127.0.0.1:51684 Closing
+[Wed Dec  2 00:36:31 2026] 127.0.0.1:43394 Accepted
+[Wed Dec 2 00:36:31 2026] 127.0.0.1:43394 [POST] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:36:31 2026] 127.0.0.1:43394 Closing
+[Wed Dec  2 00:36:31 2026] 127.0.0.1:43404 Accepted
+[Wed Dec 2 00:36:31 2026] 127.0.0.1:43404 [POST] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/send
+[Wed Dec  2 00:36:31 2026] 127.0.0.1:43404 Closing
+[Wed Dec  2 00:36:31 2026] 127.0.0.1:43414 Accepted
+[Wed Dec 2 00:36:31 2026] 127.0.0.1:43414 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:31 2026] 127.0.0.1:43414 Closing
+[Wed Dec  2 00:36:31 2026] 127.0.0.1:43416 Accepted
+[Wed Dec 2 00:36:31 2026] 127.0.0.1:43416 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:31 2026] 127.0.0.1:43416 Closing
+[Wed Dec  2 00:36:32 2026] 127.0.0.1:43418 Accepted
+[Wed Dec 2 00:36:32 2026] 127.0.0.1:43418 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:32 2026] 127.0.0.1:43418 Closing
+[Wed Dec  2 00:36:32 2026] 127.0.0.1:43432 Accepted
+[Wed Dec 2 00:36:32 2026] 127.0.0.1:43432 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:32 2026] 127.0.0.1:43432 Closing
+[Wed Dec  2 00:36:32 2026] 127.0.0.1:43436 Accepted
+[Wed Dec 2 00:36:32 2026] 127.0.0.1:43436 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:32 2026] 127.0.0.1:43436 Closing
+[Wed Dec  2 00:36:33 2026] 127.0.0.1:43440 Accepted
+[Wed Dec 2 00:36:33 2026] 127.0.0.1:43440 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:33 2026] 127.0.0.1:43440 Closing
+[Wed Dec  2 00:36:33 2026] 127.0.0.1:43446 Accepted
+[Wed Dec 2 00:36:33 2026] 127.0.0.1:43446 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:33 2026] 127.0.0.1:43446 Closing
+[Wed Dec  2 00:36:33 2026] 127.0.0.1:43454 Accepted
+[Wed Dec 2 00:36:33 2026] 127.0.0.1:43454 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:33 2026] 127.0.0.1:43454 Closing
+[Wed Dec  2 00:36:34 2026] 127.0.0.1:43468 Accepted
+[Wed Dec 2 00:36:34 2026] 127.0.0.1:43468 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:34 2026] 127.0.0.1:43468 Closing
+[Wed Dec  2 00:36:35 2026] 127.0.0.1:43476 Accepted
+[Wed Dec 2 00:36:35 2026] 127.0.0.1:43476 [POST] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/answer
+[Wed Dec  2 00:36:35 2026] 127.0.0.1:43476 Closing
+[Wed Dec  2 00:36:35 2026] 127.0.0.1:43484 Accepted
+[Wed Dec 2 00:36:35 2026] 127.0.0.1:43484 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:35 2026] 127.0.0.1:43484 Closing
+[Wed Dec  2 00:36:35 2026] 127.0.0.1:43488 Accepted
+[Wed Dec 2 00:36:35 2026] 127.0.0.1:43488 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:35 2026] 127.0.0.1:43488 Closing
+[Wed Dec  2 00:36:35 2026] 127.0.0.1:43494 Accepted
+[Wed Dec 2 00:36:35 2026] 127.0.0.1:43494 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:35 2026] 127.0.0.1:43494 Closing
+[Wed Dec  2 00:36:36 2026] 127.0.0.1:43510 Accepted
+[Wed Dec 2 00:36:36 2026] 127.0.0.1:43510 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:36 2026] 127.0.0.1:43510 Closing
+[Wed Dec  2 00:36:36 2026] 127.0.0.1:43516 Accepted
+[Wed Dec 2 00:36:36 2026] 127.0.0.1:43516 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:36 2026] 127.0.0.1:43516 Closing
+[Wed Dec  2 00:36:36 2026] 127.0.0.1:43528 Accepted
+[Wed Dec 2 00:36:36 2026] 127.0.0.1:43528 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:36 2026] 127.0.0.1:43528 Closing
+[Wed Dec  2 00:36:37 2026] 127.0.0.1:43536 Accepted
+[Wed Dec 2 00:36:37 2026] 127.0.0.1:43536 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:37 2026] 127.0.0.1:43536 Closing
+[Wed Dec  2 00:36:37 2026] 127.0.0.1:43542 Accepted
+[Wed Dec 2 00:36:37 2026] 127.0.0.1:43542 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:37 2026] 127.0.0.1:43542 Closing
+[Wed Dec  2 00:36:38 2026] 127.0.0.1:43544 Accepted
+[Wed Dec 2 00:36:38 2026] 127.0.0.1:43544 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:38 2026] 127.0.0.1:43544 Closing
+[Wed Dec  2 00:36:38 2026] 127.0.0.1:43556 Accepted
+[Wed Dec 2 00:36:38 2026] 127.0.0.1:43556 [GET] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:36:38 2026] 127.0.0.1:43556 Closing
+[Wed Dec  2 00:36:38 2026] 127.0.0.1:43560 Accepted
+[Wed Dec 2 00:36:38 2026] 127.0.0.1:43560 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:38 2026] 127.0.0.1:43560 Closing
+[Wed Dec  2 00:36:39 2026] 127.0.0.1:43562 Accepted
+[Wed Dec 2 00:36:39 2026] 127.0.0.1:43562 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:39 2026] 127.0.0.1:43562 Closing
+[Wed Dec  2 00:36:39 2026] 127.0.0.1:43574 Accepted
+[Wed Dec 2 00:36:39 2026] 127.0.0.1:43574 [POST] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/answer
+[Wed Dec  2 00:36:39 2026] 127.0.0.1:43574 Closing
+[Wed Dec  2 00:36:39 2026] 127.0.0.1:43578 Accepted
+[Wed Dec 2 00:36:39 2026] 127.0.0.1:43578 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:39 2026] 127.0.0.1:43578 Closing
+[Wed Dec  2 00:36:40 2026] 127.0.0.1:43584 Accepted
+[Wed Dec 2 00:36:40 2026] 127.0.0.1:43584 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:40 2026] 127.0.0.1:43584 Closing
+[Wed Dec  2 00:36:40 2026] 127.0.0.1:43586 Accepted
+[Wed Dec 2 00:36:40 2026] 127.0.0.1:43586 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:40 2026] 127.0.0.1:43586 Closing
+[Wed Dec  2 00:36:40 2026] 127.0.0.1:43598 Accepted
+[Wed Dec 2 00:36:40 2026] 127.0.0.1:43598 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:40 2026] 127.0.0.1:43598 Closing
+[Wed Dec  2 00:36:41 2026] 127.0.0.1:46810 Accepted
+[Wed Dec 2 00:36:41 2026] 127.0.0.1:46810 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:41 2026] 127.0.0.1:46810 Closing
+[Wed Dec  2 00:36:41 2026] 127.0.0.1:46824 Accepted
+[Wed Dec 2 00:36:41 2026] 127.0.0.1:46824 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:41 2026] 127.0.0.1:46824 Closing
+[Wed Dec  2 00:36:42 2026] 127.0.0.1:46830 Accepted
+[Wed Dec 2 00:36:42 2026] 127.0.0.1:46830 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:42 2026] 127.0.0.1:46830 Closing
+[Wed Dec  2 00:36:42 2026] 127.0.0.1:46836 Accepted
+[Wed Dec 2 00:36:42 2026] 127.0.0.1:46836 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:42 2026] 127.0.0.1:46836 Closing
+[Wed Dec  2 00:36:42 2026] 127.0.0.1:46848 Accepted
+[Wed Dec 2 00:36:42 2026] 127.0.0.1:46848 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:42 2026] 127.0.0.1:46848 Closing
+[Wed Dec  2 00:36:43 2026] 127.0.0.1:46850 Accepted
+[Wed Dec 2 00:36:43 2026] 127.0.0.1:46850 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:43 2026] 127.0.0.1:46850 Closing
+[Wed Dec  2 00:36:44 2026] 127.0.0.1:46854 Accepted
+[Wed Dec 2 00:36:44 2026] 127.0.0.1:46854 [POST] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/answer
+[Wed Dec  2 00:36:44 2026] 127.0.0.1:46854 Closing
+[Wed Dec  2 00:36:44 2026] 127.0.0.1:46870 Accepted
+[Wed Dec 2 00:36:44 2026] 127.0.0.1:46870 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:44 2026] 127.0.0.1:46870 Closing
+[Wed Dec  2 00:36:44 2026] 127.0.0.1:46884 Accepted
+[Wed Dec 2 00:36:44 2026] 127.0.0.1:46884 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:44 2026] 127.0.0.1:46884 Closing
+[Wed Dec  2 00:36:44 2026] 127.0.0.1:46892 Accepted
+[Wed Dec 2 00:36:44 2026] 127.0.0.1:46892 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:44 2026] 127.0.0.1:46892 Closing
+[Wed Dec  2 00:36:45 2026] 127.0.0.1:46896 Accepted
+[Wed Dec 2 00:36:45 2026] 127.0.0.1:46896 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:45 2026] 127.0.0.1:46896 Closing
+[Wed Dec  2 00:36:45 2026] 127.0.0.1:46898 Accepted
+[Wed Dec 2 00:36:45 2026] 127.0.0.1:46898 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:45 2026] 127.0.0.1:46898 Closing
+[Wed Dec  2 00:36:45 2026] 127.0.0.1:46910 Accepted
+[Wed Dec 2 00:36:45 2026] 127.0.0.1:46910 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:45 2026] 127.0.0.1:46910 Closing
+[Wed Dec  2 00:36:46 2026] 127.0.0.1:46918 Accepted
+[Wed Dec 2 00:36:46 2026] 127.0.0.1:46918 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:46 2026] 127.0.0.1:46918 Closing
+[Wed Dec  2 00:36:46 2026] 127.0.0.1:46930 Accepted
+[Wed Dec 2 00:36:46 2026] 127.0.0.1:46930 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:46 2026] 127.0.0.1:46930 Closing
+[Wed Dec  2 00:36:46 2026] 127.0.0.1:46936 Accepted
+[Wed Dec 2 00:36:46 2026] 127.0.0.1:46936 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:46 2026] 127.0.0.1:46936 Closing
+[Wed Dec  2 00:36:47 2026] 127.0.0.1:46948 Accepted
+[Wed Dec 2 00:36:47 2026] 127.0.0.1:46948 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:47 2026] 127.0.0.1:46948 Closing
+[Wed Dec  2 00:36:47 2026] 127.0.0.1:46952 Accepted
+[Wed Dec 2 00:36:47 2026] 127.0.0.1:46952 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:47 2026] 127.0.0.1:46952 Closing
+[Wed Dec  2 00:36:48 2026] 127.0.0.1:46966 Accepted
+[Wed Dec 2 00:36:48 2026] 127.0.0.1:46966 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:48 2026] 127.0.0.1:46966 Closing
+[Wed Dec  2 00:36:48 2026] 127.0.0.1:46974 Accepted
+[Wed Dec 2 00:36:48 2026] 127.0.0.1:46974 [GET] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:36:48 2026] 127.0.0.1:46974 Closing
+[Wed Dec  2 00:36:48 2026] 127.0.0.1:46990 Accepted
+[Wed Dec 2 00:36:48 2026] 127.0.0.1:46990 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:48 2026] 127.0.0.1:46990 Closing
+[Wed Dec  2 00:36:48 2026] 127.0.0.1:47002 Accepted
+[Wed Dec 2 00:36:48 2026] 127.0.0.1:47002 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:48 2026] 127.0.0.1:47002 Closing
+[Wed Dec  2 00:36:49 2026] 127.0.0.1:47016 Accepted
+[Wed Dec 2 00:36:49 2026] 127.0.0.1:47016 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:49 2026] 127.0.0.1:47016 Closing
+[Wed Dec  2 00:36:49 2026] 127.0.0.1:47032 Accepted
+[Wed Dec 2 00:36:49 2026] 127.0.0.1:47032 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:49 2026] 127.0.0.1:47032 Closing
+[Wed Dec  2 00:36:49 2026] 127.0.0.1:47040 Accepted
+[Wed Dec 2 00:36:49 2026] 127.0.0.1:47040 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:49 2026] 127.0.0.1:47040 Closing
+[Wed Dec  2 00:36:52 2026] 127.0.0.1:58668 Accepted
+[Wed Dec 2 00:36:52 2026] 127.0.0.1:58668 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:52 2026] 127.0.0.1:58668 Closing
+[Wed Dec  2 00:36:53 2026] 127.0.0.1:58676 Accepted
+[Wed Dec 2 00:36:53 2026] 127.0.0.1:58676 [GET] URI: /larapilot/agent/status
+[Wed Dec  2 00:36:53 2026] 127.0.0.1:58676 Closing
+[Wed Dec  2 00:36:54 2026] 127.0.0.1:58680 Accepted
+[Wed Dec 2 00:36:54 2026] 127.0.0.1:58680 [GET] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:36:54 2026] 127.0.0.1:58680 Closing
+[Wed Dec  2 00:36:54 2026] 127.0.0.1:58686 Accepted
+[Wed Dec 2 00:36:54 2026] 127.0.0.1:58686 [GET] URI: /larapilot/agent
+[Wed Dec  2 00:36:55 2026] 127.0.0.1:58686 Closing
+[Wed Dec  2 00:36:55 2026] 127.0.0.1:58702 Accepted
+[Wed Dec 2 00:36:55 2026] 127.0.0.1:58702 [GET] URI: /larapilot/agent/status
+[Wed Dec  2 00:36:55 2026] 127.0.0.1:58702 Closing
+[Wed Dec  2 00:36:55 2026] 127.0.0.1:58708 Accepted
+[Wed Dec 2 00:36:55 2026] 127.0.0.1:58708 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:55 2026] 127.0.0.1:58708 Closing
+[Wed Dec  2 00:36:55 2026] 127.0.0.1:58712 Accepted
+[Wed Dec 2 00:36:55 2026] 127.0.0.1:58712 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:55 2026] 127.0.0.1:58712 Closing
+[Wed Dec  2 00:36:56 2026] 127.0.0.1:58724 Accepted
+[Wed Dec 2 00:36:56 2026] 127.0.0.1:58724 [GET] URI: /larapilot/agent
+[Wed Dec  2 00:36:56 2026] 127.0.0.1:58724 Closing
+[Wed Dec  2 00:36:56 2026] 127.0.0.1:58740 Accepted
+[Wed Dec 2 00:36:56 2026] 127.0.0.1:58740 [GET] URI: /larapilot/agent/status
+[Wed Dec  2 00:36:57 2026] 127.0.0.1:58740 Closing
+[Wed Dec  2 00:36:57 2026] 127.0.0.1:58752 Accepted
+[Wed Dec 2 00:36:57 2026] 127.0.0.1:58752 [GET] URI: /larapilot/agent/conversations/ad412b30d2b0c6cb/events
+[Wed Dec  2 00:36:57 2026] 127.0.0.1:58752 Closing
+[Wed Dec  2 00:36:58 2026] 127.0.0.1:58762 Accepted
+[Wed Dec 2 00:36:58 2026] 127.0.0.1:58762 [GET] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:36:58 2026] 127.0.0.1:58762 Closing
+[Wed Dec  2 00:36:58 2026] 127.0.0.1:58772 Accepted
+[Wed Dec 2 00:36:58 2026] 127.0.0.1:58772 [GET] URI: /larapilot
+[Wed Dec  2 00:36:58 2026] 127.0.0.1:58772 Closing
+[Wed Dec  2 00:36:59 2026] 127.0.0.1:58776 Accepted
+[Wed Dec 2 00:36:59 2026] 127.0.0.1:58776 [GET] URI: /larapilot/specs/US-015
+[Wed Dec  2 00:36:59 2026] 127.0.0.1:58776 Closing
+[Wed Dec  2 00:36:59 2026] 127.0.0.1:58790 Accepted
+[Wed Dec 2 00:36:59 2026] 127.0.0.1:58790 [GET] URI: /mockups/studio-desk/owner.html
+[Wed Dec  2 00:36:59 2026] 127.0.0.1:58790 Closing
+[Wed Dec  2 00:37:02 2026] 127.0.0.1:46718 Accepted
+[Wed Dec 2 00:37:02 2026] 127.0.0.1:46718 [GET] URI: /larapilot
+[Wed Dec  2 00:37:02 2026] 127.0.0.1:46718 Closing
+[Wed Dec  2 00:37:11 2026] 127.0.0.1:51962 Accepted
+[Wed Dec 2 00:37:11 2026] 127.0.0.1:51962 [GET] URI: /larapilot/search.json
+[Wed Dec  2 00:37:11 2026] 127.0.0.1:51962 Closing
+[Wed Dec  2 00:37:13 2026] 127.0.0.1:51976 Accepted
+[Wed Dec 2 00:37:13 2026] 127.0.0.1:51976 [GET] URI: /larapilot/specs/US-006
+[Wed Dec  2 00:37:13 2026] 127.0.0.1:51976 Closing
+[Wed Dec  2 00:37:13 2026] 127.0.0.1:51986 Accepted
+[Wed Dec 2 00:37:13 2026] 127.0.0.1:51986 [GET] URI: /mockups/member-app/waitlist.html
+[Wed Dec  2 00:37:13 2026] 127.0.0.1:51986 Closing
+[Wed Dec  2 00:37:28 2026] 127.0.0.1:50760 Accepted
+[Wed Dec 2 00:37:28 2026] 127.0.0.1:50760 [GET] URI: /larapilot/plan
+[Wed Dec  2 00:37:28 2026] 127.0.0.1:50760 Closing
+[Wed Dec  2 00:37:31 2026] 127.0.0.1:41724 Accepted
+[Wed Dec 2 00:37:31 2026] 127.0.0.1:41724 [GET] URI: /larapilot/plan
+[Wed Dec  2 00:37:31 2026] 127.0.0.1:41724 Closing
+[Wed Dec  2 00:37:36 2026] 127.0.0.1:41726 Accepted
+[Wed Dec 2 00:37:36 2026] 127.0.0.1:41726 [GET] URI: /larapilot/economics
+[Wed Dec  2 00:37:36 2026] 127.0.0.1:41726 Closing
+[Wed Dec  2 00:37:42 2026] 127.0.0.1:45408 Accepted
+[Wed Dec 2 00:37:42 2026] 127.0.0.1:45408 [GET] URI: /larapilot/mcp-servers
+[Wed Dec  2 00:37:42 2026] 127.0.0.1:45408 Closing
+[Wed Dec  2 00:37:47 2026] 127.0.0.1:45416 Accepted
+[Wed Dec 2 00:37:47 2026] 127.0.0.1:45416 [GET] URI: /larapilot
+[Wed Dec  2 00:37:47 2026] 127.0.0.1:45416 Closing
+[Wed Dec  2 00:38:07 2026] 127.0.0.1:60114 Accepted
+[Wed Dec 2 00:38:07 2026] 127.0.0.1:60114 [GET] URI: /larapilot
+[Wed Dec  2 00:38:07 2026] 127.0.0.1:60114 Closing
+[Wed Dec  2 00:38:15 2026] 127.0.0.1:44916 Accepted
+[Wed Dec 2 00:38:15 2026] 127.0.0.1:44916 [GET] URI: /larapilot/agent
+[Wed Dec  2 00:38:15 2026] 127.0.0.1:44916 Closing
+[Wed Dec  2 00:38:15 2026] 127.0.0.1:44920 Accepted
+[Wed Dec 2 00:38:15 2026] 127.0.0.1:44920 [GET] URI: /larapilot/agent/status
+[Wed Dec  2 00:38:16 2026] 127.0.0.1:44920 Closing
+[Wed Dec  2 00:38:24 2026] 127.0.0.1:35206 Accepted
+[Wed Dec 2 00:38:24 2026] 127.0.0.1:35206 [POST] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:38:24 2026] 127.0.0.1:35206 Closing
+[Wed Dec  2 00:38:24 2026] 127.0.0.1:35210 Accepted
+[Wed Dec 2 00:38:24 2026] 127.0.0.1:35210 [POST] URI: /larapilot/agent/conversations/182a4dd9a0389887/send
+[Wed Dec  2 00:38:24 2026] 127.0.0.1:35210 Closing
+[Wed Dec  2 00:38:24 2026] 127.0.0.1:35220 Accepted
+[Wed Dec 2 00:38:24 2026] 127.0.0.1:35220 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:24 2026] 127.0.0.1:35220 Closing
+[Wed Dec  2 00:38:24 2026] 127.0.0.1:35228 Accepted
+[Wed Dec 2 00:38:24 2026] 127.0.0.1:35228 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:24 2026] 127.0.0.1:35228 Closing
+[Wed Dec  2 00:38:25 2026] 127.0.0.1:35230 Accepted
+[Wed Dec 2 00:38:25 2026] 127.0.0.1:35230 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:25 2026] 127.0.0.1:35230 Closing
+[Wed Dec  2 00:38:25 2026] 127.0.0.1:35242 Accepted
+[Wed Dec 2 00:38:25 2026] 127.0.0.1:35242 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:25 2026] 127.0.0.1:35242 Closing
+[Wed Dec  2 00:38:25 2026] 127.0.0.1:35258 Accepted
+[Wed Dec 2 00:38:25 2026] 127.0.0.1:35258 [GET] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:38:25 2026] 127.0.0.1:35258 Closing
+[Wed Dec  2 00:38:25 2026] 127.0.0.1:35274 Accepted
+[Wed Dec 2 00:38:25 2026] 127.0.0.1:35274 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:25 2026] 127.0.0.1:35274 Closing
+[Wed Dec  2 00:38:26 2026] 127.0.0.1:35282 Accepted
+[Wed Dec 2 00:38:26 2026] 127.0.0.1:35282 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:26 2026] 127.0.0.1:35282 Closing
+[Wed Dec  2 00:38:26 2026] 127.0.0.1:35296 Accepted
+[Wed Dec 2 00:38:26 2026] 127.0.0.1:35296 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:26 2026] 127.0.0.1:35296 Closing
+[Wed Dec  2 00:38:26 2026] 127.0.0.1:35300 Accepted
+[Wed Dec 2 00:38:26 2026] 127.0.0.1:35300 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:27 2026] 127.0.0.1:35300 Closing
+[Wed Dec  2 00:38:27 2026] 127.0.0.1:35316 Accepted
+[Wed Dec 2 00:38:27 2026] 127.0.0.1:35316 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:27 2026] 127.0.0.1:35316 Closing
+[Wed Dec  2 00:38:28 2026] 127.0.0.1:35318 Accepted
+[Wed Dec 2 00:38:28 2026] 127.0.0.1:35318 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:28 2026] 127.0.0.1:35318 Closing
+[Wed Dec  2 00:38:29 2026] 127.0.0.1:35320 Accepted
+[Wed Dec 2 00:38:29 2026] 127.0.0.1:35320 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:29 2026] 127.0.0.1:35320 Closing
+[Wed Dec  2 00:38:30 2026] 127.0.0.1:35326 Accepted
+[Wed Dec 2 00:38:30 2026] 127.0.0.1:35326 [POST] URI: /larapilot/agent/conversations/182a4dd9a0389887/answer
+[Wed Dec  2 00:38:30 2026] 127.0.0.1:35326 Closing
+[Wed Dec  2 00:38:30 2026] 127.0.0.1:35334 Accepted
+[Wed Dec 2 00:38:30 2026] 127.0.0.1:35334 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:30 2026] 127.0.0.1:35334 Closing
+[Wed Dec  2 00:38:31 2026] 127.0.0.1:35336 Accepted
+[Wed Dec 2 00:38:31 2026] 127.0.0.1:35336 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:31 2026] 127.0.0.1:35336 Closing
+[Wed Dec  2 00:38:31 2026] 127.0.0.1:34892 Accepted
+[Wed Dec 2 00:38:31 2026] 127.0.0.1:34892 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:31 2026] 127.0.0.1:34892 Closing
+[Wed Dec  2 00:38:31 2026] 127.0.0.1:34898 Accepted
+[Wed Dec 2 00:38:31 2026] 127.0.0.1:34898 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:31 2026] 127.0.0.1:34898 Closing
+[Wed Dec  2 00:38:32 2026] 127.0.0.1:34904 Accepted
+[Wed Dec 2 00:38:32 2026] 127.0.0.1:34904 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:32 2026] 127.0.0.1:34904 Closing
+[Wed Dec  2 00:38:32 2026] 127.0.0.1:34912 Accepted
+[Wed Dec 2 00:38:32 2026] 127.0.0.1:34912 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:32 2026] 127.0.0.1:34912 Closing
+[Wed Dec  2 00:38:32 2026] 127.0.0.1:34920 Accepted
+[Wed Dec 2 00:38:32 2026] 127.0.0.1:34920 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:32 2026] 127.0.0.1:34920 Closing
+[Wed Dec  2 00:38:33 2026] 127.0.0.1:34924 Accepted
+[Wed Dec 2 00:38:33 2026] 127.0.0.1:34924 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:33 2026] 127.0.0.1:34924 Closing
+[Wed Dec  2 00:38:33 2026] 127.0.0.1:34938 Accepted
+[Wed Dec 2 00:38:33 2026] 127.0.0.1:34938 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:33 2026] 127.0.0.1:34938 Closing
+[Wed Dec  2 00:38:34 2026] 127.0.0.1:34944 Accepted
+[Wed Dec 2 00:38:34 2026] 127.0.0.1:34944 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:34 2026] 127.0.0.1:34944 Closing
+[Wed Dec  2 00:38:35 2026] 127.0.0.1:34960 Accepted
+[Wed Dec 2 00:38:35 2026] 127.0.0.1:34960 [GET] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:38:35 2026] 127.0.0.1:34960 Closing
+[Wed Dec  2 00:38:36 2026] 127.0.0.1:34962 Accepted
+[Wed Dec 2 00:38:36 2026] 127.0.0.1:34962 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:36 2026] 127.0.0.1:34962 Closing
+[Wed Dec  2 00:38:37 2026] 127.0.0.1:34974 Accepted
+[Wed Dec 2 00:38:37 2026] 127.0.0.1:34974 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:37 2026] 127.0.0.1:34974 Closing
+[Wed Dec  2 00:38:38 2026] 127.0.0.1:34986 Accepted
+[Wed Dec 2 00:38:38 2026] 127.0.0.1:34986 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:38 2026] 127.0.0.1:34986 Closing
+[Wed Dec  2 00:38:39 2026] 127.0.0.1:34992 Accepted
+[Wed Dec 2 00:38:39 2026] 127.0.0.1:34992 [POST] URI: /larapilot/agent/conversations/182a4dd9a0389887/answer
+[Wed Dec  2 00:38:39 2026] 127.0.0.1:34992 Closing
+[Wed Dec  2 00:38:39 2026] 127.0.0.1:35000 Accepted
+[Wed Dec 2 00:38:39 2026] 127.0.0.1:35000 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:39 2026] 127.0.0.1:35000 Closing
+[Wed Dec  2 00:38:39 2026] 127.0.0.1:35002 Accepted
+[Wed Dec 2 00:38:39 2026] 127.0.0.1:35002 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:39 2026] 127.0.0.1:35002 Closing
+[Wed Dec  2 00:38:39 2026] 127.0.0.1:35010 Accepted
+[Wed Dec 2 00:38:39 2026] 127.0.0.1:35010 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:39 2026] 127.0.0.1:35010 Closing
+[Wed Dec  2 00:38:40 2026] 127.0.0.1:35026 Accepted
+[Wed Dec 2 00:38:40 2026] 127.0.0.1:35026 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:40 2026] 127.0.0.1:35026 Closing
+[Wed Dec  2 00:38:40 2026] 127.0.0.1:35038 Accepted
+[Wed Dec 2 00:38:40 2026] 127.0.0.1:35038 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:40 2026] 127.0.0.1:35038 Closing
+[Wed Dec  2 00:38:41 2026] 127.0.0.1:35044 Accepted
+[Wed Dec 2 00:38:41 2026] 127.0.0.1:35044 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:41 2026] 127.0.0.1:35044 Closing
+[Wed Dec  2 00:38:41 2026] 127.0.0.1:49640 Accepted
+[Wed Dec 2 00:38:41 2026] 127.0.0.1:49640 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:41 2026] 127.0.0.1:49640 Closing
+[Wed Dec  2 00:38:41 2026] 127.0.0.1:49652 Accepted
+[Wed Dec 2 00:38:41 2026] 127.0.0.1:49652 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:41 2026] 127.0.0.1:49652 Closing
+[Wed Dec  2 00:38:42 2026] 127.0.0.1:49660 Accepted
+[Wed Dec 2 00:38:42 2026] 127.0.0.1:49660 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:42 2026] 127.0.0.1:49660 Closing
+[Wed Dec  2 00:38:43 2026] 127.0.0.1:49676 Accepted
+[Wed Dec 2 00:38:43 2026] 127.0.0.1:49676 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:43 2026] 127.0.0.1:49676 Closing
+[Wed Dec  2 00:38:44 2026] 127.0.0.1:49682 Accepted
+[Wed Dec 2 00:38:44 2026] 127.0.0.1:49682 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:44 2026] 127.0.0.1:49682 Closing
+[Wed Dec  2 00:38:45 2026] 127.0.0.1:49690 Accepted
+[Wed Dec 2 00:38:45 2026] 127.0.0.1:49690 [GET] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:38:45 2026] 127.0.0.1:49690 Closing
+[Wed Dec  2 00:38:45 2026] 127.0.0.1:49696 Accepted
+[Wed Dec 2 00:38:45 2026] 127.0.0.1:49696 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:45 2026] 127.0.0.1:49696 Closing
+[Wed Dec  2 00:38:45 2026] 127.0.0.1:49698 Accepted
+[Wed Dec 2 00:38:45 2026] 127.0.0.1:49698 [POST] URI: /larapilot/agent/conversations/182a4dd9a0389887/answer
+[Wed Dec  2 00:38:45 2026] 127.0.0.1:49698 Closing
+[Wed Dec  2 00:38:45 2026] 127.0.0.1:49702 Accepted
+[Wed Dec 2 00:38:45 2026] 127.0.0.1:49702 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:45 2026] 127.0.0.1:49702 Closing
+[Wed Dec  2 00:38:46 2026] 127.0.0.1:49718 Accepted
+[Wed Dec 2 00:38:46 2026] 127.0.0.1:49718 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:46 2026] 127.0.0.1:49718 Closing
+[Wed Dec  2 00:38:46 2026] 127.0.0.1:49730 Accepted
+[Wed Dec 2 00:38:46 2026] 127.0.0.1:49730 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:46 2026] 127.0.0.1:49730 Closing
+[Wed Dec  2 00:38:47 2026] 127.0.0.1:49734 Accepted
+[Wed Dec 2 00:38:47 2026] 127.0.0.1:49734 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:47 2026] 127.0.0.1:49734 Closing
+[Wed Dec  2 00:38:47 2026] 127.0.0.1:49746 Accepted
+[Wed Dec 2 00:38:47 2026] 127.0.0.1:49746 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:47 2026] 127.0.0.1:49746 Closing
+[Wed Dec  2 00:38:47 2026] 127.0.0.1:49760 Accepted
+[Wed Dec 2 00:38:47 2026] 127.0.0.1:49760 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:47 2026] 127.0.0.1:49760 Closing
+[Wed Dec  2 00:38:48 2026] 127.0.0.1:49768 Accepted
+[Wed Dec 2 00:38:48 2026] 127.0.0.1:49768 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:48 2026] 127.0.0.1:49768 Closing
+[Wed Dec  2 00:38:48 2026] 127.0.0.1:49784 Accepted
+[Wed Dec 2 00:38:48 2026] 127.0.0.1:49784 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:48 2026] 127.0.0.1:49784 Closing
+[Wed Dec  2 00:38:48 2026] 127.0.0.1:49786 Accepted
+[Wed Dec 2 00:38:48 2026] 127.0.0.1:49786 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:49 2026] 127.0.0.1:49786 Closing
+[Wed Dec  2 00:38:49 2026] 127.0.0.1:49788 Accepted
+[Wed Dec 2 00:38:49 2026] 127.0.0.1:49788 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:49 2026] 127.0.0.1:49788 Closing
+[Wed Dec  2 00:38:49 2026] 127.0.0.1:49804 Accepted
+[Wed Dec 2 00:38:49 2026] 127.0.0.1:49804 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:49 2026] 127.0.0.1:49804 Closing
+[Wed Dec  2 00:38:50 2026] 127.0.0.1:49808 Accepted
+[Wed Dec 2 00:38:50 2026] 127.0.0.1:49808 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:50 2026] 127.0.0.1:49808 Closing
+[Wed Dec  2 00:38:50 2026] 127.0.0.1:49822 Accepted
+[Wed Dec 2 00:38:50 2026] 127.0.0.1:49822 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:50 2026] 127.0.0.1:49822 Closing
+[Wed Dec  2 00:38:50 2026] 127.0.0.1:49828 Accepted
+[Wed Dec 2 00:38:50 2026] 127.0.0.1:49828 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:50 2026] 127.0.0.1:49828 Closing
+[Wed Dec  2 00:38:51 2026] 127.0.0.1:60620 Accepted
+[Wed Dec 2 00:38:51 2026] 127.0.0.1:60620 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:51 2026] 127.0.0.1:60620 Closing
+[Wed Dec  2 00:38:51 2026] 127.0.0.1:60626 Accepted
+[Wed Dec 2 00:38:51 2026] 127.0.0.1:60626 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:51 2026] 127.0.0.1:60626 Closing
+[Wed Dec  2 00:38:51 2026] 127.0.0.1:60634 Accepted
+[Wed Dec 2 00:38:51 2026] 127.0.0.1:60634 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:51 2026] 127.0.0.1:60634 Closing
+[Wed Dec  2 00:38:55 2026] 127.0.0.1:60648 Accepted
+[Wed Dec 2 00:38:55 2026] 127.0.0.1:60648 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:55 2026] 127.0.0.1:60648 Closing
+[Wed Dec  2 00:38:55 2026] 127.0.0.1:60650 Accepted
+[Wed Dec 2 00:38:55 2026] 127.0.0.1:60650 [GET] URI: /larapilot/agent/conversations
+[Wed Dec  2 00:38:55 2026] 127.0.0.1:60650 Closing
+[Wed Dec  2 00:38:58 2026] 127.0.0.1:60666 Accepted
+[Wed Dec 2 00:38:58 2026] 127.0.0.1:60666 [GET] URI: /larapilot/agent/conversations/182a4dd9a0389887/events
+[Wed Dec  2 00:38:58 2026] 127.0.0.1:60666 Closing
+[Wed Dec  2 00:38:58 2026] 127.0.0.1:60680 Accepted
+[Wed Dec 2 00:38:58 2026] 127.0.0.1:60680 [GET] URI: /larapilot
+[Wed Dec  2 00:38:58 2026] 127.0.0.1:60680 Closing

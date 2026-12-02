@@ -1,0 +1,13 @@
+search eval → true
+search-dark eval → true
+spec-diagrams eval → true
+spec-architecture eval → true
+spec-mockups eval → true
+spec-criteria eval → true
+spec-verify eval → true
+spec-payments eval → true
+updates-run eval → true
+logs eval → true
+git eval → true
+anonymization eval → true
+signed in, now at http://staging.fernway.test/larapilot

@@ -1,0 +1,148 @@
+[Wed Dec  2 00:34:56 2026] PHP 8.4.28 Development Server (http://127.0.0.1:8849) started
+[Wed Dec  2 00:34:57 2026] 127.0.0.1:42142 Accepted
+[Wed Dec 2 00:34:57 2026] 127.0.0.1:42142 [GET] URI: /studios/tidal-yoga/timetable
+[Wed Dec  2 00:34:57 2026] 127.0.0.1:42142 Closing
+[Wed Dec  2 00:34:57 2026] 127.0.0.1:42148 Accepted
+[Wed Dec 2 00:34:57 2026] 127.0.0.1:42148 [POST] URI: /sessions/138/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42148 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42154 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42154 [POST] URI: /sessions/146/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42154 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42156 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42156 [POST] URI: /sessions/158/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42156 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42164 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42164 [POST] URI: /sessions/170/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42164 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42172 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42172 [POST] URI: /sessions/139/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42172 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42186 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42186 [POST] URI: /sessions/148/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42186 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42202 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42202 [POST] URI: /sessions/161/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42202 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42212 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42212 [POST] URI: /sessions/135/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42212 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42218 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42218 [POST] URI: /sessions/147/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42218 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42222 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42222 [POST] URI: /sessions/160/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42222 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42234 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42234 [POST] URI: /sessions/145/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42234 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42242 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42242 [POST] URI: /sessions/141/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42242 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42254 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42254 [POST] URI: /sessions/153/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42254 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42258 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42258 [POST] URI: /sessions/142/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42258 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42268 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42268 [POST] URI: /sessions/137/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42268 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42278 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42278 [POST] URI: /sessions/149/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42278 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42284 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42284 [POST] URI: /sessions/138/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42284 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42298 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42298 [POST] URI: /sessions/146/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42298 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42306 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42306 [POST] URI: /sessions/158/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42306 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42318 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42318 [POST] URI: /sessions/170/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42318 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42326 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42326 [POST] URI: /sessions/139/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42326 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42330 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42330 [POST] URI: /sessions/148/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42330 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42336 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42336 [POST] URI: /sessions/143/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42336 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42344 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42344 [POST] URI: /sessions/144/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42344 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42352 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42352 [POST] URI: /sessions/144/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42352 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42362 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42362 [POST] URI: /sessions/144/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42362 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42368 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42368 [POST] URI: /sessions/144/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42368 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42380 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42380 [POST] URI: /sessions/144/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42380 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42386 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42386 [POST] URI: /sessions/144/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42386 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42388 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42388 [POST] URI: /sessions/144/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42388 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42394 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42394 [POST] URI: /sessions/135/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42394 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42396 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42396 [POST] URI: /sessions/135/bookings
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42396 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42398 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42398 [POST] URI: /bookings/1329/check-in
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42398 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42404 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42404 [POST] URI: /bookings/1330/check-in
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42404 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42408 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42408 [POST] URI: /bookings/1331/check-in
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42408 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42412 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42412 [POST] URI: /bookings/1332/check-in
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42412 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42426 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42426 [POST] URI: /bookings/1333/check-in
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42426 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42428 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42428 [POST] URI: /bookings/1334/check-in
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42428 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42436 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42436 [DELETE] URI: /bookings/1407
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42436 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42448 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42448 [DELETE] URI: /bookings/1408
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42448 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42452 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42452 [DELETE] URI: /bookings/2216
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42452 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42454 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42454 [DELETE] URI: /bookings/2217
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42454 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42462 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42462 [DELETE] URI: /bookings/2218
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42462 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42476 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42476 [POST] URI: /sessions/144/waitlist
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42476 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42488 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42488 [POST] URI: /sessions/144/waitlist
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42488 Closing
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42494 Accepted
+[Wed Dec 2 00:34:58 2026] 127.0.0.1:42494 [DELETE] URI: /bookings/1465
+[Wed Dec  2 00:34:58 2026] 127.0.0.1:42494 Closing
+[Wed Dec  2 00:34:59 2026] 127.0.0.1:42506 Accepted
+[Wed Dec 2 00:34:59 2026] 127.0.0.1:42506 [DELETE] URI: /bookings/1539
+[Wed Dec  2 00:34:59 2026] 127.0.0.1:42506 Closing
+[Wed Dec  2 00:35:00 2026] 127.0.0.1:42522 Accepted
+[Wed Dec 2 00:35:00 2026] 127.0.0.1:42522 [GET] URI: /studios/tidal-yoga/timetable
+[Wed Dec  2 00:35:00 2026] 127.0.0.1:42522 Closing

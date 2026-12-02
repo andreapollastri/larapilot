@@ -1,0 +1,20 @@
+{
+    "id": "ad412b30d2b0c6cb",
+    "title": "/larapilot-plan US-015",
+    "agent": "claude",
+    "model": "",
+    "mode": "default",
+    "effort": "",
+    "session_id": "457dac40-09de-4978-ab01-9c39e03d2dad",
+    "session_agent": "claude",
+    "status": "idle",
+    "pending": [],
+    "rules": [
+        "Bash(php artisan larapilot:*)"
+    ],
+    "turns": 1,
+    "launched_at": 1796171791,
+    "actor": "dashboard",
+    "created_at": "2026-12-02T00:36:31+00:00",
+    "updated_at": "2026-12-02T00:36:49+00:00"
+}

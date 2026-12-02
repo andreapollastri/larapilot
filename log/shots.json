@@ -1,0 +1,702 @@
+[
+ {
+  "name": "board",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/board.webp",
+  "at": "http://fernway.test/larapilot",
+  "title": "Board — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "board-dark",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/board-dark.webp",
+  "at": "http://fernway.test/larapilot",
+  "title": "Board — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "board-mobile",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/board-mobile.webp",
+  "at": "http://fernway.test/larapilot",
+  "title": "Board — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "board-versions",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/board-versions.webp",
+  "at": "http://fernway.test/larapilot?group=version",
+  "title": "Board — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "search",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/search.webp",
+  "at": "http://fernway.test/larapilot",
+  "title": "Board — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "search-dark",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/search-dark.webp",
+  "at": "http://fernway.test/larapilot",
+  "title": "Board — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "search-page",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/search-page.webp",
+  "at": "http://fernway.test/larapilot/search?q=booking",
+  "title": "Search: booking — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec.webp",
+  "at": "http://fernway.test/larapilot/specs/US-006",
+  "title": "US-006 — Dashboard",
+  "status": [
+   200,
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-dark",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-dark.webp",
+  "at": "http://fernway.test/larapilot/specs/US-006",
+  "title": "US-006 — Dashboard",
+  "status": [
+   200,
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-diagrams",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-diagrams.webp",
+  "at": "http://fernway.test/larapilot/specs/US-006",
+  "title": "US-006 — Dashboard",
+  "status": [
+   200,
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-architecture",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-architecture.webp",
+  "at": "http://fernway.test/larapilot/specs/US-006",
+  "title": "US-006 — Dashboard",
+  "status": [
+   200,
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-mockups",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-mockups.webp",
+  "at": "http://fernway.test/larapilot/specs/US-006",
+  "title": "US-006 — Dashboard",
+  "status": [
+   200,
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-criteria",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-criteria.webp",
+  "at": "http://fernway.test/larapilot/specs/US-006",
+  "title": "US-006 — Dashboard",
+  "status": [
+   200,
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-verify",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-verify.webp",
+  "at": "http://fernway.test/larapilot/specs/US-006",
+  "title": "US-006 — Dashboard",
+  "status": [
+   200,
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-payments",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-payments.webp",
+  "at": "http://fernway.test/larapilot/specs/US-010",
+  "title": "US-010 — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-questions",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-questions.webp",
+  "at": "http://fernway.test/larapilot/specs/US-014",
+  "title": "US-014 — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "spec-mobile",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/spec-mobile.webp",
+  "at": "http://fernway.test/larapilot/specs/US-006",
+  "title": "US-006 — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "plan",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/plan.webp",
+  "at": "http://fernway.test/larapilot/plan",
+  "title": "Plan — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "plan-ai",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/plan-ai.webp",
+  "at": "http://fernway.test/larapilot/plan?estimates=ai",
+  "title": "Plan — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "versions",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/versions.webp",
+  "at": "http://fernway.test/larapilot/versions",
+  "title": "Versions — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "roadmap",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/roadmap.webp",
+  "at": "http://fernway.test/larapilot/roadmap",
+  "title": "Roadmap — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "roadmap-public",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/roadmap-public.webp",
+  "at": "http://fernway.test/larapilot/roadmap/p/1MFXfpHy5ADfPPff9WQGKX3LQH5viLWQPtk1nu4l",
+  "title": "Fernway — Roadmap",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [
+   "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "failed": []
+ },
+ {
+  "name": "design",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/design.webp",
+  "at": "http://fernway.test/larapilot/design",
+  "title": "Design — Dashboard",
+  "status": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "prd",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/prd.webp",
+  "at": "http://fernway.test/larapilot/prd",
+  "title": "PRD — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "inception",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/inception.webp",
+  "at": "http://fernway.test/larapilot/inception",
+  "title": "Inception — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "economics",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/economics.webp",
+  "at": "http://fernway.test/larapilot/economics",
+  "title": "Economics — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "economics-dark",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/economics-dark.webp",
+  "at": "http://fernway.test/larapilot/economics",
+  "title": "Economics — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "forecast",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/forecast.webp",
+  "at": "http://fernway.test/larapilot/forecast",
+  "title": "Forecast — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "usage",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/usage.webp",
+  "at": "http://fernway.test/larapilot/usage",
+  "title": "Usage — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "mcp-servers",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/mcp-servers.webp",
+  "at": "http://fernway.test/larapilot/mcp-servers",
+  "title": "MCP servers — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "updates",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/updates.webp",
+  "at": "http://fernway.test/larapilot/updates",
+  "title": "Updates — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "updates-run",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/updates-run.webp",
+  "at": "http://fernway.test/larapilot/updates",
+  "title": "Updates — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "about",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/about.webp",
+  "at": "http://fernway.test/larapilot/about",
+  "title": "About — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "settings",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/settings.webp",
+  "at": "http://fernway.test/larapilot/settings",
+  "title": "Settings — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "skills",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/skills.webp",
+  "at": "http://fernway.test/larapilot/skills",
+  "title": "Skills — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "files",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/files.webp",
+  "at": "http://fernway.test/larapilot/files/design-systems",
+  "title": "Design systems · File manager — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "database-diagram",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/database-diagram.webp",
+  "at": "http://fernway.test/larapilot/database?view=diagram",
+  "title": "Database — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "database-table",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/database-table.webp",
+  "at": "http://fernway.test/larapilot/database/bookings",
+  "title": "bookings · Database — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "database-migrations",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/database-migrations.webp",
+  "at": "http://fernway.test/larapilot/database?view=migrations",
+  "title": "Database — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "logs",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/logs.webp",
+  "at": "http://fernway.test/larapilot/logs",
+  "title": "laravel.log · Logs — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "logs-repeats",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/logs-repeats.webp",
+  "at": "http://fernway.test/larapilot/logs?view=groups",
+  "title": "laravel.log · Logs — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "laravel",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/laravel.webp",
+  "at": "http://fernway.test/larapilot/laravel",
+  "title": "Laravel — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "laravel-schedule",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/laravel-schedule.webp",
+  "at": "http://fernway.test/larapilot/laravel/schedule",
+  "title": "Schedule · Laravel — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "laravel-queue",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/laravel-queue.webp",
+  "at": "http://fernway.test/larapilot/laravel/queue",
+  "title": "Queue · Laravel — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "laravel-mail",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/laravel-mail.webp",
+  "at": "http://fernway.test/larapilot/laravel/mail/202611270812000000001dbbc6",
+  "title": "You're booked: Barbell Club, Mon 30 Nov, 07:00 · Laravel — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "laravel-dumps",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/laravel-dumps.webp",
+  "at": "http://fernway.test/larapilot/laravel/dumps",
+  "title": "Dumps · Laravel — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "git",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/git.webp",
+  "at": "http://fernway.test/larapilot/git",
+  "title": "Git — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "security",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/security.webp",
+  "at": "http://fernway.test/larapilot/security",
+  "title": "Security — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "sbom",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/sbom.webp",
+  "at": "http://fernway.test/larapilot/sbom",
+  "title": "SBOM — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "errors",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/errors.webp",
+  "at": "http://fernway.test/larapilot/errors",
+  "title": "Errors — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "docs",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/docs.webp",
+  "at": "http://fernway.test/larapilot/docs",
+  "title": "Docs — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "anonymization",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/anonymization.webp",
+  "at": "http://fernway.test/larapilot/anonymization",
+  "title": "Anonymization — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "api-token",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/api-token.webp",
+  "at": "http://fernway.test/larapilot/api-token",
+  "title": "API token — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "login",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/login.webp",
+  "at": "http://staging.fernway.test/larapilot/login",
+  "title": "Sign in — Larapilot",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "login-dark",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/login-dark.webp",
+  "at": "http://staging.fernway.test/larapilot/login",
+  "title": "Sign in — Larapilot",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "users",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/users.webp",
+  "at": "http://staging.fernway.test/larapilot/users",
+  "title": "Users — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ },
+ {
+  "name": "account",
+  "file": "/home/runner/work/_temp/docs-media-out/shots/account.webp",
+  "at": "http://staging.fernway.test/larapilot/account",
+  "title": "Account — Dashboard",
+  "status": [
+   200
+  ],
+  "overflowX": false,
+  "errors": [],
+  "failed": []
+ }
+]

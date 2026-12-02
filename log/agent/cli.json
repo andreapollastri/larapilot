@@ -1,0 +1,28 @@
+{
+    "status": {
+        "checked_at": 1796171813,
+        "agents": {
+            "claude": {
+                "installed": true,
+                "binary": "/home/runner/work/_temp/fernway-demo/work/agents/claude",
+                "version": "2.1.334 (Claude Code)",
+                "signed_in": true,
+                "account": "sam@fernway.example · Max"
+            },
+            "cursor": {
+                "installed": true,
+                "binary": "/home/runner/work/_temp/fernway-demo/work/agents/cursor-agent",
+                "version": null,
+                "signed_in": false,
+                "account": null
+            },
+            "codex": {
+                "installed": false,
+                "binary": null,
+                "version": null,
+                "signed_in": null,
+                "account": null
+            }
+        }
+    }
+}

@@ -1,0 +1,22 @@
+[Wed Dec  2 00:35:06 2026] PHP 8.4.28 Development Server (http://127.0.0.1:8842) started
+[Wed Dec  2 00:36:22 2026] 127.0.0.1:44482 Accepted
+[Wed Dec 2 00:36:22 2026] 127.0.0.1:44482 [GET] URI: /larapilot/login
+[Wed Dec  2 00:36:22 2026] 127.0.0.1:44482 Closing
+[Wed Dec  2 00:36:23 2026] 127.0.0.1:44492 Accepted
+[Wed Dec 2 00:36:23 2026] 127.0.0.1:44492 [GET] URI: /larapilot/login
+[Wed Dec  2 00:36:23 2026] 127.0.0.1:44492 Closing
+[Wed Dec  2 00:36:24 2026] 127.0.0.1:44496 Accepted
+[Wed Dec 2 00:36:24 2026] 127.0.0.1:44496 [GET] URI: /larapilot/login
+[Wed Dec  2 00:36:24 2026] 127.0.0.1:44496 Closing
+[Wed Dec  2 00:36:24 2026] 127.0.0.1:44512 Accepted
+[Wed Dec 2 00:36:24 2026] 127.0.0.1:44512 [POST] URI: /larapilot/login
+[Wed Dec  2 00:36:24 2026] 127.0.0.1:44512 Closing
+[Wed Dec  2 00:36:24 2026] 127.0.0.1:44524 Accepted
+[Wed Dec 2 00:36:24 2026] 127.0.0.1:44524 [GET] URI: /larapilot
+[Wed Dec  2 00:36:24 2026] 127.0.0.1:44524 Closing
+[Wed Dec  2 00:36:25 2026] 127.0.0.1:44536 Accepted
+[Wed Dec 2 00:36:25 2026] 127.0.0.1:44536 [GET] URI: /larapilot/users
+[Wed Dec  2 00:36:25 2026] 127.0.0.1:44536 Closing
+[Wed Dec  2 00:36:26 2026] 127.0.0.1:44542 Accepted
+[Wed Dec 2 00:36:26 2026] 127.0.0.1:44542 [GET] URI: /larapilot/account
+[Wed Dec  2 00:36:26 2026] 127.0.0.1:44542 Closing
