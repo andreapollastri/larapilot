@@ -1,4 +1,6 @@
 <?php
+
+require_once dirname(__DIR__).'/family.php';
 /** @var array $page */
 $page = $GLOBALS['page'];
 $path = $page['path'];
@@ -142,6 +144,7 @@ $ld = [
 
 <footer class="site-footer">
   <div class="wrap">
+    <?= family_band('larapilot') ?>
     <div class="footer-grid">
       <div>
         <a class="brand" href="/"><?= robot() ?><span>Larapilot</span></a>
@@ -150,7 +153,6 @@ $ld = [
       <div><h4>Start</h4><ul><li><a href="/docs/getting-started/">Getting started</a></li><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/use-cases/">Use cases</a></li><li><a href="/docs/whats-new/">What’s new in 6.1</a></li></ul></div>
       <div><h4>Docs</h4><ul><li><a href="/docs/stories/">Stories</a></li><li><a href="/docs/skills/">Skills</a></li><li><a href="/docs/dashboard/">Dashboard</a></li><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li></ul></div>
       <div><h4>Project</h4><ul><li><a href="<?= REPO ?>">GitHub</a></li><li><a href="<?= REPO ?>/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="<?= PACKAGIST ?>">Packagist</a></li><li><a href="<?= REPO ?>/issues">Issues</a></li></ul></div>
-      <div><h4>Family</h4><ul><li><a href="https://studio.web.ap.it/">Studio</a></li><li><a href="https://cipi.sh/">Cipi</a></li><li><a href="https://boogle.web.ap.it/">Boogle</a></li><li><a href="https://hackly.web.ap.it/">Hackly</a></li></ul></div>
     </div>
     <p class="footer-note">An independent project, not affiliated with or endorsed by Anthropic, Anysphere, or OpenAI. Claude and Claude Code are trademarks of Anthropic, PBC; Cursor is a trademark of Anysphere, Inc.; OpenAI, ChatGPT, and Codex are trademarks of OpenAI. Larapilot runs the Claude Code, Cursor, or Codex each person signs in to — see <a href="https://studio.web.ap.it/docs/accounts/#setup-claude-terms">Anthropic’s</a>, <a href="https://cursor.com/terms-of-service">Cursor’s</a>, and <a href="https://openai.com/policies/">OpenAI’s</a> terms.</p>
     <div class="footer-bottom"><span>© <?= date('Y') ?> Andrea Pollastri · MIT License</span><span><a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">Sitemap</a></span></div>
