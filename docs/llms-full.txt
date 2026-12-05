@@ -1,4 +1,4 @@
-# Larapilot 6.1.0 — the documentation
+# Larapilot 6.1.1 — the documentation
 
 Source: https://larapilot.web.ap.it/
 
@@ -902,7 +902,7 @@ URL: https://larapilot.web.ap.it/
 
 An open-source Laravel package that turns an idea into a PRD, stories with screens and testable criteria, a plan, code your AI agent writes task by task, and tests that prove it.
 
-v6.1.0 Agent chat on the dashboard, sign-in from the page, coloured updates
+v6.1.1 Agent chat on the dashboard, sign-in from the page, coloured updates
  AI writes the code.Larapilot keeps it on spec.
 
  An open-source Laravel package that turns an idea into a PRD, stories you can see, a plan per story, code your agent writes task by task — and the tests that prove it. Every step is a file in your repo, with a dashboard at /larapilot.

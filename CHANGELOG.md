@@ -4,12 +4,18 @@ All notable changes to `larapilot` will be documented in this file.
 
 ## [Unreleased]
 
+## [6.1.1] - 2026-12-05
+
+Documentation only: nothing changes in the package.
+
 ### Docs
 
 - Site: **[The agent on the dashboard](https://larapilot.web.ap.it/docs/agent/)**, a page of its own — a first turn in pictures, the modes of each agent, permissions and questions, Agents & accounts and the sign-in from the page, how the page, the runner, and the command line work together, where the page is served, and what to do when a turn does not start. The dashboard page, Getting started, Skills, How it works, What’s new, and the home lead to it.
 - A video of the Agent page at work (`docs/video/agent.mp4`): one turn that plans a story, from the slash to the Board. The tour of the dashboard is recorded again on 6.1.
 - Every picture of the dashboard taken again on 6.1 — the sidebar with **Agent**, the terminal of **Updates** — and the Security page shows Hackly’s findings again, where the last shoot had published the scanner as unreachable.
 - Fernway, the demo of the docs (`tools/docs-demo`), has the Agent page: a stand-in for Claude Code that speaks its headless protocol and runs Larapilot’s own commands (`bin/fernway-agent`), `agent.mjs` for the pictures, and `video.mjs --scene=agent`. The **docs-media** workflow shoots the kit on a runner, by hand, for a machine that cannot.
+- The footer scrolls through the whole family of products — Cipi, Studio, Larapilot, Hackly, Checkpoint, Boogle, Newsletter, Johnny, IndieStats, Checkin, Conn — with arrows, keyboard, drag and a pause, the same on every site of the family.
+- The footer note names Anysphere and OpenAI next to Anthropic, with their trademarks and terms, since the Agent page runs Cursor and Codex as well as Claude Code.
 
 ## [6.1.0] - 2026-12-01
 
