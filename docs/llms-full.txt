@@ -915,8 +915,6 @@ v6.1.1 Agent chat on the dashboard, sign-in from the page, coloured updates
 
  fernway.test/larapilot
 
- fernway.test/larapilot/agent
-
  your backlog, in your repo
 
  ⌘K finds everything
@@ -929,13 +927,6 @@ Gemini CLI
 Junie
 Kiro
 OpenCode
-
-WatchLarapilot, in a minute
-Hand-drawn explainers, and the real dashboard in the demos above. Sound on.
-
-What is Larapilot? A process for your AI agent: an idea becomes a PRD, stories, a plan, code and the tests that prove it, and you approve what ships.
-
-Checked like a release Specs in your repository, not in a SaaS; quality, Checkpoint, dependencies, support windows, scanners and production errors before every ship.
 
  Why
  Agents are fast.
@@ -960,6 +951,11 @@ Products need more than fast.
  Done means proven
 
  Each test names the criterion it proves. larapilot:verify maps them one to one, and the story reaches review only when every criterion is green. Then you decide.
+
+WatchLarapilot, in a minute
+The idea in a minute, drawn by hand. Sound on.
+
+What is Larapilot? From “add a waitlist” to a story everyone reads, tests that prove it, a board from your repo and a ship gate that asks you.
 
  How it works
  One loop, from an idea to a release
@@ -1190,8 +1186,6 @@ A ship gate reads every check before anything ships, and asks you.
  SBOM against OSV.dev, support windows
  Scanner findings and production errors
 
-Checked like a release Specs in your repository, not in a SaaS; quality, Checkpoint, dependencies, support windows, scanners and production errors before every ship.
-
 Built forOne process,
 everyone on the project
 The same files, read by the agent, the developer, the PM and the client.
@@ -1287,8 +1281,6 @@ Yes: give them an ext user and they see the board, the PRD, the plan, the versio
 URL: https://larapilot.web.ap.it/docs/how-it-works/
 
 The Larapilot loop from an idea to a release: skills, Artisan commands, and files; the status of a story and its gates; the 30 personas; and what lands in .larapilot/.
-
-What is Larapilot? A process for your AI agent: an idea becomes a PRD, stories, a plan, code and the tests that prove it, and you approve what ships.
 
 The loop
 
@@ -1688,8 +1680,6 @@ Every task-done records the commit of its task; every spec-approve the merge. Th
 URL: https://larapilot.web.ap.it/docs/security/
 
 The quality gate (Pint and Larastan), Checkpoint, the SBOM and OSV.dev advisories, Aikido and Hackly findings, production errors from Sentry, Flare, Boogle and more, and the ship gate of Larapilot.
-
-Checked like a release Specs in your repository, not in a SaaS; quality, Checkpoint, dependencies, support windows, scanners and production errors before every ship.
 
 GateDefaultTurn it on
 Quality — Pint and Larastan before every task is doneOnInstalled by larapilot:install
