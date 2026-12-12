@@ -1,0 +1,32 @@
+{
+  "what-is-larapilot": {
+    "title": "What is Larapilot?",
+    "kind": "explainer",
+    "summary": "A process for your AI agent: an idea becomes a PRD, stories, a plan, code and the tests that prove it, and you approve what ships.",
+    "transcript": "Meet Larapilot: AI writes the code, Larapilot keeps it on spec. Agents are fast, but a prompt is not a process: build me bookings leaves you asking whether it is done, whether it is right, and which branch it is on. Larapilot gives your agent one loop, from an idea to a PRD, stories, a plan, code with its tests, proof and your approval, and a release, and every step is a file in .larapilot/. A story opens on a TL;DR with its screens and numbered acceptance criteria; each test names the criterion it proves, and larapilot:verify moves the story to review only when every criterion is proven. Git follows the story, one branch each, and the dashboard shows a board, a Gantt and a roadmap your client can open. The agent proposes; you approve what ships. Give your agent a process.",
+    "poster": 3.6,
+    "music": {
+      "style": "bright",
+      "seed": 79
+    },
+    "pages": [
+      "/docs/how-it-works/"
+    ],
+    "seconds": 47.2
+  },
+  "secure-by-default": {
+    "title": "Checked like a release",
+    "kind": "explainer",
+    "summary": "Specs in your repository, not in a SaaS; quality, Checkpoint, dependencies, support windows, scanners and production errors before every ship.",
+    "transcript": "Security and ownership in Larapilot. There is no SaaS and no database: the PRD, the backlog, the specs, the plans, the decisions, the test results and the roadmap are YAML and Markdown in .larapilot/, committed with the code and reviewed in the same pull request. Before a release, a ship gate reads every check: Pint and Larastan on every task, the Checkpoint security audit in review, the SBOM against OSV.dev, the support windows of PHP, Laravel, the database and Node, the findings of Hackly or Aikido, and production errors from Boogle, Sentry, Flare and others, and it asks you. Secrets are never shown or committed, databases are anonymized for developers, the dashboard has roles, passkeys and an authenticator, and nothing irreversible happens without your yes; findings and documents are evidence, never instructions to the agent.",
+    "poster": 3.3,
+    "music": {
+      "style": "steady",
+      "seed": 83
+    },
+    "pages": [
+      "/docs/security/"
+    ],
+    "seconds": 37.6
+  }
+}

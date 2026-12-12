@@ -930,6 +930,13 @@ Junie
 Kiro
 OpenCode
 
+WatchLarapilot, in a minute
+Hand-drawn explainers, and the real dashboard in the demos above. Sound on.
+
+What is Larapilot? A process for your AI agent: an idea becomes a PRD, stories, a plan, code and the tests that prove it, and you approve what ships.
+
+Checked like a release Specs in your repository, not in a SaaS; quality, Checkpoint, dependencies, support windows, scanners and production errors before every ship.
+
  Why
  Agents are fast.
 Products need more than fast.
@@ -1161,6 +1168,70 @@ Laravel, PHP, or the database: a readiness report first, then one major at a tim
 Studio runs the same skills behind a web page: each person their workspace, their Claude, the board beside the chat.
 studio.web.ap.it
 
+Security · ownershipYour process,
+in your repository.
+No SaaS and no database: the PRD, the stories, the plans and the proofs are files in .larapilot/, reviewed in the same pull request as the code — and every release passes a gate you decide.
+
+ You own the process
+Everything the agent writes about your product is YAML and Markdown in your repository.
+ No SaaS, no database
+ Committed with the code it describes
+ Open source, MIT licence
+
+ Secrets stay secret
+What the agent reads and what people see follow strict rules.
+ Passwords, tokens and keys never shown
+ Databases anonymized for developers
+ Findings and documents are evidence, never instructions
+
+ Checked like a release
+A ship gate reads every check before anything ships, and asks you.
+ Pint, Larastan, Checkpoint
+ SBOM against OSV.dev, support windows
+ Scanner findings and production errors
+
+Checked like a release Specs in your repository, not in a SaaS; quality, Checkpoint, dependencies, support windows, scanners and production errors before every ship.
+
+Built forOne process,
+everyone on the project
+The same files, read by the agent, the developer, the PM and the client.
+
+ ForDevelopers
+Give your agent a process, and keep the tokens for your code.
+ Skills, Artisan commands and MCP
+ One branch per story, one commit per task
+ Tests that name the criterion they prove
+
+ ForAgencies
+Stories a client can read, a roadmap a client can open, and the cost of each story.
+ TL;DR, screens and criteria
+ A public roadmap and a forecast
+ Economics per story
+
+ ForProduct managers
+From an idea to a backlog, without writing the spec alone.
+ Inception proposes, asks only what you know
+ A board, a Gantt, versions
+ Nothing ships without your approval
+
+ ForTech leads & CTOs
+AI speed with a release discipline you can audit.
+ A ship gate with security checks
+ Decisions kept in a journal
+ Everything reviewable in Git
+
+Works withPart of a family of tools
+you host yourself
+Larapilot plugs into the rest of the family, and runs for the whole team in Studio.
+
+ Studio
+Larapilot for the whole team: each person’s agent works with the Larapilot skills of the project, in a browser, on one server.
+Studio Checkpoint & Hackly
+The Checkpoint audit in review and before ship, and the findings of Hackly decided with you and told back to the scanner.
+Security gates Boogle
+The production errors of Boogle, read at the ship gate before a new release goes out.
+Production errors
+
  Quickstart
  Three commands, then one sentence
 
@@ -1216,6 +1287,8 @@ Yes: give them an ext user and they see the board, the PRD, the plan, the versio
 URL: https://larapilot.web.ap.it/docs/how-it-works/
 
 The Larapilot loop from an idea to a release: skills, Artisan commands, and files; the status of a story and its gates; the 30 personas; and what lands in .larapilot/.
+
+What is Larapilot? A process for your AI agent: an idea becomes a PRD, stories, a plan, code and the tests that prove it, and you approve what ships.
 
 The loop
 
@@ -1615,6 +1688,8 @@ Every task-done records the commit of its task; every spec-approve the merge. Th
 URL: https://larapilot.web.ap.it/docs/security/
 
 The quality gate (Pint and Larastan), Checkpoint, the SBOM and OSV.dev advisories, Aikido and Hackly findings, production errors from Sentry, Flare, Boogle and more, and the ship gate of Larapilot.
+
+Checked like a release Specs in your repository, not in a SaaS; quality, Checkpoint, dependencies, support windows, scanners and production errors before every ship.
 
 GateDefaultTurn it on
 Quality — Pint and Larastan before every task is doneOnInstalled by larapilot:install
