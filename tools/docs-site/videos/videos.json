@@ -1,0 +1,34 @@
+{
+  "what-is-larapilot": {
+    "title": "What is Larapilot?",
+    "kind": "explainer",
+    "summary": "From “add a waitlist” to a story everyone reads, tests that prove it, a board from your repo and a ship gate that asks you.",
+    "transcript": "Meet Larapilot: AI writes the code, Larapilot keeps it on spec. Ask an agent to add a waitlist and it writes files fast, but is it done, is it right, is it tested, on which branch? A prompt is not a process. Larapilot starts with a story everyone reads the same way, client, PM and agent: a TL;DR, screens, rules and numbered criteria, with questions first and the plan after. Each test names the criterion it proves, and larapilot:verify moves the story to review only when every criterion is green. A board, a roadmap and a forecast are drawn from files in your repository, with one branch per story. Before a release, a ship gate reads Checkpoint, Hackly, the CVEs of your dependencies and Boogle's production errors, and asks you. Every step is a file, any agent works through skills, Artisan commands and MCP, and you approve what ships.",
+    "poster": 3.6,
+    "music": {
+      "style": "bright",
+      "seed": 79
+    },
+    "pages": [
+      "/docs/how-it-works/"
+    ],
+    "seconds": 59.2,
+    "thumb": 26.8
+  },
+  "secure-by-default": {
+    "title": "Friday release. Is it safe?",
+    "kind": "explainer",
+    "summary": "The ship gate stops a release on scanner findings and CVEs until you fix or waive them; secrets stay hidden, production data anonymized.",
+    "transcript": "Friday release: is it safe? Larapilot's ship gate reads the scanner and stops the release while two high findings from Hackly have no decision. It checks every dependency against OSV.dev, the support windows of PHP, Laravel and Node, the Checkpoint audit and the errors Boogle sees in production. You fix it, and the story goes back to the backlog, or you waive it with a reason on the record; then the gate opens. The agent never sees a password, secrets are named and never printed, production data comes anonymized, the specs live in .larapilot/ and not in a SaaS, and nothing irreversible happens without your yes.",
+    "poster": 3.3,
+    "music": {
+      "style": "steady",
+      "seed": 83
+    },
+    "pages": [
+      "/docs/security/"
+    ],
+    "seconds": 43.8,
+    "thumb": 9.6
+  }
+}

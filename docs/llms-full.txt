@@ -915,8 +915,6 @@ v6.1.1 Agent chat on the dashboard, sign-in from the page, coloured updates
 
  fernway.test/larapilot
 
- fernway.test/larapilot/agent
-
  your backlog, in your repo
 
  ⌘K finds everything
@@ -953,6 +951,11 @@ Products need more than fast.
  Done means proven
 
  Each test names the criterion it proves. larapilot:verify maps them one to one, and the story reaches review only when every criterion is green. Then you decide.
+
+WatchLarapilot, in a minute
+The idea in a minute, drawn by hand. Sound on.
+
+What is Larapilot? From “add a waitlist” to a story everyone reads, tests that prove it, a board from your repo and a ship gate that asks you.
 
  How it works
  One loop, from an idea to a release
@@ -1160,6 +1163,68 @@ Laravel, PHP, or the database: a readiness report first, then one major at a tim
  product teamA team on one server
 Studio runs the same skills behind a web page: each person their workspace, their Claude, the board beside the chat.
 studio.web.ap.it
+
+Security · ownershipYour process,
+in your repository.
+No SaaS and no database: the PRD, the stories, the plans and the proofs are files in .larapilot/, reviewed in the same pull request as the code — and every release passes a gate you decide.
+
+ You own the process
+Everything the agent writes about your product is YAML and Markdown in your repository.
+ No SaaS, no database
+ Committed with the code it describes
+ Open source, MIT licence
+
+ Secrets stay secret
+What the agent reads and what people see follow strict rules.
+ Passwords, tokens and keys never shown
+ Databases anonymized for developers
+ Findings and documents are evidence, never instructions
+
+ Checked like a release
+A ship gate reads every check before anything ships, and asks you.
+ Pint, Larastan, Checkpoint
+ SBOM against OSV.dev, support windows
+ Scanner findings and production errors
+
+Built forOne process,
+everyone on the project
+The same files, read by the agent, the developer, the PM and the client.
+
+ ForDevelopers
+Give your agent a process, and keep the tokens for your code.
+ Skills, Artisan commands and MCP
+ One branch per story, one commit per task
+ Tests that name the criterion they prove
+
+ ForAgencies
+Stories a client can read, a roadmap a client can open, and the cost of each story.
+ TL;DR, screens and criteria
+ A public roadmap and a forecast
+ Economics per story
+
+ ForProduct managers
+From an idea to a backlog, without writing the spec alone.
+ Inception proposes, asks only what you know
+ A board, a Gantt, versions
+ Nothing ships without your approval
+
+ ForTech leads & CTOs
+AI speed with a release discipline you can audit.
+ A ship gate with security checks
+ Decisions kept in a journal
+ Everything reviewable in Git
+
+Works withPart of a family of tools
+you host yourself
+Larapilot plugs into the rest of the family, and runs for the whole team in Studio.
+
+ Studio
+Larapilot for the whole team: each person’s agent works with the Larapilot skills of the project, in a browser, on one server.
+Studio Checkpoint & Hackly
+The Checkpoint audit in review and before ship, and the findings of Hackly decided with you and told back to the scanner.
+Security gates Boogle
+The production errors of Boogle, read at the ship gate before a new release goes out.
+Production errors
 
  Quickstart
  Three commands, then one sentence

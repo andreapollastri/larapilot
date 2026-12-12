@@ -38,11 +38,7 @@ return [
 
   <div class="wrap">
     <div class="showcase" id="demo">
-      <div class="tour-tabs demo-tabs" role="tablist" aria-label="The demo" data-tabs>
-        <button type="button" role="tab" id="tab-demo-workflow" aria-controls="panel-demo-workflow" aria-selected="true" tabindex="0">The workflow</button>
-        <button type="button" role="tab" id="tab-demo-agent" aria-controls="panel-demo-agent" aria-selected="false" tabindex="-1">Talk to the agent</button>
-      </div>
-      <div role="tabpanel" id="panel-demo-workflow" aria-labelledby="tab-demo-workflow">
+      <div>
         <div class="frame" data-video>
           <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot</span></div>
           <video autoplay muted loop playsinline preload="metadata" poster="<?= media('/video/demo-poster.webp') ?>" width="1920" height="1200" aria-label="A one-minute tour of the Larapilot dashboard: the board, the search, a story with its screens, diagrams and criteria, the plan with and without AI, the economics, and the MCP servers.">
@@ -50,9 +46,6 @@ return [
           </video>
           <button type="button" class="video-toggle" aria-label="Pause the demo"><?= icon('pause', 'pause').icon('play', 'play') ?><span class="label">Pause</span></button>
         </div>
-      </div>
-      <div role="tabpanel" id="panel-demo-agent" aria-labelledby="tab-demo-agent" hidden>
-        <?= video('agent', 'The Agent page of the dashboard on Fernway: a slash starts /larapilot-plan US-015, the agent asks before its first command, asks the open question of the story as a card, shows the file it writes before it is written, saves the plan, and the Board shows the story as planned.', ['bare' => true, 'url' => 'fernway.test/larapilot/agent']) ?>
       </div>
       <div class="annot annot-l" aria-hidden="true">your backlog, in your repo<?= scribble(2) ?></div>
       <div class="annot annot-r" aria-hidden="true"><?= scribble(3) ?>⌘K finds everything</div>
@@ -63,6 +56,7 @@ return [
     </div>
   </div>
 </section>
+
 
 <section class="section section-alt">
   <div class="wrap">
@@ -90,6 +84,8 @@ return [
     </div>
   </div>
 </section>
+
+<?= mk_videos(['Watch', 'Larapilot, <span class="mark">in a minute</span>', 'The idea in a minute, drawn by hand. Sound on.'], ['what-is-larapilot']) ?>
 
 <section class="section">
   <div class="wrap">
@@ -300,6 +296,25 @@ return [
     </div>
   </div>
 </section>
+
+<?= mk_trust(['Security · ownership', 'Your process,<br>in your repository.', 'No SaaS and no database: the PRD, the stories, the plans and the proofs are files in .larapilot/, reviewed in the same pull request as the code — and every release passes a gate you decide.'], [
+    ['server', 'You own the process', 'Everything the agent writes about your product is YAML and Markdown in your repository.', ['No SaaS, no database', 'Committed with the code it describes', 'Open source, MIT licence']],
+    ['lock', 'Secrets stay secret', 'What the agent reads and what people see follow strict rules.', ['Passwords, tokens and keys never shown', 'Databases anonymized for developers', 'Findings and documents are evidence, never instructions']],
+    ['shield', 'Checked like a release', 'A ship gate reads every check before anything ships, and asks you.', ['Pint, Larastan, Checkpoint', 'SBOM against OSV.dev, support windows', 'Scanner findings and production errors']],
+], 'secure-by-default') ?>
+
+<?= mk_audiences(['Built for', 'One process,<br>everyone on the project', 'The same files, read by the agent, the developer, the PM and the client.'], [
+    ['code', 'Developers', 'Give your agent a process, and keep the tokens for your code.', ['Skills, Artisan commands and MCP', 'One branch per story, one commit per task', 'Tests that name the criterion they prove']],
+    ['building', 'Agencies', 'Stories a client can read, a roadmap a client can open, and the cost of each story.', ['TL;DR, screens and criteria', 'A public roadmap and a forecast', 'Economics per story']],
+    ['users', 'Product managers', 'From an idea to a backlog, without writing the spec alone.', ['Inception proposes, asks only what you know', 'A board, a Gantt, versions', 'Nothing ships without your approval']],
+    ['shield', 'Tech leads & CTOs', 'AI speed with a release discipline you can audit.', ['A ship gate with security checks', 'Decisions kept in a journal', 'Everything reviewable in Git']],
+]) ?>
+
+<?= mk_family(['Works with', 'Part of a family of tools<br>you host yourself', 'Larapilot plugs into the rest of the family, and runs for the whole team in Studio.'], [
+    ['Studio', 'https://studio.web.ap.it/', 'Larapilot for the whole team: each person’s agent works with the Larapilot skills of the project, in a browser, on one server.', 'Studio'],
+    ['Checkpoint & Hackly', 'https://checkpoint.web.ap.it/', 'The Checkpoint audit in review and before ship, and the findings of Hackly decided with you and told back to the scanner.', 'Security gates'],
+    ['Boogle', 'https://boogle.web.ap.it/', 'The production errors of Boogle, read at the ship gate before a new release goes out.', 'Production errors'],
+]) ?>
 
 <section class="section section-alt" id="quickstart">
   <div class="wrap">

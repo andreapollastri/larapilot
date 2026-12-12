@@ -71,3 +71,7 @@ return [
 - Screenshots are `docs/img/dashboard/<name>.webp`; `shot()` reads their size, so the page never jumps.
 - A video is `docs/video/<name>.mp4` with `<name>-poster.webp`; `video()` frames it like a screenshot, and `site.js` plays it while it is on screen, pauses it under reduced motion, and gives it a pause button.
 - `/assets/*` is cached for a year (`netlify.toml`): the CSS and JS carry a hash in their address, so a font that changes must change its file name too.
+
+## Videos
+
+The explainers and demos of the site (`docs/video/`) are rendered from `videos/`: see [videos/README.md](videos/README.md). The product sections of the home page (videos, security & GDPR, who it is for, works with) are the `mk_*()` helpers of `helpers.php`.
