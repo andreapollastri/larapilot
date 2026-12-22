@@ -734,6 +734,11 @@ class DatabaseAnonymizer
             return 'mask';
         }
 
+        // The number of a person's papers, whatever it ends with.
+        if ($category === 'text' && preg_match('/(^|_)(tax|fiscal|national|passport|vat|ssn)_id$/', $name) === 1) {
+            return 'shape';
+        }
+
         if (in_array($name, self::KEPT_NAMES, true) || str_ends_with($name, '_id') || str_ends_with($name, '_uuid')
             || str_ends_with($name, '_type') || str_ends_with($name, '_at') || str_ends_with($name, '_count')
             || str_starts_with($name, 'is_') || str_starts_with($name, 'has_')) {
