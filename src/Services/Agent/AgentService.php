@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larapilot\Services\Agent;
 
+use Illuminate\Support\Str;
 use Larapilot\Support\Ansi;
 use Larapilot\Support\Markdown;
 
@@ -27,6 +28,7 @@ class AgentService
         protected AgentStore $store,
         protected AgentSettings $settings,
         protected AgentLauncher $launcher,
+        protected AgentFiles $files,
     ) {}
 
     /**
@@ -103,9 +105,11 @@ class AgentService
      *
      * @param  bool  $interrupt  stop the turn that runs, and take this one instead
      * @param  bool  $quiet  an answer the chat already shows as one
+     * @param  bool  $steer  for the turn that runs, to read at its next step, when the agent takes one
+     * @param  mixed  $files  what was attached, by the names it was kept under
      * @return array<string, mixed>|null
      */
-    public function send(string $id, string $text, bool $interrupt = false, bool $quiet = false): ?array
+    public function send(string $id, string $text, bool $interrupt = false, bool $quiet = false, bool $steer = false, mixed $files = []): ?array
     {
         $conversation = $this->find($id);
 
@@ -117,7 +121,15 @@ class AgentService
             $this->store->post($id, ['type' => 'interrupt']);
         }
 
-        $this->store->post($id, array_filter(['type' => 'message', 'text' => $text, 'quiet' => $quiet ?: null]));
+        $this->store->post($id, array_filter([
+            'type' => 'message',
+            'text' => $text,
+            // Its name, for an agent that keeps the files as they were before each message.
+            'uuid' => (string) Str::uuid(),
+            'files' => $this->files->claim($id, $files),
+            'quiet' => $quiet,
+            'steer' => $steer && ! $interrupt,
+        ]));
 
         $title = $this->title($text);
         $conversation = $this->store->update($id, static fn (array $meta): array => array_merge($meta, [
@@ -189,6 +201,8 @@ class AgentService
             'behavior' => $allowed ? 'allow' : 'deny',
             'answers' => is_array($given['answers'] ?? null) ? $given['answers'] : [],
             'always' => $allowed && ($given['always'] ?? false) === true,
+            // How a plan is to be carried out.
+            'mode' => $allowed && is_string($given['mode'] ?? null) ? $given['mode'] : null,
             'message' => is_string($given['message'] ?? null) ? mb_substr($given['message'], 0, 2000) : '',
         ]);
 
@@ -216,8 +230,47 @@ class AgentService
     }
 
     /**
+     * Stop one of the tasks the agent runs on their own time, and nothing else.
+     */
+    public function stopTask(string $id, string $task): void
+    {
+        if ($this->store->find($id) !== null && $this->store->locked($id)) {
+            $this->store->post($id, ['type' => 'stop_task', 'task' => $task]);
+        }
+    }
+
+    /**
+     * Put the files the agent edited back as they were before a message —
+     * or, on a dry run, ask which they are. The answer comes with the events.
+     *
+     * @return string|null what went wrong, or null
+     */
+    public function rewind(string $id, string $uuid, bool $dry): ?string
+    {
+        $conversation = $this->find($id);
+
+        if ($conversation === null) {
+            return 'This chat is no longer there.';
+        }
+
+        if ($conversation['status'] !== 'idle') {
+            return 'The agent is working: stop it first.';
+        }
+
+        if (! Str::isUuid($uuid) || ! AgentCatalog::get($conversation['agent'])['rewinds'] || $conversation['session_agent'] !== $conversation['agent']) {
+            return 'This agent keeps no copy of the files to go back to. Use Git instead.';
+        }
+
+        $this->store->post($id, ['type' => 'rewind', 'uuid' => $uuid, 'dry_run' => $dry]);
+        $this->wake($id);
+
+        return null;
+    }
+
+    /**
      * Change how a conversation is run — its agent, model, mode, effort —
-     * or what it is called. It applies from the next turn.
+     * or what it is called. It applies from the next turn, but a mode the
+     * agent takes while it works.
      *
      * @param  array<string, mixed>  $changes
      * @return array<string, mixed>|null
@@ -225,6 +278,7 @@ class AgentService
     public function configure(string $id, array $changes): ?array
     {
         $settings = $this->settings->all();
+        $before = $this->store->find($id)['mode'] ?? null;
 
         $conversation = $this->store->update($id, static function (array $meta) use ($changes, $settings): array {
             if (is_string($changes['agent'] ?? null) && AgentCatalog::has($changes['agent']) && $changes['agent'] !== $meta['agent']) {
@@ -253,6 +307,10 @@ class AgentService
 
         if ($conversation === null) {
             return null;
+        }
+
+        if ($conversation['mode'] !== $before && $this->store->locked($id)) {
+            $this->store->post($id, ['type' => 'mode']);
         }
 
         $this->settings->remember($conversation['agent'], $conversation['model'], $conversation['mode'], $conversation['effort']);
@@ -300,6 +358,10 @@ class AgentService
             'pending' => $conversation['pending'],
             'rules' => array_map(static fn (string $rule): array => ['rule' => $rule, 'label' => AgentRules::label($rule)], $conversation['rules']),
             'turns' => $conversation['turns'],
+            'context' => $conversation['context'],
+            'window' => $conversation['window'],
+            // Whether its runner is there: what the agent left in the background is at work only then.
+            'live' => $this->store->alive((string) $conversation['id']),
             'resumable' => $conversation['session_id'] !== null && $conversation['session_agent'] === $conversation['agent'],
             'updated_at' => $conversation['updated_at'],
         ];
@@ -420,9 +482,15 @@ class AgentService
         // is told again by it: the keystrokes are not sent.
         $settled = -1;
 
+        $whole = [];
+
         foreach ($events as $index => $event) {
-            if ($event['type'] === 'result' || ($event['type'] === 'text' && ! isset($event['parent']))) {
+            if (in_array($event['type'], ['result', 'text', 'thinking'], true) && ! isset($event['parent'])) {
                 $settled = $index;
+            }
+
+            if ($event['type'] === 'tool' && ! isset($event['partial'])) {
+                $whole[(string) ($event['id'] ?? '')] = true;
             }
         }
 
@@ -430,6 +498,11 @@ class AgentService
 
         foreach ($events as $index => $event) {
             if ($event['type'] === 'delta' && $index < $settled) {
+                continue;
+            }
+
+            if (isset($event['partial']) && isset($whole[(string) ($event['id'] ?? '')])) {
+                // A tool being written, that is already whole a few events on.
                 continue;
             }
 

@@ -541,6 +541,30 @@ class DashboardRouteRegistrar
             ->where('conversation', $conversation)
             ->name('larapilot.dashboard.agent.interrupt');
 
+        Route::post('/agent/conversations/{conversation}/task/stop', [AgentController::class, 'stopTask'])
+            ->where('conversation', $conversation)
+            ->name('larapilot.dashboard.agent.task.stop');
+
+        Route::post('/agent/conversations/{conversation}/rewind', [AgentController::class, 'rewind'])
+            ->where('conversation', $conversation)
+            ->middleware('throttle:30,1')
+            ->name('larapilot.dashboard.agent.rewind');
+
+        Route::get('/agent/conversations/{conversation}/export', [AgentController::class, 'export'])
+            ->where('conversation', $conversation)
+            ->name('larapilot.dashboard.agent.export');
+
+        Route::get('/agent/conversations/{conversation}/files/{name}', [AgentController::class, 'file'])
+            ->where(['conversation' => $conversation, 'name' => '[a-f0-9]{12}-[A-Za-z0-9][A-Za-z0-9._-]*'])
+            ->name('larapilot.dashboard.agent.file');
+
+        Route::post('/agent/uploads', [AgentController::class, 'upload'])
+            ->middleware('throttle:60,1')
+            ->name('larapilot.dashboard.agent.upload');
+
+        Route::get('/agent/files', [AgentController::class, 'search'])
+            ->name('larapilot.dashboard.agent.files');
+
         Route::post('/agent/conversations/{conversation}/configure', [AgentController::class, 'configure'])
             ->where('conversation', $conversation)
             ->name('larapilot.dashboard.agent.configure');

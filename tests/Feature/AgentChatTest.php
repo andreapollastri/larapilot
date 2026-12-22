@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Testing\TestResponse;
 use Larapilot\Http\Controllers\AgentController;
 use Larapilot\Services\Agent\AgentCli;
 use Larapilot\Services\Agent\AgentEnvironment;
+use Larapilot\Services\Agent\AgentFiles;
 use Larapilot\Services\Agent\AgentLauncher;
 use Larapilot\Services\Agent\AgentLogin;
 use Larapilot\Services\Agent\AgentQuestions;
@@ -146,6 +148,33 @@ function agentTurn(string $id, string $text, int $seconds = 30): void
 function runAgent(string $id, int $seconds = 30): void
 {
     expect(Artisan::call('larapilot:agent-run', ['conversation' => $id, '--once' => true, '--max-seconds' => $seconds]))->toBe(0);
+}
+
+/**
+ * Ask something of the runner while it works: a moment from now, from
+ * another process, as the page does.
+ *
+ * @param  array<string, mixed>  ...$commands
+ */
+function agentLater(string $id, float $seconds, array ...$commands): Process
+{
+    $directory = app(AgentStore::class)->directory($id);
+
+    if (! is_dir($directory.'/inbox')) {
+        mkdir($directory.'/inbox', 0755, true);
+    }
+
+    $moves = [];
+
+    foreach ($commands as $index => $command) {
+        file_put_contents($waiting = $directory.'/later-'.bin2hex(random_bytes(3)), json_encode($command));
+        array_push($moves, $waiting, $directory.'/inbox/'.sprintf('%017.6F-%d', microtime(true) + $seconds, $index).'-later.json');
+    }
+
+    $process = new Process([PHP_BINARY, '-r', 'usleep((int) $argv[1]); foreach (array_chunk(array_slice($argv, 2), 2) as [$from, $to]) { rename($from, $to); }', (string) (int) ($seconds * 1_000_000), ...$moves]);
+    $process->start();
+
+    return $process;
 }
 
 /**
@@ -362,6 +391,218 @@ it('stops a turn that does not end, and keeps what was typed', function (): void
         ->and(agentEvents($id, 'notice')[0])->toMatchArray(['level' => 'info', 'code' => 'timeout'])
         ->and(agentEvents($id, 'result')[0])->toMatchArray(['ok' => false, 'subtype' => 'timeout'])
         ->and(app(AgentStore::class)->find($id))->toMatchArray(['status' => 'idle', 'session_id' => 'claude-session-1']);
+});
+
+it('stops a turn as Esc does: the agent keeps its process and what it wrote', function (): void {
+    fakeAgents();
+    $id = agentChat();
+
+    app(AgentService::class)->send($id, 'slow thoughts');
+    $later = agentLater($id, 0.6, ['type' => 'interrupt'], ['type' => 'message', 'text' => 'hi again']);
+    runAgent($id);
+
+    expect(agentSaid($id))->toBe(['Thinking about it', 'Hello: hi again'])
+        ->and(array_column(agentEvents($id, 'notice'), 'code'))->toBe(['interrupted'])
+        ->and(agentEvents($id, 'result')[0])->toMatchArray(['ok' => false, 'subtype' => 'interrupted', 'text' => ''])
+        ->and(agentEvents($id, 'result')[1])->toMatchArray(['ok' => true, 'turns' => 2]);
+});
+
+it('ends an agent that does not stop when it is asked twice', function (): void {
+    fakeAgents();
+    $id = agentChat();
+
+    app(AgentService::class)->send($id, 'stuck there');
+    $first = agentLater($id, 0.5, ['type' => 'interrupt']);
+    $second = agentLater($id, 0.8, ['type' => 'interrupt']);
+    $started = microtime(true);
+    runAgent($id);
+
+    expect(microtime(true) - $started)->toBeLessThan(6.0)
+        ->and(agentSaid($id))->toBe(['Thinking about it'])
+        ->and(array_column(agentEvents($id, 'result'), 'subtype'))->toBe(['interrupted'])
+        ->and(app(AgentStore::class)->find($id)['status'])->toBe('idle');
+});
+
+it('hands a message to the turn that runs, and changes its mode as it works', function (): void {
+    fakeAgents();
+    $id = agentChat();
+    $store = app(AgentStore::class);
+
+    app(AgentService::class)->send($id, 'slow thoughts');
+    $store->update($id, ['mode' => 'acceptEdits']);
+    $store->update($id, ['mode' => 'default']);
+    $mode = agentLater($id, 0.5, ['type' => 'mode']);
+    $steered = agentLater($id, 0.8, ['type' => 'message', 'text' => 'use enums', 'steer' => true]);
+    runAgent($id);
+
+    // One turn: what was written before the message, the message, what came of it.
+    expect(array_column(agentEvents($id), 'type'))->toBe(['user', 'init', 'text', 'user', 'text', 'result'])
+        ->and(agentEvents($id, 'user')[1])->toMatchArray(['text' => 'use enums', 'steered' => true])
+        ->and(agentSaid($id))->toBe(['Thinking about it', 'Heard: use enums (next), in default']);
+});
+
+it('keeps a message for later when the agent takes one at a time', function (): void {
+    fakeAgents();
+    $id = agentChat('cursor');
+
+    app(AgentService::class)->send($id, 'hi');
+    app(AgentService::class)->send($id, 'hi again', steer: true);
+    runAgent($id);
+
+    expect(agentEvents($id, 'result'))->toHaveCount(2)
+        ->and(array_column(agentEvents($id, 'user'), 'steered'))->toBe([]);
+});
+
+it('tells the reasoning, how full the conversation is, and what the slash offers', function (): void {
+    fakeAgents();
+    $id = agentChat();
+
+    agentTurn($id, 'think first');
+
+    $written = array_values(array_filter(app(AgentStore::class)->read($id)['events'], static fn (array $event): bool => $event['type'] === 'delta'));
+
+    expect(array_column(agentEvents($id), 'type'))->toBe(['user', 'init', 'thinking', 'text', 'result'])
+        ->and(agentEvents($id, 'thinking')[0]['text'])->toBe('It is simple.')
+        // Written down as it comes, for a page that reads along.
+        ->and($written[0])->toMatchArray(['thinking' => true, 'text' => 'It is '])
+        ->and(agentEvents($id, 'init')[0])->toMatchArray(['commands' => ['compact', 'review'], 'mcp_failed' => ['jira']])
+        ->and(agentEvents($id, 'result')[0])->toMatchArray(['context' => 50000, 'window' => 200000])
+        ->and(app(AgentService::class)->events($id)['conversation'])->toMatchArray(['context' => 50000, 'window' => 200000]);
+});
+
+it('shows an edit as its diff, and keeps the picture a tool took', function (): void {
+    fakeAgents();
+    $id = agentChat();
+
+    agentTurn($id, 'edit the invoice');
+    agentTurn($id, 'picture please');
+
+    [$edited, $taken] = agentEvents($id, 'tool_result');
+    $kept = $taken['images'][0];
+
+    // The tool that was being written is told once, whole.
+    expect(agentEvents($id, 'tool'))->toHaveCount(2)
+        ->and(agentEvents($id, 'tool')[0])->not->toHaveKey('partial')
+        ->and(agentEvents($id, 'tool')[0]['summary'])->toBe('app/Models/Invoice.php')
+        ->and($edited)->toMatchArray(['added' => 1, 'removed' => 1, 'diff' => [['old' => 12, 'new' => 12, 'lines' => [' {', "-    'draft'", "+    'sent'", ' }']]]])
+        ->and($kept)->toMatch('/^[a-f0-9]{12}-image\.png$/')
+        ->and(file_get_contents(app(AgentStore::class)->directory($id).'/events.ndjson'))->not->toContain('iVBORw0KGgo');
+
+    $this->get('/larapilot/agent/conversations/'.$id.'/files/'.$kept)->assertOk()
+        ->assertHeader('Content-Type', 'image/png')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+    $this->get('/larapilot/agent/conversations/'.$id.'/files/000000000000-image.png')->assertNotFound();
+});
+
+it('follows what the agent left in the background, and what it says when it ends', function (): void {
+    fakeAgents();
+    $id = agentChat();
+
+    agentTurn($id, 'background tests');
+
+    expect(agentSaid($id))->toBe(['The tests run in the background.', 'All green.'])
+        ->and(agentEvents($id, 'task')[0])->toMatchArray(['phase' => 'started', 'id' => 'bg1', 'tool' => 'toolu_bg', 'text' => 'php artisan test'])
+        ->and(agentEvents($id, 'task')[1])->toMatchArray(['phase' => 'finished', 'status' => 'completed', 'summary' => '12 passed'])
+        ->and(agentEvents($id, 'result'))->toHaveCount(2)
+        ->and(app(AgentStore::class)->find($id)['status'])->toBe('idle');
+});
+
+it('puts the files back as they were before a message, and tells the agent', function (): void {
+    fakeAgents();
+    $id = agentChat();
+    $service = app(AgentService::class);
+
+    agentTurn($id, 'edit the invoice');
+    $uuid = agentEvents($id, 'user')[0]['uuid'];
+
+    expect($service->rewind($id, 'nonsense', true))->toContain('keeps no copy')
+        ->and($service->rewind($id, $uuid, true))->toBeNull();
+    runAgent($id);
+    expect($service->rewind($id, $uuid, false))->toBeNull();
+    runAgent($id);
+
+    [$dry, $done] = agentEvents($id, 'rewound');
+
+    expect($dry)->toMatchArray(['ok' => true, 'dry' => true, 'uuid' => $uuid, 'files' => ['app/Models/Invoice.php'], 'added' => 2, 'removed' => 5])
+        ->and($done)->toMatchArray(['ok' => true, 'dry' => false]);
+
+    agentTurn($id, 'see now');
+    agentTurn($id, 'see again');
+
+    expect(json_decode(agentSaid($id)[1], true)['prompt'])->toContain('see now', 'app/Models/Invoice.php', 'as they were before your edits')
+        ->and(json_decode(agentSaid($id)[2], true)['prompt'])->toBe('see again');
+});
+
+it('attaches files to a message: a picture to look at, anything else to read', function (): void {
+    fakeAgents();
+    $id = agentChat();
+    $picture = UploadedFile::fake()->image('Screen shot (1).png', 20, 10);
+    $notes = UploadedFile::fake()->createWithContent('../../notes.md', '# Notes');
+
+    $files = array_map(
+        fn (UploadedFile $file): array => $this->post('/larapilot/agent/uploads', ['file' => $file], ['X-CSRF-TOKEN' => csrfToken(), 'Accept' => 'application/json'])->assertCreated()->json('file'),
+        [$picture, $notes]
+    );
+
+    expect($files[0])->toMatchArray(['label' => 'Screen-shot-1-.png', 'image' => true])
+        ->and($files[1])->toMatchArray(['label' => 'notes.md', 'image' => false]);
+
+    agentPost("/conversations/{$id}/send", ['text' => 'see these', 'files' => [...array_column($files, 'name'), '../../../.env']])->assertOk();
+    runAgent($id);
+
+    $seen = json_decode(agentSaid($id)[0], true);
+
+    expect($seen['images'])->toBe(['image/png'])
+        ->and($seen['named'])->toBeTrue()
+        ->and($seen['prompt'])->toContain('see these', "Attached to this message:\n", '.larapilot/agent/conversations/'.$id.'/files/'.$files[1]['name'])
+        ->and($seen['prompt'])->not->toContain('.env')
+        ->and(agentEvents($id, 'user')[0])->toMatchArray(['text' => 'see these', 'files' => $files])
+        ->and(glob(app(AgentSettings::class)->directory().'/uploads/*'))->toBe([]);
+
+    // A page someone attached is text here, never a page.
+    $page = $this->post('/larapilot/agent/uploads', ['file' => UploadedFile::fake()->createWithContent('page.html', '<script>1</script>')], ['X-CSRF-TOKEN' => csrfToken()])->json('file');
+    app(AgentFiles::class)->claim($id, [$page['name']]);
+    $this->get("/larapilot/agent/conversations/{$id}/files/{$page['name']}")->assertOk()->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
+});
+
+it('finds the files of the project an @ names, and writes a chat down', function (): void {
+    fakeAgents();
+    $id = agentChat();
+    mkdir(base_path('app/Billing'), 0755, true);
+    file_put_contents(base_path('app/Billing/InvoiceMailer.php'), '<?php');
+    file_put_contents(base_path('app/Billing/Mailer.php'), '<?php');
+
+    try {
+        expect($this->getJson('/larapilot/agent/files?q=mailer')->assertOk()->json('files'))->toBe(['app/Billing/Mailer.php', 'app/Billing/InvoiceMailer.php'])
+            ->and($this->getJson('/larapilot/agent/files?q=apbinvo')->json('files'))->toBe(['app/Billing/InvoiceMailer.php'])
+            ->and($this->getJson('/larapilot/agent/files?q=zzzzzz')->json('files'))->toBe([]);
+    } finally {
+        array_map('unlink', glob(base_path('app/Billing/*')));
+        rmdir(base_path('app/Billing'));
+    }
+
+    agentTurn($id, 'tool please');
+
+    $written = $this->get("/larapilot/agent/conversations/{$id}/export")->assertOk()
+        ->assertHeader('Content-Disposition', 'attachment; filename="tool-please.md"');
+
+    expect($written->getContent())->toContain("# tool please\n", "## You\n\ntool please", "## Claude Code\n\nLet me look.", '- Bash `php artisan about`')
+        ->not->toContain('Laravel 12.0');
+});
+
+it('carries a plan out in the mode the person chose, but never without asking about anything', function (): void {
+    fakeAgents();
+    $modes = [];
+
+    foreach (['acceptEdits', 'bypassPermissions'] as $mode) {
+        $id = agentChat('claude', ['mode' => 'plan']);
+        app(AgentService::class)->send($id, 'plan the feature');
+        app(AgentStore::class)->post($id, ['type' => 'answer', 'id' => 'req_p', 'behavior' => 'allow', 'mode' => $mode]);
+        runAgent($id);
+        $modes[] = app(AgentStore::class)->find($id)['mode'];
+    }
+
+    expect($modes)->toBe(['acceptEdits', 'default']);
 });
 
 it('runs the agent on the plan of its CLI or on a key, and never on what .env holds', function (): void {
