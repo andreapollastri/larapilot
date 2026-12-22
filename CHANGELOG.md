@@ -29,6 +29,7 @@ The agent on the page works like the one in a terminal, the workflow says what c
 
 ### Fixed
 
+- The context of `/larapilot-inception` names the step of the interview each on-demand file is for as the skill counts them: it still followed the older, longer interview, so an agent opened some files late.
 - **The tests Larapilot starts no longer inherit `.env`** ([#18](https://github.com/andreapollastri/larapilot/issues/18)) — Artisan puts every variable of `.env` in the environment, where it wins over `phpunit.xml`: `larapilot:verify`, run by an agent many times a day, could empty the development database. The variables that came from `.env` are taken out of the test process; and when the tests would still run on the database of `.env` with a trait that resets it, `verify` refuses and says how to give them their own (`--shared-database` runs them anyway). `larapilot:doctor` warns about it.
 - Economics no longer scrolls sideways; the *Mockup* badge of a story is a badge again.
 - Continuous integration installs on Laravel 10 and 11 again, and static analysis is clean.
