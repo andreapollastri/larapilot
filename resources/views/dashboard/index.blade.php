@@ -402,6 +402,8 @@
         ])
     @endif
 
+    @includeWhen(is_array($next ?? null), 'larapilot::dashboard.partials.next-step', ['step' => $next ?? []])
+
     <section class="metrics" aria-label="Backlog summary">
         <div class="card metric">
             <div class="metric-label">Total specs</div>

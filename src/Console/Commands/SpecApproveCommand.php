@@ -10,6 +10,7 @@ use Larapilot\Services\PlanService;
 use Larapilot\Services\SpecService;
 use Larapilot\Services\StoryBranchService;
 use Larapilot\Support\LarapilotCommand;
+use Larapilot\Support\StatusMoved;
 
 class SpecApproveCommand extends LarapilotCommand
 {
@@ -64,8 +65,9 @@ class SpecApproveCommand extends LarapilotCommand
         }
 
         $commit = null;
-        $approve = static function () use ($specs, $code, $commitSha, &$commit): void {
-            $commit = $specs->approve($code, $commitSha);
+        $from = [$config->status('review')];
+        $approve = static function () use ($specs, $code, $commitSha, $from, &$commit): void {
+            $commit = $specs->approve($code, $commitSha, $from);
         };
 
         // Under GITFLOW the approval is recorded on the story branch and the
@@ -79,6 +81,8 @@ class SpecApproveCommand extends LarapilotCommand
                     return ['landed' => false, 'skipped' => true, 'reason' => '--no-land'];
                 })()
                 : $branches->land($code, $approve);
+        } catch (StatusMoved $moved) {
+            return $this->movedMeanwhile($moved);
         } catch (\RuntimeException $exception) {
             return $this->failure('E_NOT_FOUND', $exception->getMessage(), $this->exitForCode('E_NOT_FOUND'));
         }

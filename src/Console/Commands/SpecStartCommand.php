@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Larapilot\Console\Commands;
 
 use Larapilot\Services\ConfigService;
+use Larapilot\Services\NextStepService;
 use Larapilot\Services\SpecService;
 use Larapilot\Services\StoryBranchService;
 use Larapilot\Support\LarapilotCommand;
+use Larapilot\Support\StatusMoved;
 
 class SpecStartCommand extends LarapilotCommand
 {
@@ -21,7 +23,7 @@ class SpecStartCommand extends LarapilotCommand
 
     protected bool $refreshesEconomics = true;
 
-    public function handle(SpecService $specs, ConfigService $config, StoryBranchService $branches): int
+    public function handle(SpecService $specs, ConfigService $config, StoryBranchService $branches, NextStepService $next): int
     {
         $code = (string) $this->argument('code');
         $spec = $specs->find($code);
@@ -69,13 +71,20 @@ class SpecStartCommand extends LarapilotCommand
             );
         }
 
-        $specs->setStatus($code, $config->status('in_progress'));
+        try {
+            $specs->setStatus($code, $config->status('in_progress'), [$config->status('planned')]);
+        } catch (StatusMoved $moved) {
+            return $this->movedMeanwhile($moved);
+        }
+
         $this->afterHooks('spec.started', $hookContext);
 
         return $this->success('status_result', [
             'code' => $code,
             'status' => $config->status('in_progress'),
             'git' => $git,
+            // The first task, and the command that opens it: no second call to find it.
+            'next' => $next->onStory($specs->find($code) ?? $spec),
         ]);
     }
 }

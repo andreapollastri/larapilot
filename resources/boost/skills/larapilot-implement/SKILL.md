@@ -33,9 +33,9 @@ When the handoff says you are the autopilot spec worker, read `spec-worker.md` (
 
 ## CLI
 
-1. `php artisan larapilot:spec-show {code} --fields=id,title,status,dependencies` for the story and its task list, then `php artisan larapilot:spec-show {code} --task=TASK-NN` for the task you are about to execute — it carries the task only (`--story` after a compaction lost the story). OR `php artisan larapilot:spec-next --status=PLANNED --fields=id,title,status,dependencies` when no code was given, then `--task=` for the active task. With release mode on, `spec-next` picks the stories of the version the work is on first and returns `data.release.version`; `--release=x.y.z` keeps to one version.
+1. `php artisan larapilot:spec-show {code} --fields=id,title,status,dependencies` for the story and its task list, then `php artisan larapilot:spec-show {code} --task=TASK-NN` for the task you are about to execute — it carries the task only (`--story` after a compaction lost the story). With no code given, `php artisan larapilot:next` first: it names the story in progress — or the planned one to start — and its next task. OR `php artisan larapilot:spec-next --status=PLANNED --fields=id,title,status,dependencies` for the next one to start. With release mode on, `spec-next` picks the stories of the version the work is on first and returns `data.release.version`; `--release=x.y.z` keeps to one version.
 2. `php artisan larapilot:spec-start {code}` — under a Gitflow `git_mode` it also puts you on the story branch, the workflow files with you: `data.git` names `branch`, `base` (the PR base), and `stacked` (blockers in review merged in). A refusal with `details.waiting` means a story it is blocked by is not implemented: take the next one (`spec-next --status=PLANNED`), or say which to implement first. A refusal naming uncommitted files is the last task not committed: commit it on its branch, then start again.
-3. `php artisan larapilot:task-done {code} {taskId}` (after each task)
+3. `php artisan larapilot:task-done {code} {taskId}` (after each task) — `data.next` names the task that comes after, or the command that closes the story: follow it
 4. `php artisan larapilot:code-log --spec={code} --task={taskId} --skill=larapilot-implement` — **only when `data.settings.code_history` is `YES`**; right after `task-done`, and once more after `spec-review`
 5. `php artisan larapilot:quality` — Pint + Larastan (level 5+) before backend `task-done`; `--fix` for formatting when needed. The envelope is verdict and findings. Run with `-v` only when a finding line was cut. With `data.settings.quality_scope` `CHANGED`, Pint reads only the PHP files the branch changed and `--fix` formats only those: never format the whole repository inside a task commit.
 6. `php artisan larapilot:spec-review {code}`
@@ -75,6 +75,8 @@ The rules are in the files you read, once: **Architecture Standards**, **Securit
 ## Workflow
 
 ### Phase 0 — Load plan
+
+**Resuming.** A story already `IN PROGRESS` is not started again: `larapilot:next` puts you back on its task. When it says `branch`, run its command first; uncommitted files it counts are the work a session left half way — read that diff before writing.
 
 From the field-filtered `spec-show`: `data.spec`, task ids and dependencies, `data.workdir`. Load a task body with `--task=` only for the task you are starting.
 

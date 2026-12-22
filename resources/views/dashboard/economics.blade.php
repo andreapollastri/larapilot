@@ -845,6 +845,10 @@
     .tier-price small { margin-left: 6px; color: var(--muted-foreground); font-size: 0.78rem; font-weight: 600; letter-spacing: 0; }
     .tier-annual { margin-top: -6px; color: var(--muted-foreground); font-size: 0.76rem; }
     .tier-note { margin: 0; color: var(--muted-foreground); font-size: 0.78rem; line-height: 1.5; }
+    /* its rows are named by sentences, not by column heads: they wrap */
+    .tier .table th { height: auto; padding: 8px; white-space: normal; }
+    .tier .table th small { display: block; color: var(--muted-foreground); font-weight: 400; }
+    .tier .table td { white-space: nowrap; }
     .tier-features { font-size: 0.78rem; }
 
     .tier-features > span {

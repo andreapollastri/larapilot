@@ -30,7 +30,7 @@ An unattended run still writes the developer domain docs for every spec. The fir
 
 ## Config & CLI
 
-1. `php artisan larapilot:spec-list` — codes, statuses, priorities; `data.settings.auto_approve` is in the `context` envelope
+1. `php artisan larapilot:spec-list --open` — codes, statuses, priorities of what is not done; `php artisan larapilot:next` between one spec and the next, instead of listing again; `data.settings.auto_approve` is in the `context` envelope
 2. `php artisan larapilot:metrics`
 3. When auto-approving: `php artisan larapilot:spec-approve {code}`
 4. When `data.settings.hooks` is `YES`, the transitions the parent calls run the project's workflow hooks (`hooks.md`): the parent fixes or reports a refusal with `details.hooks`, runs the skills a refusal names before repeating with `--skill-hooks-done=`, and runs `data.hooks.after.skills` before the next spec. A hook that cannot be fixed stops that spec, like a failing test.

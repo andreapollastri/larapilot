@@ -219,6 +219,20 @@ abstract class LarapilotCommand extends Command
     }
 
     /**
+     * Another session moved the story while this command ran.
+     */
+    protected function movedMeanwhile(StatusMoved $moved): int
+    {
+        return $this->failure(
+            'E_PRECONDITION',
+            $moved->getMessage(),
+            $this->exitForCode('E_PRECONDITION'),
+            'Expected status: '.implode(' or ', $moved->expected).'. larapilot:next says where the work stands now.',
+            ['status' => $moved->status]
+        );
+    }
+
+    /**
      * @param  array<string, mixed>  $spec
      * @param  list<string>  $allowed
      */
@@ -235,7 +249,7 @@ abstract class LarapilotCommand extends Command
             'E_PRECONDITION',
             "Cannot {$action} a spec in status ".($status === '' ? '(none)' : $status).'.',
             $this->exitForCode('E_PRECONDITION'),
-            'Expected status: '.implode(' or ', $allowed).'.'
+            'Expected status: '.implode(' or ', $allowed).'. larapilot:next says where the work stands.'
         );
     }
 }

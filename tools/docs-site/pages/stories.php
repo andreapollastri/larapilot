@@ -123,6 +123,9 @@ php artisan larapilot:verify US-006 --junit=build/junit.xml  # or reads the repo
     ['<code>LARAPILOT_VERIFY_GATE=false</code>', 'Turns the review gate off on this machine'],
     ['<code>spec-review --force</code>', 'Moves one story to review anyway — your call, on the record'],
 ]) ?>
+<h3 id="the-test-database">The test database</h3>
+<p>Artisan puts every variable of <code>.env</code> in its environment, and PHPUnit lets the environment win over <code>phpunit.xml</code>: tests started from Artisan would run on the database you work on, and <code>RefreshDatabase</code> would empty it. So <code>larapilot:verify</code> starts them without the variables that came from <code>.env</code> — the same tests, on the same database as from your shell.</p>
+<p>When they would reach the development database all the same — <code>phpunit.xml</code> names none and a test resets it — <code>verify</code> refuses before it starts, with the two ways out: a <code>DB_DATABASE</code> of its own in <code>phpunit.xml</code> or <code>.env.testing</code>, or <code>--shared-database</code> when that database is yours to empty. <code>larapilot:doctor</code> says it beforehand.</p>
 <p><code>validate-spec</code> warns about a criterion with no id or not in EARS form, and about a story with no picture. A story written before 6.0 still passes, and is not gated.</p>
 
 <h2 id="changing-the-prd">Changing the PRD</h2>

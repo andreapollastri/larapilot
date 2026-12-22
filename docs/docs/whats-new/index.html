@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>What’s new in 6.1 — Larapilot</title>
-<meta name="description" content="Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.">
+<title>What’s new in 6.2 — Larapilot</title>
+<meta name="description" content="Larapilot 6.2: an Agent page that works like a terminal, larapilot:next to say what comes next, tests that keep off your database, and everything in 6.1 and 6.0.">
 <link rel="canonical" href="https://larapilot.web.ap.it/docs/whats-new/">
 <meta name="author" content="Andrea Pollastri">
 <meta name="theme-color" content="#fafaf7" media="(prefers-color-scheme: light)">
@@ -12,19 +12,19 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Larapilot">
 <meta property="og:locale" content="en_US">
-<meta property="og:title" content="What’s new in Larapilot 6.1">
-<meta property="og:description" content="Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.">
+<meta property="og:title" content="What’s new in Larapilot 6.2">
+<meta property="og:description" content="Larapilot 6.2: an Agent page that works like a terminal, larapilot:next to say what comes next, tests that keep off your database, and everything in 6.1 and 6.0.">
 <meta property="og:url" content="https://larapilot.web.ap.it/docs/whats-new/">
 <meta property="og:image" content="https://larapilot.web.ap.it/og/whats-new.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="What’s new in Larapilot 6.1 — Larapilot, spec-driven AI development for Laravel">
+<meta property="og:image:alt" content="What’s new in Larapilot 6.2 — Larapilot, spec-driven AI development for Laravel">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="What’s new in Larapilot 6.1">
-<meta name="twitter:description" content="Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.">
+<meta name="twitter:title" content="What’s new in Larapilot 6.2">
+<meta name="twitter:description" content="Larapilot 6.2: an Agent page that works like a terminal, larapilot:next to say what comes next, tests that keep off your database, and everything in 6.1 and 6.0.">
 <meta name="twitter:image" content="https://larapilot.web.ap.it/og/whats-new.png">
-<meta name="twitter:image:alt" content="What’s new in Larapilot 6.1 — Larapilot, spec-driven AI development for Laravel">
+<meta name="twitter:image:alt" content="What’s new in Larapilot 6.2 — Larapilot, spec-driven AI development for Laravel">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -34,12 +34,12 @@
 <link rel="preload" href="/assets/fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=bc9f93b612">
 <script>(function(){try{var t=localStorage.getItem('lp-theme');}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');})();</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://larapilot.web.ap.it/#website","url":"https://larapilot.web.ap.it/","name":"Larapilot","description":"Spec-driven AI development for Laravel.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"What’s new in 6.1","description":"Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.","url":"https://larapilot.web.ap.it/docs/whats-new/","image":"https://larapilot.web.ap.it/og/whats-new.png","inLanguage":"en","dateModified":"2026-12-12","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://larapilot.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"Larapilot"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Larapilot","item":"https://larapilot.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://larapilot.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"What’s new in 6.1","item":"https://larapilot.web.ap.it/docs/whats-new/"}]}]}</script></head>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://larapilot.web.ap.it/#website","url":"https://larapilot.web.ap.it/","name":"Larapilot","description":"Spec-driven AI development for Laravel.","inLanguage":"en","publisher":{"@id":"https://web.ap.it/#andrea"}},{"@type":"Person","@id":"https://web.ap.it/#andrea","name":"Andrea Pollastri","url":"https://web.ap.it","sameAs":["https://github.com/andreapollastri"]},{"@type":"TechArticle","headline":"What’s new in 6.2","description":"Larapilot 6.2: an Agent page that works like a terminal, larapilot:next to say what comes next, tests that keep off your database, and everything in 6.1 and 6.0.","url":"https://larapilot.web.ap.it/docs/whats-new/","image":"https://larapilot.web.ap.it/og/whats-new.png","inLanguage":"en","dateModified":"2026-12-22","author":{"@id":"https://web.ap.it/#andrea"},"isPartOf":{"@id":"https://larapilot.web.ap.it/#website"},"about":{"@type":"SoftwareApplication","name":"Larapilot"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Larapilot","item":"https://larapilot.web.ap.it/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://larapilot.web.ap.it/docs/"},{"@type":"ListItem","position":3,"name":"What’s new in 6.2","item":"https://larapilot.web.ap.it/docs/whats-new/"}]}]}</script></head>
 <body class="layout-docs">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="header-in">
-    <a class="brand" href="/" aria-label="Larapilot — home"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span><span class="ver">v6.1.1</span></a>
+    <a class="brand" href="/" aria-label="Larapilot — home"><svg class="" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7.5" fill="currentColor"/><g style="fill:var(--bg)"><circle cx="16" cy="4.9" r="1.6"/><rect x="15.2" y="6" width="1.6" height="3.8" rx=".8"/><rect x="4.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="24.6" y="14.2" width="2.8" height="5.2" rx="1.2"/><rect x="7.4" y="9.4" width="17.2" height="15.8" rx="3.6"/></g><g fill="currentColor"><circle cx="12.7" cy="15.6" r="2"/><circle cx="19.3" cy="15.6" r="2"/><rect x="12.3" y="20.3" width="7.4" height="1.7" rx=".85"/></g></svg><span>Larapilot</span><span class="ver">v6.2.0</span></a>
     <nav class="main-nav" aria-label="Main">
       <a href="/docs/">Docs</a><a href="/docs/how-it-works/">How it works</a><a href="/docs/use-cases/">Use cases</a><a href="/docs/dashboard/">Dashboard</a><a href="/docs/whats-new/" aria-current="page">What’s new</a>    </nav>
     <div class="header-actions">
@@ -61,14 +61,22 @@
           <h5>Connect</h5>
       <ul><li><a href="/docs/mcp-cli-api/">MCP, CLI &amp; API</a></li><li><a href="/docs/integrations/">Integrations</a></li><li><a href="/docs/security/">Security &amp; quality</a></li></ul>
           <h5>Reference</h5>
-      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/upgrading/">Upgrading</a></li><li><a href="/docs/whats-new/" aria-current="page">What’s new in 6.1</a></li></ul>
+      <ul><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/upgrading/">Upgrading</a></li><li><a href="/docs/whats-new/" aria-current="page">What’s new in 6.2</a></li></ul>
       </nav>
   <main id="main" class="docs-main">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/docs/">Docs</a><span aria-hidden="true">/</span><span>Reference</span></nav>
     <header class="docs-head">
-      <h1>What’s new in 6.1</h1>
-      <p class="lead">Start Larapilot skills from a chat on the dashboard, sign the command line in to your plan without opening a terminal, and read an update as the terminal it is.</p>    </header>
+      <h1>What’s new in 6.2</h1>
+      <p class="lead">The agent on the page works like the one in a terminal, the workflow says what comes next, and the tests an agent starts keep off your database.</p>    </header>
     <article class="prose">
+<h2 id="6-2-0">6.2.0 — what comes next<a class="anchor" href="#6-2-0" aria-label="Link to this section">#</a></h2>
+<ul>
+  <li><strong><code>larapilot:next</code></strong> — where the work stands and the one thing to do: the story in progress, its next task, the command that goes on, what waits for a person. An agent starts there when you say “go on”; the Board shows it above its columns. <a href="/docs/mcp-cli-api/#next">Read more</a>.</li>
+  <li><strong>The Agent page, like a terminal</strong> — stop a turn and keep the session, say something in the middle of one, change the mode while it runs, <a href="/docs/agent/#restore-files">restore the files</a> as they were before a message, stop what runs in the background. Attach files and pictures, name one with <kbd>@</kbd>, and use the <a href="/docs/agent/#keys">keys</a> you know. Diffs have their line numbers, reasoning shows as it comes, and a ring says how full the conversation is.</li>
+  <li><strong>Your database is not the tests’</strong> — <code>larapilot:verify</code> starts the tests without the variables of <code>.env</code>, which Artisan put before the ones of <code>phpunit.xml</code>, and refuses to start them when they would empty the development database. <a href="/docs/stories/#the-test-database">Read more</a>.</li>
+  <li><strong>Claude Code, set up</strong> — <a href="/docs/mcp-cli-api/#claude-setup"><code>larapilot:claude-setup</code></a> tells it where the work stands at every session, and lets it run the commands that only read.</li>
+  <li><strong>One session at a time on a transition</strong> — two agents that start the same story at the same moment no longer both do: the second is told where the work stands.</li>
+</ul>
 <h2 id="6-1-0">6.1.0 — an agent on the dashboard<a class="anchor" href="#6-1-0" aria-label="Link to this section">#</a></h2>
 <p>For admins on your own machine: a chat with <strong>Claude Code</strong>, <strong>Cursor</strong>, or <strong>Codex</strong> installed there — every reply as it is typed, reasoning, commands with their output in colour, edits, searches, to-do lists, and the time, cost, and tokens of each turn. Start a skill with <kbd>/</kbd>, answer questions and — with Claude Code — permission requests on the page, and let the turn go on with the tab closed: the agent runs in a process of its own.</p>
 <figure class="shot"><div class="frame" data-video><div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>fernway.test/larapilot/agent</span></div><video autoplay muted loop playsinline preload="metadata" poster="/video/agent-poster.webp?v=a48995e53b" width="1920" height="1200" aria-label="One turn of the Agent page on Fernway: /larapilot-plan US-015 from the slash to the Board, with the permission, the question, and the file the agent asks about on the way."><source src="/video/agent.mp4?v=f94000823a" type="video/mp4"></video><button type="button" class="video-toggle" aria-label="Pause the demo"><svg class="pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h3v16H7zM14 4h3v16h-3z"/></svg><svg class="play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg><span class="label">Pause</span></button></div><figcaption>A story planned from the dashboard, in a minute. <a href="/docs/agent/">The agent on the dashboard</a> walks through it.</figcaption></figure><p><strong>Sign in here</strong> on <em>Agents &amp; accounts</em> runs the sign-in of the command line (<code>claude auth login</code>, <code>cursor-agent login</code>, <code>codex login</code>) and shows its terminal on the page: open the link, type or paste what it asks for, and the agent is on your plan. Larapilot is that terminal and no more — nothing of what you type is kept. <a href="/docs/agent/#agents-and-accounts">Read more</a>.</p>
@@ -118,7 +126,7 @@
   </main>
   <aside class="toc" aria-label="On this page">
           <h5>On this page</h5>
-      <ul><li class=""><a href="#6-1-0">6.1.0 — an agent on the dashboard</a></li><li class=""><a href="#6-0-2">6.0.2 — updates from the dashboard</a></li><li class=""><a href="#6-0-1">6.0.1 — stories that keep moving</a></li><li class=""><a href="#stories-you-can-see-and-prove">Stories you can see and prove</a></li><li class=""><a href="#stories-that-build-on-stories">Stories that build on stories</a></li><li class=""><a href="#a-dashboard-on-shadcn-ui">A dashboard on shadcn/ui</a></li><li class=""><a href="#global-search">Global search</a></li><li class=""><a href="#a-new-door-with-passkeys">A new door, with passkeys</a></li><li class=""><a href="#mcp-both-ways">MCP both ways</a></li><li class=""><a href="#economics-with-ai-or-the-traditional-way">Economics with AI, or the traditional way</a></li><li class=""><a href="#updates-by-themselves">Updates by themselves</a></li><li class=""><a href="#breaking-changes">Breaking changes</a></li><li class=""><a href="#earlier-versions">Earlier versions</a></li></ul>
+      <ul><li class=""><a href="#6-2-0">6.2.0 — what comes next</a></li><li class=""><a href="#6-1-0">6.1.0 — an agent on the dashboard</a></li><li class=""><a href="#6-0-2">6.0.2 — updates from the dashboard</a></li><li class=""><a href="#6-0-1">6.0.1 — stories that keep moving</a></li><li class=""><a href="#stories-you-can-see-and-prove">Stories you can see and prove</a></li><li class=""><a href="#stories-that-build-on-stories">Stories that build on stories</a></li><li class=""><a href="#a-dashboard-on-shadcn-ui">A dashboard on shadcn/ui</a></li><li class=""><a href="#global-search">Global search</a></li><li class=""><a href="#a-new-door-with-passkeys">A new door, with passkeys</a></li><li class=""><a href="#mcp-both-ways">MCP both ways</a></li><li class=""><a href="#economics-with-ai-or-the-traditional-way">Economics with AI, or the traditional way</a></li><li class=""><a href="#updates-by-themselves">Updates by themselves</a></li><li class=""><a href="#breaking-changes">Breaking changes</a></li><li class=""><a href="#earlier-versions">Earlier versions</a></li></ul>
         <a class="edit" href="https://github.com/andreapollastri/larapilot/edit/main/tools/docs-site/pages/whats-new.php"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit this page</a>
   </aside>
 </div>

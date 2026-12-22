@@ -350,6 +350,8 @@ return [
     // (PHPUnit when Pest is not installed), so it works on Windows too.
     // spec-review asks for a passing verification once a story numbers its
     // acceptance criteria (AC-1, AC-2 …), unless settings.testing is MINIMAL.
+    // The tests start without the variables of .env, so phpunit.xml has the
+    // last word on their database — and not at all when they would empty yours.
     'verify' => [
         'command' => env('LARAPILOT_VERIFY_COMMAND', 'vendor/bin/pest --group={group} --log-junit={junit}'),
         'gate' => env('LARAPILOT_VERIFY_GATE', true),

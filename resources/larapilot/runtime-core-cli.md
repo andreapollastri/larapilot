@@ -12,8 +12,8 @@
 
 - Branch on `error.code`, never on `error.message`. Exit codes: `0` success · `1` generic error · `2` invalid input · `3` connector/backend failure · `4` missing precondition.
 - `validate-*` commands answer on stdout with `kind:"validation_result"`: `data.ok` and `data.findings`; exit `0` when `data.ok` is true, `2` otherwise. `spec-add` and `spec-plan` reject an invalid payload with `E_INVALID_INPUT` (exit `2`) and the findings in `error.details.findings`.
-- Transitions are enforced: `spec-start` needs `PLANNED`, `spec-review` needs `IN PROGRESS`, `spec-approve` and `spec-request-changes` need `REVIEW`; otherwise `E_PRECONDITION` (exit `4`).
-- `data.project_root` is the ABSOLUTE root that holds `.larapilot/config.yaml`: run every `larapilot:*` command from it. `data.paths` are absolute and under it. With no `config.yaml` the CLI applies its built-in defaults.
+- Transitions are enforced (`spec-start` from `PLANNED`, `spec-review` from `IN PROGRESS`, `spec-approve` and `spec-request-changes` from `REVIEW`), else `E_PRECONDITION`.
+- `data.project_root` is the ABSOLUTE root that holds `.larapilot/config.yaml`: run every `larapilot:*` command from it. `data.paths` are absolute and under it.
 
 ### Context and the session cache
 
@@ -22,26 +22,27 @@
 | Key | What to do |
 | --- | --- |
 | `dir` | The folder the files below are in |
-| `read` | Read every file, whole, with the editor file-read tool — in one step when the editor reads in parallel. Never `cat`. A truncated preview is a failed load: read the rest before any other step |
+| `read` | Read every file, whole, with the editor file-read tool — in one step when the editor reads in parallel. Never `cat`. A truncated preview is a failed load: read the rest first |
 | `loaded` | Read earlier in this conversation and unchanged. Do not read them again |
 | `on_demand` | Read one only when its `when` comes true, and only once |
 | `tokens` | Size of the skill, of `read`, and of `loaded` — Zoey's start line |
 
-The files are compiled for this project: a setting-dependent rule shows only the project's value — never apply another from memory.
+The files are compiled for this project: a setting-dependent rule shows only the project's value — never another from memory.
 
-Pass `--session={data.session}` on every later `context` call of the conversation (another skill, a handoff, the same skill again): `read` then lists only what is new or changed. **After a compaction or summary, pass `--fresh`**: a summary keeps the token and loses the rules. A file whose rules you cannot recall is not loaded — read it.
+Pass `--session={data.session}` on every later `context` call of the conversation (another skill, a handoff, the same skill again): `read` then lists only what is new or changed. **After a compaction or summary, pass `--fresh`**: a summary keeps the token and loses the rules. A file you cannot recall is not loaded.
 
 `data.project` carries what the PRD answers for every skill (`kind`, `origin`, `delivery_target`, `frontend_topology`, `deploy_platform`, … whether a PRD exists, the specs by status): use it instead of opening the PRD. A missing answer was never given — ask, or read the PRD; never assume one.
 
 ### Read the slice, not the document
 
-- `spec-list` — code, title, status, priority, points, epic, `blocked_by`, and `cites` (the PRD ids each spec names); no bodies. `--tldr` adds each story in a line; `--full` only when every body is needed.
+- `next` — where the work stands: story, `task`, `command`, `skill`, `git`, `attention`. `spec-start` and `task-done` say it under `data.next`.
+- `spec-list` — code, title, status, priority, points, epic, `blocked_by`, and `cites` (the PRD ids each spec names); no bodies. `--open` leaves out what is done. `--tldr` adds each story in a line; `--full` only when every body is needed.
 - `spec-show` / `spec-next` — `--fields=id,title,status,dependencies` (the story and its task list; `id` always kept), then `--task=TASK-NN` (one task, without the story: it was read with the list — `--story` sends it again, after a compaction). No flags: the whole spec and every task.
 - `prd-show` — the outline: sections with their size, every id with its title and MoSCoW. `--ids=FR-004,J-001,NFR-002` returns those blocks, `--section="Technical Architecture"` that section. Read the whole PRD with the file-read tool only in a skill that writes or revises it.
 - `search "…" [--in=group] [--limit=5]` — where a word, an id, or a decision is written; open only the hit.
 - `config-show --only=…` — a slice `context` does not carry: `tracker`, `backstage`, `workflow`, `personas`.
-- `quality` — verdict, summary, findings. Raw stdout only with `-v`. Never paste the Pint progress matrix.
-- A file larger than the answer you need (`.larapilot/integrations.md`, a long plan, a log): search its headings with the editor search tool and read that range.
+- `quality` — verdict and findings; raw stdout only with `-v`.
+- A file larger than the answer you need (a plan, a log): search its headings, read that range.
 
 ### Worktree working directory
 
@@ -63,4 +64,5 @@ Boost handles Laravel conventions, Larapilot the workflow and its artifacts. For
 4. **PRD before backlog** — write and validate the PRD before creating any backlog spec.
 5. **Skills call Artisan** — never invent persistence logic or edit workflow YAML by hand.
 6. **One source of truth** — a rule lives in one file; cite it by file and heading, never re-paste it.
-7. **Developer domain docs are never optional** — every spec that changes a domain's behavior updates its file under `paths.dev_docs` in the same spec, in English, at every effort level including `ECO`. When `data.dev_docs.documented` is `false` on a codebase that already has domains, the **first** change documents the whole project before its own work — never gradually (`runtime-dev-docs-catchup.md`).
+7. **`verify --shared-database` needs the user's yes** — it empties the database of `.env`.
+8. **Developer domain docs are never optional** — every spec that changes a domain's behavior updates its file under `paths.dev_docs` in the same spec, in English, at every effort level including `ECO`. When `data.dev_docs.documented` is `false` on a codebase that already has domains, the **first** change documents the whole project before its own work — never gradually (`runtime-dev-docs-catchup.md`).

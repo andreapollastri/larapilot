@@ -99,7 +99,7 @@
             </div>
             <div class="card metric">
                 <div class="metric-label">Next milestone</div>
-                <div class="metric-value">{{ $nextMilestone !== null ? $nextMilestone['milestone']['date'] : '—' }}</div>
+                <div class="metric-value">{{ $nextMilestone !== null ? \Illuminate\Support\Carbon::parse($nextMilestone['milestone']['date'])->format('j M Y') : '—' }}</div>
                 <div class="metric-note">
                     @if ($nextMilestone !== null)
                         v{{ $nextMilestone['version'] }}{{ $nextMilestone['milestone']['label'] !== '' ? ' · '.$nextMilestone['milestone']['label'] : '' }}{{ $nextMilestone['risk'] !== null ? ' · '.($riskLabel[$nextMilestone['risk']] ?? $nextMilestone['risk']) : '' }}

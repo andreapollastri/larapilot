@@ -2,12 +2,21 @@
 
 return [
     'path' => '/docs/whats-new/',
-    'title' => 'What’s new in 6.1',
-    'nav' => 'What’s new in 6.1',
-    'description' => 'Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.',
-    'lead' => 'Start Larapilot skills from a chat on the dashboard, sign the command line in to your plan without opening a terminal, and read an update as the terminal it is.',
-    'og' => ['title' => 'What’s new in Larapilot 6.1', 'kicker' => 'Release'],
+    'title' => 'What’s new in 6.2',
+    'nav' => 'What’s new in 6.2',
+    'description' => 'Larapilot 6.2: an Agent page that works like a terminal, larapilot:next to say what comes next, tests that keep off your database, and everything in 6.1 and 6.0.',
+    'lead' => 'The agent on the page works like the one in a terminal, the workflow says what comes next, and the tests an agent starts keep off your database.',
+    'og' => ['title' => 'What’s new in Larapilot 6.2', 'kicker' => 'Release'],
     'body' => function () { ?>
+
+<h2 id="6-2-0">6.2.0 — what comes next</h2>
+<ul>
+  <li><strong><code>larapilot:next</code></strong> — where the work stands and the one thing to do: the story in progress, its next task, the command that goes on, what waits for a person. An agent starts there when you say “go on”; the Board shows it above its columns. <a href="/docs/mcp-cli-api/#next">Read more</a>.</li>
+  <li><strong>The Agent page, like a terminal</strong> — stop a turn and keep the session, say something in the middle of one, change the mode while it runs, <a href="/docs/agent/#restore-files">restore the files</a> as they were before a message, stop what runs in the background. Attach files and pictures, name one with <kbd>@</kbd>, and use the <a href="/docs/agent/#keys">keys</a> you know. Diffs have their line numbers, reasoning shows as it comes, and a ring says how full the conversation is.</li>
+  <li><strong>Your database is not the tests’</strong> — <code>larapilot:verify</code> starts the tests without the variables of <code>.env</code>, which Artisan put before the ones of <code>phpunit.xml</code>, and refuses to start them when they would empty the development database. <a href="/docs/stories/#the-test-database">Read more</a>.</li>
+  <li><strong>Claude Code, set up</strong> — <a href="/docs/mcp-cli-api/#claude-setup"><code>larapilot:claude-setup</code></a> tells it where the work stands at every session, and lets it run the commands that only read.</li>
+  <li><strong>One session at a time on a transition</strong> — two agents that start the same story at the same moment no longer both do: the second is told where the work stands.</li>
+</ul>
 
 <h2 id="6-1-0">6.1.0 — an agent on the dashboard</h2>
 <p>For admins on your own machine: a chat with <strong>Claude Code</strong>, <strong>Cursor</strong>, or <strong>Codex</strong> installed there — every reply as it is typed, reasoning, commands with their output in colour, edits, searches, to-do lists, and the time, cost, and tokens of each turn. Start a skill with <kbd>/</kbd>, answer questions and — with Claude Code — permission requests on the page, and let the turn go on with the tab closed: the agent runs in a process of its own.</p>

@@ -53,6 +53,12 @@ final class ScratchApp
                 continue;
             }
 
+            // A compiled view copied here would look newer than its source,
+            // and the tests would read the page as it was.
+            if (str_ends_with($from, '/storage/framework/views') && str_ends_with($item, '.php')) {
+                continue;
+            }
+
             is_dir("{$from}/{$item}") && ! is_link("{$from}/{$item}")
                 ? self::copy("{$from}/{$item}", "{$to}/{$item}")
                 : copy("{$from}/{$item}", "{$to}/{$item}");

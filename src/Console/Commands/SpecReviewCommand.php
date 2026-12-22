@@ -9,6 +9,7 @@ use Larapilot\Services\PlanService;
 use Larapilot\Services\SpecService;
 use Larapilot\Services\VerifyService;
 use Larapilot\Support\LarapilotCommand;
+use Larapilot\Support\StatusMoved;
 
 class SpecReviewCommand extends LarapilotCommand
 {
@@ -71,7 +72,12 @@ class SpecReviewCommand extends LarapilotCommand
             return $blocked;
         }
 
-        $specs->setStatus($code, $config->status('review'));
+        try {
+            $specs->setStatus($code, $config->status('review'), [$config->status('in_progress')]);
+        } catch (StatusMoved $moved) {
+            return $this->movedMeanwhile($moved);
+        }
+
         $this->afterHooks('spec.review', $hookContext);
 
         return $this->success('review_result', [

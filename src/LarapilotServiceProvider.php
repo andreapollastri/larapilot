@@ -26,6 +26,7 @@ use Larapilot\Console\Commands\BackstageExportCommand;
 use Larapilot\Console\Commands\BitbucketStatusCommand;
 use Larapilot\Console\Commands\CheckpointScanCommand;
 use Larapilot\Console\Commands\ChoicesSetCommand;
+use Larapilot\Console\Commands\ClaudeSetupCommand;
 use Larapilot\Console\Commands\CodeHistoryLogCommand;
 use Larapilot\Console\Commands\CodeHistoryShowCommand;
 use Larapilot\Console\Commands\ConfigShowCommand;
@@ -61,6 +62,7 @@ use Larapilot\Console\Commands\McpListCommand;
 use Larapilot\Console\Commands\McpRemoveCommand;
 use Larapilot\Console\Commands\MetricsCommand;
 use Larapilot\Console\Commands\MockupChooseStyleCommand;
+use Larapilot\Console\Commands\NextCommand;
 use Larapilot\Console\Commands\NotifyCommand;
 use Larapilot\Console\Commands\PrdImpactCommand;
 use Larapilot\Console\Commands\PrdShowCommand;
@@ -214,7 +216,7 @@ use Laravel\Mcp\Facades\Mcp;
 
 class LarapilotServiceProvider extends ServiceProvider
 {
-    public const VERSION = '6.1.1';
+    public const VERSION = '6.2.0';
 
     public function register(): void
     {
@@ -385,6 +387,8 @@ class LarapilotServiceProvider extends ServiceProvider
                 SpecSprintCommand::class,
                 SpecAnswerCommand::class,
                 VerifyCommand::class,
+                NextCommand::class,
+                ClaudeSetupCommand::class,
                 SpecNextCommand::class,
                 SpecPlanCommand::class,
                 SpecStartCommand::class,

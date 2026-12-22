@@ -13,13 +13,14 @@ return [
 <h2>The larapilot MCP server</h2>
 <p>Any agent reads Larapilot mid-conversation through its MCP server — over <strong>stdio</strong> on this machine, and over <strong>Streamable HTTP</strong> at <code>/larapilot/mcp</code> for agents elsewhere: a teammate’s editor, Studio, a CI runner.</p>
 <?= table(['Tool', 'What it answers'], [
-    ['<code>BacklogListTool</code>', 'The backlog, filtered by status, epic, or version'],
+    ['<code>NextStepTool</code>', 'Where the work stands and what comes next: the story, its task, the command that goes on'],
+    ['<code>BacklogListTool</code>', 'The backlog, by status, or only what is open'],
     ['<code>SpecShowTool</code>', 'One story with its plan and tasks'],
     ['<code>SearchTool</code>', 'Everything Larapilot keeps, by words or a code; <code>in</code> narrows to one kind'],
     ['<code>DiagnosticsTool</code>', 'The health of the app and a log tail, secrets redacted'],
     ['<code>RunArtisanTool</code>', 'The read and validate commands of Larapilot — and nothing that writes'],
 ]) ?>
-<p>All five are annotated read-only. <code>RunArtisanTool</code> checks the parameters too: an option that writes a file — <code>quality --fix</code>, <code>sbom --write</code>, <code>release-notes --write</code> — is refused before the command runs, and the commands that decide or push (<code>security-link</code>, <code>errors-resolve</code>…) are not allowed at all.</p>
+<p>All six are annotated read-only. <code>RunArtisanTool</code> checks the parameters too: an option that writes a file — <code>quality --fix</code>, <code>sbom --write</code>, <code>release-notes --write</code> — is refused before the command runs, and the commands that decide or push (<code>security-link</code>, <code>errors-resolve</code>…) are not allowed at all.</p>
 <?= code('php artisan mcp:start larapilot                      # stdio, for the agents of this machine
 
 claude mcp add --transport http larapilot https://staging.example.com/larapilot/mcp \
@@ -61,10 +62,10 @@ php artisan larapilot:mcp-remove docs', 'bash') ?>
     ['<code>E_NOT_FOUND</code>', '4', 'No such story, task, or version'],
 ]) ?>
 <?= table(['Area', 'Commands (all <code>larapilot:</code>)'], [
-    ['Setup & health', '<code>install</code> · <code>update</code> · <code>self-update</code> · <code>doctor --human</code> · <code>context {skill}</code> · <code>config-show</code> · <code>settings-set</code> · <code>quality</code>'],
+    ['Setup & health', '<code>install</code> · <code>update</code> · <code>self-update</code> · <code>doctor --human</code> · <code>claude-setup</code> · <code>context {skill}</code> · <code>config-show</code> · <code>settings-set</code> · <code>quality</code>'],
     ['Access', '<code>dashboard-user</code> · <code>api-token</code> · <code>mcp-list</code> · <code>mcp-add</code> · <code>mcp-remove</code>'],
     ['Discovery', '<code>prd-write</code> · <code>prd-show</code> · <code>prd-impact</code> · <code>validate-prd</code> · <code>choices-set</code>'],
-    ['Backlog', '<code>spec-list</code> · <code>search</code> · <code>spec-add</code> · <code>spec-show</code> · <code>spec-next</code> · <code>spec-answer</code> · <code>spec-sprint</code> · <code>validate-spec</code>'],
+    ['Backlog', '<code>next</code> · <code>spec-list</code> · <code>search</code> · <code>spec-add</code> · <code>spec-show</code> · <code>spec-next</code> · <code>spec-answer</code> · <code>spec-sprint</code> · <code>validate-spec</code>'],
     ['Plan & build', '<code>spec-plan</code> · <code>validate-plan</code> · <code>spec-start</code> · <code>task-done</code> · <code>verify</code> · <code>spec-review</code>'],
     ['Review', '<code>spec-approve</code> · <code>spec-request-changes</code>'],
     ['Traceability', '<code>decision-log</code> · <code>decision-check</code> · <code>code-log</code> · <code>code-history</code> · <code>trace-code</code>'],
@@ -76,11 +77,30 @@ php artisan larapilot:mcp-remove docs', 'bash') ?>
 ]) ?>
 <p>The complete list, with every option, is in the <a href="<?= REPO ?>#artisan-cli--mcp">README</a>. A few you will use by hand:</p>
 <?= code('php artisan larapilot:doctor --human                    # is the install healthy?
+php artisan larapilot:next --human                      # where the work stands, what comes next
 php artisan larapilot:spec-list --status=REVIEW         # the backlog without the bodies
 php artisan larapilot:spec-show US-006 --task=TASK-02   # one task, without the story (--story adds it)
 php artisan larapilot:prd-show --ids=FR-004,J-001        # the PRD by the piece
 php artisan larapilot:search "late cancellation"        # everything Larapilot keeps
 php artisan larapilot:context implement                 # what a skill would load', 'bash') ?>
+
+<h2 id="next">What comes next</h2>
+<p><code>larapilot:next</code> reads the backlog, the plans, the verification, and git, and answers with one thing to do:</p>
+<?= code('$ php artisan larapilot:next --human
+US-008 is in progress, 1 of 5 tasks done. Next is TASK-02: Front-desk class list.
+Story: US-008 Check-in at the front desk · IN PROGRESS · v0.2.0 · 1/5 tasks
+Next: php artisan larapilot:spec-show US-008 --task=TASK-02
+Skill: /larapilot-implement US-008
+Git: feature/US-008-front-desk-check-in · clean
+Backlog: 8 DONE · 1 REVIEW · 2 IN PROGRESS · 2 PLANNED · 3 TODO
+Note: US-006 waits for a review.
+Note: 2 stories have open questions.', 'text', 'larapilot:next') ?>
+<p>An agent starts there when you say “go on”, and finds the same answer under <code>data.next</code> after every <code>spec-start</code> and <code>task-done</code>. The Board shows it above its columns.</p>
+<h3 id="claude-setup">Claude Code, from its first line</h3>
+<?= code('php artisan larapilot:claude-setup            # .claude/settings.json, for the team
+php artisan larapilot:claude-setup --local    # .claude/settings.local.json, only you
+php artisan larapilot:claude-setup --remove   # takes away what it added, nothing else', 'bash') ?>
+<p>Run once, it does two things. A <strong>session-start hook</strong> tells Claude Code where the work stands whenever a session opens — and, after a compaction, that the rules of the skill are to be read again. And the commands of Larapilot that <strong>only read</strong> (<code>next</code>, <code>spec-show</code>, <code>search</code>…) stop asking for permission; the ones that write still ask. Leave out one of the two with <code>--no-hook</code> or <code>--no-permissions</code>.</p>
 
 <h2 id="the-json-api">The JSON API</h2>
 <?= table(['Endpoint', 'Returns'], [

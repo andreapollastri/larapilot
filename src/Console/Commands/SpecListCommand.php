@@ -13,6 +13,8 @@ class SpecListCommand extends LarapilotCommand
     protected $signature = 'larapilot:spec-list
                             {--status= : Filter by workflow status}
                             {--release= : Filter by version: x.y.z, several comma-separated, or none}
+                            {--open : Leave out the stories already done: they are counted in the summary}
+                            {--limit= : List only the first N}
                             {--tldr : Add the TL;DR of each story — the story in a line}
                             {--full : Every field of every spec, bodies and status history included}';
 
@@ -21,7 +23,18 @@ class SpecListCommand extends LarapilotCommand
     public function handle(SpecService $specs, VersionService $versions): int
     {
         $status = $this->option('status');
-        $data = $this->option('full') ? $specs->list($status) : $specs->overview($status, (bool) $this->option('tldr'));
+        $limit = $this->option('limit');
+
+        if ($limit !== null && (! ctype_digit((string) $limit) || (int) $limit < 1)) {
+            return $this->failure('E_INVALID_INPUT', '--limit takes a whole number, 1 or more.', $this->exitForCode('E_INVALID_INPUT'));
+        }
+
+        $asked = $versions->enabled() ? trim((string) ($this->option('release') ?? '')) : '';
+        $limit = $limit === null ? null : (int) $limit;
+        // A version is picked after the list is made: the limit counts its stories, not the backlog's.
+        $data = $this->option('full')
+            ? $specs->list($status)
+            : $specs->overview($status, (bool) $this->option('tldr'), (bool) $this->option('open'), $asked === '' ? $limit : null);
 
         if (! $versions->enabled()) {
             return $this->success('spec_list', $data);
@@ -29,7 +42,6 @@ class SpecListCommand extends LarapilotCommand
 
         // Each spec says the version it targets.
         $assigned = $versions->assignments();
-        $asked = trim((string) ($this->option('release') ?? ''));
         $selected = $asked !== '' ? $versions->selection($asked) : [];
 
         if ($asked !== '' && $selected === []) {
@@ -51,7 +63,7 @@ class SpecListCommand extends LarapilotCommand
             }
         }
 
-        $data['items'] = $items;
+        $data['items'] = $asked !== '' && $limit !== null ? array_slice($items, 0, $limit) : $items;
 
         // The summary stays the backlog's: `last_code` numbers the next spec.
         if ($selected !== []) {

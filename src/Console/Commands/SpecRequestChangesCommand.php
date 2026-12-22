@@ -8,6 +8,7 @@ use Larapilot\Services\ConfigService;
 use Larapilot\Services\SpecService;
 use Larapilot\Support\LarapilotCommand;
 use Larapilot\Support\PayloadFile;
+use Larapilot\Support\StatusMoved;
 
 class SpecRequestChangesCommand extends LarapilotCommand
 {
@@ -65,7 +66,12 @@ class SpecRequestChangesCommand extends LarapilotCommand
             return $blocked;
         }
 
-        $specs->requestChanges($code, $feedbackMarkdown);
+        try {
+            $specs->requestChanges($code, $feedbackMarkdown, [$config->status('review')]);
+        } catch (StatusMoved $moved) {
+            return $this->movedMeanwhile($moved);
+        }
+
         $this->afterHooks('spec.changes_requested', $hookContext);
 
         return $this->success('request_changes_result', [

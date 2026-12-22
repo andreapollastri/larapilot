@@ -4,6 +4,34 @@ All notable changes to `larapilot` will be documented in this file.
 
 ## [Unreleased]
 
+## [6.2.0] - 2026-12-22
+
+The agent on the page works like the one in a terminal, the workflow says what comes next, and the tests an agent starts keep off your database.
+
+### Added
+
+- **`larapilot:next`** — where the work stands and what comes next, in one short answer: the story in progress, its next task (and the others ready with it), the command and the skill that go on, the branch and the files not committed, and what waits for a person — reviews, open questions, stories of no version. It sends you back to the branch of the story when another one is checked out, goes past a story that waits for an answer, and says when everything left is blocked. `--human` prints it in plain lines; the MCP server has it as a tool. `spec-start` and `task-done` answer the same under `data.next`, so an agent goes from a task to the next without asking again.
+- **Next step on the Board** — the same line above the columns, with the skill to paste to your agent, or to open on the Agent page with the message already written.
+- **`larapilot:claude-setup`** — tells Claude Code where the work stands at every session, after a compaction too, with a session-start hook, and lets it run the commands that only read without asking each time. Written beside what `.claude/settings.json` has; `--local` for you alone, `--remove` takes away only what it added.
+- **Agent page: the whole protocol of Claude Code** — *Stop* ends the turn and keeps the session; a message can reach the turn that is running (*Send now*, or Ctrl/⌘ Enter); a change of mode applies at once; *Restore files* puts the files back as they were before a message, after showing which ones; what the agent runs in the background has a strip of its own, with a stop for each; a plan is approved with *accept edits* or *ask me first*.
+- **Agent page: attachments and files** — files by button, paste, or drop (10 a message, 10 MB each; Claude sees the pictures), `@` to name a file of the project, `/` for the agent’s own commands beside the skills.
+- **Agent page: what the agent does** — the reasoning and a tool’s input as they come, real diffs with line numbers, the pictures a tool returns, its to-do list, how full the conversation is, and where it was compacted.
+- **Agent page: a composer to live in** — drafts kept per chat, a queue you can edit, ↑/↓ for what you wrote before, ⇧Tab for the modes, Esc to stop, a notification when a turn ends or asks, chats to rename and to export as Markdown.
+- `spec-list --open` leaves out what is done and `--limit=` cuts the list; the summary still counts the whole backlog. The backlog tool of the MCP server takes both, and `tldr`.
+- `composer test:parallel` runs the suite in shares, one for each core.
+
+### Changed
+
+- **A transition checks and writes in one go** — `spec-start`, `spec-review`, `spec-approve`, and `spec-request-changes` look at the status again under the lock that writes it: two sessions that both read `PLANNED` no longer both start the story. The second is refused, and told where the work stands.
+- `task-done` returns the progress of the plan, and warns when the story it belongs to was never started.
+- On a phone the actions of a page share a row instead of stacking above it.
+
+### Fixed
+
+- **The tests Larapilot starts no longer inherit `.env`** ([#18](https://github.com/andreapollastri/larapilot/issues/18)) — Artisan puts every variable of `.env` in the environment, where it wins over `phpunit.xml`: `larapilot:verify`, run by an agent many times a day, could empty the development database. The variables that came from `.env` are taken out of the test process; and when the tests would still run on the database of `.env` with a trait that resets it, `verify` refuses and says how to give them their own (`--shared-database` runs them anyway). `larapilot:doctor` warns about it.
+- Economics no longer scrolls sideways; the *Mockup* badge of a story is a badge again.
+- Continuous integration installs on Laravel 10 and 11 again, and static analysis is clean.
+
 ## [6.1.1] - 2026-12-05
 
 Documentation only: nothing changes in the package.
