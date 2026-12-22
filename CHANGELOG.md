@@ -29,6 +29,7 @@ The agent on the page works like the one in a terminal, the workflow says what c
 
 ### Fixed
 
+- **Under Octane** a page showed the backlog and the settings as the first request of the worker had read them: the services of Larapilot now live for one request.
 - **Anonymized rows**: the number of a document kept in a column that ends with `_id` — `tax_id`, `national_id`, `passport_id` — was taken for the key of another table and left as it was, on the page and in the downloads. The preview of the anonymized rows also stays one on the next page and after a sort.
 - The context of `/larapilot-inception` names the step of the interview each on-demand file is for as the skill counts them: it still followed the older, longer interview, so an agent opened some files late.
 - **The tests Larapilot starts no longer inherit `.env`** ([#18](https://github.com/andreapollastri/larapilot/issues/18)) — Artisan puts every variable of `.env` in the environment, where it wins over `phpunit.xml`: `larapilot:verify`, run by an agent many times a day, could empty the development database. The variables that came from `.env` are taken out of the test process; and when the tests would still run on the database of `.env` with a trait that resets it, `verify` refuses and says how to give them their own (`--shared-database` runs them anyway). `larapilot:doctor` warns about it.
