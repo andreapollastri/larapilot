@@ -8,6 +8,7 @@ use Composer\Semver\Semver;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Http;
 use Larapilot\LarapilotServiceProvider;
+use Larapilot\Services\Stack\LocalEnvironment;
 use Symfony\Component\Process\PhpExecutableFinder;
 use Symfony\Component\Process\Process;
 
@@ -406,7 +407,7 @@ class SelfUpdateService
         $usual = ['/usr/local/bin', '/opt/homebrew/bin', '/usr/bin', '/bin'];
 
         if ($home !== null) {
-            $usual[] = $home.'/Library/Application Support/Herd/bin';
+            $usual = [...$usual, ...LocalEnvironment::binaries($home)];
         }
 
         $environment['PATH'] = implode(PATH_SEPARATOR, array_values(array_unique([

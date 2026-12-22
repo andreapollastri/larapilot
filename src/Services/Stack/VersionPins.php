@@ -27,7 +27,8 @@ class VersionPins
     private const ROOT_FILES = [
         'composer.json', 'package.json', '.php-version', '.nvmrc', '.node-version', '.tool-versions',
         'Dockerfile', 'docker-compose.yml', 'docker-compose.yaml', 'compose.yml', 'compose.yaml',
-        'docker-compose.override.yml', 'docker-compose.prod.yml', 'vapor.yml', 'herd.yml', 'fly.toml',
+        'docker-compose.override.yml', 'docker-compose.prod.yml', 'vapor.yml', 'herd.yml', '.yerd.toml', '.lerd.yaml', '.ddev/config.yaml', '.lando.yml',
+        '.valetrc', 'mise.toml', '.mise.toml', 'fly.toml',
         'nixpacks.toml', '.gitlab-ci.yml', 'bitbucket-pipelines.yml', 'azure-pipelines.yml',
         'phpstan.neon', 'phpstan.neon.dist', 'phpstan.dist.neon', 'rector.php', 'phpunit.xml', 'phpunit.xml.dist',
         '.env.example', 'netlify.toml', 'render.yaml', 'app.yaml', 'Procfile',
@@ -58,6 +59,11 @@ class VersionPins
 
             $lines = preg_split('/\R/', (string) file_get_contents($path)) ?: [];
             $base = strtolower(basename($relative));
+
+            // DDEV names the engine on one line and its version on the next.
+            if ($relative === '.ddev/config.yaml') {
+                $lines = $this->joinDatabase($lines);
+            }
 
             foreach ($lines as $index => $line) {
                 foreach ($this->match($base, $relative, $line) as [$kind, $value]) {
@@ -125,6 +131,56 @@ class VersionPins
         }
 
         return array_values(array_unique($files));
+    }
+
+    /**
+     * The `database:` block of DDEV with its version told together with the
+     * engine, on the line of the version.
+     *
+     * @param  list<string>  $lines
+     * @return list<string>
+     */
+    protected function joinDatabase(array $lines): array
+    {
+        $engine = null;
+
+        foreach ($lines as $index => $line) {
+            if (preg_match('/^\s+type\s*:\s*[\'"]?(mysql|mariadb|postgres)\b/', $line, $m) === 1) {
+                $engine = $m[1];
+            } elseif ($engine !== null && preg_match('/^\s+version\s*:\s*[\'"]?(\d+(?:\.\d+)*)/', $line, $m) === 1) {
+                $lines[$index] = 'database: '.$engine.':'.$m[1];
+                $engine = null;
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The versions a local environment — Yerd, Lerd, DDEV, Lando, Valet — or
+     * a version manager is told to use.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    protected function localEnvironment(string $file, string $line): array
+    {
+        $found = [];
+
+        if (preg_match('/^php(?:_version)?\s*[:=]\s*[\'"]?(?:php@)?(\d+\.\d+)/', $line, $m) === 1) {
+            $found[] = ['php', $m[1]];
+        }
+
+        if (preg_match('/^node(?:js)?(?:_version)?\s*[:=]\s*[\'"]?v?(\d+(?:\.\d+){0,2})/', $line, $m) === 1) {
+            $found[] = ['node', $m[1]];
+        }
+
+        // `mysql = "8.4"` in the [services] of Yerd, `database: mysql:8.0` in
+        // Lando. Lerd names its services without one.
+        if (preg_match('/^(?:database\s*:\s*[\'"]?)?(mysql|mariadb|postgres(?:ql)?|redis)\s*[:=]\s*[\'"]?(\d+(?:\.\d+)*)/', $line, $m) === 1) {
+            $found = array_merge($found, $this->image($m[1].':'.$m[2]));
+        }
+
+        return $found;
     }
 
     /**
@@ -197,6 +253,10 @@ class VersionPins
 
         if ($base === 'herd.yml') {
             return preg_match('/^\s*php\s*:\s*[\'"]?(\d+\.\d+)/', $line, $m) === 1 ? [['php', $m[1]]] : [];
+        }
+
+        if (in_array($relative, ['.yerd.toml', '.lerd.yaml', '.ddev/config.yaml', '.lando.yml', '.valetrc', 'mise.toml', '.mise.toml'], true)) {
+            return $this->localEnvironment($relative, $trimmed);
         }
 
         if (in_array($base, ['phpunit.xml', 'phpunit.xml.dist', '.env.example'], true)) {

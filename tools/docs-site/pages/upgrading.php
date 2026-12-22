@@ -58,7 +58,7 @@ php artisan larapilot:upgrade-check --php=8.4
 php artisan larapilot:upgrade-check --db=pgsql:17 --db-from=mysql:8.0', 'bash') ?>
 <ul>
   <li><strong><code>/larapilot-laravel-upgrade</code></strong> asks Packagist which release of each dependency supports the target, then upgrades one major at a time on its own branch — the upgrade guide, Filament, Livewire, Inertia, Nova — with the gates after each step and an upgrade report with the rollback.</li>
-  <li><strong><code>/larapilot-php-upgrade</code></strong> runs the suite on the target, finds the packages that exclude it and the deprecated code, and every file that pins PHP: Docker, CI, Vapor, Herd, Sail.</li>
+  <li><strong><code>/larapilot-php-upgrade</code></strong> runs the suite on the target, finds the packages that exclude it and the deprecated code, and every file that pins PHP: Docker, CI, Vapor, Herd, Yerd, Lerd, DDEV, Sail.</li>
   <li><strong><code>/larapilot-db-upgrade</code></strong> never touches a shared database: portable code, a rehearsal on a scratch database, the data move, and the cutover runbook.</li>
 </ul>
 <p>The <strong>About</strong> page shows the same facts: each version with its support window, and the command that checks the next upgrade.</p>

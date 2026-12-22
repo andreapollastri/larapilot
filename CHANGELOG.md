@@ -18,6 +18,7 @@ The agent on the page works like the one in a terminal, the workflow says what c
 - **Agent page: what the agent does** — the reasoning and a tool’s input as they come, real diffs with line numbers, the pictures a tool returns, its to-do list, how full the conversation is, and where it was compacted.
 - **Agent page: a composer to live in** — drafts kept per chat, a queue you can edit, ↑/↓ for what you wrote before, ⇧Tab for the modes, Esc to stop, a notification when a turn ends or asks, chats to rename and to export as Markdown.
 - `spec-list --open` leaves out what is done and `--limit=` cuts the list; the summary still counts the whole backlog. The backlog tool of the MCP server takes both, and `tldr`.
+- **Open-source local environments** — Yerd, Lerd, DDEV, and Lando beside Herd, Valet, and Sail: Larapilot reads which one runs it and gives the agent the command that reaches the application (`yerd exec php artisan`, `ddev exec php artisan`, `lando php artisan`); `doctor` says which; the PHP, Node, and databases of `.yerd.toml`, `.lerd.yaml`, `.ddev/config.yaml`, `.lando.yml`, and `mise.toml` are read as version pins; inception proposes them; and the MCP servers of Yerd and Lerd are presets of `mcp-add`.
 - `composer test:parallel` runs the suite in shares, one for each core.
 
 ### Changed
@@ -31,6 +32,10 @@ The agent on the page works like the one in a terminal, the workflow says what c
 - **The tests Larapilot starts no longer inherit `.env`** ([#18](https://github.com/andreapollastri/larapilot/issues/18)) — Artisan puts every variable of `.env` in the environment, where it wins over `phpunit.xml`: `larapilot:verify`, run by an agent many times a day, could empty the development database. The variables that came from `.env` are taken out of the test process; and when the tests would still run on the database of `.env` with a trait that resets it, `verify` refuses and says how to give them their own (`--shared-database` runs them anyway). `larapilot:doctor` warns about it.
 - Economics no longer scrolls sideways; the *Mockup* badge of a story is a badge again.
 - Continuous integration installs on Laravel 10 and 11 again, and static analysis is clean.
+
+### Docs
+
+- Site: what is new in 6.2, `larapilot:next` and `claude-setup`, files, keys, and *Restore files* on the Agent page, the test database, and the local environments.
 
 ## [6.1.1] - 2026-12-05
 

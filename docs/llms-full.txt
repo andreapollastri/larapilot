@@ -903,12 +903,26 @@ Boost 2 needs PHP 8.2 and Laravel 11.45.3 or later, so an older app runs Boost 1
 
  Updates — larapilot:update moves to Boost 2 only when it can install.
 
+Local environments
+
+Larapilot reads which environment runs it from the process itself, and tells the agent the command that reaches the application there. larapilot:doctor says what it found.
+
+EnvironmentWhat the agent runsFile of the project
+Laravel Herd · Valetphp artisanherd.yml · .valetrc
+Yerd — open source, no Dockeryerd exec php artisan when the project commits its file: a bare php is the default version of the machine, not the one of the site.yerd.toml
+Lerd — open source, rootless Podmanphp artisan, which Lerd sends to its container.lerd.yaml
+DDEV — open source, Dockerddev exec php artisan.ddev/config.yaml
+Lando — open source, Dockerlando php artisan.lando.yml
+Laravel Sailvendor/bin/sail artisanboost.json
+
+The PHP, the Node, and the databases those files name count as pins: /larapilot-php-upgrade and /larapilot-db-upgrade list them with the ones of Docker and CI. Yerd and Lerd have an MCP server of their own — sites, databases, captured mail, dumps — which goes to every agent of the project with larapilot:mcp-add --preset=yerd or --preset=lerd.
+
 Sail and Docker
 
 When Artisan runs in a container, the agent on the host has to go through it. With "sail": true in boost.json, every skill runs vendor/bin/sail artisan and the JSON answers give paths relative to the project. Any other setup names its command in .env:
 
 .env
-LARAPILOT_ARTISAN="docker compose exec app php artisan" # empty: Sail when boost.json says so, else php artisan
+LARAPILOT_ARTISAN="docker compose exec app php artisan" # empty: found as above
 LARAPILOT_AGENT_PATHS=auto # auto · relative · absolute
 
  Sail publishes its port on every interface, so a dashboard left open on local is reachable from your whole network. Bind it to your machine: APP_PORT=127.0.0.1:80.
@@ -1534,7 +1548,7 @@ OpenCodeopencode.json
 Terminal
 php artisan larapilot:mcp-list # every server, the agents that have it, secrets masked
 php artisan larapilot:mcp-list --check # and whether each remote one answers, with its tools
-php artisan larapilot:mcp-add --preset=linear # linear · github · sentry · notion · figma · context7 · playwright
+php artisan larapilot:mcp-add --preset=linear # linear · github · sentry · notion · figma · context7 · playwright · yerd · lerd
 php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header='Authorization: Bearer ${DOCS_TOKEN}'
 php artisan larapilot:mcp-remove docs
 
@@ -2210,7 +2224,7 @@ php artisan larapilot:upgrade-check --db=pgsql:17 --db-from=mysql:8.0
 
  /larapilot-laravel-upgrade asks Packagist which release of each dependency supports the target, then upgrades one major at a time on its own branch — the upgrade guide, Filament, Livewire, Inertia, Nova — with the gates after each step and an upgrade report with the rollback.
 
- /larapilot-php-upgrade runs the suite on the target, finds the packages that exclude it and the deprecated code, and every file that pins PHP: Docker, CI, Vapor, Herd, Sail.
+ /larapilot-php-upgrade runs the suite on the target, finds the packages that exclude it and the deprecated code, and every file that pins PHP: Docker, CI, Vapor, Herd, Yerd, Lerd, DDEV, Sail.
 
  /larapilot-db-upgrade never touches a shared database: portable code, a rehearsal on a scratch database, the data move, and the cutover runbook.
 
@@ -2323,6 +2337,8 @@ Larapilot 6.2: an Agent page that works like a terminal, larapilot:next to say w
  The Agent page, like a terminal — stop a turn and keep the session, say something in the middle of one, change the mode while it runs, restore the files as they were before a message, stop what runs in the background. Attach files and pictures, name one with @, and use the keys you know. Diffs have their line numbers, reasoning shows as it comes, and a ring says how full the conversation is.
 
  Your database is not the tests’ — larapilot:verify starts the tests without the variables of .env, which Artisan put before the ones of phpunit.xml, and refuses to start them when they would empty the development database. Read more.
+
+ Yerd, Lerd, DDEV, Lando — the open-source local environments, known like Herd and Sail: the agent runs Artisan where the application runs, and their files count as version pins. Read more.
 
  Claude Code, set up — larapilot:claude-setup tells it where the work stands at every session, and lets it run the commands that only read.
 

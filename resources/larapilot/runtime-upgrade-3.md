@@ -28,7 +28,7 @@ Laravel bounds it too (part 2, **The ladder**): moving past the newest PHP the i
 
 ### The steps
 
-1. **Run the suite on the target PHP first**, before changing anything: Herd (`herd isolate 8.4` for this site), Sail (change the runtime in the compose file, `sail build --no-cache`), the Docker image, or a CI job on the new version. Failures here are the real list.
+1. **Run the suite on the target PHP first**, before changing anything: Herd (`herd isolate 8.4` for this site), Yerd (`yerd use <site> 8.4`, then `yerd exec php …`), Lerd (`lerd isolate 8.4`), DDEV (`ddev config --php-version=8.4`, `ddev restart`), Sail (change the runtime in the compose file, `sail build --no-cache`), the Docker image, or a CI job on the new version. Failures here are the real list.
 2. **Dependencies** that exclude the target (`php.packages`): the direct ones move with `composer require … --with-all-dependencies`; a transitive one moves by updating what requires it (`required_by`).
 3. **Code** — Rector with the PHP set of the target (`->withPhpSets(php84: true)`), dry run first, then the items of `php.code` it does not cover. PHPStan with `phpVersion` set to the target (`80400`) checks the result; PHPCompatibility (`phpcs --runtime-set testVersion 8.4`) when the project has it.
 4. **Pins** (`php.pins`) — CI first, with the old and the new version side by side while the change is under review; then Docker images, `vapor.yml`, `.php-version`, `phpstan.neon`, `rector.php`.
@@ -63,7 +63,7 @@ Laravel bounds it too (part 2, **The ladder**): moving past the newest PHP the i
 
 ### Rehearsal (local, never production)
 
-- A target server on this machine: Herd services, DBngin, Docker (`mysql:8.4`, `postgres:17`), or the Sail service.
+- A target server on this machine: Herd, Yerd, or Lerd services, DBngin, Docker (`mysql:8.4`, `postgres:17`), or the Sail service.
 - A **scratch database named for the rehearsal**. `php artisan migrate:fresh --seed` runs only against it — never against the configured default database without the user's explicit yes, never on a non-local environment.
 - The suite on the target engine (`DB_CONNECTION=pgsql php artisan test`, or `.env.testing`); a suite that runs on SQLite does not prove the move. Add the target engine to CI as a service container so it stays proven.
 - The code changes of the scan go in the upgrade branch, one commit per kind (`refactor: portable raw SQL for PostgreSQL`, `chore: PostgreSQL service in CI`).

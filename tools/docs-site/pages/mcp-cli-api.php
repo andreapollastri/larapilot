@@ -40,7 +40,7 @@ claude mcp add --transport http larapilot https://staging.example.com/larapilot/
 ]) ?>
 <?= code('php artisan larapilot:mcp-list                    # every server, the agents that have it, secrets masked
 php artisan larapilot:mcp-list --check            # and whether each remote one answers, with its tools
-php artisan larapilot:mcp-add --preset=linear     # linear · github · sentry · notion · figma · context7 · playwright
+php artisan larapilot:mcp-add --preset=linear     # linear · github · sentry · notion · figma · context7 · playwright · yerd · lerd
 php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header=\'Authorization: Bearer ${DOCS_TOKEN}\'
 php artisan larapilot:mcp-remove docs', 'bash') ?>
 <ul>

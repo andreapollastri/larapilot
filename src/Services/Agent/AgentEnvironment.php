@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larapilot\Services\Agent;
 
+use Larapilot\Services\Stack\LocalEnvironment;
 use Larapilot\Support\DotenvVariables;
 use Symfony\Component\Process\PhpExecutableFinder;
 
@@ -90,7 +91,7 @@ class AgentEnvironment
                 ...$this->newestFirst(glob($home.'/.nvm/versions/node/*/bin', GLOB_ONLYDIR) ?: []),
                 $home.'/.local/share/fnm/aliases/default/bin',
                 $home.'/Library/Application Support/fnm/aliases/default/bin',
-                $home.'/Library/Application Support/Herd/bin',
+                ...LocalEnvironment::binaries($home),
                 ...$this->newestFirst(glob($home.'/Library/Application Support/Herd/config/nvm/versions/node/*/bin', GLOB_ONLYDIR) ?: []),
             ];
         }

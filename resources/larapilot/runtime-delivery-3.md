@@ -74,9 +74,12 @@ Ownership: **Sebastian** proposes vendor and service integrations; **Matt** owns
 | --- | --- |
 | **Laravel Sail (Docker)** | Containerized parity with production, multiple services (MySQL, Redis, Mailpit, MinIO), reproducible onboarding for mixed OS teams |
 | **Laravel Herd** | macOS/Windows, native PHP/nginx, no Docker overhead — see [herd.laravel.com](https://herd.laravel.com/) |
+| **Yerd** | Open source, macOS/Linux, native, no Docker: PHP per site, databases, mail capture; commit `.yerd.toml`, run `yerd init` — [yerd.app](https://yerd.app) |
+| **Lerd** | Open source, Linux/macOS/WSL2, rootless Podman; commit `.lerd.yaml` — [lerd.sh](https://lerd.sh) |
+| **DDEV** / **Lando** | Open source, Docker, every OS, one set of containers per project (`.ddev/config.yaml`, `.lando.yml`) |
 | **Not defined yet** | Brownfield, unknown team setup, or defer local-stack scaffolding until implementation bootstrap |
-| **Other** | User names a specific alternative (Valet, WSL + native PHP, existing team stack, …) |
+| **Other** | Another by name (Valet, FlyEnv, WSL + native PHP, the team's stack, …) |
 
-After the choice: **Sail** — `composer require laravel/sail --dev` + `php artisan sail:install`; document `sail up` / `sail artisan …` in README ([Sail docs](https://laravel.com/docs/sail)). **Herd** — document Herd setup in README; use `*.test` domains where helpful. **Not defined yet** — README documents generic `php artisan` workflow only; **do not** add Sail/Herd install tasks until the user decides. **Other** — document the named stack; no Sail/Herd scaffolding unless chosen later.
+After the choice: **Sail** — `composer require laravel/sail --dev` + `php artisan sail:install`; document `sail up` / `sail artisan …` in README ([Sail docs](https://laravel.com/docs/sail)). **Herd, Yerd, Lerd, DDEV, Lando** — the file of the project committed with its PHP and services, the setup in README; use `*.test` domains where helpful. **Not defined yet** — README documents generic `php artisan` workflow only; **do not** add install tasks until the user decides. **Other** — document the named stack; no scaffolding unless chosen later.
 
 **Local URLs** _(optional second AskQuestion when multi-tenant, OAuth, or cookie domains matter)_ — besides `localhost`, `*.test`, and `/etc/hosts`, Jack may propose **[127001.it](https://127001.it/)** wildcard DNS (`*.127001.it` → `127.0.0.1`) for shareable dev URLs without hosts-file edits (e.g. `APP_URL=http://myapp.127001.it`).

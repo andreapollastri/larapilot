@@ -19,7 +19,7 @@ class McpAddCommand extends LarapilotCommand
 {
     protected $signature = 'larapilot:mcp-add
                             {name? : The name the agents show (letters, digits, . _ -); the preset\'s key when omitted}
-                            {--preset= : A server of the catalog: linear, github, sentry, notion, figma, context7, playwright — or larapilot}
+                            {--preset= : A server of the catalog: linear, github, sentry, notion, figma, context7, playwright, yerd, lerd — or larapilot}
                             {--url= : A remote server: its http(s) address}
                             {--transport= : http (default for --url), sse, or stdio}
                             {--command= : A local server: the command that starts it (npx, php, docker, uvx, …)}

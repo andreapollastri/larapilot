@@ -215,7 +215,7 @@ flowchart LR
 - Auth & security defaults per Security baseline (runtime-delivery.md): Fortify 2FA, Password::defaults, UUID PKs, Argon2id, Socialite SSO
 - **Data store:** {{Mike — SQL/NoSQL}}; **Hierarchy:** {{Adjacency List / Nested Sets / Path Enumeration / Closure Table / …}}; **Search:** {{SQL FTS / Meilisearch / Elasticsearch / none}}
 - **CLI tooling:** {{Sarah — none / Artisan-only / Bash / Go — purpose; note CI pipeline / Git automation / server scripts when in scope}}
-- Local dev: {{Sail / Herd / Not defined yet / Other — asked}}; Deploy / Cloud / Edge & WAF / Observability: {{choices — asked per Infrastructure & Cloud, runtime-ship.md}}
+- Local dev: {{Sail / Herd / Yerd / Lerd / DDEV / Not defined yet / Other — asked}}; Deploy / Cloud / Edge & WAF / Observability: {{choices — asked per Infrastructure & Cloud, runtime-ship.md}}
 - Packages per Vendor & Package Policy (runtime-delivery.md); API/OpenAPI depth per delivery target
 
 ### Package _(Package kind only)_

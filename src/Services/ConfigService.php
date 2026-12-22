@@ -6,6 +6,7 @@ namespace Larapilot\Services;
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
+use Larapilot\Services\Stack\LocalEnvironment;
 use Larapilot\Support\AtomicFile;
 use Larapilot\Support\EnvWriter;
 use Larapilot\Support\MockupAssetResolver;
@@ -1448,7 +1449,8 @@ class ConfigService
 
     /**
      * How an agent runs Artisan here: `LARAPILOT_ARTISAN`, else Sail when
-     * Boost was set up for it, else `php artisan`.
+     * Boost was set up for it, else through the local environment this
+     * process runs in — DDEV, Lando, Yerd — else `php artisan`.
      */
     public function artisanCommand(): string
     {
@@ -1467,14 +1469,14 @@ class ConfigService
             return $sail.' artisan';
         }
 
-        return 'php artisan';
+        return ($this->localEnvironment()->phpCommand(rtrim($this->projectRoot(), '/\\')) ?? 'php').' artisan';
     }
 
     /**
      * Whether the envelopes give paths relative to the project root. `auto`
      * says yes when Artisan runs in a container — through a command other
-     * than `php artisan`, or inside Sail — and the agent reads the files
-     * from the host, where `/var/www/html` does not exist.
+     * than `php artisan`, or inside Sail, DDEV, Lando — and the agent reads
+     * the files from the host, where `/var/www/html` does not exist.
      */
     public function agentPathsRelative(): bool
     {
@@ -1489,7 +1491,19 @@ class ConfigService
             return false;
         }
 
-        return $this->artisanCommand() !== 'php artisan' || getenv('LARAVEL_SAIL') === '1';
+        $local = $this->localEnvironment();
+
+        if ($local->container($local->running())) {
+            return true;
+        }
+
+        // Yerd runs on the machine itself: the paths are the same for all.
+        return ! in_array($this->artisanCommand(), ['php artisan', 'yerd exec php artisan'], true);
+    }
+
+    protected function localEnvironment(): LocalEnvironment
+    {
+        return app(LocalEnvironment::class);
     }
 
     /**

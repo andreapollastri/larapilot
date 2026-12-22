@@ -59,7 +59,7 @@ Run `upgrade-check --db=… --report`. Show the criticalities:
 then the **scan** by rule — `{title} · {count} places · {fix}` — and the **checklist** (`database.scan.checklist`) as a short list. Then `verdict {verdict} · {kind} · {report}`. Cross-check with Boost `Database Schema`: unsigned columns near their limit, enums, spatial or full-text indexes, collations that differ between tables.
 
 - Packages that speak SQL (search, tenancy, reporting, backups) → check each supports the target; one that does not is a `blocker`.
-- The target driver extension is missing here (`database.driver_extension.loaded: false`) → the rehearsal needs it: say how to add it (Herd, Sail, Docker).
+- The target driver extension is missing here (`database.driver_extension.loaded: false`) → the rehearsal needs it: say how to add it (Herd, Yerd, Sail, Docker).
 
 ### 2. Run mode (one AskQuestion)
 
@@ -67,7 +67,7 @@ then the **scan** by rule — `{title} · {count} places · {fix}` — and the *
 
 ### 3. Branch and baseline (Anne + Jack)
 
-**Branch and baseline** of the protocol on the engine of today. Then the rehearsal server: Herd services, DBngin, Docker, or the Sail service — ask which; create a **scratch database named for the rehearsal** (`{app}_upgrade_rehearsal`).
+**Branch and baseline** of the protocol on the engine of today. Then the rehearsal server: Herd or Yerd services, DBngin, Docker, or the Sail service — ask which; create a **scratch database named for the rehearsal** (`{app}_upgrade_rehearsal`).
 
 ### 4. Make the code portable (Mike + Alex)
 

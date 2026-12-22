@@ -209,7 +209,7 @@ Your own rituals become skills of your own in `.larapilot/skills/` (`/larapilot-
 
 ```bash
 php artisan larapilot:mcp-list --check
-php artisan larapilot:mcp-add --preset=linear     # linear · github · sentry · notion · figma · context7 · playwright
+php artisan larapilot:mcp-add --preset=linear     # linear · github · sentry · notion · figma · context7 · playwright · yerd · lerd
 php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header='Authorization: Bearer ${DOCS_TOKEN}'
 ```
 

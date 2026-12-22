@@ -10,8 +10,9 @@ return [
     'connector' => env('LARAPILOT_CONNECTOR', 'file'),
 
     // How an agent runs Artisan in this project. Empty: `vendor/bin/sail artisan`
-    // when Boost was set up for Sail (`"sail": true` in boost.json), `php artisan`
-    // otherwise. Set it when the commands run anywhere else, e.g.
+    // when Boost was set up for Sail (`"sail": true` in boost.json), the one of
+    // the local environment that runs it (DDEV, Lando, Yerd), else `php artisan`.
+    // Set it when the commands run anywhere else, e.g.
     // `docker compose exec app php artisan`. The Larapilot guideline and every
     // envelope carry it, so the skills run their commands through it.
     'artisan' => env('LARAPILOT_ARTISAN'),

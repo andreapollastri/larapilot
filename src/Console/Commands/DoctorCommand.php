@@ -10,6 +10,7 @@ use Larapilot\Services\HookService;
 use Larapilot\Services\PackagedSkillService;
 use Larapilot\Services\PrdService;
 use Larapilot\Services\SpecService;
+use Larapilot\Services\Stack\LocalEnvironment;
 use Larapilot\Services\TestDatabaseService;
 use Larapilot\Support\LarapilotCommand;
 use Larapilot\Support\SharedRuntime;
@@ -22,7 +23,7 @@ class DoctorCommand extends LarapilotCommand
 
     protected $description = 'Diagnose Larapilot installation and project setup';
 
-    public function handle(ConfigService $config, CodeQualityService $quality, PrdService $prd, SpecService $specs, HookService $hooks, PackagedSkillService $packagedSkills, TestDatabaseService $testDatabase): int
+    public function handle(ConfigService $config, CodeQualityService $quality, PrdService $prd, SpecService $specs, HookService $hooks, PackagedSkillService $packagedSkills, TestDatabaseService $testDatabase, LocalEnvironment $environment): int
     {
         $designSystems = SharedRuntime::designSystemsProjectPath();
         $qualityStatus = $quality->status();
@@ -59,6 +60,7 @@ class DoctorCommand extends LarapilotCommand
         // A warning, not a failure: the installation works. The tests are what is at risk.
         $danger = $testDatabase->danger();
 
+        $local = $environment->describe(rtrim($config->projectRoot(), '/\\'));
         $missingSettings = $config->missingSettingKeys();
         $legacyProjectDocs = is_dir($config->absolutePath(ConfigService::LEGACY_PROJECT_DOCS_PATH));
         $healthy = $checks['config']
@@ -104,6 +106,10 @@ class DoctorCommand extends LarapilotCommand
                 );
             }
 
+            if ($local['name'] !== null) {
+                $this->components->info('Runs on '.$local['name'].'. Artisan is `'.$config->artisanCommand().'`.');
+            }
+
             $healthy
                 ? $this->components->info('Larapilot installation is healthy.')
                 : $this->components->error('Larapilot installation has problems. Run larapilot:install / boost:install.');
@@ -118,6 +124,7 @@ class DoctorCommand extends LarapilotCommand
             'quality' => $qualityStatus,
             'skills' => $skills,
             'test_database' => $testDatabase->inspect(),
+            'local_environment' => [...$local, 'artisan' => $config->artisanCommand()],
             'settings_missing_keys' => $missingSettings,
             'legacy_project_docs' => $legacyProjectDocs,
             'project_root' => $config->projectRoot(),
