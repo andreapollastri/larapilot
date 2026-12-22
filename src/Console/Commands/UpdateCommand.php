@@ -49,7 +49,7 @@ class UpdateCommand extends LarapilotCommand
         $config->ensureDirectories();
 
         if ($config->ignoreTemporaryFiles()) {
-            $this->line('.gitignore now lists /.larapilot/tmp-*: the payloads a skill writes and deletes are never committed.');
+            $this->line('.gitignore now lists /.larapilot/tmp-* and /.larapilot/**/*.lock: what a skill or a command leaves behind is never committed.');
         }
         $this->migrateDashboardUsers($auth, $config);
         $this->realignSchedule($schedule);

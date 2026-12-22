@@ -10,6 +10,8 @@
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
     <title>{{ $product }} — Roadmap</title>
+    {{-- The page is the product's: no icon of ours, and no request for one that is not there. --}}
+    <link rel="icon" href="data:,">
     <style>
         @include('larapilot::shared.tokens')
 

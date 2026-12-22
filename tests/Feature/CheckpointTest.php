@@ -110,7 +110,7 @@ it('shows the scan under Security, and runs it from the page', function (): void
 
     $this->post('/larapilot/security/checkpoint/scan')
         ->assertRedirect('/larapilot/security/checkpoint')
-        ->assertSessionHas('larapilot_success', 'Checkpoint ran 4 checks: 2 passed, 1 warnings, 1 failed.');
+        ->assertSessionHas('larapilot_success', 'Checkpoint ran 4 checks: 2 passed, 1 warning, 1 failed.');
 
     $this->get('/larapilot/security/checkpoint')
         ->assertOk()

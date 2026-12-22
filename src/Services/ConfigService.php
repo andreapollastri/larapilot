@@ -1441,10 +1441,15 @@ class ConfigService
      * The payload files the skills write under `.larapilot/` and delete once
      * a command has read them. A skill cut short leaves one behind: it is
      * never committed.
+     *
+     * Beside a file that was written stays its lock, which is empty.
      */
     public function ignoreTemporaryFiles(): bool
     {
-        return $this->ensureGitignored('/.larapilot/tmp-*', 'Larapilot skill payloads (.larapilot/tmp-*) — temporary, never commit');
+        $payloads = $this->ensureGitignored('/.larapilot/tmp-*', 'Larapilot skill payloads (.larapilot/tmp-*) — temporary, never commit');
+        $locks = $this->ensureGitignored('/.larapilot/**/*.lock', 'Larapilot locks: they keep two commands from writing a file together, never commit');
+
+        return $payloads || $locks;
     }
 
     /**
