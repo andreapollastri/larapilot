@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larapilot\Services;
 
 use Larapilot\Support\AtomicFile;
+use Larapilot\Support\DotenvVariables;
 use Larapilot\Support\Envelope;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\Process;
@@ -545,7 +546,9 @@ class HookService
         $process = Process::fromShellCommandline(
             (string) $hook['run'],
             $this->config->projectRoot(),
-            $this->environment($event, $phase, $context),
+            // A hook is most often a test run: it reads `.env` itself, as it
+            // does in a terminal, and `phpunit.xml` keeps the last word.
+            $this->environment($event, $phase, $context) + DotenvVariables::withheld(),
             Envelope::success('hook_event', ['event' => $event, 'phase' => $phase] + $context),
             (float) $hook['timeout']
         );

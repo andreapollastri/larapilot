@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larapilot\Services\Agent;
 
+use Larapilot\Support\DotenvVariables;
 use Symfony\Component\Process\PhpExecutableFinder;
 
 /**
@@ -159,16 +160,7 @@ class AgentEnvironment
      */
     public function dotenvKeys(): array
     {
-        $file = app()->environmentFilePath();
-
-        if (! is_file($file) || ! is_readable($file)) {
-            return [];
-        }
-
-        preg_match_all('/^[ \t]*(?:export[ \t]+)?([A-Za-z_][A-Za-z0-9_.]*)[ \t]*=/m', (string) file_get_contents($file), $matches);
-
-        // The agent keeps what makes it run where it is.
-        return array_values(array_diff(array_unique($matches[1]), ['PATH', 'HOME', 'USERPROFILE', 'APPDATA', 'LANG', 'TERM']));
+        return DotenvVariables::names();
     }
 
     /**

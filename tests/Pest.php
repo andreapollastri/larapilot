@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Testing\TestResponse;
 use Larapilot\Services\Auth\DashboardSession;
 use Larapilot\Services\ConfigService;
@@ -389,4 +390,55 @@ function addMockup(string $code = 'US-001', array $files = []): void
 
         file_put_contents($path, $contents);
     }
+}
+
+/**
+ * Write `.larapilot/hooks.yaml`.
+ *
+ * @param  array<string, mixed>  $hooks
+ */
+function writeHooks(array $hooks): void
+{
+    file_put_contents(base_path('.larapilot/hooks.yaml'), Yaml::dump(['hooks' => $hooks], 6, 2));
+}
+
+function enableHooks(): void
+{
+    test()->artisan('larapilot:settings-set', ['--hooks' => 'YES'])->assertSuccessful();
+}
+
+/**
+ * Run a command and return its envelope, success or error.
+ *
+ * @param  array<string, mixed>  $parameters
+ * @return array{0: int, 1: array<string, mixed>}
+ */
+function hookCall(string $command, array $parameters = []): array
+{
+    $exit = Artisan::call($command, $parameters);
+    $decoded = json_decode(trim(Artisan::output()), true);
+
+    return [$exit, is_array($decoded) ? $decoded : []];
+}
+
+/**
+ * @param  array<string, string>  $results  test name → passed|failed|skipped
+ */
+function junitReport(array $results): string
+{
+    $cases = '';
+
+    foreach ($results as $name => $status) {
+        $inner = match ($status) {
+            'failed' => '<failure type="PHPUnit\\Framework\\ExpectationFailedException">Failed asserting that false is true.</failure>',
+            'skipped' => '<skipped/>',
+            default => '',
+        };
+        $cases .= '<testcase name="'.htmlspecialchars($name).'" file="'.base_path('tests/Feature/LoginTest.php').'" class="Tests\\Feature\\LoginTest" assertions="1" time="0.01">'.$inner.'</testcase>';
+    }
+
+    $path = base_path('.larapilot/tmp-junit.xml');
+    file_put_contents($path, '<?xml version="1.0" encoding="UTF-8"?><testsuites><testsuite name="US-001">'.$cases.'</testsuite></testsuites>');
+
+    return $path;
 }

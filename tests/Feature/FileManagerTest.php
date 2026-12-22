@@ -620,6 +620,9 @@ it('browses the project without the folders that start with a dot', function ():
             file_put_contents($probe.'/'.$folder.'/inside.txt', 'hidden with its folder');
         }
 
+        // A repository, whichever test runs first.
+        commitTestGitChange('Start');
+
         expect(is_dir(base_path('.larapilot')))->toBeTrue()
             ->and(is_dir(base_path('.git')))->toBeTrue();
 

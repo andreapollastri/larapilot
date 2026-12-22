@@ -9,6 +9,7 @@ use Illuminate\Testing\PendingCommand;
 use Larapilot\LarapilotServiceProvider;
 use Larapilot\Support\EnvWriter;
 use Larapilot\Tests\Support\PendingCommandWithCleanup;
+use Larapilot\Tests\Support\ScratchApp;
 use Laravel\Mcp\Server\McpServiceProvider;
 use Orchestra\Testbench\TestCase as OrchestraTestCase;
 
@@ -32,6 +33,14 @@ abstract class TestCase extends OrchestraTestCase
         }
 
         return new PendingCommandWithCleanup($this, $this->app, $command, $parameters);
+    }
+
+    /**
+     * The scratch project of this process: see ScratchApp.
+     */
+    public static function applicationBasePath()
+    {
+        return ScratchApp::path();
     }
 
     protected function getPackageProviders($app): array

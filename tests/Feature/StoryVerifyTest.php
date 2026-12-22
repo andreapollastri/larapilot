@@ -62,28 +62,6 @@ function evidenceFile(string $file, string $content, string $code = 'US-001'): v
     file_put_contents("{$directory}/{$file}", $content);
 }
 
-/**
- * @param  array<string, string>  $results  test name → passed|failed|skipped
- */
-function junitReport(array $results): string
-{
-    $cases = '';
-
-    foreach ($results as $name => $status) {
-        $inner = match ($status) {
-            'failed' => '<failure type="PHPUnit\\Framework\\ExpectationFailedException">Failed asserting that false is true.</failure>',
-            'skipped' => '<skipped/>',
-            default => '',
-        };
-        $cases .= '<testcase name="'.htmlspecialchars($name).'" file="'.base_path('tests/Feature/LoginTest.php').'" class="Tests\\Feature\\LoginTest" assertions="1" time="0.01">'.$inner.'</testcase>';
-    }
-
-    $path = base_path('.larapilot/tmp-junit.xml');
-    file_put_contents($path, '<?xml version="1.0" encoding="UTF-8"?><testsuites><testsuite name="US-001">'.$cases.'</testsuite></testsuites>');
-
-    return $path;
-}
-
 it('never gives two criteria the same key when only some are numbered', function (): void {
     $body = "**Acceptance Criteria**\n- [ ] **AC-2** — When a guest signs in, the app shall open the dashboard.\n- [ ] The app shall log the attempt.\n- [ ] The app shall rate-limit the form.";
 

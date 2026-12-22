@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larapilot\Services;
 
+use Larapilot\Support\DotenvVariables;
 use Larapilot\Support\StoryBody;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
 use Symfony\Component\Process\PhpExecutableFinder;
@@ -29,6 +30,15 @@ class VerifyService
         protected ConfigService $config,
         protected SpecService $specs,
     ) {}
+
+    /**
+     * Whether the tests run with the command Larapilot ships: one a project
+     * wrote itself may choose the database on its own line.
+     */
+    public function runsDefaultCommand(): bool
+    {
+        return in_array(trim((string) config('larapilot.verify.command', '')), ['', self::DEFAULT_COMMAND], true);
+    }
 
     public function directory(string $code): string
     {
@@ -106,7 +116,9 @@ class VerifyService
             }
 
             $command = $this->command($code, $junit);
-            $process = Process::fromShellCommandline($command, base_path(), null, null, $timeout > 0 ? $timeout : null);
+            // Without the variables of `.env`: Laravel put them in this process,
+            // and with them the tests would run on the development database.
+            $process = Process::fromShellCommandline($command, base_path(), DotenvVariables::withheld(), null, $timeout > 0 ? $timeout : null);
             $started = microtime(true);
             $timedOut = false;
 

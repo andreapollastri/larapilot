@@ -80,6 +80,7 @@
     },
     "scripts": {
         "test": "pest",
+        "test:parallel": "@php tools/test.php",
         "lint": "pint --format agent",
         "analyse": "phpstan analyse --memory-limit=1G"
     }

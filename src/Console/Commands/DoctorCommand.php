@@ -10,6 +10,7 @@ use Larapilot\Services\HookService;
 use Larapilot\Services\PackagedSkillService;
 use Larapilot\Services\PrdService;
 use Larapilot\Services\SpecService;
+use Larapilot\Services\TestDatabaseService;
 use Larapilot\Support\LarapilotCommand;
 use Larapilot\Support\SharedRuntime;
 use Laravel\Boost\BoostServiceProvider;
@@ -21,7 +22,7 @@ class DoctorCommand extends LarapilotCommand
 
     protected $description = 'Diagnose Larapilot installation and project setup';
 
-    public function handle(ConfigService $config, CodeQualityService $quality, PrdService $prd, SpecService $specs, HookService $hooks, PackagedSkillService $packagedSkills): int
+    public function handle(ConfigService $config, CodeQualityService $quality, PrdService $prd, SpecService $specs, HookService $hooks, PackagedSkillService $packagedSkills, TestDatabaseService $testDatabase): int
     {
         $designSystems = SharedRuntime::designSystemsProjectPath();
         $qualityStatus = $quality->status();
@@ -54,6 +55,9 @@ class DoctorCommand extends LarapilotCommand
             // Every agent folder holds the /larapilot-* skills as this version wrote them.
             'skills' => $skills['ok'],
         ];
+
+        // A warning, not a failure: the installation works. The tests are what is at risk.
+        $danger = $testDatabase->danger();
 
         $missingSettings = $config->missingSettingKeys();
         $legacyProjectDocs = is_dir($config->absolutePath(ConfigService::LEGACY_PROJECT_DOCS_PATH));
@@ -89,6 +93,10 @@ class DoctorCommand extends LarapilotCommand
                 );
             }
 
+            if ($danger !== null) {
+                $this->components->warn($danger['message'].' '.$danger['hint']);
+            }
+
             if ($legacyProjectDocs) {
                 $this->components->warn(
                     'A '.ConfigService::LEGACY_PROJECT_DOCS_PATH.' folder is still at the project root. Run larapilot:update to move it into '
@@ -109,6 +117,7 @@ class DoctorCommand extends LarapilotCommand
             'dev_docs' => $config->devDocsStatus(),
             'quality' => $qualityStatus,
             'skills' => $skills,
+            'test_database' => $testDatabase->inspect(),
             'settings_missing_keys' => $missingSettings,
             'legacy_project_docs' => $legacyProjectDocs,
             'project_root' => $config->projectRoot(),

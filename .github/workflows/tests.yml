@@ -91,19 +91,24 @@ jobs:
       - name: Install dependencies
         run: |
           # Laravel 10/11 are past their security-fix window. Composer 2.9+
-          # blocks every 10.x/11.x laravel/framework release because the open
-          # advisories have no patched line. Compatibility CI only — other
-          # packages stay blocked. Drop this once a patched 10/11 ships (or
-          # those majors are dropped).
+          # blocks every release an open advisory covers, and for part of what
+          # these lines can install no patched version exists: the framework
+          # itself; laravel/mcp, patched in 1.2.1, which asks for Laravel 12;
+          # on Laravel 10 also Carbon 2 and Boost 1; on PHP 8.1 also Pint and
+          # phpunit 10.5, whose patched releases ask for a newer PHP or for a
+          # Pest that does. Compatibility CI only: other packages stay
+          # blocked, and the jobs of Laravel 12 and 13 ignore nothing. Drop a
+          # name once a patched release ships (or those majors are dropped).
+          ignored=""
+          case "${{ matrix.laravel }}" in
+            10.*) ignored='"laravel/framework", "laravel/mcp", "nesbot/carbon", "laravel/boost"' ;;
+            11.*) ignored='"laravel/framework", "laravel/mcp"' ;;
+          esac
           if [[ "${{ matrix.php }}" == "8.1" ]]; then
-            # PHP 8.1 can only install Pest 2.36.0, which conflicts with
-            # phpunit >=10.5.62 — and every earlier phpunit 10.x release
-            # carries an open advisory (CVE-2026-24765, PHPT coverage
-            # deserialization; irrelevant to this suite). Ignore it here or
-            # nothing resolves on 8.1.
-            composer config --json policy.advisories.ignore '["laravel/framework", "phpunit/phpunit"]'
-          elif [[ "${{ matrix.laravel }}" == 10.* || "${{ matrix.laravel }}" == 11.* ]]; then
-            composer config --json policy.advisories.ignore '["laravel/framework"]'
+            ignored="$ignored, \"laravel/pint\", \"phpunit/phpunit\""
+          fi
+          if [[ -n "$ignored" ]]; then
+            composer config --json policy.advisories.ignore "[$ignored]"
           fi
           composer require "illuminate/support:${{ matrix.laravel }}" --no-update
           composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update
@@ -111,7 +116,7 @@ jobs:
           composer dump-autoload --classmap-authoritative
 
       - name: Run tests
-        run: vendor/bin/pest --ci
+        run: composer test:parallel
 
   lint:
     runs-on: ubuntu-latest
