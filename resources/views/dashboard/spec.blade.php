@@ -93,6 +93,10 @@
     }
 
     .mockup-badge {
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 650;
         background: color-mix(in srgb, var(--violet-fill) 14%, transparent);
         color: var(--violet);
     }

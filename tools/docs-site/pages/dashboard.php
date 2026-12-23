@@ -23,6 +23,7 @@ return [
 
 <h2 id="board">Board</h2>
 <p>Every story by status, with search and filters on priority, epic, and status — or grouped by <strong>version</strong> or <strong>sprint</strong>, scoped to the versions you pick. A card shows the code, the title, the points, the priority, the version and sprint, the progress of its tasks, a mockup badge, and the merge that closed it. <strong>Download status</strong> and <strong>Download epics</strong> save the board as Markdown, filters included.</p>
+<p>Above the columns, <strong>Next step</strong> says where the work stands — the story in progress, its next task, what waits for a person — with the skill that goes on, to copy or to open on the Agent page. It is what <a href="/docs/mcp-cli-api/#next"><code>larapilot:next</code></a> tells an agent.
 <?= shot('board-versions', 'The Board grouped by version: 0.1.0, 0.2.0, 0.3.0', ['url' => 'fernway.test/larapilot?group=version']) ?>
 <div class="shot-phones">
   <?= shot('board-mobile', 'The Board on a phone', ['url' => false, 'sizes' => '260px', 'caption' => 'The Board on a phone']) ?>

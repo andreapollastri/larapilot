@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Larapilot\Console\Commands;
 
+use Larapilot\Services\ConfigService;
+use Larapilot\Services\NextStepService;
 use Larapilot\Services\NotifyService;
 use Larapilot\Services\PlanService;
 use Larapilot\Services\SpecService;
@@ -21,13 +23,14 @@ class TaskDoneCommand extends LarapilotCommand
 
     protected bool $refreshesEconomics = true;
 
-    public function handle(PlanService $plans, NotifyService $notify, SpecService $specs): int
+    public function handle(PlanService $plans, NotifyService $notify, SpecService $specs, ConfigService $config, NextStepService $next): int
     {
         $code = (string) $this->argument('code');
         $taskId = (string) $this->argument('taskId');
         $commitOption = $this->option('commit');
         $commitSha = is_string($commitOption) && $commitOption !== '' ? $commitOption : null;
-        $hookContext = $this->specHookContext($code, $specs->find($code) ?? []) + ['task' => $taskId];
+        $spec = $specs->find($code) ?? [];
+        $hookContext = $this->specHookContext($code, $spec) + ['task' => $taskId];
 
         // A task the plan does not have fails below as it always did; the
         // hooks run only for a task that is there to be done.
@@ -53,13 +56,25 @@ class TaskDoneCommand extends LarapilotCommand
 
         $this->afterHooks('task.done', $hookContext + ['commit' => $commit]);
 
-        return $this->success('task_done_result', [
+        $data = [
             'code' => $code,
             'task_id' => $taskId,
             'status' => 'DONE',
             'commit' => $commit,
             'notification' => $notification,
-        ]);
+            'progress' => $plans->taskProgress($code),
+        ];
+
+        // A task done on a story nobody started is worth a word: its time and
+        // its branch are missing. The task is done all the same.
+        if (strtoupper((string) ($spec['status'] ?? '')) === strtoupper($config->status('in_progress'))) {
+            // What comes after, in the same answer: the next task, or the verification.
+            $data['next'] = $next->onStory($spec);
+        } elseif ($spec !== []) {
+            $data['warnings'] = ["{$code} is ".($spec['status'] ?? '(none)').", not {$config->status('in_progress')}: run larapilot:next."];
+        }
+
+        return $this->success('task_done_result', $data);
     }
 
     /**

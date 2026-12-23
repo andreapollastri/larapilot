@@ -210,6 +210,17 @@ it('writes the replacements in the locale the admin picks, with that locale\'s o
     expect((string) file_get_contents(app(DatabaseAnonymizer::class)->path()))->toContain('locale: en_US')->not->toContain('taxId');
 });
 
+it('reads the number of a document whatever its column ends with', function (): void {
+    $anonymizer = app(DatabaseAnonymizer::class);
+
+    expect($anonymizer->suggestion('people', 'tax_id', 'varchar(20)'))->toBe('shape')
+        ->and($anonymizer->suggestion('people', 'national_id', 'varchar(20)'))->toBe('shape')
+        ->and($anonymizer->suggestion('people', 'passport_id', 'varchar(20)'))->toBe('shape')
+        // The key of another table stays, or no row would find its parent.
+        ->and($anonymizer->suggestion('people', 'tax_id', 'bigint'))->toBe('keep')
+        ->and($anonymizer->suggestion('people', 'customer_id', 'varchar(36)'))->toBe('keep');
+});
+
 it('offers only keep or hide for an enumeration or a flag', function (): void {
     $this->artisan('larapilot:install')->assertSuccessful();
     anonymizerDatabase();
@@ -294,6 +305,12 @@ it('anonymizes the rows a developer sees in production and a download asked to a
         ->assertDontSee('Machines')
         ->assertDontSee('{"theme":"dark"', false)
         ->assertDontSee('hash-of-ada-s3cret');
+
+    // The next page of a preview is a preview too.
+    config(['larapilot.database_viewer.per_page' => 2]);
+    $this->get('/larapilot/database/users?anonymize=1')->assertOk()
+        ->assertSee('/larapilot/database/users?anonymize=1&amp;page=2', false);
+    config(['larapilot.database_viewer.per_page' => 50]);
 
     $this->get('/larapilot/database/users?anonymize=1&q=Ada')->assertOk()
         ->assertSee('3 rows', false)

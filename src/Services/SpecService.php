@@ -12,6 +12,7 @@ use Larapilot\Support\PrdIds;
 use Larapilot\Support\SpecBlockers;
 use Larapilot\Support\SpecCode;
 use Larapilot\Support\SpecStatusLine;
+use Larapilot\Support\StatusMoved;
 use Larapilot\Support\StoryBody;
 use Symfony\Component\Yaml\Yaml;
 
@@ -73,16 +74,27 @@ class SpecService
      *
      * @return array{items: list<array<string, mixed>>, summary: array<string, mixed>}
      */
-    public function overview(?string $status = null, bool $tldr = false): array
+    public function overview(?string $status = null, bool $tldr = false, bool $openOnly = false, ?int $limit = null): array
     {
         $list = $this->list($status);
+
+        // What is done is counted, not listed: a backlog two years old is
+        // mostly done, and an agent reads it at every session.
+        $done = strtoupper($this->config->status('done'));
         $byStatus = [];
         $items = [];
+        $left = 0;
 
         foreach ($list['items'] as $spec) {
             $epic = $spec['epic'] ?? null;
             $state = (string) ($spec['status'] ?? '');
             $byStatus[$state] = ($byStatus[$state] ?? 0) + 1;
+
+            if (($openOnly && strtoupper($state) === $done) || ($limit !== null && count($items) >= $limit)) {
+                $left++;
+
+                continue;
+            }
 
             $item = [
                 'code' => (string) ($spec['code'] ?? ''),
@@ -111,10 +123,10 @@ class SpecService
             }
 
             $cites = PrdIds::cited(((string) ($spec['title'] ?? ''))."\n".((string) ($spec['body'] ?? '')));
-            $open = count(StoryBody::openQuestions((string) ($spec['body'] ?? '')));
+            $questions = count(StoryBody::openQuestions((string) ($spec['body'] ?? '')));
 
-            if ($open > 0) {
-                $item['open_questions'] = $open;
+            if ($questions > 0) {
+                $item['open_questions'] = $questions;
             }
 
             if ($cites !== []) {
@@ -128,6 +140,14 @@ class SpecService
         // Every item carries its title: the map would say it twice.
         unset($summary['titles']);
         $summary['by_status'] = $byStatus;
+
+        // A list that was cut says so. Its codes and epics are the items'
+        // then: only `count` and `last_code` speak for the whole backlog.
+        if ($left > 0) {
+            $summary['not_listed'] = $left;
+            $summary['codes'] = array_column($items, 'code');
+            $summary['epics'] = array_intersect_key($summary['epics'], array_flip(array_column($items, 'epic')));
+        }
 
         return ['items' => $items, 'summary' => $summary];
     }
@@ -485,14 +505,23 @@ class SpecService
         });
     }
 
-    public function setStatus(string $code, string $status): void
+    /**
+     * `$from` names the statuses the story may leave. It is checked under the
+     * lock that writes: two sessions that both read PLANNED do not both start
+     * the story.
+     *
+     * @param  list<string>  $from
+     */
+    public function setStatus(string $code, string $status, array $from = []): void
     {
-        $this->mutateBacklog(function () use ($code, $status): void {
+        $this->mutateBacklog(function () use ($code, $status, $from): void {
             $spec = $this->find($code);
 
             if ($spec === null) {
                 throw new \RuntimeException("Spec {$code} not found.");
             }
+
+            $this->expect($code, $spec, $from);
 
             $spec['status'] = $status;
             $spec['body'] = SpecStatusLine::write((string) ($spec['body'] ?? ''), $status);
@@ -532,14 +561,19 @@ class SpecService
         });
     }
 
-    public function requestChanges(string $code, string $feedbackMarkdown): void
+    /**
+     * @param  list<string>  $from
+     */
+    public function requestChanges(string $code, string $feedbackMarkdown, array $from = []): void
     {
-        $this->mutateBacklog(function () use ($code, $feedbackMarkdown): void {
+        $this->mutateBacklog(function () use ($code, $feedbackMarkdown, $from): void {
             $spec = $this->find($code);
 
             if ($spec === null) {
                 throw new \RuntimeException("Spec {$code} not found.");
             }
+
+            $this->expect($code, $spec, $from);
 
             $body = (string) ($spec['body'] ?? '');
 
@@ -562,16 +596,19 @@ class SpecService
     }
 
     /**
+     * @param  list<string>  $from
      * @return array{sha: string, short_sha: string, subject: string, committed_at: string, url: string|null}|null
      */
-    public function approve(string $code, ?string $commitSha = null): ?array
+    public function approve(string $code, ?string $commitSha = null, array $from = []): ?array
     {
-        return $this->mutateBacklog(function () use ($code, $commitSha): ?array {
+        return $this->mutateBacklog(function () use ($code, $commitSha, $from): ?array {
             $spec = $this->find($code);
 
             if ($spec === null) {
                 throw new \RuntimeException("Spec {$code} not found.");
             }
+
+            $this->expect($code, $spec, $from);
 
             $this->tickBodyChecklist($code);
 
@@ -602,6 +639,19 @@ class SpecService
 
             return $commit;
         });
+    }
+
+    /**
+     * @param  array<string, mixed>  $spec
+     * @param  list<string>  $from
+     */
+    protected function expect(string $code, array $spec, array $from): void
+    {
+        $status = strtoupper(trim((string) ($spec['status'] ?? '')));
+
+        if ($from !== [] && ! in_array($status, array_map('strtoupper', $from), true)) {
+            throw new StatusMoved($code, $status, $from);
+        }
     }
 
     public function delete(string $code): void

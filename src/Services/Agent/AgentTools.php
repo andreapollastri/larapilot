@@ -18,6 +18,9 @@ final class AgentTools
     /** The most of a tool's result the chat keeps, in characters. */
     public const RESULT_LIMIT = 12000;
 
+    /** The most pictures of one result the chat keeps. */
+    public const IMAGES_PER_RESULT = 4;
+
     /**
      * The event of a tool call.
      *
@@ -60,6 +63,26 @@ final class AgentTools
     }
 
     /**
+     * The pictures a tool gave back — a screenshot, a drawing it read.
+     *
+     * @return list<array{media_type: string, data: string}>
+     */
+    public static function images(mixed $content): array
+    {
+        $images = [];
+
+        foreach (is_array($content) ? $content : [] as $part) {
+            $source = is_array($part) && ($part['type'] ?? null) === 'image' && is_array($part['source'] ?? null) ? $part['source'] : [];
+
+            if (($source['type'] ?? null) === 'base64' && is_string($source['media_type'] ?? null) && is_string($source['data'] ?? null) && $source['data'] !== '') {
+                $images[] = ['media_type' => $source['media_type'], 'data' => $source['data']];
+            }
+        }
+
+        return array_slice($images, 0, self::IMAGES_PER_RESULT);
+    }
+
+    /**
      * What kind of thing a tool does: the chat draws an icon for it.
      */
     public static function kind(string $name): string
@@ -75,7 +98,7 @@ final class AgentTools
             in_array($plain, ['grep', 'glob', 'ls', 'list', 'search', 'codebase_search', 'file_search', 'semsearch', 'toolsearch'], true) => 'search',
             in_array($plain, ['webfetch', 'websearch', 'web_search', 'web_fetch', 'fetch'], true) => 'web',
             in_array($plain, ['task', 'agent', 'subagent'], true) => 'task',
-            in_array($plain, ['todowrite', 'todo', 'todo_list', 'update_plan', 'updatetodos', 'taskcreate', 'taskupdate'], true) => 'todo',
+            in_array($plain, ['todowrite', 'todo', 'todo_list', 'update_plan', 'updatetodos', 'taskcreate', 'taskupdate', 'tasklist', 'taskget'], true) => 'todo',
             $plain === 'askuserquestion' => 'question',
             $plain === 'exitplanmode' => 'plan',
             $plain === 'skill' => 'skill',

@@ -1,6 +1,7 @@
 {{-- Shared by the database list and the table page. --}}
 <style>
-    .db-dump { justify-content: flex-end; gap: 10px 14px; }
+    /* A row of its own: beside the title it would leave the text a narrow column. */
+    .page-head > .db-dump { flex: 1 1 100%; gap: 10px 14px; }
     .db-dump .hint { margin: 0; }
 
     .db-check {

@@ -178,7 +178,7 @@ return [
     <p style="text-align:center;margin-top:28px"><a class="more" href="/docs/dashboard/">Every page of the dashboard <?= icon('arrow') ?></a></p>
 
     <div class="section-head reveal" id="agent" style="margin-top:104px">
-      <span class="eyebrow">New in 6.1 — The agent</span>
+      <span class="eyebrow">The agent, on the page</span>
       <h2>Start the work from the page</h2>
       <p>On your machine the dashboard has a chat with the agent you already use — Claude Code, Cursor, or Codex, on your own plan. A slash starts a skill, its questions are cards on the page, and Claude Code asks you there before it runs a command or writes a file.</p>
     </div>

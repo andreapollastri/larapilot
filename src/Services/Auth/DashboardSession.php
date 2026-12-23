@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Larapilot\Services\Auth;
 
+use Illuminate\Cache\RateLimiter as Limiter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use InvalidArgumentException;
@@ -243,8 +244,8 @@ final class DashboardSession
         $username = trim($username);
 
         if (! $this->users->validate($username, $password)) {
-            RateLimiter::hit($this->ipKey($request), 60);
-            RateLimiter::hit($this->userKey($username), 60);
+            $this->countAttempt($this->ipKey($request));
+            $this->countAttempt($this->userKey($username));
             $this->audit->record('login.failed', ['user' => mb_substr($username, 0, 64)]);
 
             return self::FAILED;
@@ -315,9 +316,19 @@ final class DashboardSession
         return RateLimiter::tooManyAttempts($this->passkeyKey($request), $max) ? RateLimiter::availableIn($this->passkeyKey($request)) : 0;
     }
 
+    /**
+     * One more attempt under this key, for a minute. On the limiter itself:
+     * the facade of Laravel 13 no longer declares `hit()`, and the
+     * `increment()` that takes its place is not in Laravel 10.
+     */
+    protected function countAttempt(string $key): void
+    {
+        app(Limiter::class)->hit($key, 60);
+    }
+
     public function passkeyFailed(Request $request, string $reason): void
     {
-        RateLimiter::hit($this->passkeyKey($request), 60);
+        $this->countAttempt($this->passkeyKey($request));
         $this->audit->record('passkey.failed', ['reason' => mb_substr($reason, 0, 120)]);
     }
 
@@ -346,7 +357,7 @@ final class DashboardSession
         $step = $secret === null ? null : Totp::verify($secret, $code, $this->users->totpLastStep($pending['name']));
 
         if ($step === null) {
-            RateLimiter::hit($this->totpKey($pending['name']), 60);
+            $this->countAttempt($this->totpKey($pending['name']));
             $this->audit->record('totp.failed', ['user' => $pending['name']]);
 
             return false;
@@ -430,7 +441,7 @@ final class DashboardSession
         $step = Totp::verify($secret, $code);
 
         if ($step === null) {
-            RateLimiter::hit($this->totpKey($who['name']), 60);
+            $this->countAttempt($this->totpKey($who['name']));
 
             return false;
         }
@@ -474,7 +485,7 @@ final class DashboardSession
         $secret = $this->users->totpSecret($user['name']);
 
         if ($secret !== null && Totp::verify($secret, $code, $this->users->totpLastStep($user['name'])) === null) {
-            RateLimiter::hit($this->totpKey($user['name']), 60);
+            $this->countAttempt($this->totpKey($user['name']));
 
             return false;
         }

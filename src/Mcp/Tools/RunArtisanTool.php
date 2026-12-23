@@ -23,6 +23,7 @@ class RunArtisanTool extends Tool
     protected array $allowed = [
         'larapilot:context',
         'larapilot:config-show',
+        'larapilot:next',
         'larapilot:spec-list',
         'larapilot:spec-show',
         'larapilot:search',
@@ -89,7 +90,8 @@ class RunArtisanTool extends Tool
         'larapilot:context' => ['skill', '--session', '--fresh', '--with'],
         'larapilot:config-show' => ['--only'],
         'larapilot:search' => ['query', '--in', '--limit'],
-        'larapilot:spec-list' => ['--status', '--release', '--tldr', '--full'],
+        'larapilot:next' => ['--human'],
+        'larapilot:spec-list' => ['--status', '--release', '--open', '--limit', '--tldr', '--full'],
         'larapilot:spec-show' => ['code', '--task', '--fields', '--story'],
         'larapilot:spec-next' => ['--status', '--release', '--task', '--fields', '--story'],
         'larapilot:release-list' => ['--status'],

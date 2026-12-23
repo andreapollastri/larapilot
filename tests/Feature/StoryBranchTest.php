@@ -3,63 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Artisan;
-use Larapilot\Services\ConfigService;
 use Larapilot\Services\GitService;
 use Larapilot\Services\ReleaseService;
 use Larapilot\Services\SpecService;
 use Larapilot\Services\WorkflowFilesService;
-
-/**
- * A scratch repository on develop, bound as the project of the container, with
- * story branches on: the commands of the test run against it.
- *
- * @param  callable(string $root, SpecService $specs, GitService $git): void  $callback
- * @param  array<string, mixed>  $settings
- */
-function withStoryBranches(callable $callback, array $settings = []): void
-{
-    $sandbox = sys_get_temp_dir().'/larapilot-story-branch-'.bin2hex(random_bytes(8));
-    mkdir($sandbox, 0755, true);
-    $git = static fn (string $args): string => (string) shell_exec('git -C '.escapeshellarg($sandbox).' '.$args.' 2>&1');
-    $git('init -q -b main --template=');
-    $git('config user.email test@example.com');
-    $git('config user.name "Test User"');
-    file_put_contents($sandbox.'/README.md', "sandbox\n");
-    $git('add README.md');
-    $git('commit -q -m init');
-    $git('branch develop');
-    $git('checkout -q develop');
-
-    $config = new class($sandbox) extends ConfigService
-    {
-        public function __construct(private readonly string $root) {}
-
-        public function projectRoot(): string
-        {
-            return $this->root;
-        }
-
-        public function configPath(): string
-        {
-            return $this->root.'/.larapilot/config.yaml';
-        }
-    };
-
-    try {
-        app()->instance(ConfigService::class, $config);
-        config()->set('larapilot.story_branches', true);
-        $config->writeProjectConfig();
-        $config->updateSettings(array_merge(['git_mode' => 'GITFLOW', 'release_mode' => false], $settings));
-
-        $callback($sandbox, app(SpecService::class), app(GitService::class));
-    } finally {
-        foreach ([ConfigService::class, SpecService::class, GitService::class, ReleaseService::class] as $service) {
-            app()->forgetInstance($service);
-        }
-
-        shell_exec('rm -rf '.escapeshellarg($sandbox));
-    }
-}
 
 function storyBody(string $blockedBy = '-'): string
 {

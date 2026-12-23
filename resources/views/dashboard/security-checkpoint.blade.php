@@ -257,7 +257,7 @@
                                 @endif
                             @endforeach
                         </div>
-                        <p>{{ $area['fail'] }} failed · {{ $area['warn'] }} warnings · {{ $area['pass'] }} passed</p>
+                        <p>{{ $area['fail'] }} failed · {{ $area['warn'] }} {{ (int) $area['warn'] === 1 ? 'warning' : 'warnings' }} · {{ $area['pass'] }} passed</p>
                     </article>
                 @endforeach
             </section>

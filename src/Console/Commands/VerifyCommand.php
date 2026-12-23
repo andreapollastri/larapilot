@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Larapilot\Console\Commands;
 
 use Larapilot\Services\SpecService;
+use Larapilot\Services\TestDatabaseService;
 use Larapilot\Services\VerifyService;
 use Larapilot\Support\LarapilotCommand;
 
@@ -19,11 +20,12 @@ class VerifyCommand extends LarapilotCommand
     protected $signature = 'larapilot:verify
                             {code : Spec code, e.g. US-001}
                             {--junit= : Read this JUnit report (from CI) instead of running the tests}
-                            {--timeout=900 : Seconds the test run may take; 0 for no limit}';
+                            {--timeout=900 : Seconds the test run may take; 0 for no limit}
+                            {--shared-database : Run the tests even though they would empty the development database}';
 
     protected $description = 'Prove a story against its acceptance criteria';
 
-    public function handle(VerifyService $verify, SpecService $specs): int
+    public function handle(VerifyService $verify, SpecService $specs, TestDatabaseService $database): int
     {
         $code = (string) $this->argument('code');
 
@@ -35,6 +37,22 @@ class VerifyCommand extends LarapilotCommand
 
         if (is_string($junit) && $junit !== '' && ! is_file($junit)) {
             return $this->failure('E_INVALID_INPUT', "No JUnit report at {$junit}.", $this->exitForCode('E_INVALID_INPUT'));
+        }
+
+        // A story is verified many times a day, often by an agent: a run that
+        // empties the database somebody works on is refused before it starts.
+        $danger = ($junit === null || $junit === '') && $verify->runsDefaultCommand() && ! (bool) $this->option('shared-database')
+            ? $database->danger()
+            : null;
+
+        if ($danger !== null) {
+            return $this->failure(
+                'E_PRECONDITION',
+                $danger['message'],
+                $this->exitForCode('E_PRECONDITION'),
+                $danger['hint'].' --shared-database runs them anyway: only with the yes of whoever works on that database.',
+                ['test_database' => ['database' => $danger['database'], 'resets' => $danger['resets']]]
+            );
         }
 
         $report = $verify->verify($code, is_string($junit) && $junit !== '' ? $junit : null, max(0, (int) $this->option('timeout')));

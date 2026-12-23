@@ -19,6 +19,7 @@ use Larapilot\Services\FunctionalSummaryWriter;
 use Larapilot\Services\GitGraphService;
 use Larapilot\Services\MockupPackageService;
 use Larapilot\Services\MockupService;
+use Larapilot\Services\NextStepService;
 use Larapilot\Services\PrdService;
 use Larapilot\Services\SpecService;
 use Larapilot\Services\VersionService;
@@ -41,6 +42,7 @@ class DashboardController
         protected DashboardExportService $exports,
         protected BoardViewService $views,
         protected VersionService $versions,
+        protected NextStepService $next,
     ) {}
 
     public function index(Request $request): View
@@ -81,6 +83,10 @@ class DashboardController
         $board['view'] = $view;
         $board['viewColumns'] = $columns;
         $board['scope'] = ['versions' => $view['versions'], 'selected' => $view['selected']];
+
+        // Beside the board, not instead of it: whatever keeps it from being
+        // worked out leaves the page as it was.
+        $board['next'] = $board['backlog_total'] > 0 ? rescue(fn (): array => $this->next->where(), null, false) : null;
 
         return view('larapilot::dashboard.index', $board);
     }

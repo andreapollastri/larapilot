@@ -1,6 +1,6 @@
 ---
 name: larapilot-php-upgrade
-description: "Upgrades the PHP version of the project: readiness report, dependencies that exclude the target, deprecated code, every file that pins PHP (Docker, CI, Vapor, Herd, Sail), and the server runbook, with the criticalities reported. Italian: aggiornare PHP, nuova versione PHP, passare a PHP 8.4, upgrade PHP."
+description: "Upgrades the PHP version of the project: readiness report, dependencies that exclude the target, deprecated code, every file that pins PHP (Docker, CI, Vapor, Herd, Yerd, DDEV, Sail), and the server runbook, with the criticalities reported. Italian: aggiornare PHP, nuova versione PHP, passare a PHP 8.4, upgrade PHP."
 ---
 
 # Larapilot — PHP Upgrade
@@ -68,7 +68,7 @@ Run `upgrade-check --php={X.Y} --report` and `composer why-not php {X.Y}`. Show 
 
 ### 3. Branch and baseline (Sarah + Anne)
 
-**Branch and baseline** of the protocol, then the step the PHP playbook puts first: **the suite on the target PHP** — Herd (`herd isolate {X.Y}`), Sail (runtime in the compose file, `sail build --no-cache`), Docker, or a CI job. Ask the user which one when none is at hand; never install a PHP version system-wide without asking. One line: `baseline · php {current} {passed}/{total} · php {target} {passed}/{total}`.
+**Branch and baseline** of the protocol, then the step the PHP playbook puts first: **the suite on the target PHP** — Herd (`herd isolate {X.Y}`), Yerd (`yerd use {site} {X.Y}`), Sail (runtime in the compose file, `sail build --no-cache`), Docker, or a CI job. Ask the user which one when none is at hand; never install a PHP version system-wide without asking. One line: `baseline · php {current} {passed}/{total} · php {target} {passed}/{total}`.
 
 ### 4. The steps (Alex + Jack)
 

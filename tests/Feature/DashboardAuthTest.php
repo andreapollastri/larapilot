@@ -142,6 +142,9 @@ it('hides the dashboard in production unless forced, and then asks for an authen
 });
 
 it('lets a user enrol an authenticator by choice on a shared host, asks its code once, and lets them turn it off', function (): void {
+    // A code lives thirty seconds: on a clock that runs, the spent one is now
+    // and then a new one.
+    $this->freezeTime();
     $this->artisan('larapilot:install')->assertSuccessful();
     dashboardUser('andrea');
     sharedHost();

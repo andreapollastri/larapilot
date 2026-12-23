@@ -369,6 +369,8 @@
             'dir' => $sort !== null && $direction === 'desc' ? 'desc' : null,
             'where' => $where,
             'is' => $where !== null ? $is : null,
+            // The next page of a preview is a preview too.
+            'anonymize' => ($anonymized ?? false) && ($anonymize_optional ?? false) ? 1 : null,
         ], static fn ($value): bool => $value !== null);
         $link = static fn (array $changes = []): string => route('larapilot.dashboard.database.table', array_filter(
             array_merge(['table' => $key], $state, $changes),

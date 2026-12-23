@@ -85,6 +85,26 @@ final class McpCatalog
                 'auth' => 'None — runs on the developer\'s machine (Node.js)',
                 'docs' => 'https://playwright.dev/mcp/introduction',
             ],
+            'yerd' => [
+                'label' => 'Yerd',
+                'description' => 'The local environment: sites, PHP versions, databases and their snapshots, captured mail, dumps, slow requests.',
+                'category' => 'Local environment',
+                'transport' => 'stdio',
+                'command' => 'yerd',
+                'args' => ['mcp'],
+                'auth' => 'None — turn it on in Yerd: Settings, AI agents (MCP)',
+                'docs' => 'https://yerd.app/guide/ai-agents',
+            ],
+            'lerd' => [
+                'label' => 'Lerd',
+                'description' => 'The local environment: sites, services, workers, databases, logs, dumps, request timing.',
+                'category' => 'Local environment',
+                'transport' => 'stdio',
+                'command' => 'lerd',
+                'args' => ['mcp'],
+                'auth' => 'None — runs on the developer\'s machine',
+                'docs' => 'https://lerd.sh/features/mcp',
+            ],
         ];
     }
 

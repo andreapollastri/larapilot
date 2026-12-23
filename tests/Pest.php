@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Testing\TestResponse;
 use Larapilot\Services\Auth\DashboardSession;
 use Larapilot\Services\ConfigService;
@@ -11,6 +12,7 @@ use Larapilot\Services\Mcp\McpProbe;
 use Larapilot\Services\PlanService;
 use Larapilot\Services\ReleaseFlowService;
 use Larapilot\Services\ReleaseService;
+use Larapilot\Services\SpecService;
 use Larapilot\Support\Totp;
 use Larapilot\Tests\DisabledTestCase;
 use Larapilot\Tests\TestCase;
@@ -388,5 +390,108 @@ function addMockup(string $code = 'US-001', array $files = []): void
         }
 
         file_put_contents($path, $contents);
+    }
+}
+
+/**
+ * Write `.larapilot/hooks.yaml`.
+ *
+ * @param  array<string, mixed>  $hooks
+ */
+function writeHooks(array $hooks): void
+{
+    file_put_contents(base_path('.larapilot/hooks.yaml'), Yaml::dump(['hooks' => $hooks], 6, 2));
+}
+
+function enableHooks(): void
+{
+    test()->artisan('larapilot:settings-set', ['--hooks' => 'YES'])->assertSuccessful();
+}
+
+/**
+ * Run a command and return its envelope, success or error.
+ *
+ * @param  array<string, mixed>  $parameters
+ * @return array{0: int, 1: array<string, mixed>}
+ */
+function hookCall(string $command, array $parameters = []): array
+{
+    $exit = Artisan::call($command, $parameters);
+    $decoded = json_decode(trim(Artisan::output()), true);
+
+    return [$exit, is_array($decoded) ? $decoded : []];
+}
+
+/**
+ * @param  array<string, string>  $results  test name → passed|failed|skipped
+ */
+function junitReport(array $results): string
+{
+    $cases = '';
+
+    foreach ($results as $name => $status) {
+        $inner = match ($status) {
+            'failed' => '<failure type="PHPUnit\\Framework\\ExpectationFailedException">Failed asserting that false is true.</failure>',
+            'skipped' => '<skipped/>',
+            default => '',
+        };
+        $cases .= '<testcase name="'.htmlspecialchars($name).'" file="'.base_path('tests/Feature/LoginTest.php').'" class="Tests\\Feature\\LoginTest" assertions="1" time="0.01">'.$inner.'</testcase>';
+    }
+
+    $path = base_path('.larapilot/tmp-junit.xml');
+    file_put_contents($path, '<?xml version="1.0" encoding="UTF-8"?><testsuites><testsuite name="US-001">'.$cases.'</testsuite></testsuites>');
+
+    return $path;
+}
+
+/**
+ * A scratch repository on develop, bound as the project of the container, with
+ * story branches on: the commands of the test run against it.
+ *
+ * @param  callable(string $root, SpecService $specs, GitService $git): void  $callback
+ * @param  array<string, mixed>  $settings
+ */
+function withStoryBranches(callable $callback, array $settings = []): void
+{
+    $sandbox = sys_get_temp_dir().'/larapilot-story-branch-'.bin2hex(random_bytes(8));
+    mkdir($sandbox, 0755, true);
+    $git = static fn (string $args): string => (string) shell_exec('git -C '.escapeshellarg($sandbox).' '.$args.' 2>&1');
+    $git('init -q -b main --template=');
+    $git('config user.email test@example.com');
+    $git('config user.name "Test User"');
+    file_put_contents($sandbox.'/README.md', "sandbox\n");
+    $git('add README.md');
+    $git('commit -q -m init');
+    $git('branch develop');
+    $git('checkout -q develop');
+
+    $config = new class($sandbox) extends ConfigService
+    {
+        public function __construct(private readonly string $root) {}
+
+        public function projectRoot(): string
+        {
+            return $this->root;
+        }
+
+        public function configPath(): string
+        {
+            return $this->root.'/.larapilot/config.yaml';
+        }
+    };
+
+    try {
+        app()->instance(ConfigService::class, $config);
+        config()->set('larapilot.story_branches', true);
+        $config->writeProjectConfig();
+        $config->updateSettings(array_merge(['git_mode' => 'GITFLOW', 'release_mode' => false], $settings));
+
+        $callback($sandbox, app(SpecService::class), app(GitService::class));
+    } finally {
+        foreach ([ConfigService::class, SpecService::class, GitService::class, ReleaseService::class] as $service) {
+            app()->forgetInstance($service);
+        }
+
+        shell_exec('rm -rf '.escapeshellarg($sandbox));
     }
 }

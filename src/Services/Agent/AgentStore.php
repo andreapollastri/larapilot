@@ -408,6 +408,11 @@ class AgentStore
             // What the person said the agent may always run, in the rule syntax of Claude Code.
             'rules' => array_values(array_unique(array_filter(is_array($meta['rules'] ?? null) ? $meta['rules'] : [], static fn (mixed $rule): bool => is_string($rule) && AgentRules::valid($rule)))),
             'turns' => max(0, (int) ($meta['turns'] ?? 0)),
+            // How many tokens the conversation holds, of how many the model can.
+            'context' => is_int($meta['context'] ?? null) ? $meta['context'] : null,
+            'window' => is_int($meta['window'] ?? null) ? $meta['window'] : null,
+            // What the agent is told with the next message: the files it knew were put back.
+            'note' => is_string($meta['note'] ?? null) ? $meta['note'] : '',
             'launched_at' => is_int($meta['launched_at'] ?? null) ? $meta['launched_at'] : null,
             'actor' => is_string($meta['actor'] ?? null) ? $meta['actor'] : null,
             'created_at' => (string) ($meta['created_at'] ?? ''),

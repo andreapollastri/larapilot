@@ -41,6 +41,8 @@ final class AgentCatalog
      *     key_hint: string,
      *     key_url: string,
      *     asks: bool,
+     *     steers: bool,
+     *     rewinds: bool,
      *     modes: list<array{id: string, label: string, hint: string, acts: bool, danger?: bool}>,
      *     default_mode: string,
      *     efforts: list<string>,
@@ -64,6 +66,9 @@ final class AgentCatalog
                 'key_hint' => 'sk-ant-…',
                 'key_url' => 'https://console.anthropic.com/settings/keys',
                 'asks' => true,
+                // It reads a message at the next step of the turn that runs, and keeps the files as they were before each.
+                'steers' => true,
+                'rewinds' => true,
                 'modes' => [
                     ['id' => 'default', 'label' => 'Ask first', 'hint' => 'Asks here before it edits a file or runs a command.', 'acts' => true],
                     ['id' => 'acceptEdits', 'label' => 'Accept edits', 'hint' => 'Edits files without asking; still asks before most commands.', 'acts' => true],
@@ -94,6 +99,8 @@ final class AgentCatalog
                 'key_hint' => 'key_…',
                 'key_url' => 'https://cursor.com/dashboard',
                 'asks' => false,
+                'steers' => false,
+                'rewinds' => false,
                 'modes' => [
                     ['id' => 'agent', 'label' => 'Agent', 'hint' => 'Edits files and runs commands on this machine without asking.', 'acts' => true, 'danger' => true],
                     ['id' => 'plan', 'label' => 'Plan', 'hint' => 'Reads and plans; changes nothing.', 'acts' => false],
@@ -119,6 +126,8 @@ final class AgentCatalog
                 'key_hint' => 'sk-…',
                 'key_url' => 'https://platform.openai.com/api-keys',
                 'asks' => false,
+                'steers' => false,
+                'rewinds' => false,
                 'modes' => [
                     ['id' => 'workspace-write', 'label' => 'Workspace', 'hint' => 'Edits the files of the project and runs commands in Codex’s sandbox, without asking.', 'acts' => true],
                     ['id' => 'read-only', 'label' => 'Read only', 'hint' => 'Reads and answers; changes nothing.', 'acts' => false],

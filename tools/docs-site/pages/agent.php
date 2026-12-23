@@ -54,7 +54,10 @@ codex login", 'bash', 'One of the three') ?>
 <h3 id="a-slash-starts-a-skill">A slash starts a skill</h3>
 <p><kbd>/</kbd> at the start of a message lists the skills: Larapilot’s, and the custom ones of the project, marked <em>project</em>. Type to narrow the list, move with the arrows, take one with <kbd>Enter</kbd> or <kbd>Tab</kbd>, then write what it should work on — a story code, an idea in quotes, nothing at all. <kbd>Enter</kbd> sends; <kbd>Shift</kbd> <kbd>Enter</kbd> is a new line.</p>
 <?= shot('agent-skills', 'The message box with /larapilot-p typed and the list of the skills that match: larapilot-plan, larapilot-prd, and the others, each with what it does', ['url' => 'fernway.test/larapilot/agent']) ?>
-<p>Claude Code runs a skill by its name. Cursor and Codex — or any agent whose folder never received that skill — are told where its file is and to follow it from the first step, which is what the slash means. A slash that names no skill of the project (<code>/compact</code>, <code>/review</code>) goes to the agent as you wrote it.</p>
+<p>Claude Code runs a skill by its name. Cursor and Codex — or any agent whose folder never received that skill — are told where its file is and to follow it from the first step, which is what the slash means. A slash that names no skill of the project goes to the agent as you wrote it; the commands Claude Code answers without a terminal (<code>/compact</code>, <code>/review</code>) are in the list too, under the skills.</p>
+
+<h3 id="files-and-pictures">Files and pictures</h3>
+<p><kbd>@</kbd> names a file of the project: type part of its path and take it from the list. The paper clip, a paste, or a drop attaches files of yours — up to 10 a message, 10 MB each. Claude Code sees the pictures; every other file, and every file with Cursor and Codex, is saved beside the chat and the agent is told where to read it.</p>
 
 <h3 id="it-asks-before-it-acts">It asks before it acts</h3>
 <p>With Claude Code in <em>Ask first</em>, a command or an edit waits for you. <strong>Allow</strong> lets this one through, <strong>Always allow</strong> adds a rule to the chat so the same kind of command stops asking, and <strong>Deny</strong> sends it back — with a note, when you write one, saying what to do instead.</p>
@@ -77,15 +80,28 @@ codex login", 'bash', 'One of the three') ?>
 <?= shot('agent-chat', 'The same turn from its first line: the skill as a chip, the first reply, a command with the rule that always allows it, the question with its answer, the command that recorded the answer, and the file written', ['url' => 'fernway.test/larapilot/agent', 'caption' => 'The turn from its first line: what was asked, what was answered, and every command in between.']) ?>
 <ul>
   <li><strong>Replies</strong> — as they are typed, as Markdown: tables, code, lists.</li>
-  <li><strong>Reasoning</strong> — folded under <em>Reasoning</em>, when the model shares it.</li>
+  <li><strong>Reasoning</strong> — as it comes, then folded under <em>Reasoning</em>, when the model shares it.</li>
   <li><strong>Commands</strong> — a card each, with what the agent said it is for; open it for the output, in the colours of a terminal. A command that failed is marked, and so is one you denied.</li>
-  <li><strong>Edits</strong> — the file and its diff. Searches, pages fetched from the web, and the tools of an MCP server (<em>server · tool</em>) are cards too; what a subagent does is nested under the task it was given.</li>
+  <li><strong>Edits</strong> — the file and its diff, with the line numbers it has in the file. Searches, pages fetched from the web, and the tools of an MCP server (<em>server · tool</em>) are cards too; what a subagent does is nested under the task it was given.</li>
   <li><strong>The to-do list</strong> — one per turn, kept where the agent last touched it.</li>
+  <li><strong>What runs in the background</strong> — a server, a watcher, a subagent: a strip above the message, with a stop for each. The turn can end while they go on.</li>
+  <li><strong>How full the conversation is</strong> — a ring in the header, with Claude Code. A line in the chat says when it was compacted.</li>
   <li><strong>The result</strong> — <em>Done · 18s · 14 steps · $0.41 · 66.9k in · 3.2k out</em>, or why the turn did not finish.</li>
 </ul>
 <?= shot('agent-command', 'The command that saved the plan, opened: what the agent said it was for, the command, and the JSON envelope it printed', ['url' => 'fernway.test/larapilot/agent', 'caption' => 'A command of the turn, opened on what it printed.']) ?>
-<p><strong>While a turn runs</strong> you can write the next message — it is queued, and sent when the turn ends — stop the turn with the button, or stop it and send at once with <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd>. The header says <em>Working</em> or <em>Waiting for you</em>, and the title of the tab gains a dot when an answer is yours to give.</p>
+<p><strong>While a turn runs</strong> you can write the next message: it is queued — edit it, take it out — and sent when the turn ends. <strong>Send now</strong>, or <kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd>, hands it to Claude Code in the middle of the turn, which reads it at its next step; Cursor and Codex cannot be told while they work, so their turn is stopped and the message sent. <kbd>Esc</kbd> or the button stops a turn: the session stays, and the next message goes on from there. The header says <em>Working</em> or <em>Waiting for you</em>, and the title of the tab gains a dot when an answer is yours to give.</p>
 <p><strong>The page can be closed.</strong> The agent runs in a process of its own: the turn goes on, and the chat is there when you come back — listed on the left with the others, each with the agent it runs on and whether it is working or waiting. A chat is kept on the machine until you delete it.</p>
+<p id="restore-files"><strong>Restore files</strong>, on a message of yours, puts the files Claude Code edited since then back as they were before it. The page shows which ones first. What a command changed is not among them — a migration, an install, a file written by a script: Git is for those.</p>
+<h3 id="keys">Keys</h3>
+<?= table(['Key', 'What it does'], [
+    ['<kbd>Enter</kbd> · <kbd>Shift</kbd> <kbd>Enter</kbd>', 'Send · a new line'],
+    ['<kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd>', 'Send now, without waiting for the turn'],
+    ['<kbd>/</kbd> · <kbd>@</kbd>', 'Skills and commands · files of the project'],
+    ['<kbd>↑</kbd> <kbd>↓</kbd>', 'What you wrote before, in an empty message'],
+    ['<kbd>Shift</kbd> <kbd>Tab</kbd>', 'The next mode — never the ones without a guard'],
+    ['<kbd>Esc</kbd>', 'Close the list, or stop the turn'],
+]) ?>
+<p>A message not sent yet is kept as a draft, per chat. From the menu of a chat you can rename it, export it as Markdown, and turn on a notification for when a turn ends or something is asked.</p>
 <div class="shot-phones">
   <?= shot('agent-mobile', 'The end of the same turn on a phone', ['url' => false, 'sizes' => '260px', 'caption' => 'On a phone']) ?>
   <?= shot('agent-dark', 'The end of the same turn in dark mode', ['url' => false, 'sizes' => '260px', 'caption' => 'In dark mode']) ?>
@@ -94,7 +110,7 @@ codex login", 'bash', 'One of the three') ?>
 <h2 id="questions-and-permissions">Questions and permissions</h2>
 
 <h3 id="modes">How much an agent may do</h3>
-<p>The <strong>mode</strong> of a chat is the agent’s own — Claude Code’s permission mode, Cursor’s mode, Codex’s sandbox — under one name. It applies from the next turn.</p>
+<p>The <strong>mode</strong> of a chat is the agent’s own — Claude Code’s permission mode, Cursor’s mode, Codex’s sandbox — under one name. With Claude Code a change applies at once, in the middle of a turn too; with Cursor and Codex, from the next turn.</p>
 <?= table(['Agent', 'Mode', 'What it does'], [
     ['Claude Code', '<strong>Ask first</strong> — the default', 'Asks on the page before it edits a file or runs a command'],
     ['', '<strong>Accept edits</strong>', 'Edits files without asking; still asks before most commands'],
@@ -115,7 +131,7 @@ codex login", 'bash', 'One of the three') ?>
   <li><strong>Always allow</strong> — a rule of this chat, in Claude Code’s own syntax: the one it suggests with the request, or one read from a plain command — <code>php artisan migrate …</code>, <code>npm run build …</code>, <code>vendor/bin/pest …</code>. A line with shell syntax in it — a pipe, <code>&amp;&amp;</code>, a redirect — gets no rule: nothing narrow enough says what it is, so it asks every time. A tool of an MCP server is allowed as that tool, and nothing wider.</li>
   <li><strong>The rules of a chat</strong> — counted in its header. Open the list and remove one, and the agent asks again. A rule never leaves its chat, and <em>Plan</em> still changes nothing.</li>
   <li><strong>Deny</strong> — with what to do instead, if you write it: the agent reads the note and goes on from there.</li>
-  <li><strong>A plan</strong> — in <em>Plan</em> mode the agent ends with its plan, rendered, and waits: <strong>Approve the plan</strong> moves the chat to <em>Ask first</em> to carry it out; <strong>Keep planning</strong> sends it back with your note.</li>
+  <li><strong>A plan</strong> — in <em>Plan</em> mode the agent ends with its plan, rendered, and waits: <strong>Approve, accept edits</strong> carries it out without asking for each file, <strong>Approve, ask me first</strong> asks as usual; <strong>Keep planning</strong> sends it back with your note.</li>
 </ul>
 
 <h3 id="questions">Questions, with every agent</h3>
@@ -157,6 +173,7 @@ codex login", 'bash', 'One of the three') ?>
     ['<code>settings.json</code>', 'The agent a new chat starts with, and for each agent the account, the model, the mode, and the effort last used. An API key is in here, encrypted'],
     ['<code>conversations/{id}/meta.json</code>', 'A chat: its agent and how it is set, the session to resume, its rules, whether a turn runs, what the agent is waiting to be told'],
     ['<code>conversations/{id}/events.ndjson</code>', 'Everything said and done, one JSON line each, only ever appended'],
+    ['<code>conversations/{id}/files/</code>', 'What you attached, and the pictures its tools returned'],
     ['<code>conversations/{id}/inbox/</code>', 'What the page asked of the runner and it has not taken yet'],
     ['<code>conversations/{id}/runner.log</code>', 'What the runner said of itself: where to look when a turn never started'],
     ['<code>login/{agent}/</code>', 'A sign-in while it lasts: its screen, and the keys on their way to the command — nothing after it ends'],

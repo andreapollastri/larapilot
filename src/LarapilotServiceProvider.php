@@ -26,6 +26,7 @@ use Larapilot\Console\Commands\BackstageExportCommand;
 use Larapilot\Console\Commands\BitbucketStatusCommand;
 use Larapilot\Console\Commands\CheckpointScanCommand;
 use Larapilot\Console\Commands\ChoicesSetCommand;
+use Larapilot\Console\Commands\ClaudeSetupCommand;
 use Larapilot\Console\Commands\CodeHistoryLogCommand;
 use Larapilot\Console\Commands\CodeHistoryShowCommand;
 use Larapilot\Console\Commands\ConfigShowCommand;
@@ -61,6 +62,7 @@ use Larapilot\Console\Commands\McpListCommand;
 use Larapilot\Console\Commands\McpRemoveCommand;
 use Larapilot\Console\Commands\MetricsCommand;
 use Larapilot\Console\Commands\MockupChooseStyleCommand;
+use Larapilot\Console\Commands\NextCommand;
 use Larapilot\Console\Commands\NotifyCommand;
 use Larapilot\Console\Commands\PrdImpactCommand;
 use Larapilot\Console\Commands\PrdShowCommand;
@@ -214,99 +216,100 @@ use Laravel\Mcp\Facades\Mcp;
 
 class LarapilotServiceProvider extends ServiceProvider
 {
-    public const VERSION = '6.1.1';
+    public const VERSION = '6.2.0';
 
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/larapilot.php', 'larapilot');
 
-        $this->app->singleton(ConfigService::class);
-        $this->app->singleton(ContextService::class);
-        $this->app->singleton(CodeQualityService::class);
-        $this->app->singleton(CodeTraceabilityService::class);
-        $this->app->singleton(DecisionService::class);
-        $this->app->singleton(CodeHistoryService::class);
-        $this->app->singleton(CompanionService::class);
-        $this->app->singleton(FrontendService::class);
-        $this->app->singleton(FrontendBriefService::class);
-        $this->app->singleton(BackstageService::class);
-        $this->app->singleton(DiagnosticsService::class);
-        $this->app->singleton(GitService::class);
-        $this->app->singleton(GitGraphService::class);
-        $this->app->singleton(SkillLibraryService::class);
-        $this->app->singleton(PackagedSkillService::class);
-        $this->app->singleton(AgentGuidelineService::class);
-        $this->app->singleton(GithubService::class);
-        $this->app->singleton(GitlabService::class);
-        $this->app->singleton(BitbucketService::class);
-        $this->app->singleton(AzureDevopsService::class);
-        $this->app->singleton(AikidoClient::class);
-        $this->app->singleton(AikidoLedger::class);
-        $this->app->singleton(AikidoService::class);
-        $this->app->singleton(AikidoRegisterWriter::class);
-        $this->app->singleton(HacklyClient::class);
-        $this->app->singleton(HacklyLedger::class);
-        $this->app->singleton(HacklyService::class);
-        $this->app->singleton(SecurityService::class);
-        $this->app->singleton(BoogleClient::class);
-        $this->app->singleton(BoogleLedger::class);
-        $this->app->singleton(ErrorDataHelper::class);
-        $this->app->singleton(ErrorTrackerManager::class);
-        $this->app->singleton(BoogleService::class);
-        $this->app->singleton(NotifyService::class);
-        $this->app->singleton(PrdService::class);
-        $this->app->singleton(SpecService::class);
-        $this->app->singleton(PlanService::class);
-        $this->app->singleton(MockupAssetResolver::class);
-        $this->app->singleton(MockupHtmlProcessor::class);
-        $this->app->singleton(MockupCssProcessor::class);
-        $this->app->singleton(MockupService::class);
-        $this->app->singleton(MockupPackageService::class);
-        $this->app->singleton(DashboardService::class);
-        $this->app->singleton(DashboardExportService::class);
-        $this->app->singleton(ApiService::class);
-        $this->app->singleton(ApiAuditService::class);
-        $this->app->singleton(DashboardAuthService::class);
-        $this->app->singleton(AccessPolicy::class);
-        $this->app->singleton(AuthAuditService::class);
-        $this->app->singleton(DashboardSession::class);
-        $this->app->singleton(MetricsService::class);
-        $this->app->singleton(OpenApiService::class);
-        $this->app->singleton(ValidationService::class);
-        $this->app->singleton(TrackerManager::class);
-        $this->app->singleton(TrackerLinkStore::class);
-        $this->app->singleton(TrackerService::class);
-        $this->app->singleton(ReleaseService::class);
-        $this->app->singleton(ReleaseFlowService::class);
-        $this->app->singleton(CustomSkillService::class);
-        $this->app->singleton(FileManagerService::class);
-        // It remembers what it read of a file, and what the visitor may open:
-        // for one request, not for the life of a worker.
+        // Scoped, not singletons: most of them remember what they read — the
+        // backlog, the settings, git, what the visitor may open — for one
+        // request. Under Octane the process answers the next one too, when an
+        // agent may have changed the files from a terminal.
+        $this->app->scoped(ConfigService::class);
+        $this->app->scoped(ContextService::class);
+        $this->app->scoped(CodeQualityService::class);
+        $this->app->scoped(CodeTraceabilityService::class);
+        $this->app->scoped(DecisionService::class);
+        $this->app->scoped(CodeHistoryService::class);
+        $this->app->scoped(CompanionService::class);
+        $this->app->scoped(FrontendService::class);
+        $this->app->scoped(FrontendBriefService::class);
+        $this->app->scoped(BackstageService::class);
+        $this->app->scoped(DiagnosticsService::class);
+        $this->app->scoped(GitService::class);
+        $this->app->scoped(GitGraphService::class);
+        $this->app->scoped(SkillLibraryService::class);
+        $this->app->scoped(PackagedSkillService::class);
+        $this->app->scoped(AgentGuidelineService::class);
+        $this->app->scoped(GithubService::class);
+        $this->app->scoped(GitlabService::class);
+        $this->app->scoped(BitbucketService::class);
+        $this->app->scoped(AzureDevopsService::class);
+        $this->app->scoped(AikidoClient::class);
+        $this->app->scoped(AikidoLedger::class);
+        $this->app->scoped(AikidoService::class);
+        $this->app->scoped(AikidoRegisterWriter::class);
+        $this->app->scoped(HacklyClient::class);
+        $this->app->scoped(HacklyLedger::class);
+        $this->app->scoped(HacklyService::class);
+        $this->app->scoped(SecurityService::class);
+        $this->app->scoped(BoogleClient::class);
+        $this->app->scoped(BoogleLedger::class);
+        $this->app->scoped(ErrorDataHelper::class);
+        $this->app->scoped(ErrorTrackerManager::class);
+        $this->app->scoped(BoogleService::class);
+        $this->app->scoped(NotifyService::class);
+        $this->app->scoped(PrdService::class);
+        $this->app->scoped(SpecService::class);
+        $this->app->scoped(PlanService::class);
+        $this->app->scoped(MockupAssetResolver::class);
+        $this->app->scoped(MockupHtmlProcessor::class);
+        $this->app->scoped(MockupCssProcessor::class);
+        $this->app->scoped(MockupService::class);
+        $this->app->scoped(MockupPackageService::class);
+        $this->app->scoped(DashboardService::class);
+        $this->app->scoped(DashboardExportService::class);
+        $this->app->scoped(ApiService::class);
+        $this->app->scoped(ApiAuditService::class);
+        $this->app->scoped(DashboardAuthService::class);
+        $this->app->scoped(AccessPolicy::class);
+        $this->app->scoped(AuthAuditService::class);
+        $this->app->scoped(DashboardSession::class);
+        $this->app->scoped(MetricsService::class);
+        $this->app->scoped(OpenApiService::class);
+        $this->app->scoped(ValidationService::class);
+        $this->app->scoped(TrackerManager::class);
+        $this->app->scoped(TrackerLinkStore::class);
+        $this->app->scoped(TrackerService::class);
+        $this->app->scoped(ReleaseService::class);
+        $this->app->scoped(ReleaseFlowService::class);
+        $this->app->scoped(CustomSkillService::class);
+        $this->app->scoped(FileManagerService::class);
         $this->app->scoped(LogViewerService::class);
         $this->app->scoped(LaravelViewerService::class);
+        // These two listen for the life of the process, and remember nothing of a request.
         $this->app->singleton(MailRecorder::class);
         $this->app->singleton(DumpRecorder::class);
-        $this->app->singleton(EconomicsMarketService::class);
-        $this->app->singleton(EconomicsQuoteWriter::class);
-        $this->app->singleton(EconomicsService::class);
-        $this->app->singleton(ForecastService::class);
-        $this->app->singleton(SprintService::class);
-        $this->app->singleton(BoardViewService::class);
-        $this->app->singleton(VersionService::class);
-        $this->app->singleton(RoadmapService::class);
+        $this->app->scoped(EconomicsMarketService::class);
+        $this->app->scoped(EconomicsQuoteWriter::class);
+        $this->app->scoped(EconomicsService::class);
+        $this->app->scoped(ForecastService::class);
+        $this->app->scoped(SprintService::class);
+        $this->app->scoped(BoardViewService::class);
+        $this->app->scoped(VersionService::class);
+        $this->app->scoped(RoadmapService::class);
         // The agent chat. The runner is made anew each time: it holds the
         // state of the conversation it drives.
-        $this->app->singleton(AgentEnvironment::class);
-        $this->app->singleton(AgentSettings::class);
-        $this->app->singleton(AgentCli::class);
-        $this->app->singleton(AgentStore::class);
-        $this->app->singleton(AgentDrivers::class);
-        $this->app->singleton(AgentSkills::class);
-        $this->app->singleton(AgentLauncher::class);
-        $this->app->singleton(AgentLogin::class);
-        $this->app->singleton(AgentService::class);
-        // One map for the request: the viewer and the dump share it, and the
-        // next request starts clean.
+        $this->app->scoped(AgentEnvironment::class);
+        $this->app->scoped(AgentSettings::class);
+        $this->app->scoped(AgentCli::class);
+        $this->app->scoped(AgentStore::class);
+        $this->app->scoped(AgentDrivers::class);
+        $this->app->scoped(AgentSkills::class);
+        $this->app->scoped(AgentLauncher::class);
+        $this->app->scoped(AgentLogin::class);
+        $this->app->scoped(AgentService::class);
         $this->app->scoped(DatabaseAnonymizer::class);
     }
 
@@ -385,6 +388,8 @@ class LarapilotServiceProvider extends ServiceProvider
                 SpecSprintCommand::class,
                 SpecAnswerCommand::class,
                 VerifyCommand::class,
+                NextCommand::class,
+                ClaudeSetupCommand::class,
                 SpecNextCommand::class,
                 SpecPlanCommand::class,
                 SpecStartCommand::class,

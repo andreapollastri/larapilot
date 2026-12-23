@@ -6,6 +6,7 @@ namespace Larapilot\Services;
 
 use Illuminate\Support\Facades\DB;
 use Larapilot\LarapilotServiceProvider;
+use Larapilot\Services\Stack\LocalEnvironment;
 use Larapilot\Services\Stack\VersionPins;
 use Larapilot\Support\ComposerFiles;
 use Larapilot\Support\SupportPolicy;
@@ -530,13 +531,17 @@ class ProjectStackService
             'nixpacks.toml' => 'Nixpacks',
             'render.yaml' => 'Render',
             'Procfile' => 'Procfile (Heroku-style)',
-            'herd.yml' => 'Laravel Herd',
             'envoy.blade.php' => 'Envoy',
             'deploy.php' => 'Deployer',
         ] as $file => $label) {
             if (is_file($root.'/'.$file)) {
                 $deploy[] = $label;
             }
+        }
+
+        // What developers run it on counts as well: Herd, Yerd, DDEV …
+        foreach ((new LocalEnvironment)->configured($root) as $key) {
+            $deploy[] = LocalEnvironment::NAMES[$key];
         }
 
         foreach (['docker-compose.yml', 'docker-compose.yaml', 'compose.yml', 'compose.yaml'] as $file) {

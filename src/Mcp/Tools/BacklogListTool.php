@@ -22,7 +22,8 @@ class BacklogListTool extends Tool
     public function handle(Request $request): Response
     {
         $status = $request->string('status')->toString() ?: null;
-        $data = $this->specs->overview($status);
+        $limit = $request->integer('limit');
+        $data = $this->specs->overview($status, $request->boolean('tldr'), $request->boolean('open'), $limit > 0 ? $limit : null);
 
         return Response::json($data);
     }
@@ -34,6 +35,9 @@ class BacklogListTool extends Tool
     {
         return [
             'status' => $schema->string()->description('Optional workflow status filter (TODO, PLANNED, etc.)'),
+            'open' => $schema->boolean()->description('Leave out the stories already done: they are counted in the summary'),
+            'tldr' => $schema->boolean()->description('Add each story in one line'),
+            'limit' => $schema->integer()->description('List only the first N stories'),
         ];
     }
 }

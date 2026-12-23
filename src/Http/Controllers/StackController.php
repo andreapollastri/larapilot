@@ -154,7 +154,7 @@ class StackController
 
         return redirect()
             ->route('larapilot.dashboard.security.checkpoint')
-            ->with('larapilot_success', 'Checkpoint ran '.$summary['total'].' checks: '.$summary['counts']['pass'].' passed, '.$summary['counts']['warn'].' warnings, '.$summary['counts']['fail'].' failed.');
+            ->with('larapilot_success', 'Checkpoint ran '.$summary['total'].' checks: '.$summary['counts']['pass'].' passed, '.$summary['counts']['warn'].($summary['counts']['warn'] === 1 ? ' warning, ' : ' warnings, ').$summary['counts']['fail'].' failed.');
     }
 
     public function checkpointReport(): Response

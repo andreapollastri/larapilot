@@ -636,6 +636,21 @@
 
         .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
+        /* phone: the actions of a page share its rows instead of stacking one
+           under the other above what the page is about */
+        @media (max-width: 640px) {
+            .page-head > .page-actions { width: 100%; }
+            .page-head > .page-actions > .btn {
+                flex: 1 1 calc(50% - 4px);
+                min-width: 0;
+                height: 2.25rem;
+                gap: 6px;
+                padding: 0 6px;
+                font-size: 0.78rem;
+            }
+            .page-head > .page-actions > .btn > span { overflow: hidden; text-overflow: ellipsis; }
+        }
+
         .sub, .hint { color: var(--muted-foreground); }
 
         .sub {

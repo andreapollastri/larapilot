@@ -6,6 +6,7 @@
         'task' => 'sparkles', 'todo' => 'plan', 'question' => 'info', 'plan' => 'roadmap', 'skill' => 'skills', 'mcp' => 'plug', 'tool' => 'settings',
         'chevron' => 'chevron', 'check' => 'check', 'close' => 'close', 'copy' => 'copy', 'lock' => 'lock', 'info' => 'info',
         'alert' => 'circle-alert', 'ok' => 'circle-check', 'trash' => 'trash', 'sparkles' => 'sparkles', 'stop' => 'stop', 'clock' => 'clock',
+        'file' => 'file', 'image' => 'image', 'undo' => 'clock', 'pencil' => 'pencil', 'send' => 'send', 'board' => 'board',
     ] as $agentIconKey => $agentIconName)
         <span data-icon="{{ $agentIconKey }}">@include('larapilot::dashboard.partials.icon', ['name' => $agentIconName])</span>
     @endforeach
@@ -46,6 +47,16 @@
             banner: find('[data-banner]'),
             ask: find('[data-ask]'),
             queue: find('[data-queue]'),
+            tasks: find('[data-tasks]'),
+            files: find('[data-files]'),
+            picker: find('[data-file-input]'),
+            context: find('[data-context]'),
+            more: find('[data-more]'),
+            rename: find('[data-rename]'),
+            exports: find('[data-export]'),
+            notify: find('[data-notify]'),
+            remove: find('[data-remove]'),
+            rewind: find('[data-rewind]'),
             composer: find('[data-composer]'),
             input: find('[data-input]'),
             slash: find('[data-slash]'),
@@ -78,6 +89,16 @@
             asks: {},          // ask id → its record in the thread
             live: null,        // the reply being typed
             liveText: '',
+            think: null,       // the reasoning being typed
+            doing: '',         // what holds the turn: a compaction, a service that does not answer
+            tasks: {},         // what is at work on its own time, by its id
+            board: [],         // the task list of the agent, for one that changes it item by item
+            commands: [],      // what a slash starts of the agent itself
+            unreachable: '',
+            said: [],          // what the person wrote in this chat, for the arrow up
+            files: [],         // what is attached to the message being written
+            rewind: null,      // the message whose files are asked about
+            expect: 0,         // until when an answer out of a turn is awaited
             todo: null,
             optimistic: [],    // messages sent, not yet told back
             queue: [],         // messages waiting for the turn to end
@@ -339,6 +360,8 @@
             request('POST', '/conversations/' + chat.id + '/delete').then(function (data) {
                 state.conversations = data.conversations;
 
+                forgetDraft(chat.id);
+
                 if (state.current && state.current.id === chat.id) {
                     startChat();
                 } else {
@@ -357,6 +380,13 @@
             state.asks = {};
             state.live = null;
             state.liveText = '';
+            state.think = null;
+            state.doing = '';
+            state.tasks = {};
+            state.board = [];
+            state.unreachable = '';
+            state.said = [];
+            state.expect = 0;
             state.todo = null;
             state.optimistic = [];
             state.queue = [];
@@ -373,24 +403,29 @@
             state.creating = null;
             el.jump.hidden = true;
             renderQueue();
+            renderTasks();
         }
 
         function openChat(id) {
             var known = state.conversations.filter(function (chat) { return chat.id === id; })[0] || {};
 
+            keepDraft();
             clearThread();
             state.current = { id: id, title: known.title || '', agent: known.agent || boot.default_agent, model: '', mode: '', effort: '', status: 'idle', pending: [], rules: [] };
             state.offset = 0;
             history.replaceState(null, '', base + '?c=' + id);
+            takeDraft();
             renderAll();
             poll(true);
         }
 
         function startChat() {
+            keepDraft();
             clearThread();
             state.current = null;
             state.draft = newDraft(state.draft ? state.draft.agent : null);
             history.replaceState(null, '', base);
+            takeDraft();
             renderAll();
             el.input.focus();
         }
@@ -427,7 +462,7 @@
                 return 1200;
             }
 
-            return busy() ? 350 : 3000;
+            return busy() || state.expect > Date.now() ? 350 : 3000;
         }
 
         function poll(now) {
@@ -477,6 +512,7 @@
 
         function setConversation(conversation) {
             var was = state.current ? state.current.status : 'idle';
+            var asked = state.current ? state.current.pending.length : 0;
             var listed = false;
 
             state.current = conversation;
@@ -495,7 +531,19 @@
                 state.conversations.unshift({ id: conversation.id, title: conversation.title, agent: conversation.agent, status: conversation.status, updated_at: conversation.updated_at });
             }
 
+            if (!conversation.live) {
+                // What ran on its own time went with the process of the agent.
+                state.tasks = {};
+            }
+
             renderAll();
+            renderTasks();
+
+            if (conversation.pending.length > asked) {
+                notify(conversation, 'It is waiting for your answer.');
+            } else if (was !== 'idle' && conversation.status === 'idle' && !state.queue.length) {
+                notify(conversation, 'The turn is over.');
+            }
 
             if (was !== 'idle' && conversation.status === 'idle') {
                 settle();
@@ -505,7 +553,7 @@
                     var next = state.queue.shift();
 
                     renderQueue();
-                    send(next, false);
+                    send(next.text, next.files);
                 }
             }
         }
@@ -530,34 +578,62 @@
         }
 
         function apply(event) {
+            state.doing = '';
+
             switch (event.type) {
                 case 'user':
-                    state.turnAt = event.at || 0;
-                    state.since = 0;
-                    state.todo = null;
-                    // Whatever was still asked is answered by what is said next.
-                    unasked();
+                    if (!event.steered) {
+                        state.turnAt = event.at || 0;
+                        state.since = 0;
+                        state.todo = null;
+                        // Whatever was still asked is answered by what is said next.
+                        unasked();
+
+                        if (!state.board.some(function (task) { return task.status !== 'completed'; })) {
+                            state.board = [];
+                        }
+                    }
 
                     if (!event.quiet) {
-                        addUser(event.text);
+                        addUser(event);
                     }
 
                     break;
                 case 'init':
                     state.model = event.model || state.model;
+                    state.commands = event.commands || state.commands;
+                    addUnreachable(event.mcp_failed || []);
                     break;
                 case 'delta':
-                    addDelta(event);
+                    if (event.thinking) {
+                        addThought(event.text);
+                    } else {
+                        addDelta(event);
+                    }
+
                     break;
                 case 'text':
                     addText(event);
                     break;
                 case 'thinking':
+                    addThinking(event);
+                    break;
+                case 'status':
+                    state.doing = event.status === 'compacting'
+                        ? 'The conversation is long: summing it up'
+                        : (event.status === 'retry' ? 'The service does not answer: trying again' + (event.attempt ? ' (' + event.attempt + (event.of ? ' of ' + event.of : '') + ')' : '') : '');
+                    break;
+                case 'compact':
                     endLive();
-                    place(h('details', { class: 'ag-think' }, [
-                        h('summary', null, [icon('sparkles'), 'Reasoning']),
-                        h('div', { class: 'ag-think-body', text: event.text })
-                    ]), event.parent);
+                    el.items.appendChild(h('div', { class: 'ag-divider' }, h('span', {
+                        text: 'Summed up to make room' + (event.before && event.after ? ' · ' + compact(event.before) + ' → ' + compact(event.after) + ' tokens' : '')
+                    })));
+                    break;
+                case 'task':
+                    addTask(event);
+                    break;
+                case 'rewound':
+                    addRewound(event);
                     break;
                 case 'tool':
                     addTool(event);
@@ -587,9 +663,27 @@
             (parent && state.tools[parent] ? state.tools[parent].kids : el.items).appendChild(node);
         }
 
-        function userBubble(text, pending) {
+        function fileUrl(name) {
+            return base + '/conversations/' + (state.current ? state.current.id : '') + '/files/' + encodeURIComponent(name);
+        }
+
+        // What goes with a message: a picture as one, anything else by its name.
+        function attached(files, urls) {
+            return h('div', { class: 'ag-attached' }, files.map(function (file) {
+                var url = urls ? fileUrl(file.name) : (file.preview || null);
+
+                return h(urls ? 'a' : 'span', { class: 'ag-attached-file' + (file.image ? ' is-image' : ''), href: urls ? url : null, target: urls ? '_blank' : null, rel: urls ? 'noopener' : null, title: file.label }, [
+                    file.image && url ? h('img', { src: url, alt: file.label, loading: 'lazy' }) : icon(file.image ? 'image' : 'file'),
+                    file.image && url ? null : h('span', { text: file.label })
+                ]);
+            }));
+        }
+
+        function userBubble(message, pending) {
+            var text = message.text;
             var bubble = h('div', { class: 'ag-bubble' });
-            var skill = /^\/([A-Za-z0-9][A-Za-z0-9._-]*)(\s|$)/.exec(text);
+            var skill = /^\/([A-Za-z0-9][A-Za-z0-9._:-]*)(\s|$)/.exec(text);
+            var files = message.files || [];
 
             if (skill) {
                 bubble.appendChild(h('span', { class: 'ag-skillchip', text: '/' + skill[1] }));
@@ -598,30 +692,93 @@
                 bubble.textContent = text;
             }
 
-            return h('div', { class: 'ag-user' + (pending ? ' is-pending' : '') }, bubble);
+            var tools = h('div', { class: 'ag-user-tools' }, [
+                message.steered ? h('span', { text: 'Read while it worked' }) : null,
+                message.uuid && agentOf(setting().agent).rewinds ? h('button', {
+                    type: 'button',
+                    title: 'Put the files the agent edited back as they were before this message',
+                    onclick: function () { askRewind(message); }
+                }, [icon('undo'), 'Restore files']) : null,
+                h('button', { type: 'button', title: 'Write it again in the composer', onclick: function () { write(text); } }, [icon('pencil'), 'Edit']),
+                copyButton(text, 'Copy the message')
+            ]);
+
+            return h('div', { class: 'ag-user' + (pending ? ' is-pending' : '') }, [
+                files.length ? attached(files, !pending) : null,
+                bubble,
+                pending ? null : tools
+            ]);
         }
 
-        function addUser(text) {
+        function addUser(event) {
             endLive();
 
             // What was sent from here is already drawn: it takes its place in what was said.
-            var row = null;
-
             for (var index = 0; index < state.optimistic.length; index++) {
-                if (state.optimistic[index].text === text) {
-                    row = state.optimistic.splice(index, 1)[0].row;
+                if (state.optimistic[index].text === event.text) {
+                    var row = state.optimistic.splice(index, 1)[0].row;
+
+                    if (row.parentNode) {
+                        row.parentNode.removeChild(row);
+                    }
 
                     break;
                 }
             }
 
-            row = row || userBubble(text, false);
-            row.classList.remove('is-pending');
-            el.items.appendChild(row);
+            if (state.said[state.said.length - 1] !== event.text) {
+                state.said.push(event.text);
+            }
+
+            el.items.appendChild(userBubble(event, false));
+        }
+
+        // The tools of a server that did not connect are not there: it is said once.
+        function addUnreachable(names) {
+            var told = names.join(', ');
+
+            if (told !== '' && told !== state.unreachable) {
+                addNotice({ level: 'warn', text: 'The MCP server' + (names.length > 1 ? 's ' : ' ') + told + ' did not connect: ' + (names.length > 1 ? 'their' : 'its') + ' tools are not there for the agent.' });
+            }
+
+            state.unreachable = told;
+        }
+
+        // The reasoning, open while it is written and folded once it is whole.
+        function thoughts(text, open) {
+            return h('details', { class: 'ag-think', open: open }, [
+                h('summary', null, [icon('sparkles'), h('span', { text: open ? 'Reasoning…' : 'Reasoning' })]),
+                h('div', { class: 'ag-think-body', text: text })
+            ]);
+        }
+
+        function addThought(text) {
+            if (!state.think) {
+                endLive();
+                state.think = thoughts('', true);
+                el.items.appendChild(state.think);
+            }
+
+            state.think.lastChild.textContent += text;
+        }
+
+        function addThinking(event) {
+            var node = thoughts(event.text, false);
+
+            if (state.think && !event.parent) {
+                state.think.parentNode.replaceChild(node, state.think);
+                state.think = null;
+
+                return;
+            }
+
+            endLive();
+            place(node, event.parent);
         }
 
         function addDelta(event) {
             if (!state.live) {
+                endLive();
                 state.live = h('div', { class: 'ag-text ag-plain ag-live' });
                 state.liveText = '';
                 el.items.appendChild(state.live);
@@ -641,6 +798,18 @@
                 link.rel = 'noopener noreferrer';
             });
 
+            Array.prototype.forEach.call(node.querySelectorAll('pre'), function (block) {
+                var holder = h('div', { class: 'ag-pre' });
+
+                block.parentNode.replaceChild(holder, block);
+                holder.appendChild(block);
+                holder.appendChild(copyButton(block.textContent.replace(/\n$/, ''), 'Copy the code'));
+            });
+
+            if (!event.parent && event.text) {
+                node.appendChild(h('div', { class: 'ag-text-tools' }, copyButton(event.text, 'Copy the reply')));
+            }
+
             if (event.parent) {
                 place(node, event.parent);
 
@@ -652,12 +821,19 @@
                 state.live = null;
                 state.liveText = '';
             } else {
+                endLive();
                 el.items.appendChild(node);
             }
         }
 
         // What was typed stays as it is when no whole reply follows it.
         function endLive() {
+            if (state.think) {
+                state.think.open = false;
+                state.think.firstChild.lastChild.textContent = 'Reasoning';
+                state.think = null;
+            }
+
             if (state.live) {
                 state.live.classList.remove('ag-live');
 
@@ -678,15 +854,26 @@
         }
 
         function addTool(event) {
-            endLive();
+            var known = state.tools[event.id];
+
+            if (!known) {
+                endLive();
+            }
 
             if (event.kind === 'todo' && todosOf(event)) {
-                addTodo(event);
+                dropPartial(known);
+                addTodo(todosOf(event), event.parent);
 
                 return;
             }
 
-            if (state.tools[event.id]) {
+            if (event.kind === 'todo' && !event.partial && boardChange(event)) {
+                dropPartial(known);
+
+                return;
+            }
+
+            if (known && !known.partial) {
                 return;
             }
 
@@ -697,17 +884,60 @@
                 h('summary', null, [
                     h('span', { class: 'ag-tool-ico' }, icon(event.kind)),
                     h('span', { class: 'ag-tool-name', text: event.label || event.name }),
-                    h('span', { class: 'ag-tool-sum', text: oneLine(event.summary || ''), title: event.summary || null }),
+                    h('span', { class: 'ag-tool-sum', text: event.partial ? 'being written…' : oneLine(event.summary || ''), title: event.summary || null }),
                     mark,
                     h('span', { class: 'ag-tool-caret' }, icon('chevron'))
                 ]),
                 body
             ]);
 
-            body.appendChild(toolDetail(event));
+            var detail = h('div', { class: 'ag-tool-detail' }, toolDetail(event));
+
+            body.appendChild(detail);
             body.appendChild(kids);
-            state.tools[event.id] = { row: row, body: body, kids: kids, mark: mark, done: false };
-            place(row, event.parent);
+            state.tools[event.id] = { row: row, body: body, detail: detail, kids: kids, mark: mark, done: false, partial: !!event.partial, kind: event.kind, summary: event.summary || '' };
+
+            if (known) {
+                known.row.parentNode.replaceChild(row, known.row);
+            } else {
+                place(row, event.parent);
+            }
+        }
+
+        function dropPartial(tool) {
+            if (tool && tool.partial && tool.row.parentNode) {
+                tool.row.parentNode.removeChild(tool.row);
+            }
+        }
+
+        // The task list, for an agent that changes it one item at a time. True when that is what the tool did.
+        function boardChange(event) {
+            var input = event.input || {};
+            var name = String(event.name || '').toLowerCase();
+
+            if (name === 'taskcreate' && typeof input.subject === 'string') {
+                // Its number comes with the result: later changes call it by that.
+                state.board.push({ tool: event.id, id: null, text: input.subject, status: 'pending' });
+            } else if (name === 'taskupdate' && input.taskId !== undefined) {
+                state.board = state.board.filter(function (task) {
+                    if (String(task.id) !== String(input.taskId)) {
+                        return true;
+                    }
+
+                    task.status = input.status || task.status;
+                    task.text = input.subject || task.text;
+
+                    return task.status !== 'deleted';
+                });
+            } else {
+                return name === 'tasklist' || name === 'taskget';
+            }
+
+            if (state.board.length) {
+                addTodo(state.board, event.parent);
+            }
+
+            return true;
         }
 
         function toolDetail(event) {
@@ -768,13 +998,123 @@
             return list;
         }
 
-        // What an edit takes away and what it puts in its place.
+        // The lines that go and the lines that come, in order, for two texts short enough to compare; all of
+        // one and then all of the other when they are not.
+        function compared(before, after) {
+            var a = before === '' ? [] : before.split('\n');
+            var b = after === '' ? [] : after.split('\n');
+            var start = 0;
+            var end = 0;
+
+            while (start < a.length && start < b.length && a[start] === b[start]) {
+                start++;
+            }
+
+            while (end < a.length - start && end < b.length - start && a[a.length - 1 - end] === b[b.length - 1 - end]) {
+                end++;
+            }
+
+            var left = a.slice(start, a.length - end);
+            var right = b.slice(start, b.length - end);
+            var lines = a.slice(0, start).map(function (line) { return ' ' + line; });
+
+            if (left.length * right.length > 250000) {
+                left.forEach(function (line) { lines.push('-' + line); });
+                right.forEach(function (line) { lines.push('+' + line); });
+            } else {
+                // The longest run of lines both have, counted from the end.
+                var common = [];
+                var i;
+                var j;
+
+                for (i = left.length; i >= 0; i--) {
+                    common[i] = [];
+
+                    for (j = right.length; j >= 0; j--) {
+                        common[i][j] = i === left.length || j === right.length ? 0 : (left[i] === right[j] ? common[i + 1][j + 1] + 1 : Math.max(common[i + 1][j], common[i][j + 1]));
+                    }
+                }
+
+                i = 0;
+                j = 0;
+
+                while (i < left.length || j < right.length) {
+                    if (i < left.length && j < right.length && left[i] === right[j]) {
+                        lines.push(' ' + left[i]);
+                        i++;
+                        j++;
+                    } else if (j >= right.length || (i < left.length && common[i + 1][j] >= common[i][j + 1])) {
+                        lines.push('-' + left[i++]);
+                    } else {
+                        lines.push('+' + right[j++]);
+                    }
+                }
+            }
+
+            return lines.concat(a.slice(a.length - end).map(function (line) { return ' ' + line; }));
+        }
+
+        // A change as its hunks: [{old, new, lines}], the numbers left out where they are not known.
+        function drawDiff(path, hunks, more) {
+            var box = h('div', { class: 'ag-diff' });
+            var left = 160;
+            var hidden = [];
+
+            if (path) {
+                box.appendChild(h('div', { class: 'ag-diff-path', text: path }));
+            }
+
+            hunks.forEach(function (hunk, index) {
+                var before = hunk.old || null;
+                var after = hunk['new'] || null;
+
+                if (index) {
+                    box.appendChild(h('span', { class: 'ag-diff-line is-more', text: '⋯' }));
+                }
+
+                hunk.lines.forEach(function (line) {
+                    var sign = line.charAt(0);
+                    var tone = sign === '+' ? ' is-add' : (sign === '-' ? ' is-del' : '');
+                    var number = sign === '-' ? before : after;
+                    var row = h('span', { class: 'ag-diff-line' + tone, 'data-n': number === null ? '' : String(number), 'data-s': sign === ' ' ? '' : sign, text: line.slice(1) || ' ' });
+
+                    before = before === null || sign === '+' ? before : before + 1;
+                    after = after === null || sign === '-' ? after : after + 1;
+
+                    if (left-- > 0) {
+                        box.appendChild(row);
+                    } else {
+                        hidden.push(row);
+                    }
+                });
+            });
+
+            if (hidden.length) {
+                box.appendChild(h('button', {
+                    type: 'button',
+                    class: 'ag-diff-all',
+                    text: 'Show ' + hidden.length + ' more lines',
+                    onclick: function (event) {
+                        hidden.forEach(function (row) { box.insertBefore(row, event.currentTarget); });
+                        box.removeChild(event.currentTarget);
+                    }
+                }));
+            }
+
+            if (more) {
+                box.appendChild(h('span', { class: 'ag-diff-line is-more', text: '… ' + more + ' more lines, not kept here' }));
+            }
+
+            return box;
+        }
+
+        // What an edit takes away and what it puts in its place, from what the agent asks to do.
         function diff(input, path) {
-            var changes = [];
+            var hunks = [];
 
             function one(edit) {
                 if (edit && (typeof edit.old_string === 'string' || typeof edit.new_string === 'string')) {
-                    changes.push([edit.old_string || '', edit.new_string || '']);
+                    hunks.push({ lines: compared(edit.old_string || '', edit.new_string || '') });
                 }
             }
 
@@ -782,51 +1122,24 @@
             (Array.isArray(input.edits) ? input.edits : []).forEach(one);
 
             ['content', 'contents', 'file_text'].forEach(function (key) {
-                if (!changes.length && typeof input[key] === 'string') {
-                    changes.push(['', input[key]]);
+                if (!hunks.length && typeof input[key] === 'string') {
+                    hunks.push({ old: 1, 'new': 1, lines: compared('', input[key]) });
                 }
             });
 
-            if (!changes.length) {
-                return null;
-            }
-
-            var box = h('div', { class: 'ag-diff' });
-
-            function lines(text, tone, sign) {
-                if (text === '') {
-                    return;
-                }
-
-                var all = text.split('\n');
-
-                all.slice(0, 80).forEach(function (line) {
-                    box.appendChild(h('span', { class: 'ag-diff-line ' + tone, text: sign + line }));
-                });
-
-                if (all.length > 80) {
-                    box.appendChild(h('span', { class: 'ag-diff-line is-more', text: '… ' + (all.length - 80) + ' more lines' }));
-                }
-            }
-
-            if (path) {
-                box.appendChild(h('div', { class: 'ag-diff-path', text: path }));
-            }
-
-            changes.forEach(function (change, index) {
-                if (index) {
-                    box.appendChild(h('span', { class: 'ag-diff-line is-more', text: '⋯' }));
-                }
-
-                lines(change[0], 'is-del', '- ');
-                lines(change[1], 'is-add', '+ ');
-            });
-
-            return box;
+            return hunks.length ? drawDiff(path, hunks) : null;
         }
 
         function addToolResult(event) {
             var tool = state.tools[event.id];
+
+            if (event.task) {
+                state.board.forEach(function (task) {
+                    if (task.tool === event.id) {
+                        task.id = event.task;
+                    }
+                });
+            }
 
             if (!tool || tool.done) {
                 return;
@@ -838,7 +1151,29 @@
             tool.mark.textContent = '';
             tool.mark.appendChild(icon(event.error ? 'close' : 'check'));
 
-            if (event.text || event.html) {
+            if (event.diff && event.diff.length) {
+                // Where the lines really are, in place of what was asked to change.
+                tool.detail.textContent = '';
+                tool.detail.appendChild(drawDiff(tool.summary, event.diff, event.diff_cut));
+            }
+
+            if (event.created || event.added || event.removed) {
+                tool.row.querySelector('.ag-tool-sum').appendChild(h('span', { class: 'ag-tool-count' }, [
+                    event.created ? h('i', { text: 'new' }) : null,
+                    event.added ? h('b', { class: 'is-add', text: '+' + event.added }) : null,
+                    event.removed ? h('b', { class: 'is-del', text: '−' + event.removed }) : null
+                ]));
+            }
+
+            if (event.images && event.images.length) {
+                tool.body.appendChild(h('div', { class: 'ag-shots' }, event.images.map(function (name) {
+                    return h('a', { href: fileUrl(name), target: '_blank', rel: 'noopener' }, h('img', { src: fileUrl(name), alt: 'What the agent saw', loading: 'lazy' }));
+                })));
+                tool.row.open = true;
+            }
+
+            // An edit that went well has said it with its diff.
+            if ((event.text || event.html) && !(event.diff && !event.error) && !(event.images && event.text === '[image]')) {
                 tool.body.appendChild(h('div', { class: 'term ag-out' + (event.error ? ' is-err' : '') }, h('div', {
                     class: 'term-body',
                     html: event.html || null,
@@ -847,8 +1182,7 @@
             }
         }
 
-        function addTodo(event) {
-            var todos = todosOf(event);
+        function addTodo(todos, parent) {
             var done = 0;
             var list = h('ul');
 
@@ -877,7 +1211,80 @@
             }
 
             state.todo = box;
-            place(box, event.parent);
+            place(box, parent);
+        }
+
+        // ---- what runs on its own time ----
+
+        // A subagent tells how far it is on its own row; one left in the background, or a command left
+        // running, is kept in sight above the composer, with a way to stop it.
+        function addTask(event) {
+            var tool = state.tools[event.tool];
+            var task = state.tasks[event.id] || { id: event.id, tool: event.tool, text: event.text || (tool ? tool.summary : 'A task'), background: false };
+
+            task.text = event.text || task.text;
+            task.background = event.background === undefined ? task.background : event.background;
+
+            if (tool && (event.tools || event.last)) {
+                var note = tool.row.querySelector('.ag-tool-count') || tool.row.querySelector('.ag-tool-sum').appendChild(h('span', { class: 'ag-tool-count' }));
+
+                note.textContent = [event.tools ? event.tools + (event.tools === 1 ? ' step' : ' steps') : '', event.phase === 'finished' ? '' : (event.last || '')].filter(Boolean).join(' · ');
+            }
+
+            if (event.phase !== 'finished') {
+                state.tasks[event.id] = task;
+                renderTasks();
+
+                return;
+            }
+
+            delete state.tasks[event.id];
+
+            if (apart(task)) {
+                addNotice({
+                    level: event.status === 'failed' ? 'warn' : 'info',
+                    text: 'In the background, “' + oneLine(task.text).slice(0, 120) + '” ' + ({ completed: 'is done', failed: 'failed', stopped: 'was stopped', killed: 'was stopped' }[event.status] || 'ended') + '.'
+                });
+
+                if (tool && event.summary) {
+                    tool.body.appendChild(h('div', { class: 'ag-tool-report', text: event.summary }));
+                }
+            }
+
+            renderTasks();
+        }
+
+        // Whether a task goes on apart from the turn: the tool that started it already gave its result.
+        function apart(task) {
+            var tool = state.tools[task.tool];
+
+            return task.background || !tool || tool.done;
+        }
+
+        function renderTasks() {
+            var running = Object.keys(state.tasks).map(function (id) { return state.tasks[id]; }).filter(apart);
+
+            el.tasks.hidden = !running.length;
+            el.tasks.textContent = '';
+
+            running.forEach(function (task) {
+                el.tasks.appendChild(h('div', { class: 'ag-queued' }, [
+                    h('span', { class: 'ag-spin' }),
+                    h('span', { text: 'In the background: ' + oneLine(task.text), title: task.text }),
+                    h('button', {
+                        type: 'button',
+                        class: 'icon-btn ghost',
+                        title: 'Stop it',
+                        'aria-label': 'Stop ' + oneLine(task.text),
+                        onclick: function () {
+                            request('POST', '/conversations/' + state.current.id + '/task/stop', { task: task.id }).then(function () {
+                                state.expect = Date.now() + 5000;
+                                poll(true);
+                            }).catch(function (problem) { warn(problem.message); });
+                        }
+                    }, icon('stop'))
+                ]));
+            });
         }
 
         function addAsked(event) {
@@ -1063,6 +1470,13 @@
             el.status.className = 'ag-status' + (waiting ? ' is-waiting' : '');
             el.status.textContent = waiting ? 'Waiting for you' : 'Working';
             document.title = (waiting ? '● ' : '') + pageTitle;
+            el.more.hidden = !chat;
+
+            if (chat) {
+                el.exports.href = base + '/conversations/' + chat.id + '/export';
+            }
+
+            renderContext(chat);
 
             var rules = chat ? chat.rules : [];
 
@@ -1095,6 +1509,7 @@
 
         function renderWorking() {
             if (!busy()) {
+                state.stopping = false;
                 el.tail.textContent = '';
                 clearInterval(state.clock);
                 state.clock = null;
@@ -1117,7 +1532,9 @@
             }
 
             row.querySelector('.ag-dots').hidden = waiting;
-            row.querySelector('[data-working]').textContent = waiting ? 'Waiting for your answer' : agent.label + (state.live ? ' is writing' : ' is working');
+            row.querySelector('[data-working]').textContent = waiting
+                ? 'Waiting for your answer'
+                : (state.stopping ? 'Stopping' : (state.doing || agent.label + (state.live ? ' is writing' : (state.think ? ' is thinking' : ' is working'))));
 
             var tick = function () {
                 var time = el.tail.querySelector('time');
@@ -1472,6 +1889,7 @@
         function drawPermission(ask, count) {
             var agent = agentOf(state.current.agent);
             var plan = ask.tool_kind === 'plan';
+            var edits = plan ? agent.modes.filter(function (mode) { return mode.id === 'acceptEdits'; })[0] : null;
             var wants = {
                 shell: 'wants to run a command',
                 edit: 'wants to edit a file',
@@ -1529,11 +1947,19 @@
                     title: 'Allow it now, and stop asking for ' + ask.rule + ' in this chat',
                     onclick: function () { answer(ask, { behavior: 'allow', always: true }); }
                 }, h('span', { text: 'Always allow ' + (ask.rule_label || ask.rule) })) : null,
+                plan && edits ? h('button', {
+                    type: 'button',
+                    class: 'btn outline small',
+                    text: 'Approve, ask me first',
+                    title: 'It asks here before each edit and each command',
+                    onclick: function () { answer(ask, { behavior: 'allow', mode: agent.default_mode }); }
+                }) : null,
                 h('button', {
                     type: 'button',
                     class: 'btn small',
-                    text: plan ? 'Approve the plan' : 'Allow',
-                    onclick: function () { answer(ask, { behavior: 'allow' }); }
+                    text: plan ? (edits ? 'Approve, accept edits' : 'Approve the plan') : 'Allow',
+                    title: edits ? edits.hint : null,
+                    onclick: function () { answer(ask, edits ? { behavior: 'allow', mode: edits.id } : { behavior: 'allow' }); }
                 })
             ]));
         }
@@ -1566,275 +1992,7 @@
             el.input.style.height = Math.min(el.input.scrollHeight, 224) + 'px';
         }
 
-        function renderSend() {
-            var empty = el.input.value.trim() === '';
-            var stop = busy() && empty;
-
-            el.send.classList.toggle('is-stop', stop);
-            el.send.disabled = !busy() && empty;
-            find('[data-send-icon="send"]').hidden = stop;
-            find('[data-send-icon="stop"]').hidden = !stop;
-            el.send.title = stop ? 'Stop the turn' : (busy() ? 'Send when the turn ends — Ctrl/⌘ Enter stops it and sends now' : 'Send (Enter)');
-            el.send.setAttribute('aria-label', stop ? 'Stop' : 'Send');
-        }
-
-        function renderQueue() {
-            el.queue.textContent = '';
-            el.queue.hidden = !state.queue.length;
-
-            state.queue.forEach(function (text, index) {
-                el.queue.appendChild(h('div', { class: 'ag-queued' }, [
-                    h('b', { text: 'Next' }),
-                    h('span', { text: oneLine(text), title: text }),
-                    h('button', {
-                        type: 'button',
-                        class: 'icon-btn ghost',
-                        title: 'Do not send this',
-                        'aria-label': 'Remove the queued message',
-                        onclick: function () {
-                            state.queue.splice(index, 1);
-                            renderQueue();
-                        }
-                    }, icon('close'))
-                ]));
-            });
-        }
-
-        function send(text, interrupt) {
-            var bubble = userBubble(text, true);
-            var mine = { row: bubble, text: text };
-            var started;
-
-            if (state.current) {
-                started = Promise.resolve(state.current);
-            } else {
-                // The chat exists from its first message on — one chat, however fast a second message follows.
-                state.creating = state.creating || request('POST', '/conversations', state.draft).then(function (data) {
-                    state.ticket++;
-                    state.current = data.conversation;
-                    state.offset = 0;
-                    state.creating = null;
-                    history.replaceState(null, '', base + '?c=' + data.conversation.id);
-
-                    return data.conversation;
-                }, function (problem) {
-                    state.creating = null;
-
-                    throw problem;
-                });
-                started = state.creating;
-            }
-
-            state.notice = null;
-            state.optimistic.push(mine);
-            el.items.appendChild(bubble);
-            renderHero();
-            scroll(true);
-
-            started.then(function (conversation) {
-                return request('POST', '/conversations/' + conversation.id + '/send', { text: text, interrupt: !!interrupt });
-            }).then(function (data) {
-                setConversation(data.conversation);
-                poll(true);
-            }).catch(function (problem) {
-                var at = state.optimistic.indexOf(mine);
-
-                if (at !== -1) {
-                    state.optimistic.splice(at, 1);
-                }
-
-                if (bubble.parentNode) {
-                    bubble.parentNode.removeChild(bubble);
-                }
-
-                // Nothing typed is lost to an error.
-                if (el.input.value.trim() === '') {
-                    el.input.value = text;
-                    autosize();
-                }
-
-                renderAll();
-                warn(problem.message);
-            });
-        }
-
-        function interrupt() {
-            if (!busy()) {
-                return;
-            }
-
-            // What was waiting for the turn goes back to the composer: a stop sends nothing.
-            if (state.queue.length) {
-                el.input.value = state.queue.concat(el.input.value.trim() === '' ? [] : [el.input.value]).join('\n\n');
-                state.queue = [];
-                renderQueue();
-                autosize();
-            }
-
-            request('POST', '/conversations/' + state.current.id + '/interrupt').then(function () {
-                poll(true);
-            }).catch(function (problem) { warn(problem.message); });
-        }
-
-        function submit(now) {
-            var text = el.input.value.trim();
-
-            if (text === '') {
-                interrupt();
-
-                return;
-            }
-
-            if (text.length > boot.limit) {
-                warn('This message is too long. Point the agent at a file instead.');
-
-                return;
-            }
-
-            el.input.value = '';
-            autosize();
-            closeSlash();
-
-            if (busy() && !now) {
-                state.queue.push(text);
-                renderQueue();
-                renderSend();
-
-                return;
-            }
-
-            send(text, busy() && now);
-            renderSend();
-        }
-
-        // ---- a slash starts a skill ----
-
-        function closeSlash() {
-            state.slash = null;
-            el.slash.hidden = true;
-            el.slash.textContent = '';
-        }
-
-        function updateSlash() {
-            var typed = /^\/([A-Za-z0-9._-]*)$/.exec(el.input.value);
-
-            if (!typed) {
-                closeSlash();
-
-                return;
-            }
-
-            var needle = typed[1].toLowerCase();
-            var rank = function (skill) {
-                var name = skill.name.toLowerCase();
-
-                return name.indexOf(needle) === 0 || name.replace(/^larapilot-/, '').indexOf(needle) === 0 ? 0 : 1;
-            };
-            var found = state.skills.filter(function (skill) { return skill.name.toLowerCase().indexOf(needle) !== -1; });
-
-            if (!found.length) {
-                closeSlash();
-
-                return;
-            }
-
-            found.sort(function (a, b) { return rank(a) - rank(b) || a.name.localeCompare(b.name); });
-            state.slash = { list: found, index: 0 };
-            renderSlash();
-        }
-
-        function renderSlash() {
-            el.slash.textContent = '';
-            el.slash.hidden = false;
-
-            state.slash.list.forEach(function (skill, index) {
-                var item = h('button', {
-                    type: 'button',
-                    class: 'ag-slash-item' + (index === state.slash.index ? ' is-on' : ''),
-                    role: 'option',
-                    'aria-selected': index === state.slash.index ? 'true' : 'false',
-                    // The composer keeps the focus: the menu is picked from, not moved to.
-                    onmousedown: function (event) { event.preventDefault(); },
-                    onclick: function () { chooseSlash(index); }
-                }, [
-                    h('code', { text: '/' + skill.name }),
-                    h('span', { text: skill.description || '' }),
-                    skill.source === 'project' ? h('em', { text: 'project' }) : null
-                ]);
-
-                el.slash.appendChild(item);
-
-                if (index === state.slash.index) {
-                    item.scrollIntoView({ block: 'nearest' });
-                }
-            });
-        }
-
-        function chooseSlash(index) {
-            el.input.value = '/' + state.slash.list[index].name + ' ';
-            closeSlash();
-            autosize();
-            renderSend();
-            el.input.focus();
-        }
-
-        el.input.addEventListener('input', function () {
-            autosize();
-            updateSlash();
-            renderSend();
-        });
-
-        el.input.addEventListener('keydown', function (event) {
-            if (state.slash) {
-                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                    event.preventDefault();
-                    state.slash.index = (state.slash.index + (event.key === 'ArrowDown' ? 1 : state.slash.list.length - 1)) % state.slash.list.length;
-                    renderSlash();
-
-                    return;
-                }
-
-                if ((event.key === 'Enter' && !event.isComposing) || event.key === 'Tab') {
-                    event.preventDefault();
-                    chooseSlash(state.slash.index);
-
-                    return;
-                }
-
-                if (event.key === 'Escape') {
-                    event.preventDefault();
-                    closeSlash();
-
-                    return;
-                }
-            }
-
-            if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
-                event.preventDefault();
-
-                // An empty Enter stops nothing: a stop is the button.
-                if (el.input.value.trim() !== '') {
-                    submit(event.metaKey || event.ctrlKey);
-                }
-            }
-        });
-
-        el.input.addEventListener('blur', function () { setTimeout(closeSlash, 120); });
-
-        el.composer.addEventListener('submit', function (event) {
-            event.preventDefault();
-            submit(false);
-        });
-
-        Array.prototype.forEach.call(root.querySelectorAll('[data-starter]'), function (button) {
-            button.addEventListener('click', function () {
-                el.input.value = button.getAttribute('data-starter');
-                autosize();
-                renderSend();
-                el.input.focus();
-                el.input.setSelectionRange(el.input.value.length, el.input.value.length);
-            });
-        });
+        @include('larapilot::dashboard.partials.agent-composer-script')
 
         // The options of a question answer to their number, when nothing is being typed.
         document.addEventListener('keydown', function (event) {
@@ -1843,6 +2001,7 @@
             if (event.key === 'Escape') {
                 root.classList.remove('is-rail-open');
                 el.rules.open = false;
+                el.more.open = false;
             }
 
             if (typing || !state.form || el.dialog.open || event.metaKey || event.ctrlKey || event.altKey) {
@@ -1860,15 +2019,17 @@
         });
 
         document.addEventListener('click', function (event) {
-            if (el.rules.open && !el.rules.contains(event.target)) {
-                el.rules.open = false;
-            }
+            [el.rules, el.more].forEach(function (menu) {
+                if (menu.open && !menu.contains(event.target)) {
+                    menu.open = false;
+                }
+            });
         });
 
         // ---- agents & accounts ----
 
-        function copyButton(text) {
-            var button = h('button', { type: 'button', title: 'Copy', 'aria-label': 'Copy the command' }, icon('copy'));
+        function copyButton(text, what) {
+            var button = h('button', { type: 'button', class: 'ag-copy', title: what || 'Copy the command', 'aria-label': what || 'Copy the command' }, icon('copy'));
 
             // A page served over plain http on a name of its own has no clipboard API: the old way still copies.
             function legacy() {
@@ -2376,6 +2537,7 @@
         if (boot.open) {
             openChat(boot.open);
         } else {
+            takeDraft();
             renderAll();
         }
 

@@ -10,6 +10,8 @@ use Larapilot\Services\HookService;
 use Larapilot\Services\PackagedSkillService;
 use Larapilot\Services\PrdService;
 use Larapilot\Services\SpecService;
+use Larapilot\Services\Stack\LocalEnvironment;
+use Larapilot\Services\TestDatabaseService;
 use Larapilot\Support\LarapilotCommand;
 use Larapilot\Support\SharedRuntime;
 use Laravel\Boost\BoostServiceProvider;
@@ -21,7 +23,7 @@ class DoctorCommand extends LarapilotCommand
 
     protected $description = 'Diagnose Larapilot installation and project setup';
 
-    public function handle(ConfigService $config, CodeQualityService $quality, PrdService $prd, SpecService $specs, HookService $hooks, PackagedSkillService $packagedSkills): int
+    public function handle(ConfigService $config, CodeQualityService $quality, PrdService $prd, SpecService $specs, HookService $hooks, PackagedSkillService $packagedSkills, TestDatabaseService $testDatabase, LocalEnvironment $environment): int
     {
         $designSystems = SharedRuntime::designSystemsProjectPath();
         $qualityStatus = $quality->status();
@@ -55,6 +57,10 @@ class DoctorCommand extends LarapilotCommand
             'skills' => $skills['ok'],
         ];
 
+        // A warning, not a failure: the installation works. The tests are what is at risk.
+        $danger = $testDatabase->danger();
+
+        $local = $environment->describe(rtrim($config->projectRoot(), '/\\'));
         $missingSettings = $config->missingSettingKeys();
         $legacyProjectDocs = is_dir($config->absolutePath(ConfigService::LEGACY_PROJECT_DOCS_PATH));
         $healthy = $checks['config']
@@ -89,11 +95,19 @@ class DoctorCommand extends LarapilotCommand
                 );
             }
 
+            if ($danger !== null) {
+                $this->components->warn($danger['message'].' '.$danger['hint']);
+            }
+
             if ($legacyProjectDocs) {
                 $this->components->warn(
                     'A '.ConfigService::LEGACY_PROJECT_DOCS_PATH.' folder is still at the project root. Run larapilot:update to move it into '
                     .$config->relativePath($config->projectDocsDirectory()).'/.'
                 );
+            }
+
+            if ($local['name'] !== null) {
+                $this->components->info('Runs on '.$local['name'].'. Artisan is `'.$config->artisanCommand().'`.');
             }
 
             $healthy
@@ -109,6 +123,8 @@ class DoctorCommand extends LarapilotCommand
             'dev_docs' => $config->devDocsStatus(),
             'quality' => $qualityStatus,
             'skills' => $skills,
+            'test_database' => $testDatabase->inspect(),
+            'local_environment' => [...$local, 'artisan' => $config->artisanCommand()],
             'settings_missing_keys' => $missingSettings,
             'legacy_project_docs' => $legacyProjectDocs,
             'project_root' => $config->projectRoot(),

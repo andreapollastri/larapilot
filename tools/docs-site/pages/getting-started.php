@@ -82,9 +82,21 @@ php artisan larapilot:quality --baseline                     # today\'s Larastan
   <li><strong>Updates</strong> — <code>larapilot:update</code> moves to Boost 2 only when it can install.</li>
 </ul>
 
+<h2 id="local-environments">Local environments</h2>
+<p>Larapilot reads which environment runs it from the process itself, and tells the agent the command that reaches the application there. <code>larapilot:doctor</code> says what it found.</p>
+<?= table(['Environment', 'What the agent runs', 'File of the project'], [
+    ['<a href="https://herd.laravel.com">Laravel Herd</a> · <a href="https://laravel.com/docs/valet">Valet</a>', '<code>php artisan</code>', '<code>herd.yml</code> · <code>.valetrc</code>'],
+    ['<a href="https://yerd.app">Yerd</a> — open source, no Docker', '<code>yerd exec php artisan</code> when the project commits its file: a bare <code>php</code> is the default version of the machine, not the one of the site', '<code>.yerd.toml</code>'],
+    ['<a href="https://lerd.sh">Lerd</a> — open source, rootless Podman', '<code>php artisan</code>, which Lerd sends to its container', '<code>.lerd.yaml</code>'],
+    ['<a href="https://ddev.com">DDEV</a> — open source, Docker', '<code>ddev exec php artisan</code>', '<code>.ddev/config.yaml</code>'],
+    ['<a href="https://lando.dev">Lando</a> — open source, Docker', '<code>lando php artisan</code>', '<code>.lando.yml</code>'],
+    ['Laravel Sail', '<code>vendor/bin/sail artisan</code>', '<code>boost.json</code>'],
+]) ?>
+<p>The PHP, the Node, and the databases those files name count as pins: <code>/larapilot-php-upgrade</code> and <code>/larapilot-db-upgrade</code> list them with the ones of Docker and CI. Yerd and Lerd have an MCP server of their own — sites, databases, captured mail, dumps — which goes to every agent of the project with <code>larapilot:mcp-add --preset=yerd</code> or <code>--preset=lerd</code>.</p>
+
 <h2 id="sail-and-docker">Sail and Docker</h2>
 <p>When Artisan runs in a container, the agent on the host has to go through it. With <code>"sail": true</code> in <code>boost.json</code>, every skill runs <code>vendor/bin/sail artisan</code> and the JSON answers give paths relative to the project. Any other setup names its command in <code>.env</code>:</p>
-<?= code('LARAPILOT_ARTISAN="docker compose exec app php artisan"   # empty: Sail when boost.json says so, else php artisan
+<?= code('LARAPILOT_ARTISAN="docker compose exec app php artisan"   # empty: found as above
 LARAPILOT_AGENT_PATHS=auto                                 # auto · relative · absolute', 'dotenv') ?>
 <?= callout('<p>Sail publishes its port on every interface, so a dashboard left open on <code>local</code> is reachable from your whole network. Bind it to your machine: <code>APP_PORT=127.0.0.1:80</code>.</p>', 'warn') ?>
 

@@ -10,8 +10,9 @@ return [
     'connector' => env('LARAPILOT_CONNECTOR', 'file'),
 
     // How an agent runs Artisan in this project. Empty: `vendor/bin/sail artisan`
-    // when Boost was set up for Sail (`"sail": true` in boost.json), `php artisan`
-    // otherwise. Set it when the commands run anywhere else, e.g.
+    // when Boost was set up for Sail (`"sail": true` in boost.json), the one of
+    // the local environment that runs it (DDEV, Lando, Yerd), else `php artisan`.
+    // Set it when the commands run anywhere else, e.g.
     // `docker compose exec app php artisan`. The Larapilot guideline and every
     // envelope carry it, so the skills run their commands through it.
     'artisan' => env('LARAPILOT_ARTISAN'),
@@ -350,6 +351,8 @@ return [
     // (PHPUnit when Pest is not installed), so it works on Windows too.
     // spec-review asks for a passing verification once a story numbers its
     // acceptance criteria (AC-1, AC-2 …), unless settings.testing is MINIMAL.
+    // The tests start without the variables of .env, so phpunit.xml has the
+    // last word on their database — and not at all when they would empty yours.
     'verify' => [
         'command' => env('LARAPILOT_VERIFY_COMMAND', 'vendor/bin/pest --group={group} --log-junit={junit}'),
         'gate' => env('LARAPILOT_VERIFY_GATE', true),

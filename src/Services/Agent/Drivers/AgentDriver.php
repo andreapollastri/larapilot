@@ -12,8 +12,8 @@ use Larapilot\Support\Ansi;
  * headless mode, the environment of its account, and its stream of JSON
  * lines turned into the few events the chat knows —
  *
- *   init · delta · text · thinking · tool · tool_result · ask · answered ·
- *   denied · notice · result
+ *   init · delta · text · thinking · tool · tool_result · task · ask ·
+ *   answered · denied · status · compact · notice · result
  *
  * A driver holds what one turn needs to remember and nothing else: the
  * runner starts the process, feeds it, and writes the events down.
@@ -69,8 +69,53 @@ abstract class AgentDriver
 
     /**
      * The line a turn is, on the stdin of an agent that reads its turns there.
+     *
+     * @param  array{uuid?: string|null, images?: list<array{media_type: string, data: string}>, now?: bool}  $with
+     *                                                                                                               its name for the message, the pictures attached to it, and whether a turn that runs reads it at its next step
      */
-    public function input(string $prompt): ?string
+    public function input(string $prompt, array $with = []): ?string
+    {
+        return null;
+    }
+
+    /**
+     * Whether the agent looks at pictures handed to it with a message.
+     */
+    public function seesPictures(): bool
+    {
+        return false;
+    }
+
+    /**
+     * A line that asks something of the agent while it runs — `interrupt`,
+     * `mode`, `rewind`, `stop_task` — or null for one that takes no such
+     * thing: the runner then does it the plain way, or not at all.
+     *
+     * @param  array<string, mixed>  $with
+     */
+    public function request(string $what, string $id, array $with = []): ?string
+    {
+        return null;
+    }
+
+    /**
+     * What the agent answered to a request, or null for a line that is no answer.
+     *
+     * @param  array<string, mixed>  $line
+     * @return array{id: string, ok: bool, data: array<string, mixed>, error: string}|null
+     */
+    public function reply(array $line): ?array
+    {
+        return null;
+    }
+
+    /**
+     * The question the agent takes back, by its id: the turn was stopped,
+     * or something else decided.
+     *
+     * @param  array<string, mixed>  $line
+     */
+    public function withdrawn(array $line): ?string
     {
         return null;
     }
@@ -92,7 +137,7 @@ abstract class AgentDriver
      * The line that answers a question the agent is waiting on.
      *
      * @param  array{ask: array<string, mixed>, input: object}  $pending
-     * @param  array{behavior: string, answers?: array<string, string>, rules?: list<string>, message?: string|null}  $answer
+     * @param  array{behavior: string, answers?: array<string, string>, rules?: list<string>, mode?: string|null, message?: string|null}  $answer
      */
     public function answer(array $pending, array $answer): ?string
     {

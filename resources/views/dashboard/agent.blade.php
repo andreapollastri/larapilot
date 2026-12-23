@@ -77,6 +77,22 @@
     .ag-rule { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 0.8125rem; }
     .ag-rule code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+    .ag-more > summary { width: 1.75rem; padding: 0; justify-content: center; }
+    .ag-more .ag-rules-menu { display: grid; gap: 1px; width: 15.5rem; padding: 5px; }
+    .ag-more .ag-rules-menu > * { display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 9px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--popover-foreground); font: inherit; font-size: 0.8125rem; text-align: left; text-decoration: none; cursor: pointer; }
+    .ag-more .ag-rules-menu > [hidden] { display: none; }
+    .ag-more .ag-rules-menu > *:hover, .ag-more .ag-rules-menu > *:focus-visible { background: var(--ghost-hover); }
+    .ag-more .ag-rules-menu svg.icon { flex: none; color: var(--muted-foreground); }
+    .ag-more .is-danger, .ag-more .is-danger svg.icon { color: var(--destructive) !important; }
+    .ag-check { margin-left: auto; visibility: hidden; }
+    [aria-checked="true"] > .ag-check { visibility: visible; }
+    .ag-rename { flex: 1; height: 1.875rem; }
+    .ag-context { display: inline-flex; align-items: center; gap: 6px; height: 1.75rem; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 0.75rem; font-variant-numeric: tabular-nums; cursor: pointer; }
+    .ag-context[hidden] { display: none; }
+    .ag-context:hover { background: var(--ghost-hover); color: var(--foreground); }
+    .ag-context i { width: 14px; height: 14px; border-radius: 999px; background: conic-gradient(currentColor var(--full, 0%), color-mix(in oklab, currentColor 22%, transparent) 0); -webkit-mask: radial-gradient(closest-side, transparent 62%, #000 64%); mask: radial-gradient(closest-side, transparent 62%, #000 64%); }
+    .ag-context.is-full { color: var(--warn); }
+
     .ag-thread { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: auto; outline: none; }
     .ag-col { width: 100%; max-width: 52rem; margin: 0 auto; padding: 0 20px; }
     .ag-items { display: flex; flex-direction: column; gap: 14px; padding-top: 24px; padding-bottom: 8px; }
@@ -84,7 +100,19 @@
     .ag-tail { min-height: 3.5rem; padding-top: 6px; padding-bottom: 24px; }
 
     /* a message of the person */
-    .ag-user { display: flex; justify-content: flex-end; margin-top: 10px; }
+    .ag-user { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 10px; }
+    .ag-user-tools { display: flex; align-items: center; gap: 2px; min-height: 1.5rem; margin-bottom: -12px; color: var(--muted-foreground); font-size: 0.75rem; }
+    .ag-user-tools > span { margin-right: 6px; }
+    .ag-user-tools button, .ag-text-tools button { display: inline-flex; align-items: center; gap: 5px; height: 1.5rem; padding: 0 7px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted-foreground); font: inherit; font-size: 0.75rem; cursor: pointer; opacity: 0; transition: opacity 0.12s ease; }
+    .ag-user-tools button svg.icon, .ag-text-tools button svg.icon { width: 13px; height: 13px; }
+    .ag-user:hover .ag-user-tools button, .ag-user-tools button:focus-visible, .ag-text:hover .ag-text-tools button, .ag-text-tools button:focus-visible { opacity: 1; }
+    .ag-user-tools button:hover, .ag-text-tools button:hover { background: var(--ghost-hover); color: var(--foreground); }
+    @media (hover: none) { .ag-user-tools button, .ag-text-tools button { opacity: 0.8; } }
+    .ag-attached { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; max-width: min(85%, 40rem); }
+    .ag-attached-file { display: inline-flex; align-items: center; gap: 6px; max-width: 16rem; padding: 5px 9px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); color: var(--foreground); font-size: 0.75rem; text-decoration: none; }
+    .ag-attached-file.is-image { padding: 0; overflow: hidden; }
+    .ag-attached-file img { display: block; max-width: 14rem; max-height: 10rem; object-fit: cover; }
+    .ag-attached-file > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .ag-user:first-child { margin-top: 0; }
     .ag-bubble { max-width: min(85%, 40rem); padding: 9px 14px; border-radius: 18px 18px 4px 18px; background: var(--secondary); color: var(--secondary-foreground); font-size: 0.9375rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
     .ag-user.is-pending .ag-bubble { opacity: 0.6; }
@@ -97,6 +125,12 @@
     .ag-text.markdown h2 { margin-top: 1.4rem; padding-bottom: 0; border-bottom: 0; font-size: 1.12rem; }
     .ag-text.markdown h3 { margin-top: 1.1rem; font-size: 1rem; }
     .ag-text.markdown pre { font-size: 0.8125rem; }
+    .ag-text-tools { display: flex; margin: 0 0 -14px -7px; height: 1.5rem; }
+    .ag-pre { position: relative; }
+    .ag-pre > .ag-copy { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 1.625rem; height: 1.625rem; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--background); color: var(--muted-foreground); opacity: 0; cursor: pointer; transition: opacity 0.12s ease; }
+    .ag-pre:hover > .ag-copy, .ag-pre > .ag-copy:focus-visible { opacity: 1; }
+    .ag-pre > .ag-copy svg.icon { width: 13px; height: 13px; }
+    @media (hover: none) { .ag-pre > .ag-copy { opacity: 0.8; } }
     .ag-plain { font-size: 0.9375rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
     .ag-live::after { content: ''; display: inline-block; width: 0.5em; height: 1.05em; margin-left: 2px; border-radius: 1px; background: var(--foreground); vertical-align: text-bottom; animation: term-blink 1.1s steps(1) infinite; }
 
@@ -140,10 +174,24 @@
     .ag-out.is-err { border-color: color-mix(in oklab, #ff7b72 50%, var(--term-line)); }
     .ag-diff { margin: 0; max-height: 22rem; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-md); font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.55; }
     .ag-diff-path { padding: 5px 10px; border-bottom: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground); font-family: var(--font-mono); font-size: 0.75rem; overflow-wrap: anywhere; }
-    .ag-diff-line { display: block; padding: 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ag-diff-line { position: relative; display: block; min-height: 1.55em; padding: 0 10px 0 4.25rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ag-diff-line::before { content: attr(data-n); position: absolute; left: 0; width: 2.75rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; text-align: right; opacity: 0.75; user-select: none; }
+    .ag-diff-line::after { content: attr(data-s); position: absolute; left: 3.25rem; user-select: none; }
     .ag-diff-line.is-del { background: color-mix(in oklab, var(--danger-fill) 14%, transparent); }
     .ag-diff-line.is-add { background: color-mix(in oklab, var(--ok-fill) 16%, transparent); }
     .ag-diff-line.is-more { color: var(--muted-foreground); font-style: italic; }
+    .ag-diff-all { display: block; width: 100%; padding: 6px; border: 0; border-top: 1px solid var(--border); background: var(--muted); color: var(--muted-foreground); font: inherit; cursor: pointer; }
+    .ag-diff-all:hover { color: var(--foreground); }
+    .ag-tool-detail { display: grid; gap: 10px; min-width: 0; }
+    .ag-tool-detail:empty { display: none; }
+    .ag-tool-count { margin-left: 8px; font-variant-numeric: tabular-nums; }
+    .ag-tool-count i { margin-right: 5px; font-style: normal; color: var(--ok); }
+    .ag-tool-count b { margin-right: 5px; font-weight: 500; }
+    .ag-tool-count b.is-add { color: var(--ok); }
+    .ag-tool-count b.is-del { color: var(--destructive); }
+    .ag-tool-report { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.6; }
+    .ag-shots { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ag-shots img { display: block; max-width: min(100%, 26rem); max-height: 18rem; border: 1px solid var(--border); border-radius: var(--radius-md); }
 
     /* the to-do list of the agent */
     .ag-todo { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); font-size: 0.8125rem; }
@@ -183,6 +231,9 @@
     .ag-result svg.icon { width: 13px; height: 13px; }
     .ag-result.is-ok svg.icon { color: var(--ok); }
     .ag-result::after { content: ''; flex: 1; height: 1px; margin-left: 6px; background: var(--border); }
+
+    .ag-divider { display: flex; align-items: center; gap: 10px; color: var(--muted-foreground); font-size: 0.75rem; }
+    .ag-divider::before, .ag-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
 
     .ag-working { display: inline-flex; align-items: center; gap: 10px; color: var(--muted-foreground); font-size: 0.8125rem; }
     .ag-dots { display: inline-flex; gap: 4px; }
@@ -249,14 +300,29 @@
     .ag-queue { display: grid; gap: 4px; }
     .ag-queued { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 12px; border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--muted-foreground); font-size: 0.8125rem; }
     .ag-queued span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ag-queued .ag-spin { flex: none; }
+    .ag-queued-now { flex: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--background); color: var(--foreground); font: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer; }
+    .ag-queued-now:hover { background: var(--ghost-hover); }
     .ag-queued b { flex: none; color: var(--foreground); font-weight: 500; }
 
     .ag-composer { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px 10px 8px 14px; border: 1px solid var(--input); border-radius: 1.125rem; background: var(--card); box-shadow: var(--shadow-sm); transition: border-color 0.12s ease, box-shadow 0.12s ease; }
     .ag-composer:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 35%, transparent), var(--shadow-sm); }
     .ag-input { display: block; width: 100%; min-height: 1.6rem; max-height: 14rem; padding: 2px 0; border: 0; outline: none; resize: none; background: transparent; color: var(--foreground); font: inherit; font-size: 0.9375rem; line-height: 1.55; }
     .ag-input::placeholder { color: var(--muted-foreground); }
+    .ag-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px -4px; }
+    .ag-files[hidden] { display: none; }
+    .ag-file { display: inline-flex; align-items: center; gap: 7px; max-width: 14rem; height: 2rem; padding: 0 5px 0 8px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--background); font-size: 0.75rem; }
+    .ag-file.is-loading { opacity: 0.65; }
+    .ag-file img { width: 1.375rem; height: 1.375rem; margin-left: -3px; border-radius: var(--radius-sm); object-fit: cover; }
+    .ag-file > span:not(.ag-spin) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ag-file button { display: grid; place-items: center; width: 1.25rem; height: 1.25rem; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted-foreground); cursor: pointer; }
+    .ag-file button:hover { background: var(--ghost-hover); color: var(--foreground); }
+    .ag-file button svg.icon { width: 12px; height: 12px; }
+    .ag-attach { display: grid; place-items: center; flex: none; width: 1.875rem; height: 1.875rem; margin-left: -7px; padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+    .ag-attach:hover { background: var(--ghost-hover); color: var(--foreground); }
+    .ag-pane.is-drop::after { content: 'Drop the files to attach them'; position: absolute; inset: 10px; z-index: 30; display: grid; place-items: center; border: 2px dashed var(--ring); border-radius: var(--radius-xl); background: color-mix(in oklab, var(--background) 88%, transparent); font-weight: 500; pointer-events: none; }
     .ag-bar { display: flex; align-items: center; gap: 4px; min-width: 0; }
-    .ag-picks { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; margin-left: -8px; overflow-x: auto; scrollbar-width: none; }
+    .ag-picks { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .ag-picks::-webkit-scrollbar { display: none; }
     select.ag-pick { flex: none; width: auto; max-width: 11rem; field-sizing: content; height: 1.75rem; padding: 0 24px 0 9px; border: 1px solid transparent; border-radius: 999px; background-color: transparent; background-position: right 6px center; background-size: 14px 14px; color: var(--muted-foreground); font: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer; }
     select.ag-pick:hover { background-color: var(--ghost-hover); color: var(--foreground); }
@@ -286,6 +352,10 @@
     .ag-dialog-head p { margin: 0; color: var(--muted-foreground); font-size: 0.8125rem; }
     .ag-dialog-head > div { flex: 1; min-width: 0; }
     .ag-dialog-body { display: grid; gap: 12px; padding: 16px 20px 20px; }
+    .ag-rewind { width: min(32rem, calc(100vw - 24px)); }
+    .ag-rewind ul { display: grid; gap: 4px; max-height: 40vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; font-size: 0.8125rem; overflow-wrap: anywhere; }
+    .ag-rewind p { margin: 0; font-size: 0.8125rem; }
+    .ag-rewind-foot { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); background: var(--background); }
     .ag-acct { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
     .ag-acct-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .ag-acct-head strong { font-size: 0.9375rem; }
@@ -345,6 +415,12 @@
         .ag-col { padding: 0 12px; }
         .ag-conv-del { opacity: 1; }
         .ag-foot span:last-child { display: none; }
+        .ag-head { padding: 6px 12px; }
+        /* What the agent may do comes before which model does it, and what is out of sight fades out. */
+        .ag-pick[data-pick="mode"] { order: -1; }
+        .ag-pick[data-pick="agent"] { order: -2; }
+        .ag-picks { padding-right: 18px; -webkit-mask: linear-gradient(to left, transparent, #000 22px); mask: linear-gradient(to left, transparent, #000 22px); }
+        .ag-head-title span { display: none; }
         .ag-starters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ag-hero h2 { font-size: 1.375rem; }
     }
@@ -377,11 +453,21 @@
                 <div class="ag-head-title"><strong data-title>New chat</strong><span data-meta></span></div>
                 <div class="ag-head-actions">
                     <span class="ag-status" data-status hidden></span>
+                    <button type="button" class="ag-context" data-context hidden><i aria-hidden="true"></i><span></span></button>
                     <details class="ag-rules" data-rules hidden>
                         <summary title="What this chat may always run without asking">@include('larapilot::dashboard.partials.icon', ['name' => 'lock'])<span data-rules-count></span></summary>
                         <div class="ag-rules-menu">
                             <p>Always allowed in this chat. Remove one and the agent asks again.</p>
                             <div data-rules-list></div>
+                        </div>
+                    </details>
+                    <details class="ag-rules ag-more" data-more hidden>
+                        <summary title="More" aria-label="More about this chat">@include('larapilot::dashboard.partials.icon', ['name' => 'more'])</summary>
+                        <div class="ag-rules-menu" role="menu">
+                            <button type="button" role="menuitem" data-rename>@include('larapilot::dashboard.partials.icon', ['name' => 'pencil'])Rename</button>
+                            <a role="menuitem" data-export href="#">@include('larapilot::dashboard.partials.icon', ['name' => 'download'])Save as Markdown</a>
+                            <button type="button" role="menuitemcheckbox" aria-checked="false" data-notify>@include('larapilot::dashboard.partials.icon', ['name' => 'info'])Notify me when it needs me<span class="ag-check">@include('larapilot::dashboard.partials.icon', ['name' => 'check'])</span></button>
+                            <button type="button" role="menuitem" class="is-danger" data-remove>@include('larapilot::dashboard.partials.icon', ['name' => 'trash'])Delete</button>
                         </div>
                     </details>
                 </div>
@@ -416,11 +502,15 @@
                 <div class="ag-col">
                     <div class="ag-banner" data-banner hidden></div>
                     <div class="ag-card" data-ask tabindex="-1" hidden></div>
+                    <div class="ag-queue" data-tasks hidden></div>
                     <div class="ag-queue" data-queue hidden></div>
                     <form class="ag-composer" data-composer autocomplete="off">
                         <div class="ag-slash" data-slash role="listbox" aria-label="Skills" hidden></div>
-                        <textarea class="ag-input" data-input rows="1" placeholder="Ask the agent, or type / for a Larapilot skill…" aria-label="Message" maxlength="{{ $boot['limit'] }}"></textarea>
+                        <div class="ag-files" data-files hidden></div>
+                        <textarea class="ag-input" data-input rows="1" placeholder="Ask the agent, type / for a skill, @ for a file…" aria-label="Message" maxlength="{{ $boot['limit'] }}"></textarea>
                         <div class="ag-bar">
+                            <button type="button" class="ag-attach" data-attach aria-label="Attach files" title="Attach files — or paste, or drop them here">@include('larapilot::dashboard.partials.icon', ['name' => 'plus'])</button>
+                            <input type="file" data-file-input multiple hidden>
                             <div class="ag-picks">
                                 <select class="ag-pick" data-pick="agent" aria-label="Agent" title="The agent that answers"></select>
                                 <select class="ag-pick" data-pick="model" aria-label="Model" title="Model"></select>
@@ -433,10 +523,25 @@
                             </button>
                         </div>
                     </form>
-                    <p class="ag-foot hint"><span data-foot-mode></span><span><kbd>Enter</kbd> send · <kbd>Shift</kbd> <kbd>Enter</kbd> new line · <kbd>/</kbd> skills</span></p>
+                    <p class="ag-foot hint"><span data-foot-mode></span><span><kbd>/</kbd> skills · <kbd>@</kbd> files · <kbd>Shift</kbd> <kbd>Tab</kbd> mode · <kbd>Esc</kbd> stop</span></p>
                 </div>
             </footer>
         </section>
+
+        <dialog class="ag-dialog ag-rewind" data-rewind aria-labelledby="ag-rewind-title">
+            <div class="ag-dialog-head">
+                <div>
+                    <h3 id="ag-rewind-title">Restore the files?</h3>
+                    <p>What the agent edited goes back to how it was before this message. The conversation stays, and the agent is told.</p>
+                </div>
+                <button type="button" class="icon-btn ghost" data-rewind-close aria-label="Close">@include('larapilot::dashboard.partials.icon', ['name' => 'close'])</button>
+            </div>
+            <div class="ag-dialog-body" data-rewind-body></div>
+            <div class="ag-rewind-foot">
+                <button type="button" class="btn outline small" data-rewind-close>Cancel</button>
+                <button type="button" class="btn small" data-rewind-go disabled>Restore the files</button>
+            </div>
+        </dialog>
 
         <dialog class="ag-dialog" data-dialog aria-labelledby="ag-dialog-title">
             <div class="ag-dialog-head">

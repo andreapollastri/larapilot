@@ -7,17 +7,23 @@ namespace Larapilot\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Larapilot\Services\Agent\AgentCatalog;
 use Larapilot\Services\Agent\AgentCli;
+use Larapilot\Services\Agent\AgentFiles;
 use Larapilot\Services\Agent\AgentLogin;
 use Larapilot\Services\Agent\AgentService;
 use Larapilot\Services\Agent\AgentSettings;
 use Larapilot\Services\Agent\AgentSkills;
+use Larapilot\Services\Agent\AgentTranscript;
 use Larapilot\Services\Auth\AuthAuditService;
 use Larapilot\Services\Auth\DashboardSession;
 use Larapilot\Services\ConfigService;
 use Larapilot\Support\MachineHost;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * The agent chat: a conversation with Claude Code, Cursor, or Codex — the
@@ -39,6 +45,8 @@ class AgentController
         protected AgentCli $cli,
         protected AgentLogin $login,
         protected AgentSkills $skills,
+        protected AgentFiles $files,
+        protected AgentTranscript $transcript,
         protected DashboardSession $session,
         protected AuthAuditService $audit,
     ) {}
@@ -60,6 +68,8 @@ class AgentController
                 'skills' => $this->skills->list(),
                 'prompt' => mb_substr((string) $request->query('prompt', ''), 0, 4000),
                 'limit' => AgentService::MESSAGE_LIMIT,
+                'file_limit' => AgentFiles::LIMIT,
+                'files_per_message' => AgentFiles::PER_MESSAGE,
             ],
         ]);
     }
@@ -239,7 +249,7 @@ class AgentController
         }
 
         $first = ($this->agent->find($conversation)['turns'] ?? null) === 0;
-        $sent = $this->agent->send($conversation, trim($text), $request->boolean('interrupt'));
+        $sent = $this->agent->send($conversation, trim($text), $request->boolean('interrupt'), false, $request->boolean('steer'), $request->input('files'));
 
         if ($sent === null) {
             abort(404);
@@ -264,6 +274,7 @@ class AgentController
             'behavior' => $request->input('behavior') === 'allow' ? 'allow' : 'deny',
             'answers' => $request->input('answers'),
             'always' => $request->boolean('always'),
+            'mode' => $request->input('mode'),
             'message' => $request->input('message'),
         ]);
 
@@ -278,6 +289,112 @@ class AgentController
         $this->agent->interrupt($conversation);
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Stop one task the agent runs on its own time.
+     */
+    public function stopTask(Request $request, string $conversation): JsonResponse
+    {
+        $this->guard($request);
+        $this->agent->stopTask($conversation, (string) $request->input('task', ''));
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Put the files back as they were before a message, or ask which ones
+     * that is. The agent answers in its own time: with the events.
+     */
+    public function rewind(Request $request, string $conversation): JsonResponse
+    {
+        $this->guard($request);
+
+        $dry = $request->boolean('dry_run');
+        $problem = $this->agent->rewind($conversation, (string) $request->input('uuid', ''), $dry);
+
+        if ($problem !== null) {
+            return response()->json(['message' => $problem], 409);
+        }
+
+        if (! $dry) {
+            $this->audit->record('agent.rewind', ['conversation' => $conversation, 'actor' => $this->actor()]);
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * A file attached to the message being written.
+     */
+    public function upload(Request $request): JsonResponse
+    {
+        $this->guard($request);
+
+        $file = $request->file('file');
+
+        if (! $file instanceof UploadedFile) {
+            return response()->json(['message' => 'The file did not arrive: it may be larger than what this server takes (upload_max_filesize, post_max_size).'], 422);
+        }
+
+        try {
+            return response()->json(['file' => $this->files->upload($file)], 201);
+        } catch (InvalidArgumentException $exception) {
+            return response()->json(['message' => $exception->getMessage()], 422);
+        }
+    }
+
+    /**
+     * A file of a conversation: what was attached, a picture the agent saw.
+     */
+    public function file(Request $request, string $conversation, string $name): BinaryFileResponse
+    {
+        $this->guard($request);
+
+        $path = $this->files->path($conversation, $name);
+
+        if ($path === null) {
+            abort(404);
+        }
+
+        return response()->file($path, [
+            'Content-Type' => $this->files->type($name),
+            'X-Content-Type-Options' => 'nosniff',
+            // Whatever it holds, it is looked at and never run.
+            'Content-Security-Policy' => "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
+    }
+
+    /**
+     * The files of the project an `@` offers.
+     */
+    public function search(Request $request): JsonResponse
+    {
+        $this->guard($request);
+
+        return response()->json(['files' => $this->files->search(mb_substr((string) $request->query('q', ''), 0, 200))]);
+    }
+
+    /**
+     * The conversation as a Markdown file.
+     */
+    public function export(Request $request, string $conversation): Response
+    {
+        $this->guard($request);
+
+        $meta = $this->agent->find($conversation);
+
+        if ($meta === null) {
+            abort(404);
+        }
+
+        $name = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(Str::ascii($meta['title']))), '-');
+
+        return response($this->transcript->markdown($meta), 200, [
+            'Content-Type' => 'text/markdown; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.($name !== '' ? mb_substr($name, 0, 60) : 'chat').'.md"',
+        ]);
     }
 
     public function configure(Request $request, string $conversation): JsonResponse
@@ -338,6 +455,8 @@ class AgentController
                 'key_hint' => $definition['key_hint'],
                 'key_url' => $definition['key_url'],
                 'asks' => $definition['asks'],
+                'steers' => $definition['steers'],
+                'rewinds' => $definition['rewinds'],
                 'modes' => $definition['modes'],
                 'default_mode' => $definition['default_mode'],
                 'efforts' => $definition['efforts'],

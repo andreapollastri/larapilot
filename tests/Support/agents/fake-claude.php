@@ -13,7 +13,14 @@ declare(strict_types=1);
  *   question …  asks the person to choose, and waits
  *   plan …      asks to leave plan mode with a plan
  *   env …       tells what of the environment and the arguments it sees
- *   slow …      starts typing and never ends
+ *   slow …      starts typing, and stops when it is asked to; a message sent
+ *               meanwhile is read and answered
+ *   stuck …     starts typing and listens to nobody
+ *   think …     reasons before it replies
+ *   edit …      edits a file, and tells the diff
+ *   picture …   takes a screenshot
+ *   background … leaves a command running, which ends by itself a moment later
+ *   see …       tells the pictures and the name of the message it was given
  *   crash …     says it is not signed in, and exits 1
  *   refuse …    ends the turn as an error
  *   (else)      types "Hello: <message>"
@@ -107,6 +114,8 @@ $tool = static function (string $id, string $name, array $input, string $output,
     $say(['type' => 'user', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => ['role' => 'user', 'content' => [['type' => 'tool_result', 'tool_use_id' => $id, 'content' => $output, 'is_error' => $error]]]]);
 };
 
+$mode = $option('--permission-mode') ?? 'default';
+
 $done = static function (string $result, bool $error = false) use ($say, $session, &$turn): void {
     $say([
         'type' => 'result',
@@ -118,7 +127,48 @@ $done = static function (string $result, bool $error = false) use ($say, $sessio
         'num_turns' => $turn,
         'total_cost_usd' => 0.0123,
         'usage' => ['input_tokens' => 100, 'cache_read_input_tokens' => 900, 'output_tokens' => 42],
+        'modelUsage' => ['claude-fake-5' => ['contextWindow' => 200000], 'claude-fake-small' => ['contextWindow' => 1000000]],
     ]);
+};
+
+// A request of whoever drives this process — stop, another mode, the files as they were — answered on
+// the spot. True when it was to stop.
+$request = static function (array $line) use ($say, &$mode): bool {
+    if (($line['type'] ?? null) !== 'control_request') {
+        return false;
+    }
+
+    $asked = $line['request'] ?? [];
+    $answer = static fn (array $response) => $say(['type' => 'control_response', 'response' => ['subtype' => 'success', 'request_id' => $line['request_id'], 'response' => $response === [] ? new stdClass : $response]]);
+
+    switch ($asked['subtype'] ?? null) {
+        case 'interrupt':
+            $answer([]);
+
+            return true;
+
+        case 'set_permission_mode':
+            $mode = $asked['mode'];
+            $answer([]);
+
+            break;
+
+        case 'rewind_files':
+            $answer(['canRewind' => true, 'filesChanged' => [getcwd().'/app/Models/Invoice.php'], 'insertions' => 2, 'deletions' => 5]);
+
+            break;
+
+        case 'stop_task':
+            $answer([]);
+            $say(['type' => 'system', 'subtype' => 'task_notification', 'task_id' => $asked['task_id'], 'tool_use_id' => 'toolu_bg', 'status' => 'stopped', 'summary' => '']);
+
+            break;
+
+        default:
+            $say(['type' => 'control_response', 'response' => ['subtype' => 'error', 'request_id' => $line['request_id'], 'error' => 'unknown request']]);
+    }
+
+    return false;
 };
 
 // Ask whoever drives this process, and wait for what they say.
@@ -145,12 +195,19 @@ $ask = static function (string $id, string $name, array $input, array $suggestio
 while (($line = fgets(STDIN)) !== false) {
     $message = json_decode($line, true);
 
-    if (! is_array($message) || ($message['type'] ?? null) !== 'user') {
+    if (! is_array($message)) {
+        continue;
+    }
+
+    if (($message['type'] ?? null) !== 'user') {
+        $request($message);
+
         continue;
     }
 
     $turn++;
-    $prompt = (string) ($message['message']['content'][0]['text'] ?? '');
+    $content = $message['message']['content'];
+    $prompt = (string) (end($content)['text'] ?? '');
     $word = strtolower((string) strtok($prompt, " \n"));
 
     $say([
@@ -158,7 +215,10 @@ while (($line = fgets(STDIN)) !== false) {
         'subtype' => 'init',
         'session_id' => $session,
         'model' => $option('--model') ?? 'claude-fake-5',
-        'permissionMode' => $option('--permission-mode') ?? 'default',
+        'permissionMode' => $mode,
+        'slash_commands' => ['compact', 'review', 'vim'],
+        'terminal_slash_commands' => ['vim'],
+        'mcp_servers' => [['name' => 'larapilot', 'status' => 'connected'], ['name' => 'jira', 'status' => 'failed']],
         'apiKeySource' => getenv('ANTHROPIC_API_KEY') !== false ? 'ANTHROPIC_API_KEY' : 'none',
         'cwd' => getcwd(),
     ]);
@@ -207,6 +267,12 @@ while (($line = fgets(STDIN)) !== false) {
 
         case 'plan':
             $answer = $ask('req_p', 'ExitPlanMode', ['plan' => "# Plan\n\n1. Add the model\n2. Test it"]);
+
+            if (($answer['behavior'] ?? null) === 'allow') {
+                $mode = $answer['updatedPermissions'][0]['mode'] ?? 'default';
+                $say(['type' => 'system', 'subtype' => 'status', 'status' => null, 'permissionMode' => $mode]);
+            }
+
             $text(($answer['behavior'] ?? null) === 'allow' ? 'Carrying out the plan.' : 'Staying in plan mode.');
             $done('Planned.');
 
@@ -227,7 +293,90 @@ while (($line = fgets(STDIN)) !== false) {
 
         case 'slow':
             $say(['type' => 'stream_event', 'session_id' => $session, 'parent_tool_use_id' => null, 'event' => ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'text_delta', 'text' => 'Thinking about it']]]);
+
+            while (($line = fgets(STDIN)) !== false) {
+                $heard = json_decode($line, true);
+
+                if (($heard['type'] ?? null) === 'user') {
+                    $text('Heard: '.$heard['message']['content'][0]['text'].' ('.($heard['priority'] ?? 'later').'), in '.$mode);
+                    $done('Heard.');
+
+                    break 2;
+                }
+
+                if (is_array($heard) && $request($heard)) {
+                    $done('', true);
+
+                    break 2;
+                }
+            }
+
+            break;
+
+        case 'stuck':
+            $say(['type' => 'stream_event', 'session_id' => $session, 'parent_tool_use_id' => null, 'event' => ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'text_delta', 'text' => 'Thinking about it']]]);
             sleep(60);
+
+            break;
+
+        case 'think':
+            foreach (['It is ', 'simple.'] as $piece) {
+                $say(['type' => 'stream_event', 'session_id' => $session, 'parent_tool_use_id' => null, 'event' => ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'thinking_delta', 'thinking' => $piece]]]);
+                usleep(150_000);
+            }
+
+            $say(['type' => 'assistant', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => [
+                'role' => 'assistant',
+                'usage' => ['input_tokens' => 1000, 'cache_read_input_tokens' => 48000, 'cache_creation_input_tokens' => 500, 'output_tokens' => 500],
+                'content' => [['type' => 'thinking', 'thinking' => 'It is simple.']],
+            ]]);
+            $text('Done.');
+            $done('Done.');
+
+            break;
+
+        case 'edit':
+            $say(['type' => 'stream_event', 'session_id' => $session, 'parent_tool_use_id' => null, 'event' => ['type' => 'content_block_start', 'index' => 0, 'content_block' => ['type' => 'tool_use', 'id' => 'toolu_e', 'name' => 'Edit', 'input' => new stdClass]]]);
+            $say(['type' => 'assistant', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => ['role' => 'assistant', 'content' => [
+                ['type' => 'tool_use', 'id' => 'toolu_e', 'name' => 'Edit', 'input' => ['file_path' => getcwd().'/app/Models/Invoice.php', 'old_string' => 'draft', 'new_string' => 'sent']],
+            ]]]);
+            $say([
+                'type' => 'user', 'session_id' => $session, 'parent_tool_use_id' => null,
+                'message' => ['role' => 'user', 'content' => [['type' => 'tool_result', 'tool_use_id' => 'toolu_e', 'content' => 'The file was updated.']]],
+                'tool_use_result' => ['filePath' => 'app/Models/Invoice.php', 'structuredPatch' => [['oldStart' => 12, 'oldLines' => 3, 'newStart' => 12, 'newLines' => 3, 'lines' => [' {', "-    'draft'", "+    'sent'", ' }']]]],
+            ]);
+            $text('Edited.');
+            $done('Edited.');
+
+            break;
+
+        case 'picture':
+            $say(['type' => 'assistant', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => ['role' => 'assistant', 'content' => [['type' => 'tool_use', 'id' => 'toolu_p', 'name' => 'mcp__browser__screenshot', 'input' => new stdClass]]]]);
+            $say(['type' => 'user', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => ['role' => 'user', 'content' => [['type' => 'tool_result', 'tool_use_id' => 'toolu_p', 'content' => [
+                ['type' => 'image', 'source' => ['type' => 'base64', 'media_type' => 'image/png', 'data' => 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==']],
+            ]]]]]);
+            $done('Taken.');
+
+            break;
+
+        case 'background':
+            $say(['type' => 'system', 'subtype' => 'task_started', 'task_id' => 'bg1', 'tool_use_id' => 'toolu_bg', 'description' => 'php artisan test', 'task_type' => 'local_bash']);
+            $text('The tests run in the background.');
+            $done('Started.');
+            usleep(200_000);
+            $say(['type' => 'system', 'subtype' => 'task_notification', 'task_id' => 'bg1', 'tool_use_id' => 'toolu_bg', 'status' => 'completed', 'summary' => '12 passed']);
+            $text('All green.');
+            $done('All green.');
+
+            break;
+
+        case 'see':
+            $text(json_encode([
+                'images' => array_values(array_map(static fn (array $part): string => $part['source']['media_type'], array_filter($content, static fn (array $part): bool => $part['type'] === 'image'))),
+                'named' => isset($message['uuid']),
+                'prompt' => $prompt,
+            ], JSON_UNESCAPED_SLASHES));
+            $done('Seen.');
 
             break;
 

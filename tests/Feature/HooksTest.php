@@ -9,35 +9,6 @@ use Larapilot\Services\PrdService;
 use Larapilot\Services\SpecService;
 use Symfony\Component\Yaml\Yaml;
 
-/**
- * Write `.larapilot/hooks.yaml`.
- *
- * @param  array<string, mixed>  $hooks
- */
-function writeHooks(array $hooks): void
-{
-    file_put_contents(base_path('.larapilot/hooks.yaml'), Yaml::dump(['hooks' => $hooks], 6, 2));
-}
-
-function enableHooks(): void
-{
-    test()->artisan('larapilot:settings-set', ['--hooks' => 'YES'])->assertSuccessful();
-}
-
-/**
- * Run a command and return its envelope, success or error.
- *
- * @param  array<string, mixed>  $parameters
- * @return array{0: int, 1: array<string, mixed>}
- */
-function hookCall(string $command, array $parameters = []): array
-{
-    $exit = Artisan::call($command, $parameters);
-    $decoded = json_decode(trim(Artisan::output()), true);
-
-    return [$exit, is_array($decoded) ? $decoded : []];
-}
-
 function specStatus(string $code = 'US-001'): string
 {
     app()->forgetInstance(SpecService::class);

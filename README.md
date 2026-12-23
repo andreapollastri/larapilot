@@ -18,7 +18,7 @@
   <a href="https://larapilot.web.ap.it/docs/getting-started/">Getting started</a> ·
   <a href="https://larapilot.web.ap.it/docs/how-it-works/">How it works</a> ·
   <a href="https://larapilot.web.ap.it/docs/use-cases/">Use cases</a> ·
-  <a href="https://larapilot.web.ap.it/docs/whats-new/">What’s new in 6.1</a>
+  <a href="https://larapilot.web.ap.it/docs/whats-new/">What’s new in 6.2</a>
 </p>
 
 An open-source Laravel package that turns an idea into a **PRD**, **stories you can see**, a **plan** per story, code your AI agent writes **task by task** — and the **tests that prove it**. Every step is a file in your repository, and your app serves a dashboard at `/larapilot` for everyone who does not open an editor. It works through [Laravel Boost](https://laravel.com/ai/boost), with the agent you already use: Claude Code, Cursor, VS Code, Gemini CLI, Junie, Kiro, OpenCode.
@@ -203,13 +203,13 @@ Your own rituals become skills of your own in `.larapilot/skills/` (`/larapilot-
   <img alt="MCP both ways: your agents reach Larapilot's MCP server over stdio or HTTP; Larapilot keeps the MCP servers of every agent as one list." src="https://larapilot.web.ap.it/img/diagrams/mcp-light.webp?v=fa2329cd64" width="100%">
 </picture>
 
-**The `larapilot` MCP server** — over stdio (`php artisan mcp:start larapilot`) and over Streamable HTTP at `/larapilot/mcp`, behind the API token, for agents on other machines; with no token, on your machine, it answers only under a name of that machine (`localhost`, an address, a `.test` domain, the host of `APP_URL`). Five read-only tools: `BacklogListTool`, `SpecShowTool`, `SearchTool`, `DiagnosticsTool`, and `RunArtisanTool`, which runs the read and validate commands and refuses every option that writes.
+**The `larapilot` MCP server** — over stdio (`php artisan mcp:start larapilot`) and over Streamable HTTP at `/larapilot/mcp`, behind the API token, for agents on other machines; with no token, on your machine, it answers only under a name of that machine (`localhost`, an address, a `.test` domain, the host of `APP_URL`). Six read-only tools: `NextStepTool`, `BacklogListTool`, `SpecShowTool`, `SearchTool`, `DiagnosticsTool`, and `RunArtisanTool`, which runs the read and validate commands and refuses every option that writes.
 
 **The MCP servers of the project** — Claude Code (`.mcp.json`), Cursor, VS Code, Gemini CLI, Junie, Kiro, and OpenCode keep their servers in their own files; Larapilot reads them as one list and writes a server to all of them at once:
 
 ```bash
 php artisan larapilot:mcp-list --check
-php artisan larapilot:mcp-add --preset=linear     # linear · github · sentry · notion · figma · context7 · playwright
+php artisan larapilot:mcp-add --preset=linear     # linear · github · sentry · notion · figma · context7 · playwright · yerd · lerd
 php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header='Authorization: Bearer ${DOCS_TOKEN}'
 ```
 
@@ -217,11 +217,11 @@ php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header='A
 
 | Area | Commands |
 | --- | --- |
-| Setup & health | `install` · `update` · `self-update {status\|check\|apply\|auto}` · `doctor` (`--human`) · `context {skill}` · `config-show` · `settings-set` · `quality` (`--fix`, `--baseline`) |
+| Setup & health | `install` · `update` · `self-update {status\|check\|apply\|auto}` · `doctor` (`--human`) · `claude-setup` (`--local`, `--remove`) · `context {skill}` · `config-show` · `settings-set` · `quality` (`--fix`, `--baseline`) |
 | Access | `dashboard-user {list\|add\|remove\|role\|password\|rename\|totp-reset\|passkey-reset}` · `api-token {show\|generate\|rotate\|revoke}` · `mcp-list` · `mcp-add` · `mcp-remove` |
 | Discovery | `prd-write` · `validate-prd` · `prd-show` (`--ids=`, `--section=`) · `prd-impact` · `choices-set` · `frontend-set` · `frontend-scan` · `frontend-rules` · `frontend-brief` |
-| Backlog | `spec-list` (`--status=`, `--release=`, `--full`) · `search {words}` (`--in=`, `--limit=`) · `spec-add` · `spec-show` (`--fields=`, `--task=`, `--story`) · `spec-next` · `spec-delete` · `validate-spec` · `spec-answer {code} {Q-n} --answer=` · `spec-sprint` |
-| Plan & build | `spec-plan` · `validate-plan` · `spec-start` · `spec-branch {code}` (`--sync`, `--land`) · `task-done` · `verify {code}` (`--junit=`, `--timeout=`) · `spec-review` · `mockup-choose-style` |
+| Backlog | `next` (`--human`) · `spec-list` (`--status=`, `--open`, `--limit=`, `--release=`, `--full`) · `search {words}` (`--in=`, `--limit=`) · `spec-add` · `spec-show` (`--fields=`, `--task=`, `--story`) · `spec-next` · `spec-delete` · `validate-spec` · `spec-answer {code} {Q-n} --answer=` · `spec-sprint` |
+| Plan & build | `spec-plan` · `validate-plan` · `spec-start` · `spec-branch {code}` (`--sync`, `--land`) · `task-done` · `verify {code}` (`--junit=`, `--timeout=`, `--shared-database`) · `spec-review` · `mockup-choose-style` |
 | Review | `spec-approve` · `spec-request-changes` |
 | Traceability | `decision-log` · `decision-check` · `code-log` · `code-history` · `trace-code` |
 | Releases & roadmap | `release-list` · `release-show` · `release-notes` · `release-add` · `release-set` · `release-cut` · `release-feature` · `release-sync` · `release-ship` · `release-import` · `roadmap-set` · `roadmap-show` |
@@ -360,6 +360,19 @@ Larapilot runs where your agent runs. **[Studio](https://studio.web.ap.it/)** �
 # a fresh Ubuntu 24.04 or 26.04 server
 wget -qO- https://raw.githubusercontent.com/andreapollastri/studio/refs/heads/main/installer/install.sh | sudo bash
 ```
+
+---
+
+## Working on Larapilot
+
+```bash
+composer install
+composer test:parallel   # the whole suite, one share for each core (composer test for one at a time)
+composer analyse
+composer lint
+```
+
+Every process of the suite works in a scratch copy of the Testbench application, so two runs do not meet. On Laravel 10 and 11 Composer 2.9+ needs the advisory exception of [Requirements](#requirements), as in the CI matrix.
 
 ---
 

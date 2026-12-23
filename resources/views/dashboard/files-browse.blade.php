@@ -4,7 +4,7 @@
 
 @push('styles')
 <style>
-    .crumbs {
+    .file-crumbs {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
@@ -16,11 +16,11 @@
         font-size: 0.84rem;
     }
 
-    .crumbs li { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
-    .crumbs li + li::before { content: '/'; color: var(--input); }
-    .crumbs a { color: var(--muted-foreground); overflow-wrap: anywhere; }
-    .crumbs a:hover { color: var(--primary); }
-    .crumbs [aria-current] { color: var(--foreground); font-weight: 600; overflow-wrap: anywhere; }
+    .file-crumbs li { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+    .file-crumbs li + li::before { content: '/'; color: var(--input); }
+    .file-crumbs a { color: var(--muted-foreground); overflow-wrap: anywhere; }
+    .file-crumbs a:hover { color: var(--primary); }
+    .file-crumbs [aria-current] { color: var(--foreground); font-weight: 600; overflow-wrap: anywhere; }
 
     .root-tabs {
         display: flex;
@@ -466,7 +466,7 @@
     @endphp
 
     <nav aria-label="Breadcrumb">
-        <ol class="crumbs">
+        <ol class="file-crumbs">
             <li><a href="{{ route('larapilot.dashboard.files') }}">File manager</a></li>
             @if ($path === '')
                 <li><span aria-current="page">{{ $root['label'] }}</span></li>

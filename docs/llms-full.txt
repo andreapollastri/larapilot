@@ -1,4 +1,4 @@
-# Larapilot 6.1.1 — the documentation
+# Larapilot 6.2.0 — the documentation
 
 Source: https://larapilot.web.ap.it/
 
@@ -139,7 +139,11 @@ A slash starts a skill
 
 fernway.test/larapilot/agent
 
-Claude Code runs a skill by its name. Cursor and Codex — or any agent whose folder never received that skill — are told where its file is and to follow it from the first step, which is what the slash means. A slash that names no skill of the project (/compact, /review) goes to the agent as you wrote it.
+Claude Code runs a skill by its name. Cursor and Codex — or any agent whose folder never received that skill — are told where its file is and to follow it from the first step, which is what the slash means. A slash that names no skill of the project goes to the agent as you wrote it; the commands Claude Code answers without a terminal (/compact, /review) are in the list too, under the skills.
+
+Files and pictures
+
+@ names a file of the project: type part of its path and take it from the list. The paper clip, a paste, or a drop attaches files of yours — up to 10 a message, 10 MB each. Claude Code sees the pictures; every other file, and every file with Cursor and Codex, is saved beside the chat and the agent is told where to read it.
 
 It asks before it acts
 
@@ -177,22 +181,40 @@ The turn from its first line: what was asked, what was answered, and every comma
 
  Replies — as they are typed, as Markdown: tables, code, lists.
 
- Reasoning — folded under Reasoning, when the model shares it.
+ Reasoning — as it comes, then folded under Reasoning, when the model shares it.
 
  Commands — a card each, with what the agent said it is for; open it for the output, in the colours of a terminal. A command that failed is marked, and so is one you denied.
 
- Edits — the file and its diff. Searches, pages fetched from the web, and the tools of an MCP server (server · tool) are cards too; what a subagent does is nested under the task it was given.
+ Edits — the file and its diff, with the line numbers it has in the file. Searches, pages fetched from the web, and the tools of an MCP server (server · tool) are cards too; what a subagent does is nested under the task it was given.
 
  The to-do list — one per turn, kept where the agent last touched it.
+
+ What runs in the background — a server, a watcher, a subagent: a strip above the message, with a stop for each. The turn can end while they go on.
+
+ How full the conversation is — a ring in the header, with Claude Code. A line in the chat says when it was compacted.
 
  The result — Done · 18s · 14 steps · $0.41 · 66.9k in · 3.2k out, or why the turn did not finish.
 
 fernway.test/larapilot/agent
 
 A command of the turn, opened on what it printed.
-While a turn runs you can write the next message — it is queued, and sent when the turn ends — stop the turn with the button, or stop it and send at once with Ctrl/⌘ Enter. The header says Working or Waiting for you, and the title of the tab gains a dot when an answer is yours to give.
+While a turn runs you can write the next message: it is queued — edit it, take it out — and sent when the turn ends. Send now, or Ctrl/⌘ Enter, hands it to Claude Code in the middle of the turn, which reads it at its next step; Cursor and Codex cannot be told while they work, so their turn is stopped and the message sent. Esc or the button stops a turn: the session stays, and the next message goes on from there. The header says Working or Waiting for you, and the title of the tab gains a dot when an answer is yours to give.
 
 The page can be closed. The agent runs in a process of its own: the turn goes on, and the chat is there when you come back — listed on the left with the others, each with the agent it runs on and whether it is working or waiting. A chat is kept on the machine until you delete it.
+
+Restore files, on a message of yours, puts the files Claude Code edited since then back as they were before it. The page shows which ones first. What a command changed is not among them — a migration, an install, a file written by a script: Git is for those.
+
+Keys
+
+KeyWhat it does
+Enter · Shift EnterSend · a new line
+Ctrl/⌘ EnterSend now, without waiting for the turn
+/ · @Skills and commands · files of the project
+↑ ↓What you wrote before, in an empty message
+Shift TabThe next mode — never the ones without a guard
+EscClose the list, or stop the turn
+
+A message not sent yet is kept as a draft, per chat. From the menu of a chat you can rename it, export it as Markdown, and turn on a notification for when a turn ends or something is asked.
 
 On a phone
 
@@ -202,7 +224,7 @@ Questions and permissions
 
 How much an agent may do
 
-The mode of a chat is the agent’s own — Claude Code’s permission mode, Cursor’s mode, Codex’s sandbox — under one name. It applies from the next turn.
+The mode of a chat is the agent’s own — Claude Code’s permission mode, Cursor’s mode, Codex’s sandbox — under one name. With Claude Code a change applies at once, in the middle of a turn too; with Cursor and Codex, from the next turn.
 
 AgentModeWhat it does
 Claude CodeAsk first — the defaultAsks on the page before it edits a file or runs a command
@@ -228,7 +250,7 @@ Permissions, with Claude Code
 
  Deny — with what to do instead, if you write it: the agent reads the note and goes on from there.
 
- A plan — in Plan mode the agent ends with its plan, rendered, and waits: Approve the plan moves the chat to Ask first to carry it out; Keep planning sends it back with your note.
+ A plan — in Plan mode the agent ends with its plan, rendered, and waits: Approve, accept edits carries it out without asking for each file, Approve, ask me first asks as usual; Keep planning sends it back with your note.
 
 Questions, with every agent
 
@@ -284,6 +306,7 @@ FileWhat it holds
 settings.jsonThe agent a new chat starts with, and for each agent the account, the model, the mode, and the effort last used. An API key is in here, encrypted
 conversations/{id}/meta.jsonA chat: its agent and how it is set, the session to resume, its rules, whether a turn runs, what the agent is waiting to be told
 conversations/{id}/events.ndjsonEverything said and done, one JSON line each, only ever appended
+conversations/{id}/files/What you attached, and the pictures its tools returned
 conversations/{id}/inbox/What the page asked of the runner and it has not taken yet
 conversations/{id}/runner.logWhat the runner said of itself: where to look when a turn never started
 login/{agent}/A sign-in while it lasts: its screen, and the keys on their way to the command — nothing after it ends
@@ -535,6 +558,7 @@ Board
 
 Every story by status, with search and filters on priority, epic, and status — or grouped by version or sprint, scoped to the versions you pick. A card shows the code, the title, the points, the priority, the version and sprint, the progress of its tasks, a mockup badge, and the merge that closed it. Download status and Download epics save the board as Markdown, filters included.
 
+Above the columns, Next step says where the work stands — the story in progress, its next task, what waits for a person — with the skill that goes on, to copy or to open on the Agent page. It is what larapilot:next tells an agent.
 fernway.test/larapilot?group=version
 
 The Board on a phone
@@ -676,7 +700,7 @@ MCP, CLI & APIThe larapilot MCP server, the Artisan commands and their JSON enve
 Use casesA new product for a client, an app in production, a bug from Sentry, an upgrade, a team on one server.
 Economics & forecastsQuotes, tax regimes, AI or the traditional way, forecasts, and the time and tokens each story took.
 ConfigurationEvery project setting, and the switches that live in .env.
-What’s new in 6.1An agent chat on the dashboard, sign-in from the page, coloured update logs, and everything in 6.0.
+What’s new in 6.2What comes next in one command, an Agent page that works like a terminal, tests that keep off your database.
 
  Prefer to read it all at once? The whole documentation is one plain-text file for you or your agent: llms-full.txt. The index of it is llms.txt.
 
@@ -879,12 +903,26 @@ Boost 2 needs PHP 8.2 and Laravel 11.45.3 or later, so an older app runs Boost 1
 
  Updates — larapilot:update moves to Boost 2 only when it can install.
 
+Local environments
+
+Larapilot reads which environment runs it from the process itself, and tells the agent the command that reaches the application there. larapilot:doctor says what it found.
+
+EnvironmentWhat the agent runsFile of the project
+Laravel Herd · Valetphp artisanherd.yml · .valetrc
+Yerd — open source, no Dockeryerd exec php artisan when the project commits its file: a bare php is the default version of the machine, not the one of the site.yerd.toml
+Lerd — open source, rootless Podmanphp artisan, which Lerd sends to its container.lerd.yaml
+DDEV — open source, Dockerddev exec php artisan.ddev/config.yaml
+Lando — open source, Dockerlando php artisan.lando.yml
+Laravel Sailvendor/bin/sail artisanboost.json
+
+The PHP, the Node, and the databases those files name count as pins: /larapilot-php-upgrade and /larapilot-db-upgrade list them with the ones of Docker and CI. Yerd and Lerd have an MCP server of their own — sites, databases, captured mail, dumps — which goes to every agent of the project with larapilot:mcp-add --preset=yerd or --preset=lerd.
+
 Sail and Docker
 
 When Artisan runs in a container, the agent on the host has to go through it. With "sail": true in boost.json, every skill runs vendor/bin/sail artisan and the JSON answers give paths relative to the project. Any other setup names its command in .env:
 
 .env
-LARAPILOT_ARTISAN="docker compose exec app php artisan" # empty: Sail when boost.json says so, else php artisan
+LARAPILOT_ARTISAN="docker compose exec app php artisan" # empty: found as above
 LARAPILOT_AGENT_PATHS=auto # auto · relative · absolute
 
  Sail publishes its port on every interface, so a dashboard left open on local is reachable from your whole network. Bind it to your machine: APP_PORT=127.0.0.1:80.
@@ -902,7 +940,7 @@ URL: https://larapilot.web.ap.it/
 
 An open-source Laravel package that turns an idea into a PRD, stories with screens and testable criteria, a plan, code your AI agent writes task by task, and tests that prove it.
 
-v6.1.1 Agent chat on the dashboard, sign-in from the page, coloured updates
+v6.2.0 Agent chat on the dashboard, sign-in from the page, coloured updates
  AI writes the code.Larapilot keeps it on spec.
 
  An open-source Laravel package that turns an idea into a PRD, stories you can see, a plan per story, code your agent writes task by task — and the tests that prove it. Every step is a file in your repo, with a dashboard at /larapilot.
@@ -1064,7 +1102,7 @@ php artisan larapilot:verify US-006 --junit=junit.xml # or reads the report of y
 
  Every page of the dashboard
 
- New in 6.1 — The agent
+ The agent, on the page
  Start the work from the page
 
  On your machine the dashboard has a chat with the agent you already use — Claude Code, Cursor, or Codex, on your own plan. A slash starts a skill, its questions are cards on the page, and Claude Code asks you there before it runs a command or writes a file.
@@ -1477,13 +1515,14 @@ The larapilot MCP server
 Any agent reads Larapilot mid-conversation through its MCP server — over stdio on this machine, and over Streamable HTTP at /larapilot/mcp for agents elsewhere: a teammate’s editor, Studio, a CI runner.
 
 ToolWhat it answers
-BacklogListToolThe backlog, filtered by status, epic, or version
+NextStepToolWhere the work stands and what comes next: the story, its task, the command that goes on
+BacklogListToolThe backlog, by status, or only what is open
 SpecShowToolOne story with its plan and tasks
 SearchToolEverything Larapilot keeps, by words or a code; in narrows to one kind
 DiagnosticsToolThe health of the app and a log tail, secrets redacted
 RunArtisanToolThe read and validate commands of Larapilot — and nothing that writes
 
-All five are annotated read-only. RunArtisanTool checks the parameters too: an option that writes a file — quality --fix, sbom --write, release-notes --write — is refused before the command runs, and the commands that decide or push (security-link, errors-resolve…) are not allowed at all.
+All six are annotated read-only. RunArtisanTool checks the parameters too: an option that writes a file — quality --fix, sbom --write, release-notes --write — is refused before the command runs, and the commands that decide or push (security-link, errors-resolve…) are not allowed at all.
 
 Terminal
 php artisan mcp:start larapilot # stdio, for the agents of this machine
@@ -1509,7 +1548,7 @@ OpenCodeopencode.json
 Terminal
 php artisan larapilot:mcp-list # every server, the agents that have it, secrets masked
 php artisan larapilot:mcp-list --check # and whether each remote one answers, with its tools
-php artisan larapilot:mcp-add --preset=linear # linear · github · sentry · notion · figma · context7 · playwright
+php artisan larapilot:mcp-add --preset=linear # linear · github · sentry · notion · figma · context7 · playwright · yerd · lerd
 php artisan larapilot:mcp-add docs --url=https://mcp.example.com/mcp --header='Authorization: Bearer ${DOCS_TOKEN}'
 php artisan larapilot:mcp-remove docs
 
@@ -1536,10 +1575,10 @@ E_PRECONDITION4A step the workflow does not allow yet
 E_NOT_FOUND4No such story, task, or version
 
 AreaCommands (all larapilot:)
-Setup & healthinstall · update · self-update · doctor --human · context {skill} · config-show · settings-set · quality
+Setup & healthinstall · update · self-update · doctor --human · claude-setup · context {skill} · config-show · settings-set · quality
 Accessdashboard-user · api-token · mcp-list · mcp-add · mcp-remove
 Discoveryprd-write · prd-show · prd-impact · validate-prd · choices-set
-Backlogspec-list · search · spec-add · spec-show · spec-next · spec-answer · spec-sprint · validate-spec
+Backlognext · spec-list · search · spec-add · spec-show · spec-next · spec-answer · spec-sprint · validate-spec
 Plan & buildspec-plan · validate-plan · spec-start · task-done · verify · spec-review
 Reviewspec-approve · spec-request-changes
 Traceabilitydecision-log · decision-check · code-log · code-history · trace-code
@@ -1553,11 +1592,38 @@ The complete list, with every option, is in the README. A few you will use by ha
 
 Terminal
 php artisan larapilot:doctor --human # is the install healthy?
+php artisan larapilot:next --human # where the work stands, what comes next
 php artisan larapilot:spec-list --status=REVIEW # the backlog without the bodies
 php artisan larapilot:spec-show US-006 --task=TASK-02 # one task, without the story (--story adds it)
 php artisan larapilot:prd-show --ids=FR-004,J-001 # the PRD by the piece
 php artisan larapilot:search "late cancellation" # everything Larapilot keeps
 php artisan larapilot:context implement # what a skill would load
+
+What comes next
+
+larapilot:next reads the backlog, the plans, the verification, and git, and answers with one thing to do:
+
+larapilot:next
+$ php artisan larapilot:next --human
+US-008 is in progress, 1 of 5 tasks done. Next is TASK-02: Front-desk class list.
+Story: US-008 Check-in at the front desk · IN PROGRESS · v0.2.0 · 1/5 tasks
+Next: php artisan larapilot:spec-show US-008 --task=TASK-02
+Skill: /larapilot-implement US-008
+Git: feature/US-008-front-desk-check-in · clean
+Backlog: 8 DONE · 1 REVIEW · 2 IN PROGRESS · 2 PLANNED · 3 TODO
+Note: US-006 waits for a review.
+Note: 2 stories have open questions.
+
+An agent starts there when you say “go on”, and finds the same answer under data.next after every spec-start and task-done. The Board shows it above its columns.
+
+Claude Code, from its first line
+
+Terminal
+php artisan larapilot:claude-setup # .claude/settings.json, for the team
+php artisan larapilot:claude-setup --local # .claude/settings.local.json, only you
+php artisan larapilot:claude-setup --remove # takes away what it added, nothing else
+
+Run once, it does two things. A session-start hook tells Claude Code where the work stands whenever a session opens — and, after a compaction, that the rules of the skill are to be read again. And the commands of Larapilot that only read (next, spec-show, search…) stop asking for permission; the ones that write still ask. Leave out one of the two with --no-hook or --no-permissions.
 
 The JSON API
 
@@ -2041,6 +2107,12 @@ larapilot:verify --timeout=1800A longer run than the 15 minutes it allows; 0 for
 LARAPILOT_VERIFY_GATE=falseTurns the review gate off on this machine
 spec-review --forceMoves one story to review anyway — your call, on the record
 
+The test database
+
+Artisan puts every variable of .env in its environment, and PHPUnit lets the environment win over phpunit.xml: tests started from Artisan would run on the database you work on, and RefreshDatabase would empty it. So larapilot:verify starts them without the variables that came from .env — the same tests, on the same database as from your shell.
+
+When they would reach the development database all the same — phpunit.xml names none and a test resets it — verify refuses before it starts, with the two ways out: a DB_DATABASE of its own in phpunit.xml or .env.testing, or --shared-database when that database is yours to empty. larapilot:doctor says it beforehand.
+
 validate-spec warns about a criterion with no id or not in EARS form, and about a story with no picture. A story written before 6.0 still passes, and is not gated.
 
 Changing the PRD
@@ -2152,7 +2224,7 @@ php artisan larapilot:upgrade-check --db=pgsql:17 --db-from=mysql:8.0
 
  /larapilot-laravel-upgrade asks Packagist which release of each dependency supports the target, then upgrades one major at a time on its own branch — the upgrade guide, Filament, Livewire, Inertia, Nova — with the gates after each step and an upgrade report with the rollback.
 
- /larapilot-php-upgrade runs the suite on the target, finds the packages that exclude it and the deprecated code, and every file that pins PHP: Docker, CI, Vapor, Herd, Sail.
+ /larapilot-php-upgrade runs the suite on the target, finds the packages that exclude it and the deprecated code, and every file that pins PHP: Docker, CI, Vapor, Herd, Yerd, Lerd, DDEV, Sail.
 
  /larapilot-db-upgrade never touches a shared database: portable code, a rehearsal on a scratch database, the data move, and the cutover runbook.
 
@@ -2252,11 +2324,25 @@ Studio: the chat runs the skills; the preview of the branch sits beside it.
 
 ---
 
-# What’s new in 6.1
+# What’s new in 6.2
 
 URL: https://larapilot.web.ap.it/docs/whats-new/
 
-Larapilot 6.1: an agent chat on the dashboard with Claude Code, Cursor, and Codex, sign-in from the page, coloured update logs, and everything in 6.0.
+Larapilot 6.2: an Agent page that works like a terminal, larapilot:next to say what comes next, tests that keep off your database, and everything in 6.1 and 6.0.
+
+6.2.0 — what comes next
+
+ larapilot:next — where the work stands and the one thing to do: the story in progress, its next task, the command that goes on, what waits for a person. An agent starts there when you say “go on”; the Board shows it above its columns. Read more.
+
+ The Agent page, like a terminal — stop a turn and keep the session, say something in the middle of one, change the mode while it runs, restore the files as they were before a message, stop what runs in the background. Attach files and pictures, name one with @, and use the keys you know. Diffs have their line numbers, reasoning shows as it comes, and a ring says how full the conversation is.
+
+ Your database is not the tests’ — larapilot:verify starts the tests without the variables of .env, which Artisan put before the ones of phpunit.xml, and refuses to start them when they would empty the development database. Read more.
+
+ Yerd, Lerd, DDEV, Lando — the open-source local environments, known like Herd and Sail: the agent runs Artisan where the application runs, and their files count as version pins. Read more.
+
+ Claude Code, set up — larapilot:claude-setup tells it where the work stands at every session, and lets it run the commands that only read.
+
+ One session at a time on a transition — two agents that start the same story at the same moment no longer both do: the second is told where the work stands.
 
 6.1.0 — an agent on the dashboard
 
