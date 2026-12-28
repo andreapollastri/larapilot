@@ -94,14 +94,15 @@ jobs:
           # blocks every release an open advisory covers, and for part of what
           # these lines can install no patched version exists: the framework
           # itself; laravel/mcp, patched in 1.2.1, which asks for Laravel 12;
-          # on Laravel 10 also Carbon 2 and Boost 1; on PHP 8.1 also Pint and
-          # phpunit 10.5, whose patched releases ask for a newer PHP or for a
-          # Pest that does. Compatibility CI only: other packages stay
-          # blocked, and the jobs of Laravel 12 and 13 ignore nothing. Drop a
-          # name once a patched release ships (or those majors are dropped).
+          # on Laravel 10 also Carbon 2, Boost 1, and Serializable Closure 1,
+          # patched in 2.0.16 only; on PHP 8.1 also Pint and phpunit 10.5,
+          # whose patched releases ask for a newer PHP or for a Pest that
+          # does. Compatibility CI only: other packages stay blocked, and the
+          # jobs of Laravel 12 and 13 ignore nothing. Drop a name once a
+          # patched release ships (or those majors are dropped).
           ignored=""
           case "${{ matrix.laravel }}" in
-            10.*) ignored='"laravel/framework", "laravel/mcp", "nesbot/carbon", "laravel/boost"' ;;
+            10.*) ignored='"laravel/framework", "laravel/mcp", "nesbot/carbon", "laravel/boost", "laravel/serializable-closure"' ;;
             11.*) ignored='"laravel/framework", "laravel/mcp"' ;;
           esac
           if [[ "${{ matrix.php }}" == "8.1" ]]; then
