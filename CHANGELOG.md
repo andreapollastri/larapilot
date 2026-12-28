@@ -4,6 +4,15 @@ All notable changes to `larapilot` will be documented in this file.
 
 ## [Unreleased]
 
+## [6.2.1] - 2026-12-28
+
+The sign-in of the dashboard fits the screen of a laptop.
+
+### Fixed
+
+- **The sign-in fits the screen** — on a laptop the drawing beside the form was taller than the window and ran past its bottom edge, taking the page with it. It is now as tall as the screen, scales with it, and stays in view when a longer form scrolls.
+- Continuous integration installs on Laravel 10 again: `laravel/serializable-closure` 1.x, the only line Laravel 10 takes, is covered by a security advisory ([GHSA-m597-c24f-qfh7](https://github.com/laravel/serializable-closure/security/advisories/GHSA-m597-c24f-qfh7)) fixed in 2.0.16 only. Nothing changes in the package.
+
 ## [6.2.0] - 2026-12-22
 
 The agent on the page works like the one in a terminal, the workflow says what comes next, and the tests an agent starts keep off your database.
