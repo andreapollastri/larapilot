@@ -83,6 +83,11 @@
             .door-pane { padding: 40px; }
         }
 
+        /* a short window: the form gives up its air before the page scrolls */
+        @media (min-width: 768px) and (max-height: 740px) {
+            .door-pane { padding-block: 24px; }
+        }
+
         .door-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 
         .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--foreground); font-weight: 600; text-decoration: none; }
@@ -359,15 +364,22 @@
             }
         }
 
+        /* as tall as the screen, never as the drawing: a longer form scrolls beside it, and it stays in view */
         @media (min-width: 1024px) {
             .door-art {
+                position: sticky;
+                top: 12px;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
+                align-self: start;
                 justify-content: center;
-                gap: 20px;
+                gap: clamp(12px, 2.6vh, 20px);
+                min-width: 0;
+                height: calc(100vh - 24px);
+                height: calc(100svh - 24px);
                 margin: 12px 12px 12px 0;
-                padding: 40px 40px 32px;
+                padding: clamp(20px, 4.6vh, 40px) 40px clamp(20px, 3.6vh, 32px);
                 overflow: hidden;
                 border: 1px solid var(--border);
                 border-radius: calc(var(--radius) + 10px);
@@ -390,7 +402,7 @@
         .door-sketch text { fill: currentColor; font-family: "Larapilot Hand", "Segoe Print", "Bradley Hand", cursive; font-weight: 600; }
         .door-sketch .halo { paint-order: stroke; stroke: var(--door-paper); stroke-width: 10px; stroke-linejoin: round; }
 
-        .door-caption { display: grid; gap: 4px; max-width: 30rem; text-align: center; }
+        .door-caption { display: grid; flex: none; gap: 4px; max-width: 30rem; text-align: center; }
         .door-caption p { margin: 0; color: color-mix(in oklab, var(--door-ink) 62%, transparent); font-size: 0.875rem; text-wrap: balance; }
         .door-caption p + p { font-size: 0.8125rem; color: color-mix(in oklab, var(--door-ink) 48%, transparent); }
 
