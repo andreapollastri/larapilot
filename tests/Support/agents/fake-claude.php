@@ -171,6 +171,24 @@ $request = static function (array $line) use ($say, &$mode): bool {
     return false;
 };
 
+// Wait until the runner wrote a piece of a reply down in the chat, however long this machine takes: a pause
+// of a fixed length lets two pieces through as one when the runner is held up. Goes on after ten seconds, for
+// the test to say what is missing.
+$written = static function (string $piece): void {
+    $until = microtime(true) + 10;
+    $needle = '"text":'.json_encode($piece);
+
+    while (microtime(true) < $until) {
+        foreach (glob(getcwd().'/.larapilot/agent/conversations/*/events.ndjson') ?: [] as $file) {
+            if (str_contains((string) file_get_contents($file), $needle)) {
+                return;
+            }
+        }
+
+        usleep(5_000);
+    }
+};
+
 // Ask whoever drives this process, and wait for what they say.
 $ask = static function (string $id, string $name, array $input, array $suggestions = []) use ($say): array {
     $say(['type' => 'control_request', 'request_id' => $id, 'request' => [
@@ -322,7 +340,7 @@ while (($line = fgets(STDIN)) !== false) {
         case 'think':
             foreach (['It is ', 'simple.'] as $piece) {
                 $say(['type' => 'stream_event', 'session_id' => $session, 'parent_tool_use_id' => null, 'event' => ['type' => 'content_block_delta', 'index' => 0, 'delta' => ['type' => 'thinking_delta', 'thinking' => $piece]]]);
-                usleep(150_000);
+                $written($piece);
             }
 
             $say(['type' => 'assistant', 'session_id' => $session, 'parent_tool_use_id' => null, 'message' => [
