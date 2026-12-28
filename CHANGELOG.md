@@ -4,6 +4,10 @@ All notable changes to `larapilot` will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`larapilot:doctor` no longer calls a fresh skill out of date** — Boost 2.11 adds blank lines around the headings of the skills it publishes, so the copy of `larapilot-inception` differed from the one in the package right after `boost:install`, and the installation was reported as broken. The check now compares the text and leaves out line ends and blank lines; a skill whose words changed is still found.
+
 ## [6.2.1] - 2026-12-28
 
 The sign-in of the dashboard fits the screen of a laptop.

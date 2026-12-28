@@ -131,7 +131,8 @@ class PackagedSkillService
     /**
      * Whether the agents hold the packaged skills as the package wrote them.
      * A project that keeps its own version in `.ai/skills/{name}` is
-     * compared with that one: it is what Boost publishes.
+     * compared with that one: it is what Boost publishes. The layout of the
+     * Markdown does not count: Boost reformats what it copies.
      *
      * @return array{publisher: string, folders: list<string>, missing: list<string>, differs: list<string>, ok: bool}
      */
@@ -159,7 +160,7 @@ class PackagedSkillService
                     $expected = (string) file_get_contents($own);
                 }
 
-                if ((string) file_get_contents($file) !== $expected) {
+                if (self::withoutLayout((string) file_get_contents($file)) !== self::withoutLayout($expected)) {
                     $differs[] = $folder.'/'.$name;
                 }
             }
@@ -273,6 +274,18 @@ class PackagedSkillService
         ksort($this->packaged);
 
         return $this->packaged;
+    }
+
+    /**
+     * The text of a skill without what Boost changes when it publishes one:
+     * the line ends, and the blank lines around a heading. Which ones is up
+     * to its version (2.11 adds them), so none is compared.
+     */
+    protected static function withoutLayout(string $text): string
+    {
+        $lines = preg_split('/\R/', $text) ?: [];
+
+        return implode("\n", array_filter($lines, static fn (string $line): bool => trim($line) !== ''));
     }
 
     protected function root(): string
