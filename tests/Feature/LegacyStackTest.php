@@ -11,6 +11,7 @@ use Larapilot\Services\CustomSkillService;
 use Larapilot\Services\FileManagerService;
 use Larapilot\Services\GitService;
 use Larapilot\Services\PackagedSkillService;
+use Laravel\Boost\Install\MarkdownFormatter;
 
 /*
  * An existing app on Laravel 10, PHP 8.1, Boost 1, and Sail: the gate on a
@@ -341,6 +342,41 @@ it('publishes the packaged skills itself when Boost publishes none', function ()
                 ->and(json_decode((string) file_get_contents(base_path('boost.json')), true)['guidelines'])
                 ->toBe(['filament/filament', 'andreapollastri/larapilot'])
                 ->and($skills->listInBoostJson())->toBeNull();
+        } finally {
+            removeTree(base_path('.claude'));
+        }
+    });
+});
+
+it('takes a skill Boost has reformatted for the skill of this version', function (): void {
+    $skills = boostTwo();
+
+    withBoostJson(['agents' => ['claude_code']], function () use ($skills): void {
+        $published = static fn (string $name): string => base_path('.claude/skills/'.$name.'/SKILL.md');
+
+        try {
+            foreach ($skills->names() as $name) {
+                $text = (string) file_get_contents($skills->directory().'/'.$name.'/SKILL.md');
+
+                mkdir(dirname($published($name)), 0755, true);
+                // What the installed Boost writes, when it is one that reformats.
+                file_put_contents($published($name), class_exists(MarkdownFormatter::class)
+                    ? MarkdownFormatter::format(trim($text))."\n"
+                    : $text);
+            }
+
+            expect($skills->check()['differs'])->toBe([]);
+
+            // Whatever a version of Boost does with blank lines and line ends.
+            $plan = (string) file_get_contents($published('larapilot-plan'));
+            file_put_contents($published('larapilot-plan'), str_replace("\n", "\r\n", (string) preg_replace('/^(#+ .+)$/m', "\n\n$1\n\n", $plan)));
+
+            expect($skills->check())->toMatchArray(['missing' => [], 'differs' => [], 'ok' => true]);
+
+            // One word is still a difference.
+            file_put_contents($published('larapilot-plan'), $plan."\nOne more rule.\n");
+
+            expect($skills->check()['differs'])->toBe(['.claude/skills/larapilot-plan']);
         } finally {
             removeTree(base_path('.claude'));
         }
