@@ -29,12 +29,12 @@ MIG = "database/migrations/"
 
 SPECS = [
     spec("US-001", "Project bootstrap, CI and coding standards", "EP-001", "HIGH", 3, "0.1.0", "a developer of Fernway",
-         "a Laravel 12 project with CI, Pint, and Larastan from the first commit",
+         "a Laravel 13 project with CI, Pint, and Larastan from the first commit",
          "every pull request is checked the same way",
          "A pull request with a style error fails CI; the same pull request fixed passes.",
-         ["Laravel 12 skeleton with Pint and Larastan level 6", "GitHub Actions runs Pint, Larastan, and Pest on every pull request", "Users, cache, and jobs tables migrate on SQLite and PostgreSQL"],
+         ["Laravel 13 skeleton with Pint and Larastan level 6", "GitHub Actions runs Pint, Larastan, and Pest on every pull request", "Users, cache, and jobs tables migrate on SQLite and PostgreSQL"],
          "FR-001 (Must)", sprint=1, tasks=[
-             task("Laravel 12 skeleton with Pint and Larastan", "Impl", M, 2, ["composer.json", "composer.lock", "pint.json", "README.md"], "chore(US-001): Laravel 12 skeleton, Pint and Larastan"),
+             task("Laravel 13 skeleton with Pint and Larastan", "Impl", M, 2, ["composer.json", "composer.lock", "pint.json", "README.md"], "chore(US-001): Laravel 13 skeleton, Pint and Larastan"),
              task("CI workflow on GitHub Actions", "Impl", M, 1.5, [".github/workflows/ci.yml"], "ci(US-001): Pint, Larastan and Pest on every pull request"),
              task("Users and framework tables", "Impl", M, 2, [MIG + "0001_01_01_000000_create_users_table.php", MIG + "0001_01_01_000001_create_cache_table.php", MIG + "0001_01_01_000002_create_jobs_table.php", "app/Models/User.php"], "feat(US-001): users, cache and jobs tables"),
          ]),
